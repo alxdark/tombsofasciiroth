@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tombs of Asciiroth</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --bg: #000;
+        --fg: #ccc;
+        --panel-bg: #0a0a0a;
+        --panel-border: #333;
+        --accent: #666;
+        --font: "Courier New", Courier, monospace;
+        --cell-w: 1.1ch;
+        --cell-h: 1.35em;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--font);
+        font-size: 16px;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      /* ── Header ── */
+      header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.25rem 0.75rem;
+        border-bottom: 1px solid var(--panel-border);
+        background: var(--panel-bg);
+        flex-shrink: 0;
+      }
+      header h1 {
+        font-size: 1rem;
+        color: #fff;
+        white-space: nowrap;
+      }
+      header nav {
+        display: flex;
+        gap: 0.5rem;
+      }
+      header button {
+        background: none;
+        border: 1px solid var(--accent);
+        color: var(--fg);
+        font-family: var(--font);
+        font-size: 0.85rem;
+        padding: 0.15rem 0.5rem;
+        cursor: pointer;
+      }
+      header button:hover {
+        border-color: #fff;
+        color: #fff;
+      }
+      #status-bar {
+        margin-left: auto;
+        font-size: 0.8rem;
+        color: var(--accent);
+      }
+
+      /* ── Main layout ── */
+      #game-layout {
+        display: flex;
+        flex: 1;
+        overflow: hidden;
+      }
+
+      /* ── Board ── */
+      #board-container {
+        flex-shrink: 0;
+        padding: 0.5rem;
+        display: flex;
+        align-items: flex-start;
+      }
+      #board {
+        display: grid;
+        grid-template-columns: repeat(40, var(--cell-w));
+        grid-template-rows: repeat(25, var(--cell-h));
+        background: var(--bg);
+        cursor: default;
+        user-select: none;
+      }
+      .cell {
+        font-family: var(--font);
+        font-size: 1em;
+        line-height: var(--cell-h);
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .cell.cursor {
+        outline: 1px solid #fff;
+      }
+
+      /* ── Right sidebar ── */
+      #sidebar {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        border-left: 1px solid var(--panel-border);
+        overflow: hidden;
+        min-width: 220px;
+        max-width: 320px;
+      }
+
+      .panel {
+        border-bottom: 1px solid var(--panel-border);
+        padding: 0.4rem 0.6rem;
+        flex-shrink: 0;
+      }
+      .panel h2 {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--accent);
+        margin-bottom: 0.3rem;
+      }
+
+      /* Stats panel */
+      #stats-panel {
+      }
+      #hp-bar-wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.85rem;
+      }
+      #hp-bar {
+        flex: 1;
+        height: 0.6rem;
+        background: #300;
+        border: 1px solid #600;
+        position: relative;
+      }
+      #hp-bar-fill {
+        height: 100%;
+        background: #c00;
+        transition: width 0.1s;
+      }
+      #hp-text {
+        font-size: 0.75rem;
+        color: #c44;
+        white-space: nowrap;
+      }
+      #stat-details {
+        font-size: 0.8rem;
+        margin-top: 0.25rem;
+        color: #999;
+      }
+      #flags-display {
+        font-size: 0.75rem;
+        margin-top: 0.2rem;
+        color: #fa0;
+        min-height: 1em;
+      }
+
+      /* Equipped panel */
+      #equipped-panel {
+      }
+      #equipped-display {
+        font-size: 0.85rem;
+        color: #bbb;
+      }
+      #equipped-display span {
+        color: #fff;
+      }
+
+      /* Inventory panel */
+      #inventory-panel {
+        flex: 1;
+        overflow-y: auto;
+      }
+      #inventory-list {
+        list-style: none;
+        font-size: 0.82rem;
+      }
+      #inventory-list li {
+        padding: 0.1rem 0.2rem;
+        cursor: pointer;
+        color: #aaa;
+        display: flex;
+        justify-content: space-between;
+      }
+      #inventory-list li:hover {
+        color: #fff;
+      }
+      #inventory-list li.selected {
+        color: #fff;
+        background: #1a1a1a;
+      }
+      #inventory-list li .item-count {
+        color: var(--accent);
+      }
+
+      /* Message log */
+      #message-log {
+        border-top: 1px solid var(--panel-border);
+        border-bottom: none;
+        flex-shrink: 0;
+        height: 6.5rem;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column-reverse;
+      }
+      #message-list {
+        list-style: none;
+        font-size: 0.8rem;
+        padding: 0.3rem 0.6rem;
+      }
+      #message-list li {
+        padding: 0.05rem 0;
+        color: #999;
+        line-height: 1.3;
+      }
+      #message-list li.msg-combat {
+        color: #c66;
+      }
+      #message-list li.msg-item {
+        color: #6a6;
+      }
+      #message-list li.msg-story {
+        color: #88c;
+      }
+      #message-list li.msg-warn {
+        color: #ca4;
+      }
+      #message-list li.msg-good {
+        color: #6c6;
+      }
+
+      /* ── Dialogs ── */
+      dialog {
+        background: #0d0d0d;
+        border: 1px solid var(--panel-border);
+        color: var(--fg);
+        font-family: var(--font);
+        padding: 0;
+        min-width: 340px;
+        max-width: 560px;
+      }
+      dialog::backdrop {
+        background: rgba(0, 0, 0, 0.75);
+      }
+      .dialog-header {
+        padding: 0.5rem 1rem;
+        border-bottom: 1px solid var(--panel-border);
+        font-size: 0.9rem;
+        color: #fff;
+      }
+      .dialog-body {
+        padding: 1rem;
+      }
+      .dialog-footer {
+        padding: 0.5rem 1rem;
+        border-top: 1px solid var(--panel-border);
+        display: flex;
+        gap: 0.5rem;
+        justify-content: flex-end;
+      }
+      .dialog-btn {
+        background: none;
+        border: 1px solid var(--accent);
+        color: var(--fg);
+        font-family: var(--font);
+        font-size: 0.85rem;
+        padding: 0.25rem 0.75rem;
+        cursor: pointer;
+      }
+      .dialog-btn:hover,
+      .dialog-btn.primary {
+        border-color: #fff;
+        color: #fff;
+      }
+      .dialog-btn.primary {
+        border-color: #66a;
+        color: #99c;
+      }
+
+      /* Menu dialog */
+      #menu-dialog .menu-list {
+        list-style: none;
+      }
+      #menu-dialog .menu-list li {
+        padding: 0.4rem 0.5rem;
+        cursor: pointer;
+        font-size: 0.95rem;
+      }
+      #menu-dialog .menu-list li:hover {
+        color: #fff;
+        background: #111;
+      }
+
+      /* Scenario select */
+      #scenario-dialog .scenario-list {
+        list-style: none;
+        max-height: 300px;
+        overflow-y: auto;
+      }
+      #scenario-dialog .scenario-list li {
+        padding: 0.4rem 0.5rem;
+        cursor: pointer;
+        border-bottom: 1px solid #1a1a1a;
+      }
+      #scenario-dialog .scenario-list li:hover {
+        background: #111;
+      }
+      #scenario-dialog .scenario-list li .s-name {
+        color: #fff;
+        font-size: 0.9rem;
+      }
+      #scenario-dialog .scenario-list li .s-meta {
+        font-size: 0.75rem;
+        color: var(--accent);
+      }
+
+      /* Save/load */
+      #saveload-dialog .slot-list {
+        list-style: none;
+        max-height: 200px;
+        overflow-y: auto;
+        margin-bottom: 0.75rem;
+      }
+      #saveload-dialog .slot-list li {
+        padding: 0.35rem 0.5rem;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.85rem;
+      }
+      #saveload-dialog .slot-list li:hover {
+        background: #111;
+      }
+      #saveload-dialog .slot-list li.selected {
+        background: #1a1a1a;
+        color: #fff;
+      }
+      #saveload-dialog input[type="text"] {
+        background: #111;
+        border: 1px solid var(--panel-border);
+        color: var(--fg);
+        font-family: var(--font);
+        font-size: 0.85rem;
+        padding: 0.25rem 0.5rem;
+        width: 100%;
+      }
+      #saveload-dialog label {
+        font-size: 0.8rem;
+        color: var(--accent);
+        display: block;
+        margin-bottom: 0.2rem;
+      }
+
+      /* Help dialog */
+      #help-dialog table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 0.82rem;
+      }
+      #help-dialog td {
+        padding: 0.2rem 0.5rem;
+      }
+      #help-dialog td:first-child {
+        color: #fff;
+        white-space: nowrap;
+        min-width: 120px;
+      }
+      #help-dialog tr:nth-child(even) td {
+        background: #0a0a0a;
+      }
+      #help-dialog h3 {
+        font-size: 0.8rem;
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin: 0.75rem 0 0.3rem;
+      }
+
+      /* Confirm dialog */
+      #confirm-dialog p {
+        font-size: 0.9rem;
+        padding: 0.5rem 0;
+      }
+
+      /* Win dialog */
+      #win-dialog iframe {
+        width: 100%;
+        height: 300px;
+        border: none;
+        background: #fff;
+        color: #000;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Tombs of Asciiroth</h1>
+      <nav>
+        <button id="btn-menu">Menu</button>
+        <button id="btn-save">Save</button>
+        <button id="btn-help">Help</button>
+      </nav>
+      <span id="status-bar">Press Menu to start</span>
+    </header>
+
+    <div id="game-layout">
+      <div id="board-container">
+        <div id="board" tabindex="0" aria-label="Game board"></div>
+      </div>
+
+      <aside id="sidebar">
+        <div class="panel" id="stats-panel">
+          <h2>Status</h2>
+          <div id="hp-bar-wrap">
+            <div id="hp-bar">
+              <div id="hp-bar-fill" style="width: 100%"></div>
+            </div>
+            <span id="hp-text">10/10</span>
+          </div>
+          <div id="stat-details">
+            XP: <span id="stat-xp">0</span> &nbsp; Gold:
+            <span id="stat-gold">0</span>
+          </div>
+          <div id="flags-display"></div>
+        </div>
+
+        <div class="panel" id="equipped-panel">
+          <h2>Equipped</h2>
+          <div id="equipped-display">
+            Weapon: <span id="eq-weapon">—</span><br />
+            Armor: <span id="eq-armor">—</span>
+          </div>
+        </div>
+
+        <div class="panel" id="inventory-panel">
+          <h2>Inventory</h2>
+          <ul id="inventory-list"></ul>
+        </div>
+
+        <div id="message-log">
+          <ul id="message-list"></ul>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Main Menu Dialog -->
+    <dialog id="menu-dialog" aria-modal="true">
+      <div class="dialog-header">Tombs of Asciiroth</div>
+      <div class="dialog-body">
+        <ul class="menu-list">
+          <li data-action="new-game">New Game</li>
+          <li data-action="load-game">Load Game</li>
+          <li data-action="help">Help</li>
+        </ul>
+      </div>
+    </dialog>
+
+    <!-- Scenario Select Dialog -->
+    <dialog id="scenario-dialog" aria-modal="true">
+      <div class="dialog-header">Select Scenario</div>
+      <div class="dialog-body">
+        <ul class="scenario-list" id="scenario-list"></ul>
+      </div>
+      <div class="dialog-footer">
+        <button class="dialog-btn" data-close>Cancel</button>
+      </div>
+    </dialog>
+
+    <!-- Save / Load Dialog -->
+    <dialog id="saveload-dialog" aria-modal="true">
+      <div class="dialog-header" id="saveload-title">Save Game</div>
+      <div class="dialog-body">
+        <ul class="slot-list" id="slot-list"></ul>
+        <div id="save-name-wrap">
+          <label for="save-name-input">Save name</label>
+          <input
+            type="text"
+            id="save-name-input"
+            placeholder="My Save"
+            maxlength="40"
+          />
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button class="dialog-btn" data-close>Cancel</button>
+        <button class="dialog-btn primary" id="saveload-confirm">Save</button>
+      </div>
+    </dialog>
+
+    <!-- Help Dialog -->
+    <dialog id="help-dialog" aria-modal="true">
+      <div class="dialog-header">Keyboard Reference</div>
+      <div class="dialog-body">
+        <h3>Movement</h3>
+        <table>
+          <tr>
+            <td>Arrow keys / WASD / HJKL</td>
+            <td>Move in 4 directions</td>
+          </tr>
+          <tr>
+            <td>Y U B N / Numpad 7 8 9 1 2 3</td>
+            <td>Move diagonally</td>
+          </tr>
+        </table>
+        <h3>Items</h3>
+        <table>
+          <tr>
+            <td>A / S</td>
+            <td>Select previous / next item</td>
+          </tr>
+          <tr>
+            <td>1 / G</td>
+            <td>Pick up item</td>
+          </tr>
+          <tr>
+            <td>D</td>
+            <td>Drop selected item</td>
+          </tr>
+          <tr>
+            <td>Enter / E</td>
+            <td>Use or equip selected item</td>
+          </tr>
+          <tr>
+            <td>T</td>
+            <td>Throw selected item</td>
+          </tr>
+        </table>
+        <h3>Combat</h3>
+        <table>
+          <tr>
+            <td>Move into enemy</td>
+            <td>Melee attack</td>
+          </tr>
+          <tr>
+            <td>Shift + direction</td>
+            <td>Fire ranged weapon</td>
+          </tr>
+        </table>
+        <h3>Game</h3>
+        <table>
+          <tr>
+            <td>Escape</td>
+            <td>Open menu</td>
+          </tr>
+        </table>
+      </div>
+      <div class="dialog-footer">
+        <button class="dialog-btn primary" data-close>Close</button>
+      </div>
+    </dialog>
+
+    <!-- Confirm Dialog -->
+    <dialog id="confirm-dialog" aria-modal="true">
+      <div class="dialog-header" id="confirm-title">Confirm</div>
+      <div class="dialog-body">
+        <p id="confirm-message"></p>
+      </div>
+      <div class="dialog-footer">
+        <button class="dialog-btn" id="confirm-no">No</button>
+        <button class="dialog-btn primary" id="confirm-yes">Yes</button>
+      </div>
+    </dialog>
+
+    <!-- Win Dialog -->
+    <dialog id="win-dialog" aria-modal="true">
+      <div class="dialog-header">You Win!</div>
+      <div class="dialog-body">
+        <iframe id="win-frame" src="about:blank" title="Win screen"></iframe>
+      </div>
+      <div class="dialog-footer">
+        <button class="dialog-btn primary" data-close>Return to Menu</button>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

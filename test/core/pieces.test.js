@@ -1,0 +1,181 @@
+import { describe, it, expect } from "vitest";
+import { Piece } from "../../src/core/piece.js";
+import { Terrain } from "../../src/core/terrain.js";
+import { Item } from "../../src/core/item.js";
+import { Agent } from "../../src/core/agent.js";
+import { Effect } from "../../src/core/effect.js";
+import { sym } from "../../src/core/symbol.js";
+import { RED, NONE } from "../../src/core/color.js";
+import {
+  PLAYER,
+  PARALYZED,
+  MELEE_WEAPON,
+  TRANSIENT,
+} from "../../src/core/flags.js";
+import { NORTH, NORTHEAST, EAST } from "../../src/core/direction.js";
+const testSymbol = sym("@", RED);
+
+describe("Piece", () => {
+  it("stores name, flags, color, symbol", () => {
+    const p = new Piece("Test", PLAYER, RED, testSymbol);
+    expect(p.name).toBe("Test");
+    expect(p.flags).toBe(PLAYER);
+    expect(p.color).toBe(RED);
+    expect(p.symbol).toBe(testSymbol);
+  });
+
+  it("is() checks flags", () => {
+    const p = new Piece("Test", PLAYER | PARALYZED, RED, testSymbol);
+    expect(p.is(PLAYER)).toBe(true);
+    expect(p.is(PARALYZED)).toBe(true);
+    expect(p.is(MELEE_WEAPON)).toBe(false);
+  });
+
+  it("not() is the inverse of is()", () => {
+    const p = new Piece("Test", PLAYER, RED, testSymbol);
+    expect(p.not(MELEE_WEAPON)).toBe(true);
+    expect(p.not(PLAYER)).toBe(false);
+  });
+
+  it("throws if name is missing", () => {
+    expect(() => new Piece("", PLAYER, RED, testSymbol)).toThrow();
+  });
+
+  it("throws if symbol is missing", () => {
+    expect(() => new Piece("Test", PLAYER, RED, null)).toThrow();
+  });
+
+  it("defaults color to NONE", () => {
+    const p = new Piece("Test", 0, null, testSymbol);
+    expect(p.color).toBe(NONE);
+  });
+});
+
+describe("Terrain", () => {
+  class TestTerrain extends Terrain {}
+
+  it("extends Piece", () => {
+    const t = new TestTerrain("Floor", 0, NONE, testSymbol);
+    expect(t).toBeInstanceOf(Piece);
+    expect(t).toBeInstanceOf(Terrain);
+  });
+
+  it("canEnter returns true by default", () => {
+    const t = new TestTerrain("Floor", 0, NONE, testSymbol);
+    expect(t.canEnter(null, null, NORTH)).toBe(true);
+  });
+
+  it("canExit returns true by default", () => {
+    const t = new TestTerrain("Floor", 0, NONE, testSymbol);
+    expect(t.canExit(null, null, NORTH)).toBe(true);
+  });
+
+  it("all event callbacks are no-ops by default", () => {
+    const t = new TestTerrain("Floor", 0, NONE, testSymbol);
+    expect(() => t.onEnter(null, null, null, NORTH)).not.toThrow();
+    expect(() => t.onExit(null, null, null, NORTH)).not.toThrow();
+    expect(() => t.onDrop(null, null, null)).not.toThrow();
+    expect(() => t.onPickup(null, null, null, null)).not.toThrow();
+  });
+});
+
+describe("Item", () => {
+  class TestItem extends Item {}
+
+  it("extends Piece", () => {
+    const i = new TestItem("Rock", 0, NONE, testSymbol);
+    expect(i).toBeInstanceOf(Piece);
+    expect(i).toBeInstanceOf(Item);
+  });
+
+  it("onFire returns null by default", () => {
+    const i = new TestItem("Bow", 0, NONE, testSymbol);
+    expect(i.onFire(null)).toBeNull();
+  });
+
+  it('getDefiniteNoun uses "the"', () => {
+    const i = new TestItem("Sword", 0, NONE, testSymbol);
+    expect(i.getDefiniteNoun("Pick up {0}")).toBe("Pick up the Sword");
+  });
+
+  it('getIndefiniteNoun uses "a" or "an"', () => {
+    const s = new TestItem("Sword", 0, NONE, testSymbol);
+    expect(s.getIndefiniteNoun("You have {0}")).toBe("You have a Sword");
+    const a = new TestItem("Arrow", 0, NONE, testSymbol);
+    expect(a.getIndefiniteNoun("You have {0}")).toBe("You have an Arrow");
+  });
+});
+
+describe("Agent", () => {
+  class TestAgent extends Agent {}
+
+  it("extends Piece", () => {
+    const a = new TestAgent("Monster", 0, NONE, testSymbol);
+    expect(a).toBeInstanceOf(Piece);
+    expect(a).toBeInstanceOf(Agent);
+  });
+
+  it("canEnter returns true by default", () => {
+    const a = new TestAgent("Monster", 0, NONE, testSymbol);
+    expect(a.canEnter(NORTH, null, null)).toBe(true);
+  });
+
+  it("changeHealth returns 0 by default", () => {
+    const a = new TestAgent("Monster", 0, NONE, testSymbol);
+    expect(a.changeHealth(-5)).toBe(0);
+  });
+});
+
+describe("Effect", () => {
+  const frame1 = sym("*", RED);
+  const frame2 = sym("+", RED);
+
+  it("extends Piece and has TRANSIENT flag", () => {
+    const e = new Effect("Fire", [frame1], NONE);
+    expect(e).toBeInstanceOf(Piece);
+    expect(e.is(TRANSIENT)).toBe(true);
+  });
+
+  it("currentSymbol starts at first frame", () => {
+    const e = new Effect("Spark", [frame1, frame2], NONE);
+    expect(e.currentSymbol).toBe(frame1);
+  });
+
+  it("onTick advances the frame", () => {
+    const e = new Effect("Spark", [frame1, frame2], NONE);
+    e.onTick(null, null, null);
+    expect(e.currentSymbol).toBe(frame2);
+  });
+
+  it("frame wraps around", () => {
+    const e = new Effect("Spark", [frame1, frame2], NONE);
+    e.onTick(null, null, null);
+    e.onTick(null, null, null);
+    expect(e.currentSymbol).toBe(frame1);
+  });
+
+  it("isAboveAgent returns false by default", () => {
+    const e = new Effect("Fire", [frame1], NONE);
+    expect(e.isAboveAgent()).toBe(false);
+  });
+
+  it("throws if no frames provided", () => {
+    expect(() => new Effect("Bad", [], NONE)).toThrow();
+  });
+});
+
+describe("Direction", () => {
+  it("NORTH has correct deltas", () => {
+    expect(NORTH.xDelta).toBe(0);
+    expect(NORTH.yDelta).toBe(-1);
+  });
+
+  it("reverse direction works", () => {
+    expect(NORTH.reverse.name).toBe("south");
+  });
+
+  it("isDiagonal() is correct", () => {
+    expect(NORTHEAST.isDiagonal()).toBe(true);
+    expect(EAST.isDiagonal()).toBe(false);
+  });
+});

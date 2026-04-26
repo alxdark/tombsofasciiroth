@@ -1,0 +1,30 @@
+{
+  "name": "us.alxdark.tombsofasciiroth",
+  "version": "1.0.0",
+  "description": "Roguelike puzzle game",
+  "keywords": [
+    "roguelike",
+    "game"
+  ],
+  "homepage": "https://github.com/alxdark/tombsofasciiroth#readme",
+  "bugs": {
+    "url": "https://github.com/alxdark/tombsofasciiroth/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alxdark/tombsofasciiroth.git"
+  },
+  "license": "ISC",
+  "author": "Alx Dark",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest"
+  },
+  "devDependencies": {
+    "vite": "^6.3.2",
+    "vitest": "^3.1.2"
+  }
+}

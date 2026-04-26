@@ -1,0 +1,51 @@
+[
+  {
+    "id": "tutorial",
+    "start": "tutorial/start",
+    "name": "Tutorial",
+    "description": "Learn the basics of Asciiroth.",
+    "creator": "Alx Dark"
+  },
+  {
+    "id": "chalicequest",
+    "start": "chalicequest/start",
+    "name": "Chalice Quest",
+    "description": "Save your village from a Thermadon and bring back the temple's chalice.",
+    "creator": "Alx Dark, Corwin Dark"
+  },
+  {
+    "id": "toa",
+    "start": "toa/start",
+    "name": "Tombs of Asciiroth",
+    "description": "The main game. Explore a vast world.",
+    "creator": "Alx Dark"
+  },
+  {
+    "id": "goldcastle",
+    "start": "goldcastle/start",
+    "name": "The Chalice of Goldcastle",
+    "description": "It's the stuff of legends. But now, your pilgrimage complete, you may get the chance to touch with your own hands the holy relic itself: the Chalice of Goldcastle!",
+    "creator": "anna anthropy"
+  },
+  {
+    "id": "malloc-wizard",
+    "start": "malloc-wizard/start",
+    "name": "Malloc Wizard",
+    "description": "Kill the Malloc Wizard and bring his head back to the villagers. (This scenario was made by a 3rd grader.)",
+    "creator": "sade777x"
+  },
+  {
+    "id": "temp",
+    "start": "temp/start",
+    "name": "Temp (dev)",
+    "description": "Development scenario.",
+    "creator": ""
+  },
+  {
+    "id": "test",
+    "start": "test/start",
+    "name": "Test (dev)",
+    "description": "Development scenario.",
+    "creator": ""
+  }
+]
