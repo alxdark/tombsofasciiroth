@@ -11,6 +11,9 @@ import {
   PARALYZED,
   MELEE_WEAPON,
   TRANSIENT,
+  TRAVERSABLE,
+  AQUATIC,
+  WATER_RESISTANT,
 } from "../../src/core/flags.js";
 import { NORTH, NORTHEAST, EAST } from "../../src/core/direction.js";
 const testSymbol = sym("@", RED);
@@ -60,9 +63,26 @@ describe("Terrain", () => {
     expect(t).toBeInstanceOf(Terrain);
   });
 
-  it("canEnter returns true by default", () => {
-    const t = new TestTerrain("Floor", 0, NONE, testSymbol);
+  it("canEnter returns false for impassable terrain (flags=0)", () => {
+    const t = new TestTerrain("Wall", 0, NONE, testSymbol);
+    expect(t.canEnter(null, null, NORTH)).toBe(false);
+  });
+
+  it("canEnter returns true for TRAVERSABLE terrain", () => {
+    const t = new TestTerrain("Floor", TRAVERSABLE, NONE, testSymbol);
     expect(t.canEnter(null, null, NORTH)).toBe(true);
+  });
+
+  it("canEnter for AQUATIC terrain allows WATER_RESISTANT agent", () => {
+    const agent = { is: (f) => !!(f & WATER_RESISTANT) };
+    const t = new TestTerrain("Water", AQUATIC, NONE, testSymbol);
+    expect(t.canEnter(agent, null, NORTH)).toBe(true);
+  });
+
+  it("canEnter for AQUATIC terrain blocks normal agent", () => {
+    const agent = { is: () => false };
+    const t = new TestTerrain("Water", AQUATIC, NONE, testSymbol);
+    expect(t.canEnter(agent, null, NORTH)).toBe(false);
   });
 
   it("canExit returns true by default", () => {

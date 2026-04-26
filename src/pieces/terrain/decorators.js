@@ -1,4 +1,4 @@
-import { Piece } from "../../core/piece.js";
+import { Terrain } from "../../core/terrain.js";
 import { Registry } from "../../core/registry.js";
 import { TerrainUtils } from "../../core/terrain-utils.js";
 import { events } from "../../core/events.js";
@@ -19,7 +19,7 @@ import { stateFromString } from "../../core/state.js";
  *
  * The wrapped terrain's flags, name, and symbol are inherited unless overridden.
  */
-export class Decorator extends Piece {
+export class Decorator extends Terrain {
   /**
    * @param {import('../../core/terrain.js').Terrain} terrain - wrapped terrain
    * @param {string} name        - override name, or null to inherit from terrain
@@ -123,7 +123,7 @@ export class Decorator extends Piece {
  * Holds two terrains and activates one at a time based on state.
  * A color event toggles between terrain1 (ON) and terrain2 (OFF).
  */
-export class DualTerrain extends Piece {
+export class DualTerrain extends Terrain {
   constructor(terrain1, terrain2, state, color) {
     const active = state.isOn() ? terrain1 : terrain2;
     super(active.name, active.flags, color ?? COLOR_NONE, active.symbol);
@@ -471,6 +471,70 @@ export class ResistancesTrapContainer extends TrapContainerBase {
 
 // ── Registry ──────────────────────────────────────────────────────────────────
 
+// ── Cliff ─────────────────────────────────────────────────────────────────────
+
+/**
+ * Cliff — decorator that enforces directional cliff traversal.
+ * Agents can only enter a Cliff cell from a non-cliff side, and only exit
+ * to a non-cliff side. The player gets a "too steep" message otherwise.
+ */
+export class Cliff extends Decorator {
+  constructor(terrain) {
+    super(terrain, null, 0, COLOR_NONE, null);
+  }
+  proxy(terrain) {
+    return new Cliff(terrain);
+  }
+  canEnter(agent, cell, dir) {
+    if (!super.canEnter(agent, cell, dir)) return false;
+    const behind = cell.getAdjacentCell?.(dir?.reverse);
+    if (!behind) return true;
+    return behind.getApparentTerrain?.()?.name !== this.terrain.name;
+  }
+  canExit(agent, cell, dir) {
+    if (!super.canExit(agent, cell, dir)) return false;
+    const ahead = cell.getAdjacentCell?.(dir);
+    if (!ahead) return true;
+    return ahead.getApparentTerrain?.()?.name !== this.terrain.name;
+  }
+  onEnterInternal(event, _player, cell, dir) {
+    const behind = cell.getAdjacentCell?.(dir?.reverse);
+    if (behind?.getApparentTerrain?.()?.name === this.terrain.name) {
+      events.fireMessage(cell, "It's too steep to climb up here.");
+      event.cancel();
+    }
+  }
+  onExitInternal(event, _player, cell, dir) {
+    const ahead = cell.getAdjacentCell?.(dir);
+    if (ahead?.getApparentTerrain?.()?.name === this.terrain.name) {
+      events.fireMessage(cell, "It's too steep to climb down here.");
+      event.cancel();
+    }
+  }
+}
+
+// ── Timer ─────────────────────────────────────────────────────────────────────
+
+/**
+ * Timer — decorator that fires a color event every N frames.
+ * The color event is broadcast to the board.
+ */
+export class Timer extends Decorator {
+  constructor(terrain, color, frames) {
+    super(terrain, null, 0, color, null);
+    this._frames = frames > 0 ? frames : 1;
+  }
+  proxy(terrain) {
+    return new Timer(terrain, this.color, this._frames);
+  }
+  // onFrame is called by the AnimationManager each tick
+  onFrame(_ctx, cell, frame) {
+    if (frame > 0 && frame % this._frames === 0) {
+      cell.board?.fireColorEvent?.(null, this.color, cell);
+    }
+  }
+}
+
 export function registerDecorators() {
   Registry.register("Sign", ([terrain, message]) => new Sign(_rt(terrain), message));
 
@@ -578,6 +642,26 @@ export function registerDecorators() {
     "ResistancesTrapContainer",
     ([terrain]) => new ResistancesTrapContainer(_rt(terrain)),
   );
+
+  // ── Cliff ──────────────────────────────────────────────────────────────────
+  Registry.register("Cliff", ([terrain]) => new Cliff(_rt(terrain)));
+
+  // ── Timer ──────────────────────────────────────────────────────────────────
+  // Timer|{terrain}|{color}|{frames}
+  Registry.register("Timer", (args) =>
+    new Timer(_rt(args[0]), colorByName(args[1]) ?? args[1], parseInt(args[2]) || 1),
+  );
+
+  // ── AgentCreator ───────────────────────────────────────────────────────────
+  // AgentCreator|{terrain}|{color}|{agentKey}
+  // Creates the named agent at this cell on color event.
+  Registry.register("AgentCreator", (args) => {
+    const terrain = _rt(args[0]);
+    const color = colorByName(args[1]) ?? args[1];
+    // args[2] is either a resolved Piece or a string agent key
+    const agent = typeof args[2] === "string" ? _tryGetPiece(args[2]) : args[2];
+    return new PieceCreator(terrain, color, agent, false);
+  });
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -600,4 +684,9 @@ function _rt(arg) {
 function getFlagByLabel(label) {
   const v = getFlag(label);
   return v === -1 ? 0 : v;
+}
+
+/** Try to get a piece from the registry; returns null if not found. */
+function _tryGetPiece(key) {
+  try { return Registry.get(key); } catch (_) { return null; }
 }

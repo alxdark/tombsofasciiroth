@@ -1,4 +1,127 @@
 // Entry point — wires all modules together.
-// Populated incrementally as each module is implemented.
 
-console.log("Tombs of Asciiroth loading…");
+import { registerAllPieces } from "./pieces/registry.js";
+import { BoardView } from "./ui/board-view.js";
+import { game, STATE } from "./core/game.js";
+import { initInput } from "./core/input.js";
+import { initStatsPanel } from "./ui/stats-panel.js";
+import { initMessageLog } from "./ui/message-log.js";
+import { initInventoryPanel } from "./ui/inventory-panel.js";
+import { initEquippedPanel } from "./ui/equipped-panel.js";
+import {
+  initDialogs,
+  showMenu,
+  showScenarioDialog,
+  showSaveDialog,
+  showHelp,
+  showConfirm,
+} from "./ui/dialogs.js";
+import { store } from "./core/store.js";
+
+// ── Bootstrap ─────────────────────────────────────────────────────────────────
+
+registerAllPieces();
+
+const boardEl = document.getElementById("board");
+const boardView = new BoardView(boardEl);
+game.boardView = boardView;
+
+initStatsPanel();
+initMessageLog();
+initInventoryPanel();
+initEquippedPanel();
+
+initDialogs(() => returnToMenu());
+
+initInput(document);
+
+document
+  .getElementById("btn-menu")
+  ?.addEventListener("click", () => openMenu());
+document.getElementById("btn-save")?.addEventListener("click", () => {
+  if (game.state !== STATE.PLAYING) return;
+  showSaveDialog(() => game.save());
+});
+document
+  .getElementById("btn-help")
+  ?.addEventListener("click", () => showHelp());
+
+// Escape key opens menu when playing
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && game.state === STATE.PLAYING) {
+    e.preventDefault();
+    openMenu();
+  }
+});
+
+// ── Game lifecycle ────────────────────────────────────────────────────────────
+
+game.onGameOver = () => {
+  showConfirm("You have died. Return to the main menu?", () => returnToMenu(), {
+    okOnly: true,
+  });
+};
+
+async function openMenu() {
+  const action = await showMenu();
+  if (action === "new-game") {
+    await startNewGame();
+  } else if (action === "load-game") {
+    await doLoadGame();
+  } else if (action === "help") {
+    showHelp();
+  }
+}
+
+async function startNewGame() {
+  let scenarios;
+  try {
+    const res = await fetch("/scenarios/index.json");
+    scenarios = await res.json();
+  } catch (e) {
+    console.error("Failed to load scenario index:", e);
+    return;
+  }
+
+  const chosen = await showScenarioDialog(scenarios);
+  if (!chosen) return;
+
+  const scenarioURL = `/scenarios/${chosen.id}/`;
+  try {
+    await game.newGame(chosen.start, scenarioURL);
+    setStatus(`Playing: ${chosen.name}`);
+  } catch (e) {
+    console.error("Failed to start game:", e);
+    showConfirm(`Failed to load scenario: ${e.message}`, () => {}, {
+      okOnly: true,
+    });
+  }
+}
+
+async function doLoadGame() {
+  if (!store.hasSave()) {
+    showConfirm("No saved game found.", () => {}, { okOnly: true });
+    return;
+  }
+  try {
+    const ok = await game.loadGame();
+    if (ok) setStatus("Game loaded.");
+    else showConfirm("Could not load saved game.", () => {}, { okOnly: true });
+  } catch (e) {
+    console.error("Failed to load game:", e);
+    showConfirm(`Load failed: ${e.message}`, () => {}, { okOnly: true });
+  }
+}
+
+function returnToMenu() {
+  game.state = STATE.MENU;
+  setStatus("Press Menu to start");
+  openMenu();
+}
+
+function setStatus(text) {
+  const el = document.getElementById("status-bar");
+  if (el) el.textContent = text;
+}
+
+openMenu();

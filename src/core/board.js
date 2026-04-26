@@ -48,6 +48,8 @@ export class Board {
     this.creator = null;
     this.description = null;
     this.startInventory = null;
+    /** Path stem identifying this board, e.g. "tutorial/start". */
+    this.boardID = "";
 
     /** @type {Array<function(Cell): void>} */
     this._changeListeners = [];

@@ -13,6 +13,9 @@ import {
   WEAPON,
   getFlag,
 } from "./flags.js";
+// game is imported lazily to avoid circular dep issues at module init time
+import { game } from "./game.js";
+import { Fade } from "../pieces/effects/effects.js";
 
 export const MAX_HEALTH = 255;
 
@@ -185,6 +188,17 @@ export class PlayerBag {
   /** @param {Item} item */
   contains(item) {
     return this._findEntry(item) != null;
+  }
+
+  /**
+   * Returns the first item matching predicate fn, or null.
+   * @param {function(import('./item.js').Item): boolean} fn
+   */
+  find(fn) {
+    for (const entry of this._entries) {
+      if (fn(entry.piece)) return entry.piece;
+    }
+    return null;
   }
 
   /** @param {string} name  item name or type name */
@@ -394,6 +408,24 @@ export class Player extends Agent {
 
   onHitBy(event, _agentLoc, _agent, _dir) {
     event.cancel();
+  }
+
+  /**
+   * Called by Teleporter (and similar terrain) when the player steps on it.
+   * Mirrors Java Player.teleport(): cancels the enter event, removes the player
+   * from the current cell, plays a Fade animation on the adjacent cell in the
+   * movement direction, then calls Game.teleportTo() when the fade completes.
+   */
+  teleport(event, dir, boardID, x, y) {
+    event.cancel();
+    const currentCell = event.board?.getCurrentCell?.();
+    if (!currentCell) return;
+    currentCell.removeAgent(this);
+    const adjCell = event.board.getAdjacentCell(currentCell.x, currentCell.y, dir) ?? currentCell;
+    const fade = new Fade(this.symbol, () => game.teleportTo(boardID, x, y));
+    adjCell.addEffect(fade);
+    events.fireCellChanged(currentCell);
+    events.fireCellChanged(adjCell);
   }
 
   // ── Animation frame ───────────────────────────────────────────────────────

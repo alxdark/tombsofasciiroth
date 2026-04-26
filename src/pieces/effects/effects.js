@@ -102,6 +102,9 @@ export class Hit extends Effect {
     const entity = agentSymbol?.getEntity?.() ?? "x";
     super("Hit", [new Symbol(entity, BLACK, RED)], COLOR_NONE);
   }
+  onTick(event, board, cell) {
+    this.done = true;
+  }
 }
 
 // ── Open ──────────────────────────────────────────────────────────────────────
@@ -120,6 +123,10 @@ export class Open extends Effect {
       ],
       COLOR_NONE,
     );
+  }
+  onTick(event, board, cell) {
+    super.onTick(event, board, cell);
+    if (this.frameIndex === 0) this.done = true;
   }
 }
 
@@ -142,17 +149,22 @@ export class Smash extends Effect {
       COLOR_NONE,
     );
   }
+  onTick(event, board, cell) {
+    super.onTick(event, board, cell);
+    if (this.frameIndex === 0) this.done = true;
+  }
 }
 
 // ── Fade ─────────────────────────────────────────────────────────────────────
 
 /**
  * Generic fade effect — takes a symbol and fades it from white to black.
- * Used for death animations.
+ * Used for death animations and teleportation.
+ * An optional `onComplete` callback is invoked when the animation finishes.
  */
 export class Fade extends Effect {
-  constructor(symbol) {
-    const entity = symbol?.getEntity?.() ?? "x";
+  constructor(symbol, onComplete) {
+    const entity = symbol?.entity ?? "x";
     super(
       "Fade",
       [
@@ -162,6 +174,15 @@ export class Fade extends Effect {
       ],
       COLOR_NONE,
     );
+    this._onComplete = onComplete ?? null;
+  }
+  isAboveAgent() { return true; }
+  onTick(event, board, cell) {
+    super.onTick(event, board, cell);
+    if (this.frameIndex === 0) {
+      this.done = true;
+      this._onComplete?.();
+    }
   }
 }
 

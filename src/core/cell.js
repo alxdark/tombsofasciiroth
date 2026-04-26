@@ -209,7 +209,8 @@ export class Cell {
     if (!agent.canEnter(dir, agentLoc, this)) return false;
     if (this.agent !== null && !(this.agent.is(PLAYER) && targetPlayer))
       return false;
-    if (!this.terrain.canEnter(agent, this, dir)) return false;
+    if (this.terrain && !this.terrain.canEnter(agent, this, dir)) return false;
+    if (!this.terrain) return false;
     return true;
   }
 

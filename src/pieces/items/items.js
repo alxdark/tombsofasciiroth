@@ -11,6 +11,12 @@ import {
   LAVITIC,
   FIRE_RESISTANT,
   WATER_RESISTANT,
+  CARNIVORE,
+  DETECT_HIDDEN,
+  POISON_RESISTANT,
+  POISONED,
+  PARALYZED,
+  PLAYER,
 } from "../../core/flags.js";
 import {
   WHITE,
@@ -28,8 +34,19 @@ import {
   YELLOW,
   WHEAT,
   PERU,
+  BURLYWOOD,
   SADDLEBROWN,
   BUILDING_WALL,
+  OLIVE,
+  PURPLE,
+  DARKVIOLET,
+  LIGHTSTEELBLUE,
+  DARKSLATEBLUE,
+  CHARTREUSE,
+  MEDIUMSPRINGGREEN,
+  MEDIUMAQUAMARINE,
+  BUILDING_FLOOR,
+  LIGHTBLUE,
   colorByName,
 } from "../../core/color.js";
 import { sym, symBg, symFull, Symbol } from "../../core/symbol.js";
@@ -59,7 +76,7 @@ export class Crowbar extends Item {
     this.isCrowbar = true;
   }
   onHit(event, agentLoc, agent) {
-    agent.changeHealth(-25);
+    if (agent.changeHealth(25) === 0) event.kill(agentLoc, agent);
   }
 }
 
@@ -99,7 +116,7 @@ class Apple extends Item {
     super("Apple", 0, RED, sym("\u00F5", RED)); // õ (fruit shape approximation)
   }
   onUse(event) {
-    event.player.changeHealth(5);
+    event.player.changeHealth(-5);
     event.player.bag.remove(this);
     events.fireMessage(
       event.player.getCurrentCell?.(),
@@ -114,7 +131,7 @@ class Bread extends Item {
     super("Bread", 0, TAN, sym("\u221E", TAN)); // ∞
   }
   onUse(event) {
-    event.player.changeHealth(10);
+    event.player.changeHealth(-10);
     event.player.bag.remove(this);
     events.fireMessage(
       event.player.getCurrentCell?.(),
@@ -129,7 +146,7 @@ class Fish extends Item {
     super("Fish", MEAT, DARKKHAKI, sym("\u03B1", DARKKHAKI)); // α
   }
   onUse(event) {
-    event.player.changeHealth(25);
+    event.player.changeHealth(-25);
     event.player.bag.remove(this);
     events.fireMessage(
       event.player.getCurrentCell?.(),
@@ -138,10 +155,9 @@ class Fish extends Item {
     event.cancel();
   }
   onSteppedOn(event, agentLoc, agent) {
-    // Carnivore agents eat fish on the ground
+    // Carnivore agents eat fish on the ground (just removes it, no damage)
     if (agent.is?.(1 << 12 /* CARNIVORE */)) {
       agentLoc.removeItem(this);
-      agent.changeHealth(25);
     }
   }
 }
@@ -151,7 +167,7 @@ class Mushroom extends Item {
     super("Mushroom", 0, WHEAT, symBg("\u2660", WHEAT, PERU)); // ♠
   }
   onUse(event) {
-    event.player.changeHealth(2);
+    event.player.changeHealth(-2);
     event.player.bag.remove(this);
     events.fireMessage(
       event.player.getCurrentCell?.(),
@@ -166,7 +182,7 @@ class Healer extends Item {
     super("Healer", 0, RED, sym("\u2665", RED)); // ♥
   }
   onUse(event) {
-    event.player.changeHealth(50);
+    event.player.changeHealth(-50);
     event.player.bag.remove(this);
     events.fireMessage(
       event.player.getCurrentCell?.(),
@@ -188,7 +204,7 @@ class Sword extends Item {
     ); // †
   }
   onHit(event, agentLoc, agent) {
-    agent.changeHealth(-50);
+    if (agent.changeHealth(50) === 0) event.kill(agentLoc, agent);
   }
 }
 
@@ -202,7 +218,7 @@ class Dagger extends Item {
     );
   }
   onHit(event, agentLoc, agent) {
-    agent.changeHealth(-25);
+    if (agent.changeHealth(25) === 0) event.kill(agentLoc, agent);
   }
 }
 
@@ -216,7 +232,7 @@ class Hammer extends Item {
     ); // τ
   }
   onHit(event, agentLoc, agent) {
-    agent.changeHealth(-35);
+    if (agent.changeHealth(35) === 0) event.kill(agentLoc, agent);
   }
 }
 
@@ -248,7 +264,7 @@ class Arrow extends Item {
     super("Arrow", AMMUNITION, SADDLEBROWN, sym("'", SADDLEBROWN));
   }
   onHit(event, agentLoc, agent) {
-    agent.changeHealth(-20);
+    if (agent.changeHealth(20) === 0) event.kill(agentLoc, agent);
   }
 }
 
@@ -257,7 +273,7 @@ class Rock extends Item {
     super("Rock", AMMUNITION, WHITE, symBg("\u2022", WHITE, NEARBLACK)); // •
   }
   onHit(event, agentLoc, agent) {
-    agent.changeHealth(-10);
+    if (agent.changeHealth(10) === 0) event.kill(agentLoc, agent);
   }
 }
 
@@ -405,6 +421,251 @@ class HelmOfTheAsciiroth extends Item {
 
 // ── Registry ──────────────────────────────────────────────────────────────────
 
+// ── New items ─────────────────────────────────────────────────────────────────
+
+/**
+ * Bomb — explodes when a non-player agent steps on it.
+ */
+class Bomb extends Item {
+  constructor() {
+    super("Bomb", 0, WHITE, new Symbol("\u03B4", WHITE, null, BLACK, null));
+  }
+  onSteppedOn(event, agentLoc, agent) {
+    if (agent.is(PLAYER)) return;
+    agentLoc.removeItem(this);
+    agentLoc.explosion?.(event.player);
+    events.fireMessage(agentLoc, "The bomb explodes!");
+  }
+}
+
+/**
+ * Bone — MEAT item; carnivore agents will occasionally eat it.
+ */
+class Bone extends Item {
+  constructor() {
+    super("Bone", MEAT, WHITE, new Symbol("\u03B9", WHITE, null, BLACK, null));
+  }
+  onSteppedOn(_event, agentLoc, agent) {
+    if (agent.is(CARNIVORE) && Math.random() < 0.05) {
+      agentLoc.removeItem(this);
+    }
+  }
+}
+
+/**
+ * Bullet — AMMUNITION for the Gun. Damages agents on hit.
+ */
+export class Bullet extends Item {
+  constructor() {
+    super(
+      "Bullet",
+      AMMUNITION,
+      LIGHTSTEELBLUE,
+      new Symbol("\u2022", LIGHTSTEELBLUE, null, DARKSLATEBLUE, null),
+    );
+  }
+  onHit(event, agentLoc, agent) {
+    if (agent.changeHealth(30) === 0) event.kill(agentLoc, agent);
+  }
+}
+
+/**
+ * Parabullet — AMMUNITION for the Paralyzer. Paralyzes agents on hit.
+ */
+class Parabullet extends Item {
+  constructor() {
+    super(
+      "Paralyzer Bullet",
+      AMMUNITION,
+      DARKVIOLET,
+      new Symbol("\u2022", DARKVIOLET, null, DARKVIOLET, null),
+    );
+  }
+  onHit(_event, _agentLoc, agent) {
+    agent.flags |= PARALYZED;
+  }
+}
+
+/**
+ * FishingPole — used at a FishPool to catch fish.
+ */
+export class FishingPole extends Item {
+  constructor() {
+    super("Fishing Pole", 0, SADDLEBROWN, sym("\u017F", SADDLEBROWN));
+    this.isFishingPole = true;
+  }
+}
+
+/**
+ * GlassEye — grants DETECT_HIDDEN while selected.
+ */
+class GlassEye extends Item {
+  constructor() {
+    super(
+      "The Glass Eye",
+      0,
+      MEDIUMSPRINGGREEN,
+      new Symbol("\u0398", MEDIUMSPRINGGREEN, null, MEDIUMAQUAMARINE, null),
+    );
+  }
+  onSelect(event, _cell) {
+    event.player?.add?.(DETECT_HIDDEN);
+  }
+  onDeselect(event, _cell) {
+    event.player?.remove?.(DETECT_HIDDEN);
+  }
+  onDrop(event, _cell) {
+    event.player?.remove?.(DETECT_HIDDEN);
+  }
+  onThrow(event, _cell) {
+    event.player?.remove?.(DETECT_HIDDEN);
+  }
+  onUse(event) {
+    event.cancelWithMessage?.("Just holding it brings power (look at your flags)");
+  }
+}
+
+/**
+ * Grenade — thrown item that explodes on landing.
+ */
+export class Grenade extends Item {
+  constructor() {
+    super("Grenade", 0, OLIVE, sym("\u03C3", OLIVE));
+    this.isGrenade = true;
+  }
+  onUse(event) {
+    event.cancelWithMessage?.("Just throw a grenade to use it, but stand back");
+  }
+  onThrowEnd(event, cell) {
+    event.cancel?.();
+    cell.explosion?.(event.player);
+    events.fireMessage(cell, "The grenade explodes!");
+  }
+}
+
+/**
+ * Gun — RANGED_WEAPON that fires bullets.
+ */
+class Gun extends Item {
+  constructor() {
+    super("Gun", RANGED_WEAPON, WHITE, new Symbol("\u00AC", WHITE, null, BLACK, null));
+  }
+  onFire(_event) {
+    return Registry.get("Bullet");
+  }
+  onUse(event) {
+    event.cancelWithMessage?.("Use shift-direction to fire at something");
+  }
+}
+
+/**
+ * KelpSmoothie — grants POISON_RESISTANT when used (consumed on use).
+ */
+class KelpSmoothie extends Item {
+  constructor() {
+    super("Kelp Smoothie", 0, CHARTREUSE, sym("\u00A1", CHARTREUSE));
+  }
+  onUse(event) {
+    events.fireMessage(
+      event.player?.getCurrentCell?.(),
+      "Truly foul. (You can't be poisoned, but the effect can wear off when used.)",
+    );
+    event.player?.add?.(POISON_RESISTANT);
+    event.player?.bag?.remove?.(this);
+    event.cancel?.();
+  }
+}
+
+/**
+ * Paralyzer — RANGED_WEAPON that fires paralyzer bullets.
+ */
+class Paralyzer extends Item {
+  constructor() {
+    super("Paralyzer", RANGED_WEAPON, DARKVIOLET, sym("\u00AC", DARKVIOLET));
+  }
+  onFire(_event) {
+    return Registry.get("Parabullet");
+  }
+  onUse(event) {
+    event.cancelWithMessage?.(
+      "Use shift-direction to fire at something (requires paralyzer bullet ammo)",
+    );
+  }
+}
+
+/**
+ * ProteinBar — cures the WEAK condition when used.
+ */
+class ProteinBar extends Item {
+  constructor() {
+    super("Protein Bar", 0, BURLYWOOD, new Symbol("=", BURLYWOOD, null, PERU, null));
+  }
+  onUse(event) {
+    event.player?.cureWeakness?.(event, this);
+  }
+}
+
+/**
+ * PurpleMushroom — cures the POISONED condition when used.
+ */
+class PurpleMushroom extends Item {
+  constructor() {
+    super("Purple Mushroom", 0, PURPLE, sym("\u2660", PURPLE));
+  }
+  onUse(event) {
+    event.player?.curePoison?.(event, this);
+  }
+}
+
+/**
+ * EuclideanShard — colored item used to power an EuclideanEngine.
+ */
+export class EuclideanShard extends Item {
+  constructor(color) {
+    super(`Euclidean Shard`, 0, color, sym("\u25C6", color));
+    this.isEuclideanShard = true;
+    // Store the color so EuclideanEngine can compare
+    this._shardColor = color;
+  }
+  get color() { return this._shardColor; }
+}
+
+// ── Agent-only projectile items ───────────────────────────────────────────────
+
+/** PoisonDart — fired by Triffids. Damages and poisons the player. */
+class PoisonDart extends Item {
+  constructor() {
+    super("Poison Dart", AMMUNITION | NOT_EDITABLE, SADDLEBROWN, sym("'", SADDLEBROWN));
+  }
+  onHit(event, agentLoc, agent) {
+    if (agent.changeHealth(10) === 0) event.kill(agentLoc, agent);
+    if (agent.is(PLAYER) && event.player && !event.player.testResistance?.(POISON_RESISTANT)) {
+      event.player.add?.(POISONED);
+    }
+  }
+}
+
+/** Stoneray — fired by Cephalids. Damages on hit. */
+class Stoneray extends Item {
+  constructor() {
+    super("Stoning Bullet", AMMUNITION | NOT_EDITABLE, LIGHTBLUE,
+      new Symbol("\u00D7", LIGHTBLUE, null, BLUE, null));
+  }
+  onHit(event, agentLoc, agent) {
+    if (agent.changeHealth(20) === 0) event.kill(agentLoc, agent);
+  }
+}
+
+/** Fireball — fired by Thermadon. Deals heavy fire damage. */
+class Fireball extends Item {
+  constructor() {
+    super("Fireball", AMMUNITION | NOT_EDITABLE, RED, sym("*", RED));
+  }
+  onHit(event, agentLoc, agent) {
+    if (agent.changeHealth(20) === 0) event.kill(agentLoc, agent);
+  }
+}
+
 export function registerItems() {
   // Keys — Key|{color}
   Registry.register("Key", ([color]) => new Key(colorByName(color) ?? color));
@@ -442,4 +703,28 @@ export function registerItems() {
   Registry.register("SilverAnkh", () => new SilverAnkh());
   Registry.register("Chalice", () => new Chalice());
   Registry.register("HelmOfTheAsciiroth", () => new HelmOfTheAsciiroth());
+
+  // ── New items ────────────────────────────────────────────────────────────
+
+  Registry.register("Bomb", () => new Bomb());
+  Registry.register("Bone", () => new Bone());
+  Registry.register("Bullet", () => new Bullet());
+  Registry.register("Parabullet", () => new Parabullet());
+  Registry.register("FishingPole", () => new FishingPole());
+  Registry.register("GlassEye", () => new GlassEye());
+  Registry.register("Grenade", () => new Grenade());
+  Registry.register("Gun", () => new Gun());
+  Registry.register("KelpSmoothie", () => new KelpSmoothie());
+  Registry.register("Paralyzer", () => new Paralyzer());
+  Registry.register("ProteinBar", () => new ProteinBar());
+  Registry.register("PurpleMushroom", () => new PurpleMushroom());
+
+  Registry.register("PoisonDart", () => new PoisonDart());
+  Registry.register("Stoneray", () => new Stoneray());
+  Registry.register("Fireball", () => new Fireball());
+
+  // EuclideanShard|{color}
+  Registry.register("EuclideanShard", ([color]) =>
+    new EuclideanShard(colorByName(color) ?? color),
+  );
 }

@@ -1,4 +1,5 @@
 import { Piece } from "./piece.js";
+import { TRAVERSABLE, AQUATIC, LAVITIC, ETHEREAL, WATER_RESISTANT, FIRE_RESISTANT, FLIER } from "./flags.js";
 
 /**
  * Base class for all terrain types.
@@ -12,7 +13,13 @@ import { Piece } from "./piece.js";
  */
 export class Terrain extends Piece {
   /**
-   * Can a non-player agent enter this terrain from the given direction?
+   * Can an agent (or player) enter this terrain from the given direction?
+   * Enforces flag-based traversability:
+   *   - TRAVERSABLE  → any agent can enter
+   *   - AQUATIC      → only AQUATIC agents or those with WATER_RESISTANT
+   *   - LAVITIC      → only LAVITIC agents or those with FIRE_RESISTANT
+   *   - ETHEREAL     → only FLIER agents
+   *   - (none)       → impassable (Wall, Waterfall, etc.)
    * Return false to unconditionally block movement — no side effects.
    * @param {import('./agent.js').Agent} agent
    * @param {import('./cell.js').Cell} cell    - destination cell
@@ -20,7 +27,13 @@ export class Terrain extends Piece {
    * @returns {boolean}
    */
   canEnter(agent, cell, direction) {
-    return true;
+    if (this.is(TRAVERSABLE)) return true;
+    // AQUATIC and LAVITIC are more specific than ETHEREAL — check them first.
+    // (AQUATIC and LAVITIC both include the ETHEREAL bit.)
+    if (this.is(AQUATIC)) return !!(agent?.is(AQUATIC) || agent?.is(WATER_RESISTANT));
+    if (this.is(LAVITIC)) return !!(agent?.is(LAVITIC) || agent?.is(FIRE_RESISTANT));
+    if (this.is(ETHEREAL)) return !!(agent?.is(FLIER));
+    return false;
   }
 
   /**

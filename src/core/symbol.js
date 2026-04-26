@@ -10,6 +10,7 @@ import { NONE } from "./color.js";
  * Symbols are layered: terrain → items → effects → agent. The top-most
  * non-null color and background values win for each cell.
  */
+
 export class Symbol {
   /**
    * @param {string} entity         - HTML entity / character to display
@@ -30,10 +31,12 @@ export class Symbol {
     this.entity = entity;
     this.advanced = advanced ?? entity;
     // NONE sentinel → null (means "no color override")
-    this.color = (color === NONE || color === null) ? null : color;
-    this.background = (background !== undefined) ? background : null;
-    this.outsideColor = (outsideColor === NONE || outsideColor === null) ? null : outsideColor;
-    this.outsideBackground = (outsideBackground !== undefined) ? outsideBackground : null;
+    this.color = color === NONE || color === null ? null : color;
+    this.background = background !== undefined ? background : null;
+    this.outsideColor =
+      outsideColor === NONE || outsideColor === null ? null : outsideColor;
+    this.outsideBackground =
+      outsideBackground !== undefined ? outsideBackground : null;
   }
 
   /** Foreground color for the given lighting mode. */

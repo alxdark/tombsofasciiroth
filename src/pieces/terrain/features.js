@@ -22,6 +22,7 @@ import {
   DARKSLATEGRAY,
   LIGHTSLATEGRAY,
   LIMEGREEN,
+  NONE,
   STEELBLUE,
   colorByName,
 } from "../../core/color.js";
@@ -50,7 +51,8 @@ export class Door extends Terrain {
     super(color + " Door", 0, color, sym);
     this.state = state;
   }
-  onColorEvent(_event, _color, cell) {
+  onColorEvent(_event, color, cell) {
+    if (color !== this.color) return;
     TerrainUtils.toggleCellState(cell, this, this.state);
   }
   canEnter(_agent, _cell, direction) {
@@ -215,7 +217,7 @@ class CaveEntrance extends Terrain {
       "Cave Entrance",
       TRAVERSABLE | PENETRABLE | VERTICAL,
       null,
-      symFull("\u2229", WHITE, null, BLACK, BUILDING_FLOOR),
+      symFull("\u2229", WHITE, BLACK, BUILDING_FLOOR, NONE),
     );
   }
   onEnter(event, _player, cell, _dir) {
@@ -294,7 +296,7 @@ export class Crate extends Terrain {
       "Crate",
       PENETRABLE,
       WHITE,
-      new Symbol("\u22A0", null, WHITE, BLACK, BUILDING_FLOOR),
+      symFull("\u22A0", WHITE, null, BLACK, BUILDING_FLOOR),
     );
     this.item = item;
     this.count = count ?? 1;

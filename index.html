@@ -20,8 +20,8 @@
         --panel-border: #333;
         --accent: #666;
         --font: "Courier New", Courier, monospace;
-        --cell-w: 1.1ch;
-        --cell-h: 1.35em;
+        --cell-w: 1.4ch;
+        --cell-h: 1em;
       }
 
       body {
@@ -67,6 +67,7 @@
         border-color: #fff;
         color: #fff;
       }
+
       #status-bar {
         margin-left: auto;
         font-size: 0.8rem;
@@ -83,6 +84,7 @@
       /* ── Board ── */
       #board-container {
         flex-shrink: 0;
+        flex-grow: 1;
         padding: 0.5rem;
         display: flex;
         align-items: flex-start;
@@ -103,9 +105,11 @@
         white-space: nowrap;
         overflow: hidden;
       }
+      /* This outlines the player unnecessarily
       .cell.cursor {
         outline: 1px solid #fff;
       }
+        */
 
       /* ── Right sidebar ── */
       #sidebar {
@@ -252,6 +256,10 @@
         padding: 0;
         min-width: 340px;
         max-width: 560px;
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
       }
       dialog::backdrop {
         background: rgba(0, 0, 0, 0.75);
@@ -508,11 +516,11 @@
         <h3>Movement</h3>
         <table>
           <tr>
-            <td>Arrow keys / WASD / HJKL</td>
+            <td>Arrow keys / HJKL</td>
             <td>Move in 4 directions</td>
           </tr>
           <tr>
-            <td>Y U B N / Numpad 7 8 9 1 2 3</td>
+            <td>Y U B N / Numpad diagonals</td>
             <td>Move diagonally</td>
           </tr>
         </table>
@@ -523,7 +531,7 @@
             <td>Select previous / next item</td>
           </tr>
           <tr>
-            <td>1 / G</td>
+            <td>G or P</td>
             <td>Pick up item</td>
           </tr>
           <tr>
@@ -531,23 +539,39 @@
             <td>Drop selected item</td>
           </tr>
           <tr>
-            <td>Enter / E</td>
-            <td>Use or equip selected item</td>
+            <td>W</td>
+            <td>Select first weapon</td>
           </tr>
           <tr>
-            <td>T</td>
+            <td>E</td>
+            <td>Select empty-handed</td>
+          </tr>
+          <tr>
+            <td>C / &lt;</td>
+            <td>Move item up in bag</td>
+          </tr>
+          <tr>
+            <td>V / &gt;</td>
+            <td>Move item down in bag</td>
+          </tr>
+          <tr>
+            <td>Enter / Space</td>
+            <td>Use selected item</td>
+          </tr>
+          <tr>
+            <td>T, then direction</td>
             <td>Throw selected item</td>
           </tr>
+          <tr>
+            <td>F, then direction</td>
+            <td>Fire ranged weapon</td>
+          </tr>
         </table>
-        <h3>Combat</h3>
+        <h3>Navigation</h3>
         <table>
           <tr>
-            <td>Move into enemy</td>
-            <td>Melee attack</td>
-          </tr>
-          <tr>
-            <td>Shift + direction</td>
-            <td>Fire ranged weapon</td>
+            <td>Z</td>
+            <td>Use stairs / cave entrance</td>
           </tr>
         </table>
         <h3>Game</h3>

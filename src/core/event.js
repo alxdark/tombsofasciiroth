@@ -11,6 +11,24 @@ export class GameEvent {
     this._cancelled = false;
     this._cancelMessage = null;
     this._cancelCell = null;
+    this._kills = null;
+  }
+
+  /**
+   * Record that an agent has been killed (changeHealth returned 0).
+   * Callers are responsible for removing the agent from the board after
+   * processing all callbacks.
+   * @param {import('./cell.js').Cell} cell
+   * @param {object} agent
+   */
+  kill(cell, agent) {
+    if (!this._kills) this._kills = [];
+    this._kills.push({ cell, agent });
+  }
+
+  /** @returns {{ cell: import('./cell.js').Cell, agent: object }[]|null} */
+  get kills() {
+    return this._kills;
   }
 
   /** Cancel this event (prevents the default action). */

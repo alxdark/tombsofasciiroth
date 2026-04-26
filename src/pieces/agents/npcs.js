@@ -71,7 +71,7 @@ class NPC extends AbstractAgent {
 
   onHit(event, _attackerLoc, agentLoc, agent) {
     if (this._state.isOn()) {
-      agent.changeHealth(-this._damage);
+      agent.changeHealth(this._damage);
     }
   }
 
