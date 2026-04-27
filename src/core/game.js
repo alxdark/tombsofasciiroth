@@ -336,15 +336,10 @@ class Game {
     // Determine entry position
     let entryX, entryY;
     if (dir === UP || dir === DOWN) {
-      // Stairs: find the matching staircase on the new board
-      const stairCell = newBoard.find(
-        (cell) =>
-          cell.terrain &&
-          (cell.terrain.is(VERTICAL) ||
-            cell.terrain.name?.toLowerCase().includes("stair")),
-      );
-      entryX = stairCell?.x ?? newBoard.startX;
-      entryY = stairCell?.y ?? newBoard.startY;
+      // Stairs: land at the same (x,y) on the destination board — Java convention.
+      // The map designer places matching stairs at the same coordinates on each floor.
+      entryX = fromCell.x;
+      entryY = fromCell.y;
     } else if (dir === NORTH) {
       entryX = fromCell.x;
       entryY = ROWS - 1;
@@ -679,7 +674,21 @@ class Game {
     if (!dir) return;
 
     const event = this.createEvent();
-    const projectile = new InFlightItem(ammo, dir, agent);
+    this.shoot(event, cell, agent, ammo, dir);
+  }
+
+  /**
+   * Fire a projectile from a cell in a specific direction (used by terrain
+   * like Shooter, and internally by agentShoot).
+   * @param {import('./event.js').GameEvent} event
+   * @param {import('./cell.js').Cell} cell
+   * @param {import('./piece.js').Piece} originator
+   * @param {import('./item.js').Item} ammo
+   * @param {import('./direction.js').Direction} dir
+   */
+  shoot(event, cell, originator, ammo, dir) {
+    if (!ammo || !dir) return;
+    const projectile = new InFlightItem(ammo, dir, originator);
     cell.terrain?.onFlyOver(event, cell, projectile);
     if (!event.isCancelled) {
       cell.addEffect(projectile);

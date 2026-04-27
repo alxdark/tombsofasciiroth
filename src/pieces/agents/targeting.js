@@ -41,7 +41,7 @@ export function getDirectionToCell(origin, target) {
   // Pick the ADJ_DIRECTION whose unit vector best matches (dx,dy)
   let best = null, bestDot = -Infinity;
   for (const dir of ADJ_DIRECTIONS) {
-    const dot = (dir.dx * dx + dir.dy * dy) / len;
+    const dot = (dir.xDelta * dx + dir.yDelta * dy) / len;
     if (dot > bestDot) { bestDot = dot; best = dir; }
   }
   return best;

@@ -105,32 +105,12 @@ export class AnimationManager {
       this._advanceProjectile(event, cell, effect);
     }
 
-    // Dispatch onFrame to animated (non-player) agents
-    for (let y = 0; y < ROWS; y++) {
-      for (let x = 0; x < COLUMNS; x++) {
-        const cell = board.cells[x][y];
-        const agent = cell.agent;
-        if (!agent || !agent.onFrame || agent.is(PLAYER_FLAG)) continue;
-        if (agent._animFrame === undefined) {
-          agent._animFrame = Math.floor(Math.random() * 100);
-        }
-        agent.onFrame(event, cell, agent._animFrame);
-        agent._animFrame++;
-      }
-    }
-
-    // Dispatch onFrame to animated terrain pieces
-    for (let y = 0; y < ROWS; y++) {
-      for (let x = 0; x < COLUMNS; x++) {
-        const cell = board.cells[x][y];
-        const terrain = cell.terrain;
-        if (!terrain || !terrain.onFrame) continue;
-        if (terrain._animFrame === undefined) {
-          terrain._animFrame = Math.floor(Math.random() * 100);
-        }
-        terrain.onFrame(event, cell, terrain._animFrame);
-        terrain._animFrame++;
-      }
+    // Dispatch onFrame to animated agents and terrain via AnimationProxy list.
+    // Walking backwards mirrors Java: animations can remove themselves (e.g.
+    // an agent dies mid-tick) without corrupting the forward iteration.
+    const animated = board._animated;
+    for (let i = animated.length - 1; i >= 0; i--) {
+      animated[i].tick(event, board);
     }
   }
 

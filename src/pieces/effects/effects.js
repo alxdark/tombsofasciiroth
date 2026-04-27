@@ -198,12 +198,10 @@ export class Fade extends Effect {
 export class InFlightItem extends Effect {
   constructor(item, direction, originator) {
     super(item.name, [item.symbol], COLOR_NONE);
+    this.symbol = item.symbol;
     this.item = item;
     this.direction = direction;
     this.originator = originator;
-  }
-  get symbol() {
-    return this.item.symbol;
   }
 }
 

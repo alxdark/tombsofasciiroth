@@ -60,7 +60,13 @@ export class Cell {
    * @param {import('./terrain.js').Terrain} terrain
    */
   setTerrain(terrain) {
+    if (this.terrain?.onFrame) {
+      this.board.removeAnimated(this.x, this.y, this.terrain);
+    }
     this.terrain = terrain;
+    if (terrain?.onFrame) {
+      this.board.addAnimated(this.x, this.y, terrain);
+    }
     this.board._notifyCellChange(this);
   }
 
@@ -88,6 +94,8 @@ export class Cell {
       this.board.playerX = this.x;
       this.board.playerY = this.y;
       this.visited = this.board.visitCount++;
+    } else if (agent.onFrame) {
+      this.board.addAnimated(this.x, this.y, agent);
     }
     this.board._notifyCellChange(this);
   }
@@ -112,7 +120,9 @@ export class Cell {
    */
   moveAgentTo(next, agent) {
     if (agent != null) {
-      this._clearAgent(agent);
+      if (agent.onFrame && !agent.is(PLAYER)) {
+        this.board.moveAnimated(this.x, this.y, next.x, next.y, agent);
+      }
       this.agent = null;
       next.agent = agent;
       if (agent.is(PLAYER)) {
@@ -126,8 +136,10 @@ export class Cell {
   }
 
   /** @private */
-  _clearAgent(_agent) {
-    // Placeholder for animated-agent cleanup (Step 13)
+  _clearAgent(agent) {
+    if (agent.onFrame && !agent.is(PLAYER)) {
+      this.board.removeAnimated(this.x, this.y, agent);
+    }
   }
 
   // ── Items ─────────────────────────────────────────────────────────────────

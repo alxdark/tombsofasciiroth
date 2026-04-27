@@ -37,6 +37,7 @@ import {
   BURLYWOOD,
   SADDLEBROWN,
   BUILDING_WALL,
+  NONE,
   OLIVE,
   PURPLE,
   DARKVIOLET,
@@ -48,14 +49,16 @@ import {
   BUILDING_FLOOR,
   LIGHTBLUE,
   colorByName,
+  nameByColor,
 } from "../../core/color.js";
 import { sym, symBg, symFull, Symbol } from "../../core/symbol.js";
 
 // ── Keys ─────────────────────────────────────────────────────────────────────
 
 export class Key extends Item {
-  constructor(color) {
-    super(color + " Key", 0, color, sym("~", color));
+  constructor(color, label) {
+    const displayName = label ?? nameByColor(color) ?? color;
+    super(displayName + " Key", 0, color, sym("~", color));
     this.isKey = true;
   }
   onUse(event) {
@@ -103,8 +106,9 @@ export class Chalk extends Item {
 
 /** Crystal — purely cosmetic item with a custom color */
 export class Crystal extends Item {
-  constructor(color) {
-    super(color + " Crystal", 0, color, sym("\u25CA", color)); // ◊
+  constructor(color, label) {
+    const displayName = label ?? nameByColor(color) ?? color;
+    super(displayName + " Crystal", 0, color, sym("\u25CA", color)); // ◊
     this._colorName = color;
   }
 }
@@ -270,7 +274,7 @@ class Arrow extends Item {
 
 class Rock extends Item {
   constructor() {
-    super("Rock", AMMUNITION, WHITE, symBg("\u2022", WHITE, NEARBLACK)); // •
+    super("Rock", 0, WHITE, new Symbol("\u2022", WHITE, null, BLACK, null)); // •
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(10) === 0) event.kill(agentLoc, agent);
@@ -521,7 +525,7 @@ class GlassEye extends Item {
     event.player?.remove?.(DETECT_HIDDEN);
   }
   onUse(event) {
-    event.cancelWithMessage?.("Just holding it brings power (look at your flags)");
+    event.cancelWithMessage?.("You see everything more clearly");
   }
 }
 
@@ -548,7 +552,12 @@ export class Grenade extends Item {
  */
 class Gun extends Item {
   constructor() {
-    super("Gun", RANGED_WEAPON, WHITE, new Symbol("\u00AC", WHITE, null, BLACK, null));
+    super(
+      "Gun",
+      RANGED_WEAPON,
+      WHITE,
+      new Symbol("\u00AC", WHITE, null, BLACK, null),
+    );
   }
   onFire(_event) {
     return Registry.get("Bullet");
@@ -598,7 +607,12 @@ class Paralyzer extends Item {
  */
 class ProteinBar extends Item {
   constructor() {
-    super("Protein Bar", 0, BURLYWOOD, new Symbol("=", BURLYWOOD, null, PERU, null));
+    super(
+      "Protein Bar",
+      0,
+      BURLYWOOD,
+      new Symbol("=", BURLYWOOD, null, PERU, null),
+    );
   }
   onUse(event) {
     event.player?.cureWeakness?.(event, this);
@@ -627,7 +641,9 @@ export class EuclideanShard extends Item {
     // Store the color so EuclideanEngine can compare
     this._shardColor = color;
   }
-  get color() { return this._shardColor; }
+  get color() {
+    return this._shardColor;
+  }
 }
 
 // ── Agent-only projectile items ───────────────────────────────────────────────
@@ -635,11 +651,20 @@ export class EuclideanShard extends Item {
 /** PoisonDart — fired by Triffids. Damages and poisons the player. */
 class PoisonDart extends Item {
   constructor() {
-    super("Poison Dart", AMMUNITION | NOT_EDITABLE, SADDLEBROWN, sym("'", SADDLEBROWN));
+    super(
+      "Poison Dart",
+      AMMUNITION | NOT_EDITABLE,
+      SADDLEBROWN,
+      sym("'", SADDLEBROWN),
+    );
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(10) === 0) event.kill(agentLoc, agent);
-    if (agent.is(PLAYER) && event.player && !event.player.testResistance?.(POISON_RESISTANT)) {
+    if (
+      agent.is(PLAYER) &&
+      event.player &&
+      !event.player.testResistance?.(POISON_RESISTANT)
+    ) {
       event.player.add?.(POISONED);
     }
   }
@@ -648,8 +673,12 @@ class PoisonDart extends Item {
 /** Stoneray — fired by Cephalids. Damages on hit. */
 class Stoneray extends Item {
   constructor() {
-    super("Stoning Bullet", AMMUNITION | NOT_EDITABLE, LIGHTBLUE,
-      new Symbol("\u00D7", LIGHTBLUE, null, BLUE, null));
+    super(
+      "Stoning Bullet",
+      AMMUNITION | NOT_EDITABLE,
+      LIGHTBLUE,
+      new Symbol("\u00D7", LIGHTBLUE, null, BLUE, null),
+    );
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(20) === 0) event.kill(agentLoc, agent);
@@ -668,7 +697,10 @@ class Fireball extends Item {
 
 export function registerItems() {
   // Keys — Key|{color}
-  Registry.register("Key", ([color]) => new Key(colorByName(color) ?? color));
+  Registry.register(
+    "Key",
+    ([color]) => new Key(colorByName(color) ?? color, color),
+  );
 
   Registry.register("Crowbar", () => new Crowbar());
   Registry.register("GoldCoin", () => new GoldCoin());
@@ -677,7 +709,7 @@ export function registerItems() {
   // Crystal|{color}
   Registry.register(
     "Crystal",
-    ([color]) => new Crystal(colorByName(color) ?? color),
+    ([color]) => new Crystal(colorByName(color) ?? color, color),
   );
 
   Registry.register("Apple", () => new Apple());
@@ -724,7 +756,8 @@ export function registerItems() {
   Registry.register("Fireball", () => new Fireball());
 
   // EuclideanShard|{color}
-  Registry.register("EuclideanShard", ([color]) =>
-    new EuclideanShard(colorByName(color) ?? color),
+  Registry.register(
+    "EuclideanShard",
+    ([color]) => new EuclideanShard(colorByName(color) ?? color),
   );
 }

@@ -1,5 +1,6 @@
 import { Cell } from "./cell.js";
 import { TRANSIENT, TRAVERSABLE } from "./flags.js";
+import { AnimationProxy } from "./animation-proxy.js";
 
 export const COLUMNS = 40;
 export const ROWS = 25;
@@ -51,6 +52,13 @@ export class Board {
     /** Path stem identifying this board, e.g. "tutorial/start". */
     this.boardID = "";
 
+    /**
+     * List of AnimationProxy objects — one per animated piece currently on the
+     * board. Maintained by Cell as agents/terrain are placed and removed.
+     * @type {AnimationProxy[]}
+     */
+    this._animated = [];
+
     /** @type {Array<function(Cell): void>} */
     this._changeListeners = [];
   }
@@ -68,6 +76,45 @@ export class Board {
   /** @param {Cell} cell */
   _notifyCellChange(cell) {
     for (const fn of this._changeListeners) fn(cell);
+  }
+
+  // ── Animation proxy management ────────────────────────────────────────────
+
+  /**
+   * Register an animated piece at (x, y). Called by Cell when an agent or
+   * terrain with an onFrame method is placed.
+   * @param {number} x
+   * @param {number} y
+   * @param {object} piece
+   */
+  addAnimated(x, y, piece) {
+    this._animated.push(new AnimationProxy(x, y, piece));
+  }
+
+  /**
+   * Deregister the proxy for piece at (x, y). Called by Cell when an agent
+   * or animated terrain is removed.
+   * @param {number} x
+   * @param {number} y
+   * @param {object} piece
+   */
+  removeAnimated(x, y, piece) {
+    const i = this._animated.findIndex((p) => p.proxyFor(x, y, piece));
+    if (i !== -1) this._animated.splice(i, 1);
+  }
+
+  /**
+   * Update the (x, y) of the proxy for piece when it moves to an adjacent
+   * cell without being removed and re-added. Called by Cell.moveAgentTo.
+   * @param {number} fromX
+   * @param {number} fromY
+   * @param {number} toX
+   * @param {number} toY
+   * @param {object} piece
+   */
+  moveAnimated(fromX, fromY, toX, toY, piece) {
+    const proxy = this._animated.find((p) => p.proxyFor(fromX, fromY, piece));
+    if (proxy) proxy.setXY(toX, toY);
   }
 
   // ── Cell access ───────────────────────────────────────────────────────────

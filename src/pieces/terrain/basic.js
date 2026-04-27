@@ -62,6 +62,8 @@ import {
   NORTHEAST,
   NONE as DIR_NONE,
 } from "../../core/direction.js";
+import { game } from "../../core/game.js";
+import { getRandomDirection } from "../agents/targeting.js";
 
 // ── Basic / Stateless Terrain ─────────────────────────────────────────────────
 
@@ -863,6 +865,11 @@ export class Shooter extends Terrain {
     // Allow only the shooter's own ammo to leave
     if (flier?.item !== this._shootAmmo) event.cancel();
   }
+  onFrame(event, cell, frame) {
+    if (frame % 5 !== 0 || !this._shootState?.isOn?.()) return;
+    const dir = this._shootDir === DIR_NONE ? getRandomDirection() : this._shootDir;
+    game.shoot(event, cell, this, this._shootAmmo, dir);
+  }
 }
 
 /**
@@ -891,6 +898,37 @@ export class FishPool extends Terrain {
       events.fireMessage(cell, "You caught a fish!");
       TerrainUtils.toggleCellState(cell, this, this._poolState);
       event.cancel();
+    }
+  }
+  onFrame(event, cell, frame) {
+    if (frame % 8 !== 0) return;
+    const isOn = this._poolState?.isOn?.();
+    const chanceToChange = isOn ? 40 : 20;
+    if (Math.random() * 100 >= chanceToChange) return;
+
+    if (isOn) {
+      this._turnOff(cell);
+    } else {
+      TerrainUtils.toggleCellState(cell, this, this._poolState);
+    }
+  }
+  _turnOff(cell) {
+    // Find adjacent cells that have the same base terrain (not a FishPool)
+    const board = cell.board;
+    const candidates = [];
+    for (const dir of [NORTH, SOUTH, EAST, WEST]) {
+      const adj = board?.getAdjacentCell(cell.x, cell.y, dir);
+      if (adj && adj.terrain === this._poolTerrain) candidates.push(adj);
+    }
+    const target = candidates.length
+      ? candidates[Math.floor(Math.random() * candidates.length)]
+      : null;
+    // Revert this cell to plain base terrain
+    cell.setTerrain(this._poolTerrain);
+    if (target) {
+      // Place an OFF fish pool on the target — it will later turn ON randomly
+      const offPool = TerrainUtils.getTerrainOtherState(this, this._poolState);
+      target.setTerrain(offPool);
     }
   }
 }

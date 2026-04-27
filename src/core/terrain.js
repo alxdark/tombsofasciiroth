@@ -1,5 +1,5 @@
 import { Piece } from "./piece.js";
-import { TRAVERSABLE, AQUATIC, LAVITIC, ETHEREAL, WATER_RESISTANT, FIRE_RESISTANT, FLIER } from "./flags.js";
+import { TRAVERSABLE, AQUATIC, LAVITIC, ETHEREAL, WATER_RESISTANT, FIRE_RESISTANT, FLIER, PENETRABLE } from "./flags.js";
 
 /**
  * Base class for all terrain types.
@@ -81,7 +81,9 @@ export class Terrain extends Piece {
    * @param {import('./cell.js').Cell} cell
    * @param {import('../pieces/effects/in-flight-item.js').InFlightItem} flier
    */
-  onFlyOver(event, cell, flier) {}
+  onFlyOver(event, _cell, _flier) {
+    if (!this.is(PENETRABLE)) event.cancel();
+  }
 
   /**
    * An item is being dropped onto this terrain.

@@ -5,11 +5,14 @@
 
 // Lookup map: lowercase name → hex string
 const byName = new Map();
+// Reverse map: hex string → canonical display name
+const byHex = new Map();
 
 function def(name, hex) {
   byName.set(name.toLowerCase(), hex);
   // Also register multi-word names without spaces (e.g. "slateblue")
   byName.set(name.toLowerCase().replace(/\s+/g, ""), hex);
+  byHex.set(hex, name);
   return hex;
 }
 
@@ -192,6 +195,17 @@ export function colorByName(name) {
   if (!name) return null;
   const lower = name.toLowerCase().replace(/\s+/g, "");
   return byName.get(lower) ?? byName.get(name.toLowerCase()) ?? null;
+}
+
+/**
+ * Look up a color's display name by its hex string.
+ * Returns null if not found.
+ * @param {string} hex
+ * @returns {string|null}
+ */
+export function nameByColor(hex) {
+  if (!hex) return null;
+  return byHex.get(hex) ?? null;
 }
 
 /** All registered color names → hex strings. */

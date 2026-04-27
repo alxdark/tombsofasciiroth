@@ -22,6 +22,7 @@ import {
   DARKSLATEGRAY,
   LIGHTSLATEGRAY,
   LIMEGREEN,
+  LOW_ROCKS,
   NONE,
   STEELBLUE,
   colorByName,
@@ -217,14 +218,24 @@ class CaveEntrance extends Terrain {
       "Cave Entrance",
       TRAVERSABLE | PENETRABLE | VERTICAL,
       null,
-      symFull("\u2229", WHITE, BLACK, BUILDING_FLOOR, NONE),
+      symFull("\u2229", WHITE, NONE, NEARBLACK, LOW_ROCKS),
     );
   }
   onEnter(event, _player, cell, _dir) {
-    events.fireMessage(cell, "Use 'z' to enter the cave");
+    const msg = event.board?.outside
+      ? "Use 'z' to enter the cave"
+      : "Use 'z' to exit the cave";
+    events.fireMessage(cell, msg);
   }
   onExit(event, _player, _cell, dir) {
-    if (dir.isVertical() && dir.name === "up") event.cancel();
+    if (!dir.isVertical()) return;
+    // Outside: can only go DOWN into the cave; inside: can only go UP out of it
+    if (
+      (event.board?.outside && dir.name === "up") ||
+      (!event.board?.outside && dir.name === "down")
+    ) {
+      event.cancel();
+    }
   }
 }
 
