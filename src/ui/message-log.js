@@ -12,7 +12,7 @@ export function initMessageLog() {
 
   function append(text) {
     const li = document.createElement("li");
-    li.textContent = text;
+    li.innerHTML = text;
     list.appendChild(li);
     // Trim old messages
     while (list.children.length > MAX_MESSAGES) {

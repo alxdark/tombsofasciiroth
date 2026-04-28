@@ -169,10 +169,10 @@ class RustyGate extends Terrain {
     );
   }
   onEnter(event, _player, cell, _dir) {
-    events.fireMessage(cell, "The rusty gate creaks open");
+    event.cancelWithMessage(cell, "The gate is too rusty to open");
   }
-  onFlyOver(event, _cell, _flier) {
-    event.cancel();
+  onFlyOver(event, _cell, flier) {
+    if (flier.direction?.isDiagonal()) event.cancel();
   }
 }
 
@@ -276,6 +276,21 @@ export class Chest extends Terrain {
       events.fireMessage(cell, "A large locked chest blocks your way");
     }
     event.cancel();
+  }
+}
+
+/**
+ * Board-Strewn Floor — the remnants of a smashed crate. Traversable.
+ * Mirrors Java's Boards (OpeningMarker subclass).
+ */
+class Boards extends Terrain {
+  constructor() {
+    super(
+      "Board-Strewn Floor",
+      TRAVERSABLE | PENETRABLE,
+      NEARBLACK,
+      symFull("\u2260", NEARBLACK, null, BARELY_BUILDING_WALL, BUILDING_FLOOR),
+    );
   }
 }
 
@@ -566,6 +581,13 @@ class Pit extends Terrain {
   }
 }
 
+// ── Helpers ──────────────────────────────────────────────────────────────────
+
+/** Resolve an item arg: if it's a plain string key, look it up in the Registry. */
+function _ri(arg) {
+  return typeof arg === "string" ? Registry.get(arg) : arg;
+}
+
 // ── Registry ──────────────────────────────────────────────────────────────────
 
 export function registerFeaturesTerrain() {
@@ -581,6 +603,7 @@ export function registerFeaturesTerrain() {
   Registry.register("StairsUp", () => new StairsUp());
   Registry.register("StairsDown", () => new StairsDown());
   Registry.register("CaveEntrance", () => new CaveEntrance());
+  Registry.register("Boards", () => new Boards());
   Registry.register("EmptyChest", () => new EmptyChest());
 
   // Chest|{color}  OR  Chest|{item}|{count}|{color}
@@ -588,9 +611,9 @@ export function registerFeaturesTerrain() {
     if (args.length === 1)
       return new Chest(null, 1, colorByName(args[0]) ?? args[0]);
     if (args.length === 2)
-      return new Chest(args[0], 1, colorByName(args[1]) ?? args[1]);
+      return new Chest(_ri(args[0]), 1, colorByName(args[1]) ?? args[1]);
     return new Chest(
-      args[0],
+      _ri(args[0]),
       parseInt(args[1]) || 1,
       colorByName(args[2]) ?? args[2],
     );
@@ -599,12 +622,15 @@ export function registerFeaturesTerrain() {
   // Crate  OR  Crate|{item}  OR  Crate|{item}|{count}
   Registry.register("Crate", (args) => {
     if (args.length === 0) return new Crate(null, 1);
-    if (args.length === 1) return new Crate(args[0], 1);
-    return new Crate(args[0], parseInt(args[1]) || 1);
+    if (args.length === 1) return new Crate(_ri(args[0]), 1);
+    return new Crate(_ri(args[0]), parseInt(args[1]) || 1);
   });
 
   // Urn  OR  Urn|{item}
-  Registry.register("Urn", (args) => new Urn(args.length > 0 ? args[0] : null));
+  Registry.register(
+    "Urn",
+    (args) => new Urn(args.length > 0 ? _ri(args[0]) : null),
+  );
 
   Registry.register(
     "Switch",
@@ -631,7 +657,7 @@ export function registerFeaturesTerrain() {
   // Bookshelf  OR  Bookshelf|{item}
   Registry.register(
     "Bookshelf",
-    (args) => new Bookshelf(args.length > 0 ? args[0] : null),
+    (args) => new Bookshelf(args.length > 0 ? _ri(args[0]) : null),
   );
 
   Registry.register("Pit", () => new Pit());

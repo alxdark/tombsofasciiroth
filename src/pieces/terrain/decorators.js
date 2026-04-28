@@ -3,7 +3,12 @@ import { Registry } from "../../core/registry.js";
 import { TerrainUtils } from "../../core/terrain-utils.js";
 import { events } from "../../core/events.js";
 import { is, not, getFlag, PLAYER } from "../../core/flags.js";
-import { WHITE, BLACK, colorByName, NONE as COLOR_NONE } from "../../core/color.js";
+import {
+  WHITE,
+  BLACK,
+  colorByName,
+  NONE as COLOR_NONE,
+} from "../../core/color.js";
 import { Symbol } from "../../core/symbol.js";
 import { stateFromString } from "../../core/state.js";
 
@@ -149,9 +154,11 @@ export class DualTerrain extends Terrain {
   get name() {
     return this._activeTerrain.name;
   }
+  set name(_) {}
   get symbol() {
     return this._activeTerrain.symbol;
   }
+  set symbol(_) {}
 
   onColorEvent(event, color, cell) {
     if (color === this._color) {
@@ -368,11 +375,13 @@ export class AgentGate extends Decorator {
     super(terrain, null, 0, COLOR_NONE, null);
   }
   canEnter(agent, cell, direction) {
-    if (is(PLAYER, agent.flags)) return this.terrain.canEnter(agent, cell, direction);
+    if (is(PLAYER, agent.flags))
+      return this.terrain.canEnter(agent, cell, direction);
     return false;
   }
   canExit(agent, cell, direction) {
-    if (is(PLAYER, agent.flags)) return this.terrain.canExit(agent, cell, direction);
+    if (is(PLAYER, agent.flags))
+      return this.terrain.canExit(agent, cell, direction);
     return false;
   }
 }
@@ -402,7 +411,8 @@ export class SecretPassage extends Mimic {
     super(wall, floor, COLOR_NONE);
   }
   canEnter(agent, cell, direction) {
-    if (is(PLAYER, agent.flags)) return this.terrain.canEnter(agent, cell, direction);
+    if (is(PLAYER, agent.flags))
+      return this.terrain.canEnter(agent, cell, direction);
     return false;
   }
 }
@@ -536,7 +546,10 @@ export class Timer extends Decorator {
 }
 
 export function registerDecorators() {
-  Registry.register("Sign", ([terrain, message]) => new Sign(_rt(terrain), message));
+  Registry.register(
+    "Sign",
+    ([terrain, message]) => new Sign(_rt(terrain), message),
+  );
 
   Registry.register(
     "DualTerrain",
@@ -570,13 +583,13 @@ export function registerDecorators() {
   Registry.register(
     "Equipper",
     ([terrain, color, item]) =>
-      new Equipper(_rt(terrain), colorByName(color) ?? color, item),
+      new Equipper(_rt(terrain), colorByName(color) ?? color, _rt(item)),
   );
 
   Registry.register(
     "Unequipper",
     ([terrain, color, item]) =>
-      new Unequipper(_rt(terrain), colorByName(color) ?? color, item),
+      new Unequipper(_rt(terrain), colorByName(color) ?? color, _rt(item)),
   );
 
   Registry.register(
@@ -625,10 +638,14 @@ export function registerDecorators() {
       new Mimic(_rt(appearsAs), _rt(actual), colorByName(color) ?? color),
   );
 
-  Registry.register("SecretPassage", () =>
-    new SecretPassage(Registry.get("Wall"), Registry.get("Floor")));
-  Registry.register("PitTrap", () =>
-    new PitTrap(Registry.get("Floor"), Registry.get("Pit")));
+  Registry.register(
+    "SecretPassage",
+    () => new SecretPassage(Registry.get("Wall"), Registry.get("Floor")),
+  );
+  Registry.register(
+    "PitTrap",
+    () => new PitTrap(Registry.get("Floor"), Registry.get("Pit")),
+  );
 
   Registry.register(
     "EnergyTrapContainer",
@@ -648,8 +665,14 @@ export function registerDecorators() {
 
   // ── Timer ──────────────────────────────────────────────────────────────────
   // Timer|{terrain}|{color}|{frames}
-  Registry.register("Timer", (args) =>
-    new Timer(_rt(args[0]), colorByName(args[1]) ?? args[1], parseInt(args[2]) || 1),
+  Registry.register(
+    "Timer",
+    (args) =>
+      new Timer(
+        _rt(args[0]),
+        colorByName(args[1]) ?? args[1],
+        parseInt(args[2]) || 1,
+      ),
   );
 
   // ── AgentCreator ───────────────────────────────────────────────────────────
@@ -688,5 +711,9 @@ function getFlagByLabel(label) {
 
 /** Try to get a piece from the registry; returns null if not found. */
 function _tryGetPiece(key) {
-  try { return Registry.get(key); } catch (_) { return null; }
+  try {
+    return Registry.get(key);
+  } catch (_) {
+    return null;
+  }
 }

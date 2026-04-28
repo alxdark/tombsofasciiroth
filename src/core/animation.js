@@ -1,7 +1,7 @@
 import { GameEvent } from "./event.js";
 import { InFlightItem } from "../pieces/effects/effects.js";
 import { ROWS, COLUMNS } from "./board.js";
-import { PLAYER as PLAYER_FLAG } from "./flags.js";
+import { PLAYER as PLAYER_FLAG, AMMUNITION } from "./flags.js";
 
 const TARGET_FPS = 6;
 const FRAME_MS = 1000 / TARGET_FPS;
@@ -150,7 +150,10 @@ export class AnimationManager {
       // or when an agent projectile hits the player (mirrors Java InFlightItem logic)
       const isPlayerOriginator = projectile.originator?.is?.(PLAYER_FLAG);
       const isPlayerTarget = agent.is(PLAYER_FLAG);
-      if (agent !== projectile.originator && (isPlayerOriginator || isPlayerTarget)) {
+      if (
+        agent !== projectile.originator &&
+        (isPlayerOriginator || isPlayerTarget)
+      ) {
         projectile.item.onHit?.(event, nextCell, agent);
       }
       // Remove any agents killed by the projectile
@@ -171,8 +174,13 @@ export class AnimationManager {
 
   /** @private */
   _landProjectile(event, cell, projectile) {
-    // Drop the item onto the cell
-    cell.addItem(projectile.item);
+    // Ammunition disappears on landing (matches Java Game.drop() behaviour);
+    // only non-ammunition thrown items are left on the floor.
+    if (!projectile.item.is(AMMUNITION)) {
+      cell.addItem(projectile.item);
+    } else {
+      projectile.item.onThrowEnd?.(event, cell);
+    }
     if (this.onProjectileLanded)
       this.onProjectileLanded(event, cell, projectile);
   }

@@ -154,7 +154,7 @@ export function showConfirm(message, onConfirm, opts = {}) {
   const yesBtn = document.getElementById("confirm-yes");
   const noBtn = document.getElementById("confirm-no");
 
-  if (msgEl) msgEl.textContent = message;
+  if (msgEl) msgEl.innerHTML = message;
   if (noBtn) noBtn.style.display = opts.okOnly ? "none" : "";
   if (yesBtn) yesBtn.textContent = opts.okOnly ? "OK" : "Yes";
 
@@ -207,7 +207,7 @@ export function showModalMessage(message, onClose) {
   if (message && message.endsWith(".html")) {
     showWinDialog(message, onClose);
   } else {
-    showConfirm(message, onClose ?? (() => {}), { okOnly: true });
+    showConfirm(message, () => {}, { okOnly: true });
   }
 }
 

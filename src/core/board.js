@@ -1,6 +1,7 @@
 import { Cell } from "./cell.js";
 import { TRANSIENT, TRAVERSABLE } from "./flags.js";
 import { AnimationProxy } from "./animation-proxy.js";
+import { NONE as COLOR_NONE } from "./color.js";
 
 export const COLUMNS = 40;
 export const ROWS = 25;
@@ -270,11 +271,30 @@ export class Board {
    * @param {Cell} _origin   cell that originated the event (informational)
    */
   fireColorEvent(event, color, _origin) {
+    if (color === COLOR_NONE) return;
+    const originStr = _origin ? `(${_origin.x},${_origin.y})` : "?";
+    console.log(`[ColorEvent] fired color=${color} from=${originStr}`);
     for (let y = 0; y < ROWS; y++) {
       for (let x = 0; x < COLUMNS; x++) {
         const cell = this.cells[x][y];
-        cell.terrain?.onColorEvent(event, color, cell);
-        cell.agent?.onColorEvent?.(event, color, cell);
+        if (cell.terrain?.onColorEvent) {
+          const t = cell.terrain;
+          if (t.color === color) {
+            console.log(
+              `  [ColorEvent] → terrain "${t.name}" at (${x},${y}) matches`,
+            );
+          }
+          t.onColorEvent(event, color, cell);
+        }
+        if (cell.agent?.onColorEvent) {
+          const a = cell.agent;
+          if (a.color === color) {
+            console.log(
+              `  [ColorEvent] → agent "${a.name}" at (${x},${y}) matches`,
+            );
+          }
+          a.onColorEvent(event, color, cell);
+        }
       }
     }
   }

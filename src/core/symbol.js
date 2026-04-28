@@ -10,7 +10,6 @@ import { NONE } from "./color.js";
  * Symbols are layered: terrain → items → effects → agent. The top-most
  * non-null color and background values win for each cell.
  */
-
 export class Symbol {
   /**
    * @param {string} entity         - HTML entity / character to display

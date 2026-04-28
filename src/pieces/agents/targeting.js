@@ -1,4 +1,14 @@
-import { ADJ_DIRECTIONS } from "../../core/direction.js";
+import {
+  ADJ_DIRECTIONS,
+  NORTH,
+  SOUTH,
+  EAST,
+  WEST,
+  NORTHWEST,
+  NORTHEAST,
+  SOUTHWEST,
+  SOUTHEAST,
+} from "../../core/direction.js";
 import { PLAYER } from "../../core/flags.js";
 
 /**
@@ -16,12 +26,32 @@ export class Targeting {
     this._dodgeBullets = 0;
   }
 
-  attackPlayer(range) { this._attackPlayer = true; this._range = range; return this; }
-  fleePlayer(range)   { this._fleePlayer = true;  this._range = range; return this; }
-  moveRandomly()      { this._moveRandom = true;  return this; }
-  trackPlayer()       { this._trackPlayer = true; return this; }
-  keepDistance(d)     { this._distance = d;        return this; }
-  dodgeBullets(pct)   { this._dodgeBullets = pct;  return this; }
+  attackPlayer(range) {
+    this._attackPlayer = true;
+    this._range = range;
+    return this;
+  }
+  fleePlayer(range) {
+    this._fleePlayer = true;
+    this._range = range;
+    return this;
+  }
+  moveRandomly() {
+    this._moveRandom = true;
+    return this;
+  }
+  trackPlayer() {
+    this._trackPlayer = true;
+    return this;
+  }
+  keepDistance(d) {
+    this._distance = d;
+    return this;
+  }
+  dodgeBullets(pct) {
+    this._dodgeBullets = pct;
+    return this;
+  }
 }
 
 // ── Geometry helpers ──────────────────────────────────────────────────────────
@@ -36,15 +66,16 @@ export function getDirectionToCell(origin, target) {
   if (!target) return null;
   const dx = target.x - origin.x;
   const dy = target.y - origin.y;
-  const len = Math.sqrt(dx * dx + dy * dy);
-  if (len === 0) return null;
-  // Pick the ADJ_DIRECTION whose unit vector best matches (dx,dy)
-  let best = null, bestDot = -Infinity;
-  for (const dir of ADJ_DIRECTIONS) {
-    const dot = (dir.xDelta * dx + dir.yDelta * dy) / len;
-    if (dot > bestDot) { bestDot = dot; best = dir; }
-  }
-  return best;
+  if (dx === 0 && dy === 0) return null;
+  // Mirrors Java AgentUtils.getDirectionToCell — compare signs of dx/dy
+  if (dx === 0 && dy < 0) return NORTH;
+  if (dx === 0 && dy > 0) return SOUTH;
+  if (dx > 0 && dy === 0) return EAST;
+  if (dx < 0 && dy === 0) return WEST;
+  if (dx < 0 && dy < 0) return NORTHWEST;
+  if (dx > 0 && dy > 0) return SOUTHEAST;
+  if (dx > 0 && dy < 0) return NORTHEAST;
+  return SOUTHWEST;
 }
 
 function isStraightPath(cell1, cell2) {
@@ -61,7 +92,7 @@ function getDirectionAtOffset(dir, offset) {
   const idx = ADJ_DIRECTIONS.indexOf(dir);
   if (idx === -1) return null;
   const n = ADJ_DIRECTIONS.length;
-  return ADJ_DIRECTIONS[((idx + offset) % n + n) % n];
+  return ADJ_DIRECTIONS[(((idx + offset) % n) + n) % n];
 }
 
 // ── Pathfinding ───────────────────────────────────────────────────────────────
@@ -75,8 +106,11 @@ function isMoveViable(board, from, agent, targetCell, dir, targeting) {
 
   if (targeting._dodgeBullets > 0) {
     const playerCell = board.getCurrentCell();
-    if (playerCell && isStraightPath(next, playerCell) &&
-        Math.random() * 100 < targeting._dodgeBullets) {
+    if (
+      playerCell &&
+      isStraightPath(next, playerCell) &&
+      Math.random() * 100 < targeting._dodgeBullets
+    ) {
       return false;
     }
   }
@@ -84,15 +118,25 @@ function isMoveViable(board, from, agent, targetCell, dir, targeting) {
   return true;
 }
 
-export function findPathInDirection(board, cell, agent, targetCell, direction, targeting) {
-  if (isMoveViable(board, cell, agent, targetCell, direction, targeting)) return direction;
+export function findPathInDirection(
+  board,
+  cell,
+  agent,
+  targetCell,
+  direction,
+  targeting,
+) {
+  if (isMoveViable(board, cell, agent, targetCell, direction, targeting))
+    return direction;
 
-  const adjustments = Math.random() < 0.5
-    ? [-1, 1, -2, 2, -3, 3]
-    : [ 1, -1, 2, -2,  3, -3];
+  const adjustments =
+    Math.random() < 0.5 ? [-1, 1, -2, 2, -3, 3] : [1, -1, 2, -2, 3, -3];
   for (const adj of adjustments) {
     const sideways = getDirectionAtOffset(direction, adj);
-    if (sideways && isMoveViable(board, cell, agent, targetCell, sideways, targeting)) {
+    if (
+      sideways &&
+      isMoveViable(board, cell, agent, targetCell, sideways, targeting)
+    ) {
       return sideways;
     }
   }
@@ -119,12 +163,23 @@ export function findPathToTarget(board, agentCell, agent, targeting) {
   if (targetCell != null) {
     let dir = getDirectionToCell(agentCell, targetCell);
     // Flee: reverse direction; keepDistance: also reverse when too close
-    if (dir && (targeting._fleePlayer ||
-        (targeting._distance >= 0 && getDistance(agentCell, targetCell) <= targeting._distance))) {
+    if (
+      dir &&
+      (targeting._fleePlayer ||
+        (targeting._distance >= 0 &&
+          getDistance(agentCell, targetCell) <= targeting._distance))
+    ) {
       dir = getDirectionAtOffset(dir, 4); // +4 = opposite direction in 8-compass
     }
     if (dir) {
-      const found = findPathInDirection(board, agentCell, agent, targetCell, dir, targeting);
+      const found = findPathInDirection(
+        board,
+        agentCell,
+        agent,
+        targetCell,
+        dir,
+        targeting,
+      );
       if (found) return found;
     }
   }

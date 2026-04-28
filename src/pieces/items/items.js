@@ -74,7 +74,7 @@ export class Crowbar extends Item {
       "Crowbar",
       MELEE_WEAPON,
       WHITE,
-      symFull("]", WHITE, BLACK, WHITE, BLACK),
+      symFull("]", WHITE, null, WHITE, null),
     );
     this.isCrowbar = true;
   }
@@ -85,18 +85,13 @@ export class Crowbar extends Item {
 
 export class GoldCoin extends Item {
   constructor() {
-    super(
-      "Gold Coin",
-      0,
-      GOLD,
-      symFull("\u2022", GOLD, GOLDENROD, GOLD, GOLDENROD),
-    );
+    super("Gold Coin", 0, GOLD, sym("\u2022", GOLD));
   }
 }
 
 export class Chalk extends Item {
   constructor() {
-    super("Chalk", 0, WHITE, symFull("-", WHITE, BLACK, WHITE, BLACK));
+    super("Chalk", 0, WHITE, sym("-", WHITE));
   }
   onUse(event) {
     // Chalk marks floor cells — full implementation requires board mutation
@@ -168,7 +163,7 @@ class Fish extends Item {
 
 class Mushroom extends Item {
   constructor() {
-    super("Mushroom", 0, WHEAT, symBg("\u2660", WHEAT, PERU)); // ♠
+    super("Mushroom", 0, WHEAT, sym("\u2660", WHEAT)); // ♠
   }
   onUse(event) {
     event.player.changeHealth(-2);

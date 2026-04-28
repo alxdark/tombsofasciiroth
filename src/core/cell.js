@@ -1,6 +1,7 @@
 import { PLAYER, HIDES_ITEMS } from "./flags.js";
 import { Registry } from "./registry.js";
 import { events } from "./events.js";
+import { Open } from "../pieces/effects/effects.js";
 
 /**
  * A single cell on the board. Holds terrain, one optional agent, a list of
@@ -252,15 +253,23 @@ export class Cell {
    * @param {import('./player.js').Player} player
    */
   openContainer(containerName, item, count, emptyTerrainKey, player) {
+    // Swap terrain immediately so the container can't be triggered again
+    // while the animation plays (mirrors Java Cell.openContainer).
     this.setTerrain(Registry.get(emptyTerrainKey));
-    if (item && player) {
-      for (let i = 0; i < count; i++) {
-        player.bag.add(item);
+
+    // Play the Open animation, then give items + message on completion.
+    const cell = this;
+    const openEffect = new Open(() => {
+      if (item && player) {
+        for (let i = 0; i < count; i++) {
+          player.bag.add(item);
+        }
+        events.fireMessage(cell, item.getIndefiniteNoun("You find {0} inside"));
+      } else {
+        events.fireMessage(cell, `The ${containerName} is empty`);
       }
-      events.fireMessage(this, `You find ${item.name} inside`);
-    } else {
-      events.fireMessage(this, `The ${containerName} is empty`);
-    }
+    });
+    this.addEffect(openEffect);
   }
 
   // ── Rendering ─────────────────────────────────────────────────────────────

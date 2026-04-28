@@ -111,9 +111,10 @@ export class Hit extends Effect {
 
 /**
  * 3-frame open/unlock animation (e.g., for opening a door or chest).
+ * An optional `onComplete` callback is invoked once all frames have played.
  */
 export class Open extends Effect {
-  constructor() {
+  constructor(onComplete) {
     super(
       "Open",
       [
@@ -123,10 +124,17 @@ export class Open extends Effect {
       ],
       COLOR_NONE,
     );
+    this._onComplete = onComplete ?? null;
+    this._cycled = false;
   }
   onTick(event, board, cell) {
+    const prev = this.frameIndex;
     super.onTick(event, board, cell);
-    if (this.frameIndex === 0) this.done = true;
+    // Mark done after we've wrapped back past the last frame
+    if (prev === this.frames.length - 1) {
+      if (this._onComplete) this._onComplete();
+      this.done = true;
+    }
   }
 }
 
@@ -176,7 +184,9 @@ export class Fade extends Effect {
     );
     this._onComplete = onComplete ?? null;
   }
-  isAboveAgent() { return true; }
+  isAboveAgent() {
+    return true;
+  }
   onTick(event, board, cell) {
     super.onTick(event, board, cell);
     if (this.frameIndex === 0) {
