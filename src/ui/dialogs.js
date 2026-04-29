@@ -97,24 +97,46 @@ export function showScenarioDialog(scenarios) {
 // ── Save / load dialog ────────────────────────────────────────────────────────
 
 /**
- * Show save dialog.
- * @param {function(): void} onSave
+ * Show save dialog. The `onSave` callback receives the chosen slot name.
+ * @param {function(string): void} onSave
  */
 export function showSaveDialog(onSave) {
   const dialog = getDialog("saveload-dialog");
   const title = document.getElementById("saveload-title");
   const confirmBtn = document.getElementById("saveload-confirm");
   const nameWrap = document.getElementById("save-name-wrap");
+  const nameInput = /** @type {HTMLInputElement} */ (
+    document.getElementById("save-name-input")
+  );
+  const slotList = document.getElementById("slot-list");
 
   if (title) title.textContent = "Save Game";
   if (nameWrap) nameWrap.style.display = "";
   if (confirmBtn) confirmBtn.textContent = "Save";
+  if (nameInput) nameInput.value = "";
+
+  // Populate existing saves so the player can click one to overwrite
+  slotList.innerHTML = "";
+  for (const save of store.listSaves()) {
+    const li = document.createElement("li");
+    const date = new Date(save.savedAt).toLocaleString();
+    li.innerHTML = `<span>${save.slotName}</span><span style="opacity:0.6;font-size:0.75em">${date}</span>`;
+    li.addEventListener("click", () => {
+      slotList
+        .querySelectorAll("li")
+        .forEach((el) => el.classList.remove("selected"));
+      li.classList.add("selected");
+      if (nameInput) nameInput.value = save.slotName;
+    });
+    slotList.appendChild(li);
+  }
 
   wireCloseButtons(dialog);
 
   const handler = () => {
-    onSave();
+    const name = nameInput?.value.trim() || "My Save";
     dialog.close();
+    onSave(name);
   };
   confirmBtn.addEventListener("click", handler, { once: true });
   dialog.addEventListener(
@@ -126,18 +148,75 @@ export function showSaveDialog(onSave) {
   );
 
   dialog.showModal();
+  nameInput?.focus();
 }
 
 /**
- * Show load-game confirmation.
- * @param {function(): void} onLoad
+ * Show load dialog with a list of saves to choose from.
+ * The `onLoad` callback receives the chosen slot name.
+ * @param {function(string): void} onLoad
  */
 export function showLoadDialog(onLoad) {
-  if (!store.hasSave()) {
-    showConfirm("No saved game found.", () => {}, { okOnly: true });
+  const saves = store.listSaves();
+  if (saves.length === 0) {
+    showConfirm("No saved games found.", () => {}, { okOnly: true });
     return;
   }
-  showConfirm("Load saved game? Unsaved progress will be lost.", onLoad);
+
+  const dialog = getDialog("saveload-dialog");
+  const title = document.getElementById("saveload-title");
+  const confirmBtn = document.getElementById("saveload-confirm");
+  const nameWrap = document.getElementById("save-name-wrap");
+  const slotList = document.getElementById("slot-list");
+
+  if (title) title.textContent = "Load Game";
+  if (nameWrap) nameWrap.style.display = "none";
+  if (confirmBtn) {
+    confirmBtn.textContent = "Load";
+    confirmBtn.disabled = false;
+  }
+
+  let selectedSlot = saves[0].slotName;
+
+  slotList.innerHTML = "";
+  for (const save of saves) {
+    const li = document.createElement("li");
+    const date = new Date(save.savedAt).toLocaleString();
+    li.innerHTML = `<span>${save.slotName}</span><span style="opacity:0.6;font-size:0.75em">${date}</span>`;
+    if (save.slotName === selectedSlot) li.classList.add("selected");
+
+    li.addEventListener("click", () => {
+      slotList
+        .querySelectorAll("li")
+        .forEach((el) => el.classList.remove("selected"));
+      li.classList.add("selected");
+      selectedSlot = save.slotName;
+    });
+    li.addEventListener("dblclick", () => {
+      dialog.close();
+      onLoad(save.slotName);
+    });
+    slotList.appendChild(li);
+  }
+
+  wireCloseButtons(dialog);
+
+  const handler = () => {
+    if (selectedSlot) {
+      dialog.close();
+      onLoad(selectedSlot);
+    }
+  };
+  confirmBtn.addEventListener("click", handler, { once: true });
+  dialog.addEventListener(
+    "close",
+    () => {
+      confirmBtn.removeEventListener("click", handler);
+    },
+    { once: true },
+  );
+
+  dialog.showModal();
 }
 
 // ── Confirm dialog ────────────────────────────────────────────────────────────

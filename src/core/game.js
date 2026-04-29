@@ -24,7 +24,11 @@ import {
   ADJ_DIRECTIONS,
 } from "./direction.js";
 import { InFlightItem } from "../pieces/effects/effects.js";
-import { findPathToTarget, getDirectionToCell, getDistance } from "../pieces/agents/targeting.js";
+import {
+  findPathToTarget,
+  getDirectionToCell,
+  getDistance,
+} from "../pieces/agents/targeting.js";
 
 // ── State constants ───────────────────────────────────────────────────────────
 
@@ -96,8 +100,8 @@ class Game {
    * Load a saved game from localStorage.
    * @returns {boolean} true if loaded successfully
    */
-  async loadGame() {
-    const save = store.load();
+  async loadGame(slotName) {
+    const save = store.load(slotName);
     if (!save) return false;
 
     const pd = save.player;
@@ -261,7 +265,11 @@ class Game {
       const meleeEvent = this._meleeAttack(fromCell, toCell, dir);
       // If the agent was pushed out (cell now empty) and the event wasn't
       // cancelled, move the player into the vacated cell (mirrors Java move()).
-      if (!meleeEvent.isCancelled && !toCell.agent && toCell.canEnter(fromCell, player, dir)) {
+      if (
+        !meleeEvent.isCancelled &&
+        !toCell.agent &&
+        toCell.canEnter(fromCell, player, dir)
+      ) {
         fromCell.moveAgentTo(toCell, player);
         this._notifyAdjacent(toCell);
       }
@@ -632,7 +640,10 @@ class Game {
     cell.terrain?.onAgentExit(event, agent, cell, dir);
     if (event.isCancelled) return;
 
-    if (!next) { event.cancel(); return; }
+    if (!next) {
+      event.cancel();
+      return;
+    }
 
     // Check terrain traversability for the agent (mirrors Java onAgentEnter cancel)
     if (next.terrain && !next.terrain.canEnter(agent, next, dir)) {
@@ -721,9 +732,9 @@ class Game {
 
   // ── Save ────────────────────────────────────────────────────────────────────
 
-  save() {
+  save(slotName) {
     if (this.player && this.board) {
-      store.save(this.player, this.board);
+      store.save(this.player, this.board, slotName);
     }
   }
 

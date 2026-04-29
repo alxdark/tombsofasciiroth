@@ -5,7 +5,7 @@ import { Item } from "./item.js";
 import { PLAYER } from "./flags.js";
 import { ROWS, COLUMNS } from "./board.js";
 
-const SAVE_KEY = "asciiroth:save";
+const SAVE_PREFIX = "asciiroth:save:";
 
 // ── Board serialization ───────────────────────────────────────────────────────
 
@@ -155,11 +155,12 @@ export function deserializePlayer(data, player) {
  */
 export const store = {
   /**
-   * Save the current game state.
+   * Save the current game state under the given slot name.
    * @param {import('./player.js').Player} player
    * @param {import('./board.js').Board} board
+   * @param {string} slotName
    */
-  save(player, board) {
+  save(player, board, slotName) {
     // Snapshot the current board into the player's unsavedMaps
     player.unsavedMaps.set(
       player.boardID,
@@ -167,21 +168,24 @@ export const store = {
     );
 
     const payload = {
+      slotName,
+      savedAt: Date.now(),
       player: serializePlayer(player, board),
     };
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+      localStorage.setItem(SAVE_PREFIX + slotName, JSON.stringify(payload));
     } catch (e) {
       console.warn("Failed to save game:", e);
     }
   },
 
   /**
-   * Return the raw save payload or null if no save exists.
+   * Return the raw save payload for the given slot, or null if it doesn't exist.
+   * @param {string} slotName
    * @returns {object|null}
    */
-  load() {
-    const raw = localStorage.getItem(SAVE_KEY);
+  load(slotName) {
+    const raw = localStorage.getItem(SAVE_PREFIX + slotName);
     if (!raw) return null;
     try {
       return JSON.parse(raw);
@@ -190,13 +194,41 @@ export const store = {
     }
   },
 
-  /** True if a save file exists. */
-  hasSave() {
-    return localStorage.getItem(SAVE_KEY) !== null;
+  /**
+   * Return a list of all saved games, sorted newest-first.
+   * @returns {{slotName: string, savedAt: number}[]}
+   */
+  listSaves() {
+    const saves = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || !key.startsWith(SAVE_PREFIX)) continue;
+      const slotName = key.slice(SAVE_PREFIX.length);
+      try {
+        const data = JSON.parse(localStorage.getItem(key));
+        saves.push({ slotName, savedAt: data.savedAt ?? 0 });
+      } catch {
+        /* skip corrupted entry */
+      }
+    }
+    saves.sort((a, b) => b.savedAt - a.savedAt);
+    return saves;
   },
 
-  /** Delete the save file. */
-  delete() {
-    localStorage.removeItem(SAVE_KEY);
+  /** True if at least one named save exists. */
+  hasSave() {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith(SAVE_PREFIX)) return true;
+    }
+    return false;
+  },
+
+  /**
+   * Delete the named save slot.
+   * @param {string} slotName
+   */
+  delete(slotName) {
+    localStorage.removeItem(SAVE_PREFIX + slotName);
   },
 };

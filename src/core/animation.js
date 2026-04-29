@@ -92,8 +92,13 @@ export class AnimationManager {
             projectiles.push({ cell, effect });
           } else {
             effect.onTick(event, board, cell);
+            // Notify the renderer that this cell's appearance may have changed
+            // (mirrors Java's fireRerender called from within onFrame).
+            // removeEffect also notifies, but intermediate frames need it too.
             if (effect.isExpired) {
               cell.removeEffect(effect);
+            } else {
+              board._notifyCellChange(cell);
             }
           }
         }

@@ -499,24 +499,24 @@ export class Cliff extends Decorator {
     if (!super.canEnter(agent, cell, dir)) return false;
     const behind = cell.getAdjacentCell?.(dir?.reverse);
     if (!behind) return true;
-    return behind.getApparentTerrain?.()?.name !== this.terrain.name;
+    return behind.getApparentTerrain?.()?.name === this.terrain.name;
   }
   canExit(agent, cell, dir) {
     if (!super.canExit(agent, cell, dir)) return false;
     const ahead = cell.getAdjacentCell?.(dir);
     if (!ahead) return true;
-    return ahead.getApparentTerrain?.()?.name !== this.terrain.name;
+    return ahead.getApparentTerrain?.()?.name === this.terrain.name;
   }
   onEnterInternal(event, _player, cell, dir) {
     const behind = cell.getAdjacentCell?.(dir?.reverse);
-    if (behind?.getApparentTerrain?.()?.name === this.terrain.name) {
+    if (behind?.getApparentTerrain?.()?.name !== this.terrain.name) {
       events.fireMessage(cell, "It's too steep to climb up here.");
       event.cancel();
     }
   }
   onExitInternal(event, _player, cell, dir) {
     const ahead = cell.getAdjacentCell?.(dir);
-    if (ahead?.getApparentTerrain?.()?.name === this.terrain.name) {
+    if (ahead?.getApparentTerrain?.()?.name !== this.terrain.name) {
       events.fireMessage(cell, "It's too steep to climb down here.");
       event.cancel();
     }

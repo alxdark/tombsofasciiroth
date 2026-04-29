@@ -109,6 +109,10 @@ export function initInput(target = document) {
   target.addEventListener("keydown", (e) => {
     if (game.state !== STATE.PLAYING) return;
 
+    // Don't intercept keys while any modal dialog is open — let the dialog
+    // (and any focused input inside it) handle keyboard input unobstructed.
+    if (document.querySelector("dialog[open]")) return;
+
     // Pending direction for throw/fire
     if (_pendingAction) {
       const dir = DIR_KEYS.get(e.key);

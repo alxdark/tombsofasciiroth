@@ -13,6 +13,7 @@ import {
   showMenu,
   showScenarioDialog,
   showSaveDialog,
+  showLoadDialog,
   showHelp,
   showConfirm,
 } from "./ui/dialogs.js";
@@ -40,15 +41,17 @@ document
   ?.addEventListener("click", () => openMenu());
 document.getElementById("btn-save")?.addEventListener("click", () => {
   if (game.state !== STATE.PLAYING) return;
-  showSaveDialog(() => game.save());
+  showSaveDialog((slotName) => game.save(slotName));
 });
 document
   .getElementById("btn-help")
   ?.addEventListener("click", () => showHelp());
 
-// Escape key opens menu when playing
+// Escape key opens menu when playing — but only if no dialog is currently open.
+// When a dialog IS open, the browser's native Escape-to-close handling takes over.
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && game.state === STATE.PLAYING) {
+    if (document.querySelector("dialog[open]")) return;
     e.preventDefault();
     openMenu();
   }
@@ -100,17 +103,20 @@ async function startNewGame() {
 
 async function doLoadGame() {
   if (!store.hasSave()) {
-    showConfirm("No saved game found.", () => {}, { okOnly: true });
+    showConfirm("No saved games found.", () => {}, { okOnly: true });
     return;
   }
-  try {
-    const ok = await game.loadGame();
-    if (ok) setStatus("Game loaded.");
-    else showConfirm("Could not load saved game.", () => {}, { okOnly: true });
-  } catch (e) {
-    console.error("Failed to load game:", e);
-    showConfirm(`Load failed: ${e.message}`, () => {}, { okOnly: true });
-  }
+  showLoadDialog(async (slotName) => {
+    try {
+      const ok = await game.loadGame(slotName);
+      if (ok) setStatus("Game loaded.");
+      else
+        showConfirm("Could not load saved game.", () => {}, { okOnly: true });
+    } catch (e) {
+      console.error("Failed to load game:", e);
+      showConfirm(`Load failed: ${e.message}`, () => {}, { okOnly: true });
+    }
+  });
 }
 
 function returnToMenu() {

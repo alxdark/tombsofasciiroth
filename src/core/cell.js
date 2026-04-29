@@ -29,6 +29,13 @@ export class Cell {
     /** @type {import('./effect.js').Effect[]} */
     this._effects = [];
     /**
+     * Per-cell animated terrain symbol set by onFrame. Equivalent to Java's
+     * fireRerender(cell, piece, symbol) — lets singleton terrain pieces render
+     * different symbols at different positions without lock-step.
+     * @type {import('./symbol.js').Symbol|null}
+     */
+    this._animTerrainSymbol = null;
+    /**
      * Breadcrumb counter: updated each time the player steps here.
      * Used for pathfinding heuristics.
      */
@@ -64,6 +71,7 @@ export class Cell {
     if (this.terrain?.onFrame) {
       this.board.removeAnimated(this.x, this.y, this.terrain);
     }
+    this._animTerrainSymbol = null;
     this.terrain = terrain;
     if (terrain?.onFrame) {
       this.board.addAnimated(this.x, this.y, terrain);
@@ -290,7 +298,7 @@ export class Cell {
    */
   getDisplaySymbol(outside) {
     const t = this.getApparentTerrain();
-    const tSym = t?.symbol;
+    const tSym = this._animTerrainSymbol ?? t?.symbol;
 
     let entity = tSym?.entity ?? " ";
     let fg = tSym?.getColor(outside) ?? null;

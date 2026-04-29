@@ -10,7 +10,7 @@ import {
   WATER_RESISTANT,
 } from "../../core/flags.js";
 import { OCEAN, SURF, MUD, BUSHES, LAVA, LIGHTPINK } from "../../core/color.js";
-import { sym, symFull, Symbol } from "../../core/symbol.js";
+import { sym, symBg, symFull, Symbol } from "../../core/symbol.js";
 
 // ── Water ─────────────────────────────────────────────────────────────────────
 
@@ -161,8 +161,12 @@ class Lava extends Terrain {
 }
 
 /**
- * BubblingLava — animated lava (frame-based animation).
- * For now renders as static lava; animation handled by the game loop.
+ * BubblingLava — animated lava that cycles through 8 symbols, then moves
+ * to an adjacent Lava cell (mirroring the Java implementation).
+ *
+ * Java: cycles every 4 ticks, full period = 36 (8 symbols + 1 move tick).
+ * At t=8 (frame%36===32) it swaps cells with an adjacent lava cell twice
+ * to "flow" in a random direction.
  */
 class BubblingLava extends Terrain {
   constructor() {
@@ -172,6 +176,48 @@ class BubblingLava extends Terrain {
       LAVA,
       new Symbol("\u2003", null, LAVA, null, LAVA),
     );
+    this._symbols = [
+      new Symbol(".", null, LAVA, null, LAVA),
+      new Symbol(":", null, LAVA, null, LAVA),
+      new Symbol("\u0027", null, LAVA, null, LAVA), // '
+      new Symbol("\u03BD", null, LAVA, null, LAVA), // \u03BD ν
+      new Symbol("\u2234", null, LAVA, null, LAVA), // \u2234 ∴
+      new Symbol("\u22C5", null, LAVA, null, LAVA), // \u22C5 ⋅
+      new Symbol(".", null, LAVA, null, LAVA),
+      new Symbol("\u2003", null, LAVA, null, LAVA), // em space (blank)
+    ];
+  }
+  /** @param {import('../../core/events.js').GameEvent} event @param {import('../../core/cell.js').Cell} cell @param {number} frame */
+  onFrame(event, cell, frame) {
+    if (frame % 4 !== 0) return;
+    const t = ((frame % 36) / 4) | 0; // 0..8
+    if (t < 8) {
+      cell._animTerrainSymbol = this._symbols[t];
+      cell.board._notifyCellChange(cell);
+    } else {
+      // t === 8: flow to an adjacent Lava cell
+      const lava = Registry.get("Lava");
+      const dest = this._findAdjacentLava(cell);
+      if (dest) {
+        cell._animTerrainSymbol = null;
+        cell.setTerrain(lava);
+        dest.setTerrain(this);
+      }
+    }
+  }
+  /** @private */
+  _findAdjacentLava(cell) {
+    const dirs = [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ];
+    for (const [dx, dy] of dirs) {
+      const adj = cell.board.getCellAt(cell.x + dx, cell.y + dy);
+      if (adj && adj.terrain && adj.terrain.name === "Lava") return adj;
+    }
+    return null;
   }
 }
 
@@ -187,11 +233,27 @@ class Waterfall extends Terrain {
 
 /**
  * Fountain — impassable animated fountain.
- * Renders as static dot for now.
+ *
+ * Java: 5 symbols, cycles every 3 ticks, full period = 15.
+ * Uses randomSeed so multiple fountains animate independently.
  */
 class Fountain extends Terrain {
   constructor() {
     super("Fountain", 0, SURF, symFull("·", SURF, OCEAN, SURF, OCEAN));
+    this._symbols = [
+      symBg("\u00B7", SURF, OCEAN), // · middle dot
+      symBg("\u2022", SURF, OCEAN), // • bullet
+      symBg("o", SURF, OCEAN),
+      symBg("O", SURF, OCEAN),
+      symBg("\u00A9", SURF, OCEAN), // © large circle glyph
+    ];
+  }
+  /** @param {import('../../core/events.js').GameEvent} event @param {import('../../core/cell.js').Cell} cell @param {number} frame */
+  onFrame(event, cell, frame) {
+    if (frame % 3 === 0) {
+      cell._animTerrainSymbol = this._symbols[((frame % 15) / 3) | 0];
+      cell.board._notifyCellChange(cell);
+    }
   }
 }
 
