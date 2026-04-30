@@ -11,7 +11,6 @@ import {
   PLAYER as PLAYER_FLAG,
   TRAVERSABLE,
   RANGED_WEAPON,
-  AMMUNITION,
   VERTICAL,
 } from "./flags.js";
 import {
@@ -97,11 +96,11 @@ class Game {
   }
 
   /**
-   * Load a saved game from localStorage.
+   * Load a saved game.
    * @returns {boolean} true if loaded successfully
    */
   async loadGame(slotName) {
-    const save = store.load(slotName);
+    const save = await store.load(slotName);
     if (!save) return false;
 
     const pd = save.player;
@@ -564,20 +563,17 @@ class Game {
       return;
     }
 
-    // Find ammo in bag
-    let ammoItem = null;
-    for (const entry of player.bag.entries) {
-      if (entry.piece.is(AMMUNITION)) {
-        ammoItem = entry.piece;
-        break;
-      }
+    const event = new GameEvent(player, board);
+    const ammoItem = weapon.onFire(event);
+    if (event.isCancelled) {
+      this._showCancelMessage(event);
+      return;
     }
     if (!ammoItem) {
       events.fireMessage(cell, "You have no ammunition.");
       return;
     }
 
-    player.bag.remove(ammoItem);
     const projectile = new InFlightItem(ammoItem, dir, player);
     cell.addEffect(projectile);
     events.fireMessage(cell, `Fired: ${ammoItem.name}`);
@@ -732,9 +728,9 @@ class Game {
 
   // ── Save ────────────────────────────────────────────────────────────────────
 
-  save(slotName) {
+  async save(slotName) {
     if (this.player && this.board) {
-      store.save(this.player, this.board, slotName);
+      await store.save(this.player, this.board, slotName);
     }
   }
 

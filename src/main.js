@@ -3,6 +3,7 @@
 import { registerAllPieces } from "./pieces/registry.js";
 import { BoardView } from "./ui/board-view.js";
 import { game, STATE } from "./core/game.js";
+import { animation } from "./core/animation.js";
 import { initInput } from "./core/input.js";
 import { initStatsPanel } from "./ui/stats-panel.js";
 import { initMessageLog } from "./ui/message-log.js";
@@ -41,7 +42,13 @@ document
   ?.addEventListener("click", () => openMenu());
 document.getElementById("btn-save")?.addEventListener("click", () => {
   if (game.state !== STATE.PLAYING) return;
-  showSaveDialog((slotName) => game.save(slotName));
+  showSaveDialog(async (slotName) => {
+    try {
+      await game.save(slotName);
+    } catch (e) {
+      showConfirm(`Failed to save: ${e.message}`, () => {}, { okOnly: true });
+    }
+  });
 });
 document
   .getElementById("btn-help")
@@ -66,6 +73,9 @@ game.onGameOver = () => {
 };
 
 async function openMenu() {
+  const wasPlaying = game.state === STATE.PLAYING;
+  if (wasPlaying) animation.stop();
+
   const action = await showMenu();
   if (action === "new-game") {
     await startNewGame();
@@ -74,6 +84,8 @@ async function openMenu() {
   } else if (action === "help") {
     showHelp();
   }
+
+  if (wasPlaying && game.state === STATE.PLAYING) animation.start();
 }
 
 async function startNewGame() {
@@ -102,7 +114,7 @@ async function startNewGame() {
 }
 
 async function doLoadGame() {
-  if (!store.hasSave()) {
+  if (!(await store.hasSave())) {
     showConfirm("No saved games found.", () => {}, { okOnly: true });
     return;
   }

@@ -11,6 +11,15 @@ import { NONE } from "./color.js";
  * non-null color and background values win for each cell.
  */
 export class Symbol {
+  static of(entity, color, bg, outsideColor, outsideBg) {
+    if (args.length === 2) {
+      return new Symbol(entity, color, null, color, null);
+    } else if (args.length === 3) {
+      return new Symbol(entity, color, bg, color, outsideBg, entity);
+    } else {
+      return new Symbol(entity, color, bg, outsideColor, outsideBg);
+    }
+  }
   /**
    * @param {string} entity         - HTML entity / character to display
    * @param {string|null} color     - Underground foreground CSS color (null = inherit)

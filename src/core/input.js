@@ -20,6 +20,8 @@ import {
  * Drop:           d
  * Use:            Enter
  * Throw:          t followed by a direction key (two-step)
+ * Fire (ranged):  f followed by a direction key (two-step), OR shift+direction (one-step)
+ *                 Shift+arrow, shift+vi (HJKLYUBN), or ctrl+numpad
  * Vertical:       z (game detects UP vs DOWN from terrain)
  * Bag select-up:  a
  * Bag select-down: s
@@ -60,8 +62,26 @@ const KEY_MAP = new Map([
   [" ", { action: "use" }],
   // Throw: t followed by a direction key (handled specially)
   ["t", { action: "throw-mode" }],
-  // Ranged fire: shift+dir or f+dir (handled specially)
+  // Ranged fire: f+dir (two-step) or shift+dir (one-step, handled in keydown)
   ["f", { action: "fire-mode" }],
+  // Shift+vi keys fire instantly in that direction
+  ["K", { action: "fire", dir: NORTH }],
+  ["J", { action: "fire", dir: SOUTH }],
+  ["L", { action: "fire", dir: EAST }],
+  ["H", { action: "fire", dir: WEST }],
+  ["Y", { action: "fire", dir: NORTHWEST }],
+  ["U", { action: "fire", dir: NORTHEAST }],
+  ["B", { action: "fire", dir: SOUTHWEST }],
+  ["N", { action: "fire", dir: SOUTHEAST }],
+  // Ctrl+numpad fires instantly (numpad with control key)
+  ["Control+8", { action: "fire", dir: NORTH }],
+  ["Control+2", { action: "fire", dir: SOUTH }],
+  ["Control+6", { action: "fire", dir: EAST }],
+  ["Control+4", { action: "fire", dir: WEST }],
+  ["Control+7", { action: "fire", dir: NORTHWEST }],
+  ["Control+9", { action: "fire", dir: NORTHEAST }],
+  ["Control+1", { action: "fire", dir: SOUTHWEST }],
+  ["Control+3", { action: "fire", dir: SOUTHEAST }],
   // Vertical movement (single key — direction detected from terrain)
   ["z", { action: "vertical" }],
   // Bag management
@@ -113,6 +133,22 @@ export function initInput(target = document) {
     // (and any focused input inside it) handle keyboard input unobstructed.
     if (document.querySelector("dialog[open]")) return;
 
+    // Shift+arrow keys fire instantly (arrow key values are the same shifted)
+    if (e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      const arrowDir = {
+        ArrowUp: NORTH,
+        ArrowDown: SOUTH,
+        ArrowRight: EAST,
+        ArrowLeft: WEST,
+      }[e.key];
+      if (arrowDir) {
+        e.preventDefault();
+        _pendingAction = null;
+        game.handleInput("fire", arrowDir);
+        return;
+      }
+    }
+
     // Pending direction for throw/fire
     if (_pendingAction) {
       const dir = DIR_KEYS.get(e.key);
@@ -127,7 +163,10 @@ export function initInput(target = document) {
       _pendingAction = null;
     }
 
-    const binding = KEY_MAP.get(e.key);
+    // Build lookup key: ctrl+numpad uses "Control+digit" entries
+    const lookupKey =
+      e.ctrlKey && !e.shiftKey && !e.altKey ? `Control+${e.key}` : e.key;
+    const binding = KEY_MAP.get(lookupKey);
     if (!binding) return;
 
     e.preventDefault();

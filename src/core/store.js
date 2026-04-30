@@ -5,7 +5,24 @@ import { Item } from "./item.js";
 import { PLAYER } from "./flags.js";
 import { ROWS, COLUMNS } from "./board.js";
 
-const SAVE_PREFIX = "asciiroth:save:";
+const DB_NAME = "asciiroth";
+const DB_VERSION = 1;
+const STORE_NAME = "saves";
+
+/** Open (or reuse) the IndexedDB database. */
+function _openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME, { keyPath: "slotName" });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
 
 // ── Board serialization ───────────────────────────────────────────────────────
 
@@ -22,15 +39,16 @@ export function serializeBoard(board) {
     const row = [];
     for (let x = 0; x < COLUMNS; x++) {
       const cell = board.cells[x][y];
-      row.push({
-        t: cell.terrain ? Registry.serialize(cell.terrain) : null,
-        // Don't save the player agent — it's placed by the game controller
-        a:
-          cell.agent && !cell.agent.is(PLAYER)
-            ? Registry.serialize(cell.agent)
-            : null,
-        i: cell.items.map((item) => Registry.serialize(item)),
-      });
+      // Only write fields that carry actual data — omitting null/empty fields
+      // cuts typical board size by ~50% since most cells have no agent or items.
+      const cd = {};
+      if (cell.terrain) cd.t = Registry.serialize(cell.terrain);
+      // Don't save the player agent — it's placed by the game controller
+      if (cell.agent && !cell.agent.is(PLAYER))
+        cd.a = Registry.serialize(cell.agent);
+      const items = cell.items.map((item) => Registry.serialize(item));
+      if (items.length) cd.i = items;
+      row.push(cd);
     }
     cells.push(row);
   }
@@ -148,10 +166,8 @@ export function deserializePlayer(data, player) {
 // ── Store singleton ───────────────────────────────────────────────────────────
 
 /**
- * Thin localStorage wrapper for game saves.
- *
- * Format: one JSON blob at SAVE_KEY containing player state,
- * current board state, and all visited-board states.
+ * IndexedDB-backed wrapper for game saves.
+ * All methods are async. Quota is effectively unlimited (50% of available disk).
  */
 export const store = {
   /**
@@ -159,8 +175,9 @@ export const store = {
    * @param {import('./player.js').Player} player
    * @param {import('./board.js').Board} board
    * @param {string} slotName
+   * @returns {Promise<void>}
    */
-  save(player, board, slotName) {
+  async save(player, board, slotName) {
     // Snapshot the current board into the player's unsavedMaps
     player.unsavedMaps.set(
       player.boardID,
@@ -172,63 +189,78 @@ export const store = {
       savedAt: Date.now(),
       player: serializePlayer(player, board),
     };
-    try {
-      localStorage.setItem(SAVE_PREFIX + slotName, JSON.stringify(payload));
-    } catch (e) {
-      console.warn("Failed to save game:", e);
-    }
+
+    const db = await _openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).put(payload);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
   },
 
   /**
    * Return the raw save payload for the given slot, or null if it doesn't exist.
    * @param {string} slotName
-   * @returns {object|null}
+   * @returns {Promise<object|null>}
    */
-  load(slotName) {
-    const raw = localStorage.getItem(SAVE_PREFIX + slotName);
-    if (!raw) return null;
-    try {
-      return JSON.parse(raw);
-    } catch {
-      return null;
-    }
+  async load(slotName) {
+    const db = await _openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readonly");
+      const req = tx.objectStore(STORE_NAME).get(slotName);
+      req.onsuccess = () => resolve(req.result ?? null);
+      req.onerror = () => reject(req.error);
+    });
   },
 
   /**
    * Return a list of all saved games, sorted newest-first.
-   * @returns {{slotName: string, savedAt: number}[]}
+   * @returns {Promise<{slotName: string, savedAt: number}[]>}
    */
-  listSaves() {
-    const saves = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (!key || !key.startsWith(SAVE_PREFIX)) continue;
-      const slotName = key.slice(SAVE_PREFIX.length);
-      try {
-        const data = JSON.parse(localStorage.getItem(key));
-        saves.push({ slotName, savedAt: data.savedAt ?? 0 });
-      } catch {
-        /* skip corrupted entry */
-      }
-    }
-    saves.sort((a, b) => b.savedAt - a.savedAt);
-    return saves;
+  async listSaves() {
+    const db = await _openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readonly");
+      const req = tx.objectStore(STORE_NAME).getAll();
+      req.onsuccess = () => {
+        const saves = req.result.map(({ slotName, savedAt }) => ({
+          slotName,
+          savedAt: savedAt ?? 0,
+        }));
+        saves.sort((a, b) => b.savedAt - a.savedAt);
+        resolve(saves);
+      };
+      req.onerror = () => reject(req.error);
+    });
   },
 
-  /** True if at least one named save exists. */
-  hasSave() {
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && key.startsWith(SAVE_PREFIX)) return true;
-    }
-    return false;
+  /**
+   * True if at least one named save exists.
+   * @returns {Promise<boolean>}
+   */
+  async hasSave() {
+    const db = await _openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readonly");
+      const req = tx.objectStore(STORE_NAME).count();
+      req.onsuccess = () => resolve(req.result > 0);
+      req.onerror = () => reject(req.error);
+    });
   },
 
   /**
    * Delete the named save slot.
    * @param {string} slotName
+   * @returns {Promise<void>}
    */
-  delete(slotName) {
-    localStorage.removeItem(SAVE_PREFIX + slotName);
+  async delete(slotName) {
+    const db = await _openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).delete(slotName);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
   },
 };

@@ -504,7 +504,8 @@ export class WishingWell extends Terrain {
     if (!item?.isGrenade) {
       event.cancelWithMessage(
         cell,
-        item?.getDefiniteNoun("{0} falls into the well") ?? "It falls into the well",
+        item?.getDefiniteNoun("{0} falls into the well") ??
+          "It falls into the well",
       );
     }
   }
@@ -520,7 +521,10 @@ export class WishingWell extends Terrain {
         events.fireMessage(cell, "Nothing happens.");
       }
     } else if (sel?.name === "Rock") {
-      events.fireMessage(cell, "You toss a rock into the well. Calming, isn't it?");
+      events.fireMessage(
+        cell,
+        "You toss a rock into the well. Calming, isn't it?",
+      );
     } else if (sel && sel.name !== "Empty Handed") {
       events.fireMessage(cell, "Try a coin...");
     }
@@ -558,16 +562,16 @@ export class Teleporter extends Terrain {
       "Teleporter",
       TRAVERSABLE | PENETRABLE,
       WHITE,
-      new Symbol("\u221E", RED, null, RED, BUILDING_FLOOR),
+      new Symbol("∞", RED, null, RED, BUILDING_FLOOR),
     );
     this._boardID = boardID;
     this._x = x;
     this._y = y;
     this._symbols = [
-      new Symbol("\u221E", RED, null, RED, BUILDING_FLOOR),
-      new Symbol("\u221E", SALMONCOLOR, null, SALMONCOLOR, BUILDING_FLOOR),
-      new Symbol("\u221E", ORANGE, null, ORANGE, BUILDING_FLOOR),
-      new Symbol("\u221E", WHITE, null, WHITE, BUILDING_FLOOR),
+      new Symbol("∞", RED, null, RED, BUILDING_FLOOR),
+      new Symbol("∞", SALMONCOLOR, null, SALMONCOLOR, BUILDING_FLOOR),
+      new Symbol("∞", ORANGE, null, ORANGE, BUILDING_FLOOR),
+      new Symbol("∞", WHITE, null, WHITE, BUILDING_FLOOR),
     ];
     this.symbol = this._symbols[0];
   }
@@ -682,20 +686,32 @@ function _reflectorRotate(cell, reflector) {
     // key = Reflector|{dir}|{color}
     const colorPart = parts[2] ?? parts[1];
     cell.setTerrain(Registry.get(`Reflector|${nextName}|${colorPart}`));
-  } catch (_) { /* ignore if rotation fails */ }
+  } catch (_) {
+    /* ignore if rotation fails */
+  }
 }
 
 function _reflectedDir(mirror, incoming) {
   const map = {
-    north: { southeast: "southwest", southwest: "southeast", northeast: "northwest", northwest: "northeast" },
+    north: {
+      southeast: "southwest",
+      southwest: "southeast",
+      northeast: "northwest",
+      northwest: "northeast",
+    },
     northeast: { south: "west", west: "south", north: "east", east: "north" },
-    east: { southeast: "northeast", northeast: "southeast", southwest: "northwest", northwest: "southwest" },
+    east: {
+      southeast: "northeast",
+      northeast: "southeast",
+      southwest: "northwest",
+      northwest: "southwest",
+    },
     southeast: { east: "south", south: "east", north: "west", west: "north" },
   };
   const mirrorName = mirror?.name ?? String(mirror);
   const incomingName = incoming?.name ?? String(incoming);
   const row = map[mirrorName];
-  if (!row || !row[incomingName]) return incoming;
+  if (!row || !row[incomingName]) return incoming.reverse ?? incoming;
   return directionByName(row[incomingName]) ?? incoming;
 }
 
@@ -704,12 +720,7 @@ function _reflectedDir(mirror, incoming) {
  */
 export class BeeHive extends Terrain {
   constructor(color, state) {
-    super(
-      "Bee Hive",
-      0,
-      color,
-      symBg("\u2302", DARKGOLDENROD, GOLD),
-    );
+    super("Bee Hive", 0, color, symBg("\u2302", DARKGOLDENROD, GOLD));
     this._hiveState = state;
     this._hiveColor = color;
   }
@@ -728,8 +739,12 @@ export class BeeHive extends Terrain {
     if (color !== this._hiveColor) return;
     if (cell.agent == null) {
       try {
-        cell.setAgent(Registry.get(`KillerBee|${_colorKeyFor(this._hiveColor)}`));
-      } catch (_) { /* bee not available */ }
+        cell.setAgent(
+          Registry.get(`KillerBee|${_colorKeyFor(this._hiveColor)}`),
+        );
+      } catch (_) {
+        /* bee not available */
+      }
     }
   }
 }
@@ -765,10 +780,15 @@ function _annoyHive(cell, color, state) {
     const bee = Registry.get(`KillerBee|${_colorKeyFor(color)}`);
     const adj = cell.getAdjacentCells?.() ?? [];
     for (const c of adj) {
-      if (c?.agent == null) { c.setAgent(bee); break; }
+      if (c?.agent == null) {
+        c.setAgent(bee);
+        break;
+      }
     }
     TerrainUtils.toggleCellState(cell, cell.terrain, state);
-  } catch (_) { /* ignore */ }
+  } catch (_) {
+    /* ignore */
+  }
 }
 
 /**
@@ -791,8 +811,12 @@ export class FarthapodNest extends Terrain {
     if (color !== this._nestColor) return;
     if (cell.agent == null) {
       try {
-        cell.setAgent(Registry.get(`Farthapod|${_colorKeyFor(this._nestColor)}`));
-      } catch (_) { /* ignore */ }
+        cell.setAgent(
+          Registry.get(`Farthapod|${_colorKeyFor(this._nestColor)}`),
+        );
+      } catch (_) {
+        /* ignore */
+      }
     }
   }
 }
@@ -803,9 +827,10 @@ export class FarthapodNest extends Terrain {
  */
 export class Turnstile extends Terrain {
   constructor(direction, color) {
-    const entity = direction === WEST || direction?.name === "west"
-      ? "\u00AB"   // «
-      : "\u00BB";  // »
+    const entity =
+      direction === WEST || direction?.name === "west"
+        ? "\u00AB" // «
+        : "\u00BB"; // »
     super(
       "Turnstile",
       0,
@@ -815,8 +840,12 @@ export class Turnstile extends Terrain {
     this._turnDir = direction;
     this._turnColor = color;
   }
-  canEnter(_agent, _cell, dir) { return dir === this._turnDir || dir?.name === this._turnDir?.name; }
-  canExit(_agent, _cell, dir) { return dir === this._turnDir || dir?.name === this._turnDir?.name; }
+  canEnter(_agent, _cell, dir) {
+    return dir === this._turnDir || dir?.name === this._turnDir?.name;
+  }
+  canExit(_agent, _cell, dir) {
+    return dir === this._turnDir || dir?.name === this._turnDir?.name;
+  }
   onEnter(event, _player, _cell, dir) {
     if (!this.canEnter(null, null, dir)) event.cancel();
   }
@@ -834,11 +863,16 @@ export class Turnstile extends Terrain {
   }
   onColorEvent(_event, color, cell) {
     if (color !== this._turnColor) return;
-    const newDirName = (this._turnDir === EAST || this._turnDir?.name === "east") ? "west" : "east";
+    const newDirName =
+      this._turnDir === EAST || this._turnDir?.name === "east"
+        ? "west"
+        : "east";
     try {
       const colorStr = _colorKeyFor(this._turnColor);
       cell.setTerrain(Registry.get(`Turnstile|${newDirName}|${colorStr}`));
-    } catch (_) { /* ignore */ }
+    } catch (_) {
+      /* ignore */
+    }
   }
 }
 
@@ -867,7 +901,8 @@ export class Shooter extends Terrain {
   }
   onFrame(event, cell, frame) {
     if (frame % 5 !== 0 || !this._shootState?.isOn?.()) return;
-    const dir = this._shootDir === DIR_NONE ? getRandomDirection() : this._shootDir;
+    const dir =
+      this._shootDir === DIR_NONE ? getRandomDirection() : this._shootDir;
     game.shoot(event, cell, this, this._shootAmmo, dir);
   }
 }
@@ -881,7 +916,9 @@ export class FishPool extends Terrain {
     const bg = terrain?.symbol?.getBackground(false) ?? null;
     const bgOut = terrain?.symbol?.getBackground(true) ?? null;
     super(
-      state?.isOn?.() ? (terrain?.name ?? "Water") + " with Fish" : (terrain?.name ?? "Water"),
+      state?.isOn?.()
+        ? (terrain?.name ?? "Water") + " with Fish"
+        : (terrain?.name ?? "Water"),
       AQUATIC,
       SURF,
       state?.isOn?.()
@@ -894,7 +931,11 @@ export class FishPool extends Terrain {
   onEnter(event, player, cell, _dir) {
     const sel = player.bag?.getSelected?.() ?? player.bag?.selected;
     if (this._poolState?.isOn?.() && sel?.isFishingPole) {
-      try { player.bag.add(Registry.get("Fish")); } catch (_) { /* ignore */ }
+      try {
+        player.bag.add(Registry.get("Fish"));
+      } catch (_) {
+        /* ignore */
+      }
       events.fireMessage(cell, "You caught a fish!");
       TerrainUtils.toggleCellState(cell, this, this._poolState);
       event.cancel();
@@ -964,13 +1005,23 @@ export class EuclideanEngine extends Terrain {
 function _checkAllEnginesOn(event) {
   let count = 0;
   event.board?.visit?.((cell) => {
-    if (cell.terrain instanceof EuclideanEngine && cell.terrain._engineState?.isOn?.()) count++;
+    if (
+      cell.terrain instanceof EuclideanEngine &&
+      cell.terrain._engineState?.isOn?.()
+    )
+      count++;
     return false;
   });
   if (count >= 4) {
     event.board?.visit?.((cell) => {
-      if (cell.terrain instanceof EuclideanTransporter && !cell.terrain._etState?.isOn?.()) {
-        events.fireMessage(cell, "As the last engine starts, the Euclidean Transporter powers up.");
+      if (
+        cell.terrain instanceof EuclideanTransporter &&
+        !cell.terrain._etState?.isOn?.()
+      ) {
+        events.fireMessage(
+          cell,
+          "As the last engine starts, the Euclidean Transporter powers up.",
+        );
         TerrainUtils.toggleCellState(cell, cell.terrain, cell.terrain._etState);
       }
       return false;
@@ -1015,7 +1066,13 @@ export class Exchanger extends Terrain {
       "Exchanger",
       0,
       LIGHTSLATEGRAY,
-      new Symbol("\u00F7", LIGHTSLATEGRAY, NEARBLACK, DARKSLATEGRAY, BUILDING_WALL),
+      new Symbol(
+        "\u00F7",
+        LIGHTSLATEGRAY,
+        NEARBLACK,
+        DARKSLATEGRAY,
+        BUILDING_WALL,
+      ),
     );
   }
   onEnter(event, player, cell, dir) {
@@ -1129,16 +1186,22 @@ export function registerBasicTerrain() {
 
   Registry.register("Bushes", () => new Bushes());
 
-  Registry.register("Throne", ([dir]) => new Throne(directionByName(dir) ?? NORTH));
+  Registry.register(
+    "Throne",
+    ([dir]) => new Throne(directionByName(dir) ?? NORTH),
+  );
 
   // WishingWell|{terrain}|{state}
-  Registry.register("WishingWell", (args) =>
-    new WishingWell(_rt(args[0]), stateFromString(args[1]) ?? ON),
+  Registry.register(
+    "WishingWell",
+    (args) => new WishingWell(_rt(args[0]), stateFromString(args[1]) ?? ON),
   );
 
   // Teleporter|{boardID}|{x}|{y}
-  Registry.register("Teleporter", (args) =>
-    new Teleporter(args[0], parseInt(args[1]) || 0, parseInt(args[2]) || 0),
+  Registry.register(
+    "Teleporter",
+    (args) =>
+      new Teleporter(args[0], parseInt(args[1]) || 0, parseInt(args[2]) || 0),
   );
 
   // ForceField|{terrain}|{direction}|{color}|{state}  OR  ForceField|{direction}|{color}|{state}
@@ -1162,29 +1225,39 @@ export function registerBasicTerrain() {
   });
 
   // Reflector|{direction}|{color}
-  Registry.register("Reflector", (args) =>
-    new Reflector(
-      directionByName(args[0]) ?? EAST,
-      colorByName(args[1]) ?? args[1],
-    ),
+  Registry.register(
+    "Reflector",
+    (args) =>
+      new Reflector(
+        directionByName(args[0]) ?? EAST,
+        colorByName(args[1]) ?? args[1],
+      ),
   );
 
   // BeeHive|{color}|{state}
-  Registry.register("BeeHive", (args) =>
-    new BeeHive(colorByName(args[0]) ?? args[0], stateFromString(args[1]) ?? OFF),
+  Registry.register(
+    "BeeHive",
+    (args) =>
+      new BeeHive(
+        colorByName(args[0]) ?? args[0],
+        stateFromString(args[1]) ?? OFF,
+      ),
   );
 
   // FarthapodNest|{color}
-  Registry.register("FarthapodNest", ([color]) =>
-    new FarthapodNest(colorByName(color) ?? color),
+  Registry.register(
+    "FarthapodNest",
+    ([color]) => new FarthapodNest(colorByName(color) ?? color),
   );
 
   // Turnstile|{direction}|{color}
-  Registry.register("Turnstile", (args) =>
-    new Turnstile(
-      directionByName(args[0]) ?? EAST,
-      colorByName(args[1]) ?? args[1],
-    ),
+  Registry.register(
+    "Turnstile",
+    (args) =>
+      new Turnstile(
+        directionByName(args[0]) ?? EAST,
+        colorByName(args[1]) ?? args[1],
+      ),
   );
 
   // Shooter|{ammo}|{direction}|{color}|{state}  OR  Shooter|{ammo}|{color}|{state}
@@ -1207,27 +1280,38 @@ export function registerBasicTerrain() {
   });
 
   // FishPool|{terrain}|{state}
-  Registry.register("FishPool", (args) =>
-    new FishPool(_rt(args[0]), stateFromString(args[1]) ?? ON),
+  Registry.register(
+    "FishPool",
+    (args) => new FishPool(_rt(args[0]), stateFromString(args[1]) ?? ON),
   );
 
   // EuclideanEngine|{color}|{state}
-  Registry.register("EuclideanEngine", (args) =>
-    new EuclideanEngine(colorByName(args[0]) ?? args[0], stateFromString(args[1]) ?? OFF),
+  Registry.register(
+    "EuclideanEngine",
+    (args) =>
+      new EuclideanEngine(
+        colorByName(args[0]) ?? args[0],
+        stateFromString(args[1]) ?? OFF,
+      ),
   );
 
   // EuclideanTransporter|{boardID}|{x}|{y}|{state}
-  Registry.register("EuclideanTransporter", (args) =>
-    new EuclideanTransporter(
-      args[0],
-      parseInt(args[1]) || 0,
-      parseInt(args[2]) || 0,
-      stateFromString(args[3]) ?? OFF,
-    ),
+  Registry.register(
+    "EuclideanTransporter",
+    (args) =>
+      new EuclideanTransporter(
+        args[0],
+        parseInt(args[1]) || 0,
+        parseInt(args[2]) || 0,
+        stateFromString(args[3]) ?? OFF,
+      ),
   );
 
   Registry.register("Exchanger", () => new Exchanger());
 
   // VendingMachine|{cost}
-  Registry.register("VendingMachine", ([cost]) => new VendingMachine(parseInt(cost) || 1));
+  Registry.register(
+    "VendingMachine",
+    ([cost]) => new VendingMachine(parseInt(cost) || 1),
+  );
 }

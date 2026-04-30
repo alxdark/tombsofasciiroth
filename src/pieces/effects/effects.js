@@ -191,7 +191,10 @@ export class Fade extends Effect {
     super.onTick(event, board, cell);
     if (this.frameIndex === 0) {
       this.done = true;
-      this._onComplete?.();
+      // Defer so the callback runs after the current animation tick completes.
+      // This mirrors Java's loadingTimer pattern: the board swap never happens
+      // mid-tick, so the old board's animation loop finishes cleanly first.
+      if (this._onComplete) setTimeout(this._onComplete, 0);
     }
   }
 }

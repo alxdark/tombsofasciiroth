@@ -26,10 +26,10 @@ function wireCloseButtons(dialog) {
  * Possible resolved values: "new-game" | "load-game" | "help" | null (dismissed)
  * @returns {Promise<string|null>}
  */
-export function showMenu() {
+export async function showMenu() {
+  const hasSave = await store.hasSave();
   return new Promise((resolve) => {
     const dialog = getDialog("menu-dialog");
-    const hasSave = store.hasSave();
 
     // Dim "Load Game" when there's nothing to load
     const loadItem = dialog.querySelector('[data-action="load-game"]');
@@ -100,7 +100,9 @@ export function showScenarioDialog(scenarios) {
  * Show save dialog. The `onSave` callback receives the chosen slot name.
  * @param {function(string): void} onSave
  */
-export function showSaveDialog(onSave) {
+export async function showSaveDialog(onSave) {
+  const existingSaves = await store.listSaves();
+
   const dialog = getDialog("saveload-dialog");
   const title = document.getElementById("saveload-title");
   const confirmBtn = document.getElementById("saveload-confirm");
@@ -117,7 +119,7 @@ export function showSaveDialog(onSave) {
 
   // Populate existing saves so the player can click one to overwrite
   slotList.innerHTML = "";
-  for (const save of store.listSaves()) {
+  for (const save of existingSaves) {
     const li = document.createElement("li");
     const date = new Date(save.savedAt).toLocaleString();
     li.innerHTML = `<span>${save.slotName}</span><span style="opacity:0.6;font-size:0.75em">${date}</span>`;
@@ -156,8 +158,8 @@ export function showSaveDialog(onSave) {
  * The `onLoad` callback receives the chosen slot name.
  * @param {function(string): void} onLoad
  */
-export function showLoadDialog(onLoad) {
-  const saves = store.listSaves();
+export async function showLoadDialog(onLoad) {
+  const saves = await store.listSaves();
   if (saves.length === 0) {
     showConfirm("No saved games found.", () => {}, { okOnly: true });
     return;

@@ -240,16 +240,10 @@ class Hammer extends Item {
 class Bow extends Item {
   constructor() {
     super("Bow", RANGED_WEAPON, SADDLEBROWN, sym(")", SADDLEBROWN));
+    this._arrow = Registry.get("Arrow");
   }
-  onFire(event) {
-    // Find an arrow in the bag and return it as ammunition
-    const arrow = event.player?.bag?.find((i) => i instanceof Arrow);
-    if (!arrow) {
-      event.cancelWithMessage("You have no arrows.");
-      return null;
-    }
-    event.player.bag.remove(arrow);
-    return arrow;
+  onFire(_event) {
+    return this._arrow;
   }
   onUse(event) {
     event.cancelWithMessage(
@@ -276,6 +270,34 @@ class Rock extends Item {
   }
 }
 
+class SlingRock extends Item {
+  constructor() {
+    super(
+      "Rock",
+      AMMUNITION | NOT_EDITABLE,
+      SILVER,
+      new Symbol("•", SILVER, null, NEARBLACK, null),
+    );
+  }
+  onHit(event, agentLoc, agent) {
+    if (agent.changeHealth(5) === 0) event.kill(agentLoc, agent);
+  }
+}
+
+class Sling extends Item {
+  constructor() {
+    super("Sling", RANGED_WEAPON, SADDLEBROWN, sym("ϑ", SADDLEBROWN));
+    this._rock = Registry.get("SlingRock");
+  }
+  onFire(_event) {
+    return this._rock;
+  }
+  onUse(event) {
+    event.cancelWithMessage(
+      "Aim and fire with a direction key while holding the sling.",
+    );
+  }
+}
 // ── Rings / wearable ──────────────────────────────────────────────────────────
 
 class BlueRing extends Item {
@@ -481,7 +503,7 @@ class Parabullet extends Item {
     );
   }
   onHit(_event, _agentLoc, agent) {
-    agent.flags |= PARALYZED;
+    agent.add(PARALYZED);
   }
 }
 
@@ -631,13 +653,8 @@ class PurpleMushroom extends Item {
  */
 export class EuclideanShard extends Item {
   constructor(color) {
-    super(`Euclidean Shard`, 0, color, sym("\u25C6", color));
+    super(`Euclidean Shard`, 0, color, sym("◆", color));
     this.isEuclideanShard = true;
-    // Store the color so EuclideanEngine can compare
-    this._shardColor = color;
-  }
-  get color() {
-    return this._shardColor;
   }
 }
 
@@ -719,6 +736,8 @@ export function registerItems() {
   Registry.register("Bow", () => new Bow());
   Registry.register("Arrow", () => new Arrow());
   Registry.register("Rock", () => new Rock());
+  Registry.register("SlingRock", () => new SlingRock());
+  Registry.register("Sling", () => new Sling());
 
   Registry.register("BlueRing", () => new BlueRing());
   Registry.register("RedRing", () => new RedRing());
