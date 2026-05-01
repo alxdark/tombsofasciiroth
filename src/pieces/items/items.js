@@ -58,7 +58,7 @@ import { sym, symBg, symFull, Symbol } from "../../core/symbol.js";
 export class Key extends Item {
   constructor(color, label) {
     const displayName = label ?? nameByColor(color) ?? color;
-    super(displayName + " Key", 0, color, sym("~", color));
+    super(displayName + " Key", 0, color, Symbol.of("~", color));
     this.isKey = true;
   }
   onUse(event) {
@@ -70,12 +70,9 @@ export class Key extends Item {
 
 export class Crowbar extends Item {
   constructor() {
-    super(
-      "Crowbar",
-      MELEE_WEAPON,
-      WHITE,
-      symFull("]", WHITE, null, WHITE, null),
-    );
+    super("Crowbar", MELEE_WEAPON, Symbol.of("]", WHITE, null));
+    // TODO: in all cases, we should rather do someVar == CROWBAR
+    // for this test
     this.isCrowbar = true;
   }
   onHit(event, agentLoc, agent) {
@@ -85,13 +82,13 @@ export class Crowbar extends Item {
 
 export class GoldCoin extends Item {
   constructor() {
-    super("Gold Coin", 0, GOLD, sym("\u2022", GOLD));
+    super("Gold Coin", Symbol.of("•", GOLD));
   }
 }
 
 export class Chalk extends Item {
   constructor() {
-    super("Chalk", 0, WHITE, sym("-", WHITE));
+    super("Chalk", Symbol.of("-", WHITE));
   }
   onUse(event) {
     // Chalk marks floor cells — full implementation requires board mutation
@@ -102,9 +99,10 @@ export class Chalk extends Item {
 /** Crystal — purely cosmetic item with a custom color */
 export class Crystal extends Item {
   constructor(color, label) {
+    // TODO: doesn't color contain the name? confusing here.
     const displayName = label ?? nameByColor(color) ?? color;
-    super(displayName + " Crystal", 0, color, sym("\u25CA", color)); // ◊
-    this._colorName = color;
+    super(displayName + " Crystal", Symbol.of("◊", color));
+    this._colorName = color; // TODO: why?
   }
 }
 
@@ -112,7 +110,7 @@ export class Crystal extends Item {
 
 class Apple extends Item {
   constructor() {
-    super("Apple", 0, RED, sym("\u00F5", RED)); // õ (fruit shape approximation)
+    super("Apple", Symbol.of("õ", RED));
   }
   onUse(event) {
     event.player.changeHealth(-5);
@@ -127,7 +125,7 @@ class Apple extends Item {
 
 class Bread extends Item {
   constructor() {
-    super("Bread", 0, TAN, sym("\u221E", TAN)); // ∞
+    super("Bread", Symbol.of("∞", TAN));
   }
   onUse(event) {
     event.player.changeHealth(-10);
@@ -142,7 +140,7 @@ class Bread extends Item {
 
 class Fish extends Item {
   constructor() {
-    super("Fish", MEAT, DARKKHAKI, sym("\u03B1", DARKKHAKI)); // α
+    super("Fish", MEAT, Symbol.of("α", DARKKHAKI));
   }
   onUse(event) {
     event.player.changeHealth(-25);
@@ -163,7 +161,7 @@ class Fish extends Item {
 
 class Mushroom extends Item {
   constructor() {
-    super("Mushroom", 0, WHEAT, sym("\u2660", WHEAT)); // ♠
+    super("Mushroom", Symbol.of("♠", WHEAT));
   }
   onUse(event) {
     event.player.changeHealth(-2);
@@ -178,7 +176,7 @@ class Mushroom extends Item {
 
 class Healer extends Item {
   constructor() {
-    super("Healer", 0, RED, sym("\u2665", RED)); // ♥
+    super("Healer", Symbol.of("♥", RED));
   }
   onUse(event) {
     event.player.changeHealth(-50);
@@ -195,12 +193,7 @@ class Healer extends Item {
 
 class Sword extends Item {
   constructor() {
-    super(
-      "Sword",
-      MELEE_WEAPON,
-      WHITE,
-      symFull("\u2020", WHITE, BLACK, WHITE, BLACK),
-    ); // †
+    super("Sword", MELEE_WEAPON, Symbol.of("†", WHITE, BLACK));
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(50) === 0) event.kill(agentLoc, agent);
@@ -209,12 +202,7 @@ class Sword extends Item {
 
 class Dagger extends Item {
   constructor() {
-    super(
-      "Dagger",
-      MELEE_WEAPON,
-      SILVER,
-      symFull("+", SILVER, NEARBLACK, SILVER, NEARBLACK),
-    );
+    super("Dagger", MELEE_WEAPON, Symbol.of("+", SILVER, NEARBLACK));
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(25) === 0) event.kill(agentLoc, agent);
@@ -223,12 +211,7 @@ class Dagger extends Item {
 
 class Hammer extends Item {
   constructor() {
-    super(
-      "Hammer",
-      MELEE_WEAPON,
-      SILVER,
-      symFull("\u03C4", SILVER, NEARBLACK, SILVER, NEARBLACK),
-    ); // τ
+    super("Hammer", MELEE_WEAPON, Symbol.of("τ", SILVER, NEARBLACK));
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(35) === 0) event.kill(agentLoc, agent);
@@ -239,7 +222,7 @@ class Hammer extends Item {
 
 class Bow extends Item {
   constructor() {
-    super("Bow", RANGED_WEAPON, SADDLEBROWN, sym(")", SADDLEBROWN));
+    super("Bow", RANGED_WEAPON, Symbol.of(")", SADDLEBROWN));
     this._arrow = Registry.get("Arrow");
   }
   onFire(_event) {
@@ -254,7 +237,7 @@ class Bow extends Item {
 
 class Arrow extends Item {
   constructor() {
-    super("Arrow", AMMUNITION, SADDLEBROWN, sym("'", SADDLEBROWN));
+    super("Arrow", AMMUNITION, Symbol.of("'", SADDLEBROWN));
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(20) === 0) event.kill(agentLoc, agent);
@@ -263,7 +246,7 @@ class Arrow extends Item {
 
 class Rock extends Item {
   constructor() {
-    super("Rock", 0, WHITE, new Symbol("\u2022", WHITE, null, BLACK, null)); // •
+    super("Rock", Symbol.of("•", WHITE, null, BLACK, null));
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(10) === 0) event.kill(agentLoc, agent);
@@ -275,8 +258,7 @@ class SlingRock extends Item {
     super(
       "Rock",
       AMMUNITION | NOT_EDITABLE,
-      SILVER,
-      new Symbol("•", SILVER, null, NEARBLACK, null),
+      Symbol.of("•", SILVER, null, NEARBLACK, null),
     );
   }
   onHit(event, agentLoc, agent) {
@@ -286,7 +268,7 @@ class SlingRock extends Item {
 
 class Sling extends Item {
   constructor() {
-    super("Sling", RANGED_WEAPON, SADDLEBROWN, sym("ϑ", SADDLEBROWN));
+    super("Sling", RANGED_WEAPON, Symbol.of("ϑ", SADDLEBROWN));
     this._rock = Registry.get("SlingRock");
   }
   onFire(_event) {
@@ -302,7 +284,7 @@ class Sling extends Item {
 
 class BlueRing extends Item {
   constructor() {
-    super("Blue Ring", 0, BLUE, sym("o", BLUE));
+    super("Blue Ring", Symbol.of("o", BLUE));
     this.isBlueRing = true;
   }
   onSelect(event, cell) {
@@ -334,7 +316,7 @@ class BlueRing extends Item {
 
 class RedRing extends Item {
   constructor() {
-    super("Red Ring", 0, RED, sym("o", RED));
+    super("Red Ring", Symbol.of("o", RED));
     this.isRedRing = true;
   }
   onSelect(event, _cell) {
@@ -368,24 +350,19 @@ class RedRing extends Item {
 
 export class Scroll extends Item {
   constructor(name, url) {
-    super(
-      `Scroll: \u201C${name}\u201D`,
-      0,
-      WHITE,
-      symFull("\u00A7", WHITE, null, BLACK, null),
-    ); // §
+    super(`Scroll: “${name}”`, Symbol.of("§", WHITE, null, BLACK, null));
     this._scrollName = name;
     this.url = url ?? null;
   }
   getIndefiniteNoun(phrase) {
-    return phrase.replace("{0}", `a scroll: \u201C${this._scrollName}\u201D`);
+    return phrase.replace("{0}", `a scroll: “${this._scrollName}”`);
   }
   onUse(event) {
     if (this.url) {
       events.fireModalMessage(`[Scroll: ${this._scrollName}] See: ${this.url}`);
     } else {
       events.fireMessage(
-        event.player?.getCurrentCell?.(),
+        event.player.getCurrentCell?.(),
         "It says nothing unexpected.",
       );
     }
@@ -397,12 +374,11 @@ export class Scroll extends Item {
 
 class GoldenHarp extends Item {
   constructor() {
-    // &#1513; = ש (Hebrew Shin, used as harp glyph in original)
-    super("Golden Harp", 0, GOLD, symBg("\u05E9", GOLD, DARKGOLDENROD));
+    super("Golden Harp", Symbol.of("ש", GOLD, DARKGOLDENROD));
   }
   onUse(event) {
     events.fireMessage(
-      event.player?.getCurrentCell?.(),
+      event.player.getCurrentCell?.(),
       "You play a tune on the harp. Something stirs...",
     );
     event.cancel();
@@ -411,25 +387,19 @@ class GoldenHarp extends Item {
 
 class SilverAnkh extends Item {
   constructor() {
-    // &#9765; = ☥ (Ankh)
-    super("Silver Ankh", 0, SILVER, symBg("\u2625", SILVER, BUILDING_WALL));
+    super("Silver Ankh", Symbol.of("☥", SILVER, BUILDING_WALL));
   }
 }
 
 class Chalice extends Item {
   constructor() {
-    super("Chalice", 0, GOLD, sym("Y", GOLD));
+    super("Chalice", Symbol.of("Y", GOLD));
   }
 }
 
 class HelmOfTheAsciiroth extends Item {
   constructor() {
-    super(
-      "Helm of the Asciiroth",
-      0,
-      WHITE,
-      symFull("\u03A9", WHITE, BLACK, WHITE, BLACK),
-    ); // Ω
+    super("Helm of the Asciiroth", Symbol.of("Ω", WHITE, BLACK));
   }
   onUse(event) {
     events.fireMessage(
