@@ -7,6 +7,7 @@ import { animation } from "./core/animation.js";
 import { initInput } from "./core/input.js";
 import { initStatsPanel } from "./ui/stats-panel.js";
 import { initMessageLog } from "./ui/message-log.js";
+import { initPopupMessages } from "./ui/popup-messages.js";
 import { initInventoryPanel } from "./ui/inventory-panel.js";
 import { initEquippedPanel } from "./ui/equipped-panel.js";
 import {
@@ -30,6 +31,7 @@ game.boardView = boardView;
 
 initStatsPanel();
 initMessageLog();
+initPopupMessages();
 initInventoryPanel();
 initEquippedPanel();
 

@@ -12,10 +12,10 @@ import { NONE } from "./color.js";
  */
 export class Symbol {
   static of(entity, color, bg, outsideColor, outsideBg) {
-    if (args.length === 2) {
+    if (arguments.length === 2) {
       return new Symbol(entity, color, null, color, null);
-    } else if (args.length === 3) {
-      return new Symbol(entity, color, bg, color, outsideBg, entity);
+    } else if (arguments.length === 3) {
+      return new Symbol(entity, color, bg, color, bg, entity);
     } else {
       return new Symbol(entity, color, bg, outsideColor, outsideBg);
     }

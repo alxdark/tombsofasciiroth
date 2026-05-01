@@ -88,6 +88,45 @@
         padding: 0.5rem;
         display: flex;
         align-items: flex-start;
+        position: relative;
+      }
+
+      /* ── Cell popups ── */
+      #popup-layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        overflow: visible;
+        z-index: 10;
+      }
+      .cell-popup {
+        position: absolute;
+        background: rgba(10, 10, 10, 0.92);
+        border: 1px solid #555;
+        border-radius: 5px;
+        color: #ddd;
+        font-family: var(--font);
+        font-size: 70%;
+        padding: 0.15rem 0.25rem;
+        width: 13rem;
+        max-width: 13rem;
+        word-wrap: break-word;
+        white-space: normal;
+        transform: translateY(-50%);
+        pointer-events: none;
+        animation: cell-popup-fade 4s linear forwards;
+      }
+      @keyframes cell-popup-fade {
+        0% {
+          opacity: 1;
+        }
+        70% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+        }
       }
       #board {
         display: grid;
@@ -421,6 +460,7 @@
     <div id="game-layout">
       <div id="board-container">
         <div id="board" tabindex="0" aria-label="Game board"></div>
+        <div id="popup-layer"></div>
       </div>
 
       <aside id="sidebar">

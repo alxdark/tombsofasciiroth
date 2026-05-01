@@ -5,6 +5,8 @@
 The animation system drives two separate categories of animated thing:
 
 1. **Animated pieces** — terrain, agents, items, and _effects_ that implement the `Animated` interface (Java) / have an `onFrame` method (JS). Each instance on the board has its own independent frame counter managed by an `AnimationProxy`.
+   - QUESTION: How is the `public boolean randomSeed();` method in the Java interface handled in the JS port?
+
 2. **Effects** — short-lived transient overlays (`Fire`, `Open`, `Smash`, `Fade`, etc.) that are also `Animated` in Java. In the JS port they go through the same proxy system.
 
 ---

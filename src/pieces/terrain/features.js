@@ -45,9 +45,9 @@ import {
 export class Door extends Terrain {
   constructor(color, state) {
     const sym = state.isOn()
-      ? new Symbol("·", color, null, color, BUILDING_FLOOR)
+      ? Symbol.of("·", color, null, color, BUILDING_FLOOR)
       : state.isOff()
-        ? new Symbol("·", WHITE, color, BUILDING_FLOOR, color)
+        ? Symbol.of("·", WHITE, color, BUILDING_FLOOR, color)
         : null;
     super(color + " Door", 0, color, sym);
     this.state = state;
@@ -111,11 +111,11 @@ export class Door extends Terrain {
 export class Gate extends Terrain {
   constructor(state) {
     const sym = state.isOff()
-      ? new Symbol("#", WHITE, null, BLACK, BUILDING_FLOOR)
+      ? Symbol.of("#", WHITE, null, BLACK, BUILDING_FLOOR)
       : state.isOn()
-        ? new Symbol("#", NEARBLACK, null, BUILDING_WALL, BUILDING_FLOOR)
+        ? Symbol.of("#", NEARBLACK, null, BUILDING_WALL, BUILDING_FLOOR)
         : null;
-    super("Gate", TRAVERSABLE | PENETRABLE, null, sym);
+    super("Gate", TRAVERSABLE | PENETRABLE, sym);
     this.state = state;
   }
   canEnter(_agent, _cell, direction) {
@@ -164,8 +164,7 @@ class RustyGate extends Terrain {
     super(
       "Rusty Gate",
       PENETRABLE,
-      NEARBLACK,
-      new Symbol("#", NEARBLACK, null, BARELY_BUILDING_WALL, null),
+      Symbol.of("#", NEARBLACK, null, BARELY_BUILDING_WALL, null),
     );
   }
   onEnter(event, _player, cell, _dir) {
@@ -183,8 +182,7 @@ class StairsUp extends Terrain {
     super(
       "Stairs Up",
       TRAVERSABLE | PENETRABLE | VERTICAL,
-      null,
-      symFull("<", WHITE, null, BLACK, BUILDING_FLOOR),
+      Symbol.of("<", WHITE, null, BLACK, BUILDING_FLOOR),
     );
   }
   onEnter(event, _player, cell, _dir) {
@@ -200,8 +198,7 @@ class StairsDown extends Terrain {
     super(
       "Stairs Down",
       TRAVERSABLE | PENETRABLE | VERTICAL,
-      null,
-      symFull(">", WHITE, null, BLACK, BUILDING_FLOOR),
+      Symbol.of(">", WHITE, null, BLACK, BUILDING_FLOOR),
     );
   }
   onEnter(event, _player, cell, _dir) {
@@ -217,8 +214,7 @@ class CaveEntrance extends Terrain {
     super(
       "Cave Entrance",
       TRAVERSABLE | PENETRABLE | VERTICAL,
-      null,
-      symFull("\u2229", WHITE, NONE, NEARBLACK, LOW_ROCKS),
+      Symbol.of("∩", WHITE, NONE, NEARBLACK, LOW_ROCKS),
     );
   }
   onEnter(event, _player, cell, _dir) {
@@ -251,7 +247,7 @@ export class Chest extends Terrain {
       color + " Chest",
       PENETRABLE,
       color,
-      new Symbol("\u22A0", null, color, color, BUILDING_FLOOR),
+      Symbol.of("⊠", null, color, color, BUILDING_FLOOR),
     );
     this.item = item;
     this.count = count ?? 1;
@@ -288,8 +284,7 @@ class Boards extends Terrain {
     super(
       "Board-Strewn Floor",
       TRAVERSABLE | PENETRABLE,
-      NEARBLACK,
-      symFull("\u2260", NEARBLACK, null, BARELY_BUILDING_WALL, BUILDING_FLOOR),
+      Symbol.of("≠", NEARBLACK, null, BARELY_BUILDING_WALL, BUILDING_FLOOR),
     );
   }
 }
@@ -300,14 +295,7 @@ class EmptyChest extends Terrain {
     super(
       "Empty Chest",
       TRAVERSABLE | PENETRABLE,
-      BARELY_BUILDING_WALL,
-      symFull(
-        "\u2294",
-        BARELY_BUILDING_WALL,
-        BUILDING_FLOOR,
-        BARELY_BUILDING_WALL,
-        BUILDING_FLOOR,
-      ),
+      Symbol.of("⊔", BARELY_BUILDING_WALL, BUILDING_FLOOR),
     );
   }
 }
@@ -321,8 +309,7 @@ export class Crate extends Terrain {
     super(
       "Crate",
       PENETRABLE,
-      WHITE,
-      symFull("\u22A0", WHITE, null, BLACK, BUILDING_FLOOR),
+      Symbol.of("⊠", WHITE, null, BLACK, BUILDING_FLOOR),
     );
     this.item = item;
     this.count = count ?? 1;
@@ -348,7 +335,7 @@ export class Crate extends Terrain {
  */
 export class Urn extends Terrain {
   constructor(item) {
-    super("Urn", 0, WHITE, new Symbol("u", null, WHITE, BLACK, BUILDING_FLOOR));
+    super("Urn", Symbol.of("u", null, WHITE, BLACK, BUILDING_FLOOR));
     this.item = item;
   }
   onEnter(event, player, cell, _dir) {
@@ -370,12 +357,7 @@ export class Urn extends Terrain {
 export class Switch extends Terrain {
   constructor(color, state) {
     const entity = state.isOn() ? "!" : "\u00A1"; // ¡
-    super(
-      color + " Switch",
-      0,
-      color,
-      new Symbol(entity, BLACK, color, BLACK, color),
-    );
+    super(color + " Switch", 0, color, Symbol.of(entity, BLACK, color));
     this.state = state;
   }
   onEnter(event, _player, cell, dir) {
@@ -402,12 +384,7 @@ export class Switch extends Terrain {
 export class KeySwitch extends Terrain {
   constructor(color, state) {
     const entity = state.isOn() ? "?" : "\u00BF"; // ¿
-    super(
-      color + " Key Switch",
-      0,
-      color,
-      new Symbol(entity, BLACK, color, BLACK, color),
-    );
+    super(color + " Key Switch", 0, color, Symbol.of(entity, BLACK, color));
     this.state = state;
   }
   onEnter(event, player, cell, dir) {
@@ -436,7 +413,7 @@ export class PressurePlate extends Terrain {
       "Pressure Plate",
       TRAVERSABLE | PENETRABLE,
       color,
-      symFull("\u039E", NEARBLACK, BLACK, BARELY_BUILDING_WALL, BUILDING_FLOOR),
+      Symbol.of("Ξ", NEARBLACK, BLACK, BARELY_BUILDING_WALL, BUILDING_FLOOR),
     );
     this._pressColor = color;
   }
@@ -472,14 +449,13 @@ export class Altar extends Terrain {
       entity = "]";
       fg = DARKGRAY;
     } else {
-      entity = "\u03C0";
+      entity = "π";
       fg = LIGHTSLATEGRAY; // π
     }
     super(
       "Altar",
       TRAVERSABLE | PENETRABLE,
-      null,
-      new Symbol(entity, fg, DARKSLATEGRAY, fg, DARKSLATEGRAY),
+      Symbol.of(entity, fg, DARKSLATEGRAY),
     );
     this._direction = direction;
   }
@@ -493,13 +469,11 @@ export class Bookshelf extends Terrain {
   constructor(item) {
     super(
       "Bookshelf",
-      0,
-      BURLYWOOD,
-      new Symbol("\u2261", BURLYWOOD, BLACK, BURNTWOOD, BUILDING_FLOOR),
+      Symbol.of("≡", BURLYWOOD, BLACK, BURNTWOOD, BUILDING_FLOOR),
     );
     this.item = item;
-    this._markedSymbol = new Symbol(
-      "\u2261",
+    this._markedSymbol = Symbol.of(
+      "≡",
       LIMEGREEN,
       BLACK,
       LIMEGREEN,
@@ -544,8 +518,7 @@ class Pit extends Terrain {
     super(
       "Pit",
       PENETRABLE,
-      NEARBLACK,
-      symFull("U", NEARBLACK, BLACK, BLACK, BUILDING_FLOOR),
+      Symbol.of("U", NEARBLACK, BLACK, BLACK, BUILDING_FLOOR),
     );
   }
   canEnter(agent, _cell, _direction) {

@@ -163,6 +163,16 @@ export function initInput(target = document) {
       _pendingAction = null;
     }
 
+    // Regular digit keys (not numpad) → numbered item pickup.
+    // Numpad digits share event.key "1"-"9" but have event.code "Numpad1" etc.
+    if (!e.ctrlKey && !e.shiftKey && !e.altKey && /^Digit[0-9]$/.test(e.code)) {
+      const digit = parseInt(e.key);
+      const index = digit === 0 ? 9 : digit - 1; // '1'→0, '2'→1, …, '0'→9
+      e.preventDefault();
+      game.pickupItemAtIndex(index);
+      return;
+    }
+
     // Build lookup key: ctrl+numpad uses "Control+digit" entries
     const lookupKey =
       e.ctrlKey && !e.shiftKey && !e.altKey ? `Control+${e.key}` : e.key;

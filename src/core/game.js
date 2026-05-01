@@ -232,6 +232,17 @@ class Game {
         this.player.bag.moveSelectedDown();
         break;
     }
+    events.fireHandleInventoryMessaging();
+  }
+
+  /**
+   * Pick up an item by its display-list index (0 = first shown in popup).
+   * Called directly from input.js for digit keys 1–9 and 0.
+   * @param {number} index
+   */
+  pickupItemAtIndex(index) {
+    this._pickupAtIndex(index);
+    events.fireHandleInventoryMessaging();
   }
 
   // ── Movement ────────────────────────────────────────────────────────────────
@@ -462,11 +473,23 @@ class Game {
 
   /** @private */
   _pickup() {
+    this._pickupAtIndex(0);
+  }
+
+  /**
+   * Pick up the item at the given display-list index on the current cell.
+   * Index 0 = first item in the grouped display list (same as pressing 'p').
+   * @private
+   * @param {number} index
+   */
+  _pickupAtIndex(index) {
     const { player, board } = this;
     const cell = board.getCurrentCell();
-    if (!cell || !cell.topItem) return;
+    if (!cell || cell.isBagEmpty) return;
 
-    const item = cell.topItem;
+    const item = _itemAtDisplayIndex(cell, index);
+    if (!item) return;
+
     const event = new GameEvent(player, board);
 
     // Let terrain react (e.g., deny pickup on lava)
@@ -481,7 +504,6 @@ class Game {
 
     cell.removeItem(item);
     player.bag.add(item);
-    events.fireMessage(cell, `Picked up: ${item.name}`);
 
     this._runAgentTurns(event);
   }
@@ -512,7 +534,6 @@ class Game {
 
     player.bag.remove(item);
     targetCell.addItem(item);
-    events.fireMessage(cell, `Dropped: ${item.name}`);
 
     this._runAgentTurns(event);
   }
@@ -548,7 +569,6 @@ class Game {
     player.bag.remove(item);
     const projectile = new InFlightItem(item, dir, player);
     cell.addEffect(projectile);
-    events.fireMessage(cell, `Threw: ${item.name}`);
   }
 
   /** @private */
@@ -757,3 +777,24 @@ class Game {
 }
 
 export const game = new Game();
+
+/**
+ * Return the item at visual display index `index` in the grouped item list for
+ * the given cell. Groups items by name (matching popup display order).
+ * Index 0 = first item shown in the popup (pressing '1' or 'p').
+ * @param {import('./cell.js').Cell} cell
+ * @param {number} index
+ * @returns {import('./item.js').Item|null}
+ */
+function _itemAtDisplayIndex(cell, index) {
+  const seen = new Set();
+  let count = 0;
+  for (const item of cell.items) {
+    if (!seen.has(item.name)) {
+      if (count === index) return item;
+      seen.add(item.name);
+      count++;
+    }
+  }
+  return null;
+}

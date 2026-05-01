@@ -65,6 +65,8 @@ import {
 import { game } from "../../core/game.js";
 import { getRandomDirection } from "../agents/targeting.js";
 
+const EMPTY_HANDED = "Empty-handed";
+
 // ── Basic / Stateless Terrain ─────────────────────────────────────────────────
 
 class Floor extends Terrain {
@@ -72,42 +74,26 @@ class Floor extends Terrain {
     super(
       "Floor",
       TRAVERSABLE | PENETRABLE,
-      null,
-      symFull("·", VERYBLACK, null, BLACK, BUILDING_FLOOR),
+      Symbol.of("·", VERYBLACK, null, BLACK, BUILDING_FLOOR),
     );
   }
 }
 
 class Wall extends Terrain {
   constructor() {
-    super(
-      "Wall",
-      0,
-      NEARBLACK,
-      symFull("\u2003", null, NEARBLACK, null, BUILDING_WALL),
-    );
+    super("Wall", Symbol.of("\u2003", null, NEARBLACK, null, BUILDING_WALL));
   }
 }
 
 class Dirt extends Terrain {
   constructor() {
-    super(
-      "Dirt",
-      TRAVERSABLE | PENETRABLE,
-      TAN,
-      new Symbol("\u2003", null, TAN, null, TAN),
-    );
+    super("Dirt", TRAVERSABLE | PENETRABLE, Symbol.of("\u2003", null, TAN));
   }
 }
 
 class Field extends Terrain {
   constructor() {
-    super(
-      "Field",
-      TRAVERSABLE | PENETRABLE,
-      FORESTGREEN,
-      symFull("\u201E", FORESTGREEN, TAN, FORESTGREEN, TAN),
-    );
+    super("Field", TRAVERSABLE | PENETRABLE, Symbol.of("„", FORESTGREEN, TAN));
   }
 }
 
@@ -116,8 +102,7 @@ class Forest extends Terrain {
     super(
       "Forest",
       TRAVERSABLE | PENETRABLE,
-      FOREST,
-      new Symbol("\u2003", null, FOREST, null, FOREST),
+      Symbol.of("\u2003", null, FOREST),
     );
   }
 }
@@ -125,12 +110,7 @@ class Forest extends Terrain {
 /** Sky — ethereal: only fliers can move here, but items pass through */
 class Sky extends Terrain {
   constructor() {
-    super(
-      "Sky",
-      ETHEREAL | PENETRABLE,
-      SKYBLUE,
-      new Symbol("\u2003", null, SKYBLUE, null, SKYBLUE),
-    );
+    super("Sky", ETHEREAL | PENETRABLE, Symbol.of("\u2003", null, SKYBLUE));
   }
   onDrop(event, cell, _item) {
     event.cancel();
@@ -143,8 +123,7 @@ class Cloud extends Terrain {
     super(
       "Cloud",
       TRAVERSABLE | PENETRABLE,
-      GHOSTWHITE,
-      new Symbol("\u2003", null, GHOSTWHITE, null, GHOSTWHITE),
+      Symbol.of("\u2003", null, GHOSTWHITE),
     );
   }
   onDrop(event, cell, _item) {
@@ -157,8 +136,7 @@ class ChalkedFloor extends Terrain {
     super(
       "Chalked Floor",
       TRAVERSABLE | PENETRABLE,
-      WHITE,
-      symFull("·", WHITE, null, BLACK, BUILDING_FLOOR),
+      Symbol.of("·", WHITE, null, BLACK, BUILDING_FLOOR),
     );
   }
 }
@@ -169,8 +147,7 @@ class TrashPile extends Terrain {
     super(
       "Trash Pile",
       TRAVERSABLE | PENETRABLE | HIDES_ITEMS,
-      SIENNA,
-      symFull("%", SIENNA, BUILDING_FLOOR, BLACK, BUILDING_FLOOR),
+      Symbol.of("%", SIENNA, BUILDING_FLOOR, BLACK, BUILDING_FLOOR),
     );
   }
 }
@@ -181,42 +158,26 @@ class Haystack extends Terrain {
     super(
       "Haystack",
       TRAVERSABLE | PENETRABLE | HIDES_ITEMS,
-      GOLDENROD,
-      symFull("\u03BB", GOLDENROD, DARKGOLDENROD, BLACK, TAN),
+      Symbol.of("λ", GOLDENROD, DARKGOLDENROD, BLACK, TAN),
     );
   }
 }
 
 class Pier extends Terrain {
   constructor() {
-    super(
-      "Pier",
-      TRAVERSABLE | PENETRABLE,
-      PIER,
-      new Symbol("\u2003", null, PIER, null, PIER),
-    );
+    super("Pier", TRAVERSABLE | PENETRABLE, Symbol.of("\u2003", null, PIER));
   }
 }
 
 class WoodPiling extends Terrain {
   constructor() {
-    super(
-      "Wood Piling",
-      0,
-      WOOD_PILING,
-      new Symbol("\u2003", null, WOOD_PILING, null, WOOD_PILING),
-    );
+    super("Wood Piling", Symbol.of("\u2003", null, WOOD_PILING));
   }
 }
 
 class Sand extends Terrain {
   constructor() {
-    super(
-      "Sand",
-      TRAVERSABLE | PENETRABLE,
-      SAND,
-      new Symbol("\u2003", null, SAND, null, SAND),
-    );
+    super("Sand", TRAVERSABLE | PENETRABLE, Symbol.of("\u2003", null, SAND));
   }
 }
 
@@ -225,8 +186,7 @@ class LowRocks extends Terrain {
     super(
       "Low Rocks",
       TRAVERSABLE | PENETRABLE,
-      LOW_ROCKS,
-      new Symbol("\u2003", null, LOW_ROCKS, null, LOW_ROCKS),
+      Symbol.of("\u2003", null, LOW_ROCKS),
     );
   }
 }
@@ -237,8 +197,7 @@ class HighRocks extends Terrain {
     super(
       "High Rocks",
       TRAVERSABLE | PENETRABLE,
-      HIGH_ROCKS,
-      symFull("^", HIGH_ROCKS, LOW_ROCKS, HIGH_ROCKS, LOW_ROCKS),
+      Symbol.of("^", HIGH_ROCKS, LOW_ROCKS),
     );
   }
   onFlyOver(event, _cell, _flier) {
@@ -249,12 +208,7 @@ class HighRocks extends Terrain {
 /** ImpassableCliffs — totally impassable rock face */
 class ImpassableCliffs extends Terrain {
   constructor() {
-    super(
-      "Impassable Cliffs",
-      0,
-      CLIFFS,
-      symFull("\u0394", BLACK, HIGH_ROCKS, BLACK, HIGH_ROCKS),
-    );
+    super("Impassable Cliffs", Symbol.of("\u0394", BLACK, HIGH_ROCKS));
   }
   onEnter(event, _player, cell, _dir) {
     events.fireMessage(cell, "The rocks are too steep to climb");
@@ -265,12 +219,7 @@ class ImpassableCliffs extends Terrain {
 /** PyramidWall — impassable, tinted with a designer-chosen color */
 export class PyramidWall extends Terrain {
   constructor(color) {
-    super(
-      color + " Pyramid Wall",
-      0,
-      color,
-      new Symbol("\u2003", null, color, null, color),
-    );
+    super(color + " Pyramid Wall", 0, color, Symbol.of("\u2003", null, color));
     this._colorName = color;
   }
 }
@@ -278,12 +227,7 @@ export class PyramidWall extends Terrain {
 /** Fence — purely cosmetic barrier (PENETRABLE only, no TRAVERSABLE) */
 class Fence extends Terrain {
   constructor() {
-    super(
-      "Fence",
-      PENETRABLE,
-      BARELY_BUILDING_WALL,
-      symFull("#", BARELY_BUILDING_WALL, null, BARELY_BUILDING_WALL, null),
-    );
+    super("Fence", PENETRABLE, Symbol.of("#", BARELY_BUILDING_WALL, null));
   }
 }
 
@@ -292,14 +236,7 @@ class Boards extends Terrain {
     super(
       "Boards",
       TRAVERSABLE | PENETRABLE,
-      BARELY_BUILDING_WALL,
-      symFull(
-        "\u2260",
-        BARELY_BUILDING_WALL,
-        BUILDING_FLOOR,
-        BARELY_BUILDING_WALL,
-        BUILDING_FLOOR,
-      ),
+      Symbol.of("≠", BARELY_BUILDING_WALL, BUILDING_FLOOR),
     );
   }
 }
@@ -310,9 +247,8 @@ class Rubble extends Terrain {
     super(
       "Rubble",
       TRAVERSABLE | PENETRABLE,
-      NEARBLACK,
-      symFull(
-        "\u10FB",
+      Symbol.of(
+        "჻",
         NEARBLACK,
         BUILDING_FLOOR,
         BARELY_BUILDING_WALL,
@@ -332,8 +268,7 @@ export class Bridge extends Terrain {
     super(
       "Bridge",
       TRAVERSABLE | PENETRABLE,
-      DARK_PIER,
-      symFull("\u2261", DARK_PIER, terrainBg, DARK_PIER, terrainBg),
+      Symbol.of("\u2261", DARK_PIER, terrainBg),
     );
     this._terrainBg = terrainBg;
   }
@@ -358,7 +293,7 @@ export class Flowers extends Terrain {
       color + " Flowers",
       TRAVERSABLE | PENETRABLE,
       color,
-      symFull("\u03CA", color, GRASS, color, GRASS),
+      Symbol.of("ϊ", color, GRASS),
     );
     this._colorName = color;
   }
@@ -368,12 +303,7 @@ export class Flowers extends Terrain {
 
 class Grass extends Terrain {
   constructor() {
-    super(
-      "Grass",
-      TRAVERSABLE | PENETRABLE,
-      GRASS,
-      new Symbol("\u2003", null, GRASS, null, GRASS),
-    );
+    super("Grass", TRAVERSABLE | PENETRABLE, Symbol.of("\u2003", null, GRASS));
   }
 }
 
@@ -382,8 +312,7 @@ class TallGrass extends Terrain {
     super(
       "Tall Grass",
       TRAVERSABLE | PENETRABLE,
-      BUSHES,
-      symFull("\u2026", BUSHES, GRASS, BUSHES, GRASS),
+      Symbol.of("…", BUSHES, GRASS),
     );
   }
 }
@@ -393,8 +322,7 @@ class BunchGrass extends Terrain {
     super(
       "Bunch Grass",
       TRAVERSABLE | PENETRABLE,
-      FOREST,
-      symFull("\u2026", FOREST, GRASS, FOREST, GRASS),
+      Symbol.of("…", FOREST, GRASS),
     );
   }
 }
@@ -404,8 +332,7 @@ class BeachGrass extends Terrain {
     super(
       "Beach Grass",
       TRAVERSABLE | PENETRABLE,
-      DARKKHAKI,
-      symFull("\u2026", DARKKHAKI, SAND, DARKKHAKI, SAND),
+      Symbol.of("…", DARKKHAKI, SAND),
     );
   }
 }
@@ -415,31 +342,20 @@ class SwampGrass extends Terrain {
     super(
       "Swamp Grass",
       TRAVERSABLE | PENETRABLE,
-      GRASS,
-      symFull("\u2026", GRASS, BUSHES, GRASS, BUSHES),
+      Symbol.of("…", GRASS, BUSHES),
     );
   }
 }
 
 class Scrub extends Terrain {
   constructor() {
-    super(
-      "Scrub",
-      TRAVERSABLE | PENETRABLE,
-      BUSHES,
-      symFull("\u2026", BUSHES, SAND, BUSHES, SAND),
-    );
+    super("Scrub", TRAVERSABLE | PENETRABLE, Symbol.of("…", BUSHES, SAND));
   }
 }
 
 class Weeds extends Terrain {
   constructor() {
-    super(
-      "Weeds",
-      TRAVERSABLE | PENETRABLE,
-      GRASS,
-      symFull("\u2026", GRASS, TAN, GRASS, TAN),
-    );
+    super("Weeds", TRAVERSABLE | PENETRABLE, Symbol.of("…", GRASS, TAN));
   }
 }
 
@@ -451,8 +367,7 @@ class Bushes extends Terrain {
     super(
       "Bushes",
       PENETRABLE | TRAVERSABLE,
-      BUSHES,
-      new Symbol("\u2003", null, BUSHES, null, BUSHES),
+      Symbol.of("\u2003", null, BUSHES),
     );
   }
 }
@@ -466,8 +381,7 @@ export class Throne extends Terrain {
     super(
       "Throne",
       TRAVERSABLE | PENETRABLE,
-      SILVER,
-      symFull("\u00B1", SILVER, BLACK, BUILDING_WALL, BUILDING_FLOOR),
+      Symbol.of("±", SILVER, BLACK, BUILDING_WALL, BUILDING_FLOOR),
     );
     this._direction = direction;
   }
@@ -488,14 +402,7 @@ export class WishingWell extends Terrain {
     super(
       "Well",
       PENETRABLE,
-      OCEAN,
-      new Symbol(
-        "\u0424",
-        OCEAN,
-        terrain?.symbol?.getBackground(false) ?? null,
-        OCEAN,
-        terrain?.symbol?.getBackground(true) ?? null,
-      ),
+      new Symbol("Ф", OCEAN, terrain.symbol.getBackground(false) ?? null),
     );
     this._terrain = terrain;
     this._state = state;
@@ -525,7 +432,7 @@ export class WishingWell extends Terrain {
         cell,
         "You toss a rock into the well. Calming, isn't it?",
       );
-    } else if (sel && sel.name !== "Empty Handed") {
+    } else if (sel && sel.name !== EMPTY_HANDED) {
       events.fireMessage(cell, "Try a coin...");
     }
   }
@@ -557,29 +464,23 @@ function _wishingWellHeal(player, cell, well, state) {
  * Animates through RED→SALMON→ORANGE→WHITE cycling (mirrors Java Animated impl).
  */
 export class Teleporter extends Terrain {
+  static SYMBOLS = [
+    Symbol.of("∞", RED, null, RED, BUILDING_FLOOR),
+    Symbol.of("∞", SALMONCOLOR, null, SALMONCOLOR, BUILDING_FLOOR),
+    Symbol.of("∞", ORANGE, null, ORANGE, BUILDING_FLOOR),
+    Symbol.of("∞", WHITE, null, WHITE, BUILDING_FLOOR),
+  ];
   constructor(boardID, x, y) {
-    super(
-      "Teleporter",
-      TRAVERSABLE | PENETRABLE,
-      WHITE,
-      new Symbol("∞", RED, null, RED, BUILDING_FLOOR),
-    );
+    super("Teleporter", TRAVERSABLE | PENETRABLE, Teleporter.SYMBOLS[0]);
     this._boardID = boardID;
     this._x = x;
     this._y = y;
-    this._symbols = [
-      new Symbol("∞", RED, null, RED, BUILDING_FLOOR),
-      new Symbol("∞", SALMONCOLOR, null, SALMONCOLOR, BUILDING_FLOOR),
-      new Symbol("∞", ORANGE, null, ORANGE, BUILDING_FLOOR),
-      new Symbol("∞", WHITE, null, WHITE, BUILDING_FLOOR),
-    ];
-    this.symbol = this._symbols[0];
   }
   onEnter(event, player, _cell, dir) {
     player.teleport?.(event, dir, this._boardID, this._x, this._y);
   }
   onFrame(event, cell, frame) {
-    this.symbol = this._symbols[frame % 4];
+    this.symbol = Teleporter.SYMBOLS[frame % 4];
     cell.board._notifyCellChange(cell);
   }
 }
@@ -590,13 +491,13 @@ export class Teleporter extends Terrain {
  */
 export class ForceField extends Terrain {
   constructor(terrain, direction, color, state) {
-    const bg = terrain?.symbol?.getBackground(false) ?? null;
-    const bgOut = terrain?.symbol?.getBackground(true) ?? null;
-    const sym = state?.isOff?.()
-      ? (terrain?.symbol ?? new Symbol("\u2003", null, null, null, null))
+    const bg = terrain.symbol.getBackground(false) ?? null;
+    const bgOut = terrain.symbol.getBackground(true) ?? null;
+    const sym = state.isOff?.()
+      ? (terrain.symbol ?? Symbol.of("\u2003", null, null, null, null))
       : direction?.isNorthSouth?.()
-        ? new Symbol("|", RED, bg, RED, bgOut)
-        : new Symbol("\u2014", RED, bg, RED, bgOut);
+        ? Symbol.of("|", RED, bg, RED, bgOut)
+        : Symbol.of("\u2014", RED, bg, RED, bgOut);
     super("Force Field", TRAVERSABLE | PENETRABLE, color, sym);
     this._direction = direction;
     this._state = state;
@@ -610,17 +511,17 @@ export class ForceField extends Terrain {
     if (!this._state?.isOn?.()) return;
     const bag = player.bag;
     if (!bag) return;
-    const toRemove = [];
-    const size = bag.size?.() ?? 0;
-    for (let i = 0; i < size; i++) {
-      const item = bag.get?.(i);
-      if (item && item.name !== "Empty Handed") toRemove.push(item);
-    }
-    if (toRemove.length === 0) return;
+    const entries = [...bag.entries].filter(
+      (e) => e.piece.name !== EMPTY_HANDED,
+    );
+    if (entries.length === 0) return;
     const prevCell = cell.getAdjacentCell?.(dir?.reverse);
-    for (const item of toRemove) {
-      prevCell?.addItem?.(item);
-      bag.remove?.(item);
+    for (const entry of entries) {
+      const count = entry.count;
+      for (let j = 0; j < count; j++) {
+        prevCell?.addItem?.(entry.piece);
+        bag.remove(entry.piece);
+      }
     }
     events.fireModalMessage(
       "All your stuff gets flung from your body. It's kind of embarrassing.",
@@ -649,7 +550,7 @@ export class Reflector extends Terrain {
       (color ? _resolveColorName(color) + " " : "") + "Reflector",
       ETHEREAL | AMMO_ENLIVENER,
       color,
-      symBg(entity, color, SILVER),
+      Symbol.of(entity, color, SILVER),
     );
     this._reflectorDir = direction;
   }
@@ -720,7 +621,7 @@ function _reflectedDir(mirror, incoming) {
  */
 export class BeeHive extends Terrain {
   constructor(color, state) {
-    super("Bee Hive", 0, color, symBg("\u2302", DARKGOLDENROD, GOLD));
+    super("Bee Hive", 0, color, Symbol.of("⌂", DARKGOLDENROD, GOLD));
     this._hiveState = state;
     this._hiveColor = color;
   }
@@ -749,6 +650,7 @@ export class BeeHive extends Terrain {
   }
 }
 
+// TODO: This should not exist, not sure why it was added.
 function _colorKeyFor(colorHex) {
   if (!colorHex) return "None";
   // Map known hex values to color names used in registry keys
@@ -800,7 +702,7 @@ export class FarthapodNest extends Terrain {
       "Farthapod Nest",
       0,
       color,
-      symFull("\u2261", LIGHTSTEELBLUE, BLACK, DARKSLATEBLUE, GRASS),
+      Symbol.of("≡", LIGHTSTEELBLUE, BLACK, DARKSLATEBLUE, GRASS),
     );
     this._nestColor = color;
   }
@@ -827,15 +729,13 @@ export class FarthapodNest extends Terrain {
  */
 export class Turnstile extends Terrain {
   constructor(direction, color) {
-    const entity =
-      direction === WEST || direction?.name === "west"
-        ? "\u00AB" // «
-        : "\u00BB"; // »
+    // TODO: We should be consistently passing in one or the other here
+    const entity = direction === WEST || direction?.name === "west" ? "«" : "»";
     super(
       "Turnstile",
       0,
       color,
-      new Symbol(entity, WHITE, BLACK, BLACK, BUILDING_FLOOR),
+      Symbol.of(entity, WHITE, BLACK, BLACK, BUILDING_FLOOR),
     );
     this._turnDir = direction;
     this._turnColor = color;
@@ -885,7 +785,7 @@ export class Shooter extends Terrain {
       "Shooter",
       0,
       color,
-      new Symbol("\u0436", SALMONCOLOR, NEARBLACK, SALMONCOLOR, BUILDING_WALL),
+      Symbol.of("ж", SALMONCOLOR, NEARBLACK, SALMONCOLOR, BUILDING_WALL),
     );
     this._shootAmmo = ammo;
     this._shootDir = direction;
@@ -913,17 +813,17 @@ export class Shooter extends Terrain {
  */
 export class FishPool extends Terrain {
   constructor(terrain, state) {
-    const bg = terrain?.symbol?.getBackground(false) ?? null;
-    const bgOut = terrain?.symbol?.getBackground(true) ?? null;
+    const bg = terrain.symbol.getBackground(false) ?? null;
+    const bgOut = terrain.symbol.getBackground(true) ?? null;
     super(
       state?.isOn?.()
-        ? (terrain?.name ?? "Water") + " with Fish"
-        : (terrain?.name ?? "Water"),
+        ? (terrain.name ?? "Water") + " with Fish"
+        : (terrain.name ?? "Water"),
       AQUATIC,
       SURF,
       state?.isOn?.()
-        ? new Symbol("\u03B1", SURF, bg, SURF, bgOut)
-        : new Symbol("\u2003", SURF, bg, SURF, bgOut),
+        ? Symbol.of("α", SURF, bg, SURF, bgOut)
+        : Symbol.of("\u2003", SURF, bg, SURF, bgOut),
     );
     this._poolTerrain = terrain;
     this._poolState = state;
@@ -983,7 +883,7 @@ export class EuclideanEngine extends Terrain {
       `Euclidean Engine`,
       0,
       color,
-      new Symbol("\u25CA", color, null, color, BUILDING_FLOOR),
+      Symbol.of("◊", color, null, color, BUILDING_FLOOR),
     );
     this._engineState = state;
     this._engineColor = color;
@@ -996,7 +896,7 @@ export class EuclideanEngine extends Terrain {
       player.bag.remove(sel);
       TerrainUtils.toggleCellState(cell, this, this._engineState);
       _checkAllEnginesOn(event);
-    } else if (sel && sel.name !== "Empty Handed") {
+    } else if (sel && sel.name !== EMPTY_HANDED) {
       events.fireMessage(cell, `The ${sel.name} doesn't seem to help`);
     }
   }
@@ -1037,8 +937,7 @@ export class EuclideanTransporter extends Terrain {
     super(
       "Euclidean Transporter",
       TRAVERSABLE | PENETRABLE,
-      RED,
-      new Symbol("\u0398", RED, null, RED, BUILDING_FLOOR),
+      Symbol.of("Θ", RED, null, RED, BUILDING_FLOOR),
     );
     this._etBoardID = boardID;
     this._etX = x;
@@ -1064,15 +963,7 @@ export class Exchanger extends Terrain {
   constructor() {
     super(
       "Exchanger",
-      0,
-      LIGHTSLATEGRAY,
-      new Symbol(
-        "\u00F7",
-        LIGHTSLATEGRAY,
-        NEARBLACK,
-        DARKSLATEGRAY,
-        BUILDING_WALL,
-      ),
+      Symbol.of("÷", LIGHTSLATEGRAY, NEARBLACK, DARKSLATEGRAY, BUILDING_WALL),
     );
   }
   onEnter(event, player, cell, dir) {
@@ -1080,13 +971,13 @@ export class Exchanger extends Terrain {
     if (dir.isDiagonal()) return;
     const otherCell = cell.getAdjacentCell?.(dir);
     if (!otherCell) return;
-    const otherItem = otherCell.bag?.last?.() ?? null;
+    const otherItem = otherCell.topItem ?? null;
     const sel = player.bag?.getSelected?.() ?? player.bag?.selected;
     if (sel?.name === "Rock") {
       events.fireMessage(cell, "The exchanger does not accept rocks");
-    } else if (sel && sel.name !== "Empty Handed" && otherItem) {
-      otherCell.bag?.remove?.(otherItem);
-      otherCell.addItem?.(sel);
+    } else if (sel && sel.name !== EMPTY_HANDED && otherItem) {
+      otherCell.removeItem(otherItem);
+      otherCell.addItem(sel);
       player.bag?.exchange?.(otherItem);
     }
   }
@@ -1100,9 +991,7 @@ export class VendingMachine extends Terrain {
   constructor(cost) {
     super(
       `Vending Machine (${cost} coins)`,
-      0,
-      GOLD,
-      new Symbol("\u00F7", GOLD, NEARBLACK, GOLDENROD, BUILDING_WALL),
+      Symbol.of("\u00F7", GOLD, NEARBLACK, GOLDENROD, BUILDING_WALL),
     );
     this._cost = cost;
   }
