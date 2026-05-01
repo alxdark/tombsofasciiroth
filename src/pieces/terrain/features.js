@@ -72,7 +72,7 @@ export class Door extends Terrain {
       if (item?.isKey && item.color === this.color && cell.agent == null) {
         TerrainUtils.toggleCellState(cell, this, this.state);
         player.bag.remove(item);
-        event.cancelWithMessage(cell, "Door unlocks.");
+        event.cancel();
       } else {
         event.cancelWithMessage(cell, "The door is locked.");
       }

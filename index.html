@@ -115,7 +115,30 @@
         white-space: normal;
         transform: translateY(-50%);
         pointer-events: none;
-        animation: cell-popup-fade 4s linear forwards;
+        animation: cell-popup-fade 2s linear forwards;
+      }
+      .cell-popup-modal {
+        position: absolute;
+        background: rgba(10, 10, 10, 0.95);
+        border: 1px solid #888;
+        border-radius: 5px;
+        color: #ddd;
+        font-family: var(--font);
+        font-size: 70%;
+        padding: 0.3rem 0.5rem;
+        width: 13rem;
+        max-width: 13rem;
+        word-wrap: break-word;
+        white-space: normal;
+        transform: translateY(-50%);
+        pointer-events: none;
+        z-index: 20;
+      }
+      .cell-popup-modal .popup-dismiss-hint {
+        display: block;
+        margin-top: 0.4rem;
+        color: #5599ff;
+        font-size: 90%;
       }
       @keyframes cell-popup-fade {
         0% {
@@ -306,6 +329,9 @@
       }
       .dialog-body {
         padding: 1rem;
+      }
+      .dialog-body table td {
+        vertical-align: top;
       }
       .dialog-footer {
         padding: 0.5rem 1rem;
@@ -593,7 +619,7 @@
           </tr>
           <tr>
             <td>F, then direction</td>
-            <td>Fire ranged weapon</td>
+            <td>Fire ranged weapon (or SHIFT + direction)</td>
           </tr>
         </table>
         <h3>Navigation</h3>

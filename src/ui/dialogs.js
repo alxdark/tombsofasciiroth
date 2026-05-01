@@ -310,7 +310,11 @@ export function showHelp() {
  */
 export function initDialogs(onWinClose) {
   events.onModalMessage((msg) => {
-    showModalMessage(msg, onWinClose);
+    // Win conditions still use the full dialog
+    if (msg && msg.endsWith(".html")) {
+      showWinDialog(msg, onWinClose);
+    }
+    // All other modal messages are handled as positional popups in popup-messages.js
   });
 
   // Close dialogs on ESC is handled natively by <dialog>

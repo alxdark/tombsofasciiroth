@@ -168,7 +168,7 @@ class BubblingLava extends Terrain {
     if (frame % 4 !== 0) return;
     const t = ((frame % 36) / 4) | 0; // 0..8
     if (t < 8) {
-      cell._animTerrainSymbol = BubblingLava.SYMBOLS[0][t];
+      cell._animTerrainSymbol = BubblingLava.SYMBOLS[t];
       cell.board._notifyCellChange(cell);
     } else {
       // t === 8: flow — find a lava cell adjacent to an adjacent lava cell (two hops)

@@ -19,7 +19,7 @@ export class Trigger extends Decorator {
   onEnterInternal(event, _player, cell, _dir) {
     if (event.isCancelled) return;
     event.board.fireColorEvent(event, this.color, cell);
-    if (this.message) events.fireMessage(cell, this.message);
+    if (this.message) events.fireModalMessage(this.message);
   }
 }
 

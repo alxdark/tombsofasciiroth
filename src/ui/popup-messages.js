@@ -1,9 +1,9 @@
 import { events } from "../core/events.js";
 import { COLUMNS } from "../core/board.js";
-import { game } from "../core/game.js";
+import { game, STATE } from "../core/game.js";
 import { HIDES_ITEMS } from "../core/flags.js";
 
-const POPUP_DURATION_MS = 4000;
+const POPUP_DURATION_MS = 2000;
 
 /**
  * Cell popup messages — mirrors the Java "popup menu" feature.
@@ -36,6 +36,14 @@ export function initPopupMessages() {
       }
     }
   });
+
+  events.onModalMessage((msg) => {
+    // Win dialogs (.html) are handled by dialogs.js — skip those here
+    if (!msg || msg.endsWith(".html")) return;
+    const cell = game.board?.getCurrentCell();
+    if (!cell) return;
+    _showModalPopup(boardEl, popupLayer, msg, cell.x, cell.y);
+  });
 }
 
 /**
@@ -55,6 +63,46 @@ function _showItemListPopup(boardEl, popupLayer, text, cellX, cellY) {
     el.remove();
   }
   _createPopup(boardEl, popupLayer, text, cellX, cellY, true);
+}
+
+/**
+ * Show a modal (blocking) positional popup. Freezes the game until ESC/Enter.
+ */
+function _showModalPopup(boardEl, popupLayer, text, cellX, cellY) {
+  const cellEl = boardEl.children[cellY * COLUMNS + cellX];
+  if (!cellEl) return;
+
+  const cellRect = cellEl.getBoundingClientRect();
+  const layerRect = popupLayer.getBoundingClientRect();
+
+  const popup = document.createElement("div");
+  popup.className = "cell-popup-modal";
+  popup.innerHTML = text;
+
+  const hint = document.createElement("span");
+  hint.className = "popup-dismiss-hint";
+  hint.textContent = "ESC/ENTER to continue…";
+  popup.appendChild(hint);
+
+  popup.style.left = `${cellRect.right - layerRect.left}px`;
+  popup.style.top = `${cellRect.top - layerRect.top + cellRect.height / 2}px`;
+
+  popupLayer.appendChild(popup);
+
+  // Freeze the game while the popup is shown
+  const prevState = game.state;
+  game.state = STATE.ANIMATING;
+
+  function dismiss(e) {
+    if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      e.stopPropagation();
+      popup.remove();
+      game.state = prevState;
+      document.removeEventListener("keydown", dismiss, { capture: true });
+    }
+  }
+  document.addEventListener("keydown", dismiss, { capture: true });
 }
 
 function _createPopup(boardEl, popupLayer, text, cellX, cellY, isItemList) {
