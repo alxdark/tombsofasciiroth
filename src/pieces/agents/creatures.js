@@ -1,4 +1,5 @@
 import { Agent } from "../../core/agent.js";
+import { AgentProxy } from "../../core/agent-proxy.js";
 import { Registry } from "../../core/registry.js";
 import { game } from "../../core/game.js";
 import { Targeting } from "./targeting.js";
@@ -14,6 +15,8 @@ import {
   AQUATIC,
   PLAYER,
   WEAK,
+  NOT_EDITABLE,
+  PARALYZED,
 } from "../../core/flags.js";
 import {
   NONE as COLOR_NONE,
@@ -48,6 +51,7 @@ import {
   LESSNEARBLACK,
   BUILDING_WALL,
   BUILDING_FLOOR,
+  DARKVIOLET,
   CYAN,
   SALMON as SALMONCOLOR,
   colorByName,
@@ -705,26 +709,22 @@ export class Tumbleweed extends AbstractAgent {
 // ── Statue ────────────────────────────────────────────────────────────────────
 
 /**
- * Statue — an indestructible agent that wraps another agent.
+ * Statue — an indestructible agent-proxy that wraps another agent.
  * On a color event it transforms back into the wrapped agent.
  * Visually it appears stone-grey; it cannot be killed.
  */
-export class Statue extends AbstractAgent {
+export class Statue extends AgentProxy {
   constructor(agent, color) {
-    super(
-      (agent?.name ?? "Statue") + " Statue",
-      0,
-      color,
-      INDESTRUCTIBLE,
-      new Symbol(
-        agent?.symbol?.entity ?? "\u2503",
-        LESSNEARBLACK,
-        null,
-        BUILDING_WALL,
-        null,
-      ),
+    super(agent, 0);
+    this.name = (agent?.name ?? "Statue") + " Statue";
+    this.color = color;
+    this.symbol = new Symbol(
+      agent?.symbol?.entity ?? "\u2503",
+      LESSNEARBLACK,
+      null,
+      BUILDING_WALL,
+      null,
     );
-    this._wrappedAgent = agent;
     this._statueColor = color;
   }
   changeHealth(_v) {
@@ -735,7 +735,49 @@ export class Statue extends AbstractAgent {
   }
   onColorEvent(_event, color, cell) {
     if (color !== this._statueColor) return;
-    if (this._wrappedAgent) cell.setAgent(this._wrappedAgent);
+    if (this.agent) cell.setAgent(this.agent);
+  }
+}
+
+// ── Paralyzed ─────────────────────────────────────────────────────────────────
+
+/**
+ * An AgentProxy decorator that renders the underlying agent paralyzed for
+ * 40 animation frames, then restores the original agent.
+ *
+ * Visually the wrapped agent's symbol is tinted with a DARKVIOLET background.
+ * AI (`onTurn`) is suppressed by AgentProxy for the duration.
+ * If wrapping the player, the PARALYZED flag is removed on restoration.
+ *
+ * Mirrors Java's `Paralyzed` class.
+ */
+export class Paralyzed extends AgentProxy {
+  constructor(agent) {
+    super(agent, NOT_EDITABLE);
+    // Build the paralysis symbol: same glyph, same fg, DARKVIOLET background.
+    const sym = agent?.symbol;
+    this.symbol = new Symbol(
+      sym?.entity ?? "?",
+      sym?.color ?? null,
+      DARKVIOLET,
+      sym?.outsideColor ?? null,
+      DARKVIOLET,
+    );
+  }
+
+  onFrame(event, cell, frame) {
+    if (frame <= 40) {
+      // Keep the wrapped player's animations running during paralysis.
+      if (this.is(PLAYER) && this.agent?.onFrame) {
+        this.agent.onFrame(event, cell, frame);
+      }
+      return;
+    }
+    // After 40 frames restore the original agent.
+    if (this.is(PLAYER)) {
+      event.player.remove(PARALYZED);
+    }
+    cell.setAgent(this.agent);
   }
 }
 
@@ -818,6 +860,13 @@ export function registerCreatures() {
     const agent = typeof args[0] === "string" ? _tryGetAgent(args[0]) : args[0];
     const color = colorByName(args[1]) ?? args[1] ?? COLOR_NONE;
     return new Statue(agent, color);
+  });
+
+  // Paralyzed|{agent}  — agent arg is a resolved Piece (^ notation)
+  Registry.register("Paralyzed", ([agentArg]) => {
+    const agent =
+      typeof agentArg === "string" ? _tryGetAgent(agentArg) : agentArg;
+    return new Paralyzed(agent);
   });
 
   Registry.register("Salmon", () => new Salmon());

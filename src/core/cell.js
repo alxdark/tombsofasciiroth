@@ -103,6 +103,11 @@ export class Cell {
       this.board.playerX = this.x;
       this.board.playerY = this.y;
       this.visited = this.board.visitCount++;
+      // If this is a proxy-wrapped player (e.g. Paralyzed), register its
+      // onFrame countdown in the animation system.
+      if (agent.isAgentProxy && agent.onFrame) {
+        this.board.addAnimated(this.x, this.y, agent);
+      }
     } else if (agent.onFrame) {
       this.board.addAnimated(this.x, this.y, agent);
     }
@@ -146,7 +151,11 @@ export class Cell {
 
   /** @private */
   _clearAgent(agent) {
-    if (agent.onFrame && !agent.is(PLAYER)) {
+    // Deregister from animation if it was ever registered. Regular players are
+    // not in the animated list (their onFrame has a different signature and is
+    // called separately). Proxy-wrapped players (isAgentProxy) ARE registered,
+    // so include them here.
+    if (agent.onFrame && (!agent.is(PLAYER) || agent.isAgentProxy)) {
       this.board.removeAnimated(this.x, this.y, agent);
     }
   }

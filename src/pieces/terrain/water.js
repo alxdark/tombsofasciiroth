@@ -208,7 +208,7 @@ class BubblingLava extends Terrain {
  */
 class Waterfall extends Terrain {
   constructor() {
-    super("Waterfall", Symbol.of("\u2248", SURF, OCEAN));
+    super("Waterfall", Symbol.of("≈", SURF, OCEAN));
   }
 }
 
@@ -232,7 +232,7 @@ class Fountain extends Terrain {
   /** @param {import('../../core/events.js').GameEvent} event @param {import('../../core/cell.js').Cell} cell @param {number} frame */
   onFrame(event, cell, frame) {
     if (frame % 3 === 0) {
-      cell._animTerrainSymbol = Fountain.SYMBOLS[((frame % 15) / 3) | 0];
+      cell._animTerrainSymbol = Fountain.SYMBOLS[(frame % 15) / 3];
       cell.board._notifyCellChange(cell);
     }
   }

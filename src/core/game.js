@@ -12,6 +12,7 @@ import {
   TRAVERSABLE,
   RANGED_WEAPON,
   VERTICAL,
+  PARALYZED,
 } from "./flags.js";
 import {
   NORTH,
@@ -250,6 +251,8 @@ class Game {
   /** @private */
   async _movePlayer(dir) {
     const { player, board } = this;
+    // Block movement while the player is paralyzed.
+    if (player.is(PARALYZED)) return;
     const fromCell = board.getCurrentCell();
     if (!fromCell) return;
 

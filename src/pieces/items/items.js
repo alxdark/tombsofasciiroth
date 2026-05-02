@@ -1,6 +1,8 @@
 import { Item } from "../../core/item.js";
 import { Registry } from "../../core/registry.js";
 import { events } from "../../core/events.js";
+import { AgentProxy } from "../../core/agent-proxy.js";
+import { Paralyzed } from "../agents/creatures.js";
 import {
   MELEE_WEAPON,
   RANGED_WEAPON,
@@ -16,6 +18,7 @@ import {
   POISON_RESISTANT,
   POISONED,
   PARALYZED,
+  PARALYSIS_RESISTANT,
   PLAYER,
 } from "../../core/flags.js";
 import {
@@ -464,14 +467,16 @@ export class Bullet extends Item {
  */
 class Parabullet extends Item {
   constructor() {
-    super(
-      "Paralyzer Bullet",
-      AMMUNITION,
-      Symbol.of("\u2022", DARKVIOLET, null),
-    );
+    super("Paralyzer Bullet", AMMUNITION, Symbol.of("•", DARKVIOLET));
   }
-  onHit(_event, _agentLoc, agent) {
-    agent.add(PARALYZED);
+  onHit(event, agentLoc, agent) {
+    // Do not double-wrap an already-proxied agent.
+    if (agent instanceof AgentProxy) return;
+    if (agent.is(PLAYER)) {
+      if (event.player.testResistance(PARALYSIS_RESISTANT)) return;
+      event.player.add(PARALYZED);
+    }
+    agentLoc.setAgent(new Paralyzed(agent));
   }
 }
 
