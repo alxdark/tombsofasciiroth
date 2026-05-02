@@ -451,8 +451,7 @@ export class Bullet extends Item {
     super(
       "Bullet",
       AMMUNITION,
-      LIGHTSTEELBLUE,
-      new Symbol("\u2022", LIGHTSTEELBLUE, null, DARKSLATEBLUE, null),
+      Symbol.of("•", LIGHTSTEELBLUE, null, DARKSLATEBLUE, null),
     );
   }
   onHit(event, agentLoc, agent) {
@@ -468,8 +467,7 @@ class Parabullet extends Item {
     super(
       "Paralyzer Bullet",
       AMMUNITION,
-      DARKVIOLET,
-      new Symbol("\u2022", DARKVIOLET, null, DARKVIOLET, null),
+      Symbol.of("\u2022", DARKVIOLET, null),
     );
   }
   onHit(_event, _agentLoc, agent) {
@@ -482,7 +480,7 @@ class Parabullet extends Item {
  */
 export class FishingPole extends Item {
   constructor() {
-    super("Fishing Pole", 0, SADDLEBROWN, sym("\u017F", SADDLEBROWN));
+    super("Fishing Pole", Symbol.of("ſ", SADDLEBROWN));
     this.isFishingPole = true;
   }
 }
@@ -494,9 +492,7 @@ class GlassEye extends Item {
   constructor() {
     super(
       "The Glass Eye",
-      0,
-      MEDIUMSPRINGGREEN,
-      new Symbol("\u0398", MEDIUMSPRINGGREEN, null, MEDIUMAQUAMARINE, null),
+      Symbol.of("Θ", MEDIUMSPRINGGREEN, null, MEDIUMAQUAMARINE, null),
     );
   }
   onSelect(event, _cell) {
@@ -521,7 +517,7 @@ class GlassEye extends Item {
  */
 export class Grenade extends Item {
   constructor() {
-    super("Grenade", 0, OLIVE, sym("\u03C3", OLIVE));
+    super("Grenade", Symbol.of("σ", OLIVE));
     this.isGrenade = true;
   }
   onUse(event) {
@@ -539,12 +535,7 @@ export class Grenade extends Item {
  */
 class Gun extends Item {
   constructor() {
-    super(
-      "Gun",
-      RANGED_WEAPON,
-      WHITE,
-      new Symbol("\u00AC", WHITE, null, BLACK, null),
-    );
+    super("Gun", RANGED_WEAPON, Symbol.of("¬", WHITE, null, BLACK, null));
   }
   onFire(_event) {
     return Registry.get("Bullet");
@@ -559,7 +550,7 @@ class Gun extends Item {
  */
 class KelpSmoothie extends Item {
   constructor() {
-    super("Kelp Smoothie", 0, CHARTREUSE, sym("\u00A1", CHARTREUSE));
+    super("Kelp Smoothie", Symbol.of("¡", CHARTREUSE));
   }
   onUse(event) {
     events.fireMessage(
@@ -577,7 +568,7 @@ class KelpSmoothie extends Item {
  */
 class Paralyzer extends Item {
   constructor() {
-    super("Paralyzer", RANGED_WEAPON, DARKVIOLET, sym("\u00AC", DARKVIOLET));
+    super("Paralyzer", RANGED_WEAPON, Symbol.of("¬", DARKVIOLET));
   }
   onFire(_event) {
     return Registry.get("Parabullet");
@@ -594,12 +585,7 @@ class Paralyzer extends Item {
  */
 class ProteinBar extends Item {
   constructor() {
-    super(
-      "Protein Bar",
-      0,
-      BURLYWOOD,
-      new Symbol("=", BURLYWOOD, null, PERU, null),
-    );
+    super("Protein Bar", Symbol.of("=", BURLYWOOD, null, PERU, null));
   }
   onUse(event) {
     event.player?.cureWeakness?.(event, this);
@@ -611,7 +597,7 @@ class ProteinBar extends Item {
  */
 class PurpleMushroom extends Item {
   constructor() {
-    super("Purple Mushroom", 0, PURPLE, sym("\u2660", PURPLE));
+    super("Purple Mushroom", Symbol.of("♠", PURPLE));
   }
   onUse(event) {
     event.player?.curePoison?.(event, this);
@@ -623,7 +609,7 @@ class PurpleMushroom extends Item {
  */
 export class EuclideanShard extends Item {
   constructor(color) {
-    super(`Euclidean Shard`, 0, color, sym("◆", color));
+    super(`Euclidean Shard`, Symbol.of("◆", color));
     this.isEuclideanShard = true;
   }
 }
@@ -636,8 +622,7 @@ class PoisonDart extends Item {
     super(
       "Poison Dart",
       AMMUNITION | NOT_EDITABLE,
-      SADDLEBROWN,
-      sym("'", SADDLEBROWN),
+      Symbol.of("'", SADDLEBROWN),
     );
   }
   onHit(event, agentLoc, agent) {
@@ -658,8 +643,7 @@ class Stoneray extends Item {
     super(
       "Stoning Bullet",
       AMMUNITION | NOT_EDITABLE,
-      LIGHTBLUE,
-      new Symbol("\u00D7", LIGHTBLUE, null, BLUE, null),
+      Symbol.of("×", LIGHTBLUE, null, BLUE, null),
     );
   }
   onHit(event, agentLoc, agent) {
@@ -670,7 +654,7 @@ class Stoneray extends Item {
 /** Fireball — fired by Thermadon. Deals heavy fire damage. */
 class Fireball extends Item {
   constructor() {
-    super("Fireball", AMMUNITION | NOT_EDITABLE, RED, sym("*", RED));
+    super("Fireball", AMMUNITION | NOT_EDITABLE, Symbol.of("*", RED));
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(20) === 0) event.kill(agentLoc, agent);

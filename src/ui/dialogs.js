@@ -106,6 +106,9 @@ export async function showSaveDialog(onSave) {
   const dialog = getDialog("saveload-dialog");
   const title = document.getElementById("saveload-title");
   const confirmBtn = document.getElementById("saveload-confirm");
+  const deleteBtn = /** @type {HTMLButtonElement} */ (
+    document.getElementById("saveload-delete")
+  );
   const nameWrap = document.getElementById("save-name-wrap");
   const nameInput = /** @type {HTMLInputElement} */ (
     document.getElementById("save-name-input")
@@ -116,6 +119,9 @@ export async function showSaveDialog(onSave) {
   if (nameWrap) nameWrap.style.display = "";
   if (confirmBtn) confirmBtn.textContent = "Save";
   if (nameInput) nameInput.value = "";
+  if (deleteBtn) deleteBtn.disabled = true;
+
+  let selectedSlotName = null;
 
   // Populate existing saves so the player can click one to overwrite
   slotList.innerHTML = "";
@@ -129,11 +135,24 @@ export async function showSaveDialog(onSave) {
         .forEach((el) => el.classList.remove("selected"));
       li.classList.add("selected");
       if (nameInput) nameInput.value = save.slotName;
+      selectedSlotName = save.slotName;
+      if (deleteBtn) deleteBtn.disabled = false;
     });
     slotList.appendChild(li);
   }
 
   wireCloseButtons(dialog);
+
+  const deleteHandler = async () => {
+    if (!selectedSlotName) return;
+    await store.delete(selectedSlotName);
+    selectedSlotName = null;
+    if (deleteBtn) deleteBtn.disabled = true;
+    if (nameInput) nameInput.value = "";
+    // Remove the deleted entry from the list
+    slotList.querySelectorAll("li.selected").forEach((el) => el.remove());
+  };
+  if (deleteBtn) deleteBtn.addEventListener("click", deleteHandler);
 
   const handler = () => {
     const name = nameInput?.value.trim() || "My Save";
@@ -145,6 +164,7 @@ export async function showSaveDialog(onSave) {
     "close",
     () => {
       confirmBtn.removeEventListener("click", handler);
+      if (deleteBtn) deleteBtn.removeEventListener("click", deleteHandler);
     },
     { once: true },
   );
@@ -168,6 +188,9 @@ export async function showLoadDialog(onLoad) {
   const dialog = getDialog("saveload-dialog");
   const title = document.getElementById("saveload-title");
   const confirmBtn = document.getElementById("saveload-confirm");
+  const deleteBtn = /** @type {HTMLButtonElement} */ (
+    document.getElementById("saveload-delete")
+  );
   const nameWrap = document.getElementById("save-name-wrap");
   const slotList = document.getElementById("slot-list");
 
@@ -175,33 +198,55 @@ export async function showLoadDialog(onLoad) {
   if (nameWrap) nameWrap.style.display = "none";
   if (confirmBtn) {
     confirmBtn.textContent = "Load";
-    confirmBtn.disabled = false;
+    confirmBtn.disabled = true;
+  }
+  if (deleteBtn) deleteBtn.disabled = true;
+
+  let selectedSlot = null;
+
+  function renderList(saveList) {
+    slotList.innerHTML = "";
+    for (const save of saveList) {
+      const li = document.createElement("li");
+      const date = new Date(save.savedAt).toLocaleString();
+      li.innerHTML = `<span>${save.slotName}</span><span style="opacity:0.6;font-size:0.75em">${date}</span>`;
+      if (save.slotName === selectedSlot) li.classList.add("selected");
+
+      li.addEventListener("click", () => {
+        slotList
+          .querySelectorAll("li")
+          .forEach((el) => el.classList.remove("selected"));
+        li.classList.add("selected");
+        selectedSlot = save.slotName;
+        if (deleteBtn) deleteBtn.disabled = false;
+        if (confirmBtn) confirmBtn.disabled = false;
+      });
+      li.addEventListener("dblclick", () => {
+        dialog.close();
+        onLoad(save.slotName);
+      });
+      slotList.appendChild(li);
+    }
   }
 
-  let selectedSlot = saves[0].slotName;
-
-  slotList.innerHTML = "";
-  for (const save of saves) {
-    const li = document.createElement("li");
-    const date = new Date(save.savedAt).toLocaleString();
-    li.innerHTML = `<span>${save.slotName}</span><span style="opacity:0.6;font-size:0.75em">${date}</span>`;
-    if (save.slotName === selectedSlot) li.classList.add("selected");
-
-    li.addEventListener("click", () => {
-      slotList
-        .querySelectorAll("li")
-        .forEach((el) => el.classList.remove("selected"));
-      li.classList.add("selected");
-      selectedSlot = save.slotName;
-    });
-    li.addEventListener("dblclick", () => {
-      dialog.close();
-      onLoad(save.slotName);
-    });
-    slotList.appendChild(li);
-  }
+  // No pre-selection — buttons stay disabled until user clicks a row
+  renderList(saves);
 
   wireCloseButtons(dialog);
+
+  const deleteHandler = async () => {
+    if (!selectedSlot) return;
+    await store.delete(selectedSlot);
+    const remaining = await store.listSaves();
+    if (remaining.length === 0) {
+      dialog.close();
+      return;
+    }
+    selectedSlot = remaining[0].slotName;
+    if (deleteBtn) deleteBtn.disabled = true;
+    renderList(remaining);
+  };
+  if (deleteBtn) deleteBtn.addEventListener("click", deleteHandler);
 
   const handler = () => {
     if (selectedSlot) {
@@ -214,6 +259,7 @@ export async function showLoadDialog(onLoad) {
     "close",
     () => {
       confirmBtn.removeEventListener("click", handler);
+      if (deleteBtn) deleteBtn.removeEventListener("click", deleteHandler);
     },
     { once: true },
   );

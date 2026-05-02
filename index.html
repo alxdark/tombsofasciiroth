@@ -273,7 +273,7 @@
         border-top: 1px solid var(--panel-border);
         border-bottom: none;
         flex-shrink: 0;
-        height: 6.5rem;
+        height: 13rem;
         overflow-y: auto;
         display: flex;
         flex-direction: column-reverse;
@@ -355,6 +355,18 @@
       .dialog-btn.primary {
         border-color: #fff;
         color: #fff;
+      }
+      .dialog-btn.danger {
+        border-color: #a44;
+        color: #c66;
+      }
+      .dialog-btn.danger:not(:disabled):hover {
+        border-color: #f88;
+        color: #f88;
+      }
+      .dialog-btn:disabled {
+        opacity: 0.35;
+        cursor: default;
       }
 
       /* Menu dialog */
@@ -475,12 +487,12 @@
   <body>
     <header>
       <h1>Tombs of Asciiroth</h1>
+      <span id="status-bar">Press Menu to start</span>
       <nav>
         <button id="btn-menu">Menu</button>
         <button id="btn-save">Save</button>
         <button id="btn-help">Help</button>
       </nav>
-      <span id="status-bar">Press Menu to start</span>
     </header>
 
     <div id="game-layout">
@@ -560,6 +572,9 @@
       </div>
       <div class="dialog-footer">
         <button class="dialog-btn" data-close>Cancel</button>
+        <button class="dialog-btn danger" id="saveload-delete" disabled>
+          Delete
+        </button>
         <button class="dialog-btn primary" id="saveload-confirm">Save</button>
       </div>
     </dialog>

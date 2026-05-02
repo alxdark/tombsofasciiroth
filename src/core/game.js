@@ -596,7 +596,6 @@ class Game {
 
     const projectile = new InFlightItem(ammoItem, dir, player);
     cell.addEffect(projectile);
-    events.fireMessage(cell, `Fired: ${ammoItem.name}`);
   }
 
   // ── Combat ──────────────────────────────────────────────────────────────────
