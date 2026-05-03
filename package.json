@@ -23,7 +23,7 @@
     "dev": "vite",
     "docs": "node_modules/.bin/jsdoc -c jsdoc.json",
     "build": "vite build",
-    "test": "vitest",
+    "test": "vitest run",
     "coverage": "c8 --alWl --include 'src/**/*.js' --reporter text --reporter html npm run test"
   },
   "devDependencies": {

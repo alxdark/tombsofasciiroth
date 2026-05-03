@@ -556,38 +556,38 @@ export function registerDecorators() {
         _rt(t1),
         _rt(t2),
         stateFromString(state),
-        colorByName(color) ?? color,
+        colorByName(color) ?? NONE,
       ),
   );
 
   Registry.register(
     "Flagger",
     ([terrain, color, flagStr]) =>
-      new Flagger(_rt(terrain), colorByName(color) ?? color, flagStr),
+      new Flagger(_rt(terrain), colorByName(color) ?? NONE, flagStr),
   );
 
   Registry.register(
     "Unflagger",
     ([terrain, color, flagStr]) =>
-      new Unflagger(_rt(terrain), colorByName(color) ?? color, flagStr),
+      new Unflagger(_rt(terrain), colorByName(color) ?? NONE, flagStr),
   );
 
   Registry.register(
     "Messenger",
     ([terrain, color, message]) =>
-      new Messenger(_rt(terrain), colorByName(color) ?? color, message),
+      new Messenger(_rt(terrain), colorByName(color) ?? NONE, message),
   );
 
   Registry.register(
     "Equipper",
     ([terrain, color, item]) =>
-      new Equipper(_rt(terrain), colorByName(color) ?? color, _rt(item)),
+      new Equipper(_rt(terrain), colorByName(color) ?? NONE, _rt(item)),
   );
 
   Registry.register(
     "Unequipper",
     ([terrain, color, item]) =>
-      new Unequipper(_rt(terrain), colorByName(color) ?? color, _rt(item)),
+      new Unequipper(_rt(terrain), colorByName(color) ?? NONE, _rt(item)),
   );
 
   Registry.register(
@@ -595,15 +595,15 @@ export function registerDecorators() {
     ([terrain, color, relayTo]) =>
       new ColorRelay(
         _rt(terrain),
-        colorByName(color) ?? color,
-        colorByName(relayTo) ?? relayTo,
+        colorByName(color) ?? NONE,
+        colorByName(relayTo) ?? NONE,
       ),
   );
 
   Registry.register(
     "WinGame",
     ([terrain, color, url]) =>
-      new WinGame(_rt(terrain), colorByName(color) ?? color, url),
+      new WinGame(_rt(terrain), colorByName(color) ?? NONE, url),
   );
 
   Registry.register(
@@ -611,7 +611,7 @@ export function registerDecorators() {
     ([terrain, color, piece, atOrigin]) =>
       new PieceCreator(
         _rt(terrain),
-        colorByName(color) ?? color,
+        colorByName(color) ?? NONE,
         piece,
         atOrigin === "true",
       ),
@@ -620,7 +620,7 @@ export function registerDecorators() {
   Registry.register(
     "AgentDestroyer",
     ([terrain, color]) =>
-      new AgentDestroyer(_rt(terrain), colorByName(color) ?? color),
+      new AgentDestroyer(_rt(terrain), colorByName(color) ?? NONE),
   );
 
   Registry.register(
@@ -633,7 +633,7 @@ export function registerDecorators() {
   Registry.register(
     "Mimic",
     ([appearsAs, actual, color]) =>
-      new Mimic(_rt(appearsAs), _rt(actual), colorByName(color) ?? color),
+      new Mimic(_rt(appearsAs), _rt(actual), colorByName(color) ?? NONE),
   );
 
   Registry.register(
@@ -668,17 +668,16 @@ export function registerDecorators() {
     (args) =>
       new Timer(
         _rt(args[0]),
-        colorByName(args[1]) ?? args[1],
+        colorByName(args[1]) ?? NONE,
         parseInt(args[2]) || 1,
       ),
   );
 
-  // ── AgentCreator ───────────────────────────────────────────────────────────
   // AgentCreator|{terrain}|{color}|{agentKey}
   // Creates the named agent at this cell on color event.
   Registry.register("AgentCreator", (args) => {
     const terrain = _rt(args[0]);
-    const color = colorByName(args[1]) ?? args[1];
+    const color = colorByName(args[1]) ?? NONE;
     // args[2] is either a resolved Piece or a string agent key
     const agent = typeof args[2] === "string" ? _tryGetPiece(args[2]) : args[2];
     return new PieceCreator(terrain, color, agent, false);

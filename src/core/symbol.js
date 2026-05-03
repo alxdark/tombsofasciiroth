@@ -22,10 +22,10 @@ export class Symbol {
   }
   /**
    * @param {string} entity         - HTML entity / character to display
-   * @param {string|null} color     - Underground foreground CSS color (null = inherit)
-   * @param {string|null} background - Underground background CSS color (null = inherit)
-   * @param {string|null} outsideColor - Outside foreground CSS color (null = same as color)
-   * @param {string|null} outsideBackground - Outside background CSS color (null = same as background)
+   * @param {import('./color.js').Color|null} color     - Underground foreground color (null = inherit)
+   * @param {import('./color.js').Color|null} background - Underground background color (null = inherit)
+   * @param {import('./color.js').Color|null} outsideColor - Outside foreground color (null = same as color)
+   * @param {import('./color.js').Color|null} outsideBackground - Outside background color (null = same as background)
    * @param {string} [advanced]     - Optional alternate glyph for extended font support
    */
   constructor(
@@ -47,12 +47,12 @@ export class Symbol {
       outsideBackground !== undefined ? outsideBackground : null;
   }
 
-  /** Foreground color for the given lighting mode. */
+  /** Foreground Color for the given lighting mode. @returns {import('./color.js').Color|null} */
   getColor(outside) {
     return outside ? this.outsideColor : this.color;
   }
 
-  /** Background color for the given lighting mode. */
+  /** Background Color for the given lighting mode. @returns {import('./color.js').Color|null} */
   getBackground(outside) {
     return outside ? this.outsideBackground : this.background;
   }

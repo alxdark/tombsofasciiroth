@@ -88,8 +88,8 @@ export class BoardView {
     const { entity, fg, bg } = cell.getDisplaySymbol(outside);
 
     span.textContent = entity ?? " ";
-    span.style.color = fg ?? "";
-    span.style.backgroundColor = bg ?? "";
+    span.style.color = fg?.hex ?? "";
+    span.style.backgroundColor = bg?.hex ?? "";
 
     // Mark the player's current cell with the cursor class
     const isPlayer = cell.containsPlayer();

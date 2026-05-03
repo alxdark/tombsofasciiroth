@@ -10,8 +10,8 @@ class Direction {
     this.yDelta = yDelta;
     this._reverseName = reverseName;
     // Register by lowercase and capitalized name
-    byName.set(name.toLowerCase(), this);
-    byName.set(name[0].toUpperCase() + name.slice(1), this);
+    byName.set(name, this);
+    byName.set(name[0] + name.slice(1), this);
   }
 
   /** Direction in the opposite direction. */
@@ -85,6 +85,5 @@ export const ADJ_DIRECTIONS = [
 
 /** Look up a Direction by name (case-insensitive). Returns null if not found. */
 export function directionByName(name) {
-  if (!name) return null;
-  return byName.get(name) ?? byName.get(name.toLowerCase()) ?? null;
+  return byName.get(name) ?? null;
 }

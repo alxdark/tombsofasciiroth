@@ -210,7 +210,7 @@ export class RollingBoulder extends AbstractAgent {
     if (color === this.color && this._state.isOff()) {
       cell.removeAgent(this);
       const next = Registry.get(
-        `RollingBoulder|${this._direction.name}|${colorByName(this.color) ? (this.color.name ?? "None") : "None"}|on`,
+        `RollingBoulder|${this._direction.name}|${this.color.name}|on`,
       );
       cell.setAgent(next);
     }
@@ -255,9 +255,8 @@ export class Pusher extends AbstractAgent {
   onColorEvent(_event, color, cell) {
     if (color === this.color && this._state.isOff()) {
       cell.removeAgent(this);
-      const colorName = this.color?.name ?? "None";
       const next = Registry.get(
-        `Pusher|${this._direction.name}|${colorName}|on`,
+        `Pusher|${this._direction.name}|${this.color.name}|on`,
       );
       cell.setAgent(next);
     }
@@ -864,7 +863,7 @@ export function registerCreatures() {
     (args) =>
       new RollingBoulder(
         directionByName(args[0]),
-        colorByName(args[1]) ?? args[1],
+        colorByName(args[1]) ?? NONE,
         stateFromString(args[2]),
       ),
   );
@@ -874,7 +873,7 @@ export function registerCreatures() {
     (args) =>
       new Pusher(
         directionByName(args[0]),
-        colorByName(args[1]) ?? args[1],
+        colorByName(args[1]) ?? NONE,
         stateFromString(args[2]),
       ),
   );
@@ -888,7 +887,7 @@ export function registerCreatures() {
   const coloredAgent =
     (Cls) =>
     ([color]) =>
-      new Cls(colorByName(color) ?? color);
+      new Cls(colorByName(color) ?? NONE);
 
   Registry.register("Asciiroth", coloredAgent(Asciiroth));
   Registry.register("Cephalid", coloredAgent(Cephalid));
@@ -899,7 +898,7 @@ export function registerCreatures() {
         ? Registry.get(itemArg)
         : itemArg
       : null;
-    return new Corvid(colorByName(color) ?? color, item);
+    return new Corvid(colorByName(color) ?? NONE, item);
   });
   Registry.register("Farthapod", coloredAgent(Farthapod));
   Registry.register("GreatOldOne", coloredAgent(GreatOldOne));
@@ -921,7 +920,7 @@ export function registerCreatures() {
   // Statue|{agent}|{color}  — agent arg is a resolved Piece (^ notation)
   Registry.register("Statue", (args) => {
     const agent = typeof args[0] === "string" ? _tryGetAgent(args[0]) : args[0];
-    const color = colorByName(args[1]) ?? args[1] ?? NONE;
+    const color = colorByName(args[1]) ?? NONE;
     return new Statue(agent, color);
   });
 

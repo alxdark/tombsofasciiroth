@@ -162,8 +162,8 @@ function _buildItemListText(cell) {
     const j = i < 9 ? i + 1 : 0; // 1–9 then 0 for the 10th
     const { item, count } = groups[i];
     const sym = item.symbol;
-    const fg = sym?.color ?? "inherit";
-    const bg = sym?.background ?? "transparent";
+    const fg = sym?.color?.hex ?? "inherit";
+    const bg = sym?.background?.hex ?? "transparent";
     const countStr = count > 1 ? ` (x${count})` : "";
     lines.push(
       `${j}. <span style="color:${fg};background:${bg}">${sym?.entity ?? "?"}</span> ${item.name}${countStr}`,
