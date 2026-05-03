@@ -1,3 +1,4 @@
+import { Key } from "../items/items.js";
 import { Terrain } from "../../core/terrain.js";
 import { Registry } from "../../core/registry.js";
 import { TerrainUtils } from "../../core/terrain-utils.js";
@@ -69,7 +70,11 @@ export class Door extends Terrain {
     }
     const item = player.bag.getSelected?.() ?? player.bag.selected;
     if (this.state.isOff()) {
-      if (item?.isKey && item.color === this.color && cell.agent == null) {
+      if (
+        item instanceof Key &&
+        item.color === this.color &&
+        cell.agent == null
+      ) {
         TerrainUtils.toggleCellState(cell, this, this.state);
         player.bag.remove(item);
         event.cancel();
@@ -77,7 +82,11 @@ export class Door extends Terrain {
         event.cancelWithMessage(cell, "The door is locked.");
       }
     } else {
-      if (item?.isKey && item.color === this.color && cell.agent == null) {
+      if (
+        item instanceof Key &&
+        item.color === this.color &&
+        cell.agent == null
+      ) {
         TerrainUtils.toggleCellState(cell, this, this.state);
         player.bag.remove(item);
         event.cancelWithMessage(cell, "You lock the door.");
@@ -255,7 +264,7 @@ export class Chest extends Terrain {
   onEnter(event, player, cell, _dir) {
     if (!cell.isBagEmpty) return;
     const sel = player.bag.getSelected?.() ?? player.bag.selected;
-    if (sel?.isKey) {
+    if (sel instanceof Key) {
       if (sel.color === this.color) {
         cell.openContainer(
           "chest",
@@ -394,7 +403,7 @@ export class KeySwitch extends Terrain {
       return;
     }
     const sel = player.bag.getSelected?.() ?? player.bag.selected;
-    if (sel?.isKey && sel.color === this.color) {
+    if (sel instanceof Key && sel.color === this.color) {
       TerrainUtils.toggleCellState(cell, this, this.state);
       event.board.fireColorEvent(event, this.color, cell);
       player.bag.remove(sel);

@@ -62,7 +62,6 @@ export class Key extends Item {
   constructor(color, label) {
     const displayName = label ?? nameByColor(color) ?? color;
     super(displayName + " Key", 0, color, Symbol.of("~", color));
-    this.isKey = true;
   }
   onUse(event) {
     event.cancelWithMessage("Try walking toward a door while holding the key.");
