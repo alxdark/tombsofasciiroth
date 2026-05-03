@@ -2,6 +2,8 @@ import { Agent } from "../../core/agent.js";
 import { AgentProxy } from "../../core/agent-proxy.js";
 import { Registry } from "../../core/registry.js";
 import { game } from "../../core/game.js";
+import { events } from "../../core/events.js";
+import { EMPTY_HANDED } from "../../core/player.js";
 import { Targeting } from "./targeting.js";
 import {
   ORGANIC,
@@ -17,9 +19,10 @@ import {
   WEAK,
   NOT_EDITABLE,
   PARALYZED,
+  THEFT_RESISTANT,
 } from "../../core/flags.js";
 import {
-  NONE as COLOR_NONE,
+  NONE,
   BROWN,
   DARKGOLDENROD,
   RED,
@@ -127,7 +130,7 @@ export class AbstractAgent extends Agent {
 
   onDie(event, cell) {
     // Fire this agent's color event on death (mirrors AbstractAgent.onDie)
-    if (this.color && this.color !== COLOR_NONE) {
+    if (this.color && this.color !== NONE) {
       event.board?.fireColorEvent(event, this.color, cell);
     }
   }
@@ -165,7 +168,7 @@ export class AbstractAgent extends Agent {
 /** An agent that cannot be moved or destroyed. */
 export class ImmobileAgent extends AbstractAgent {
   constructor(name, flags, symbol) {
-    super(name, flags, COLOR_NONE, INDESTRUCTIBLE, symbol);
+    super(name, flags, NONE, INDESTRUCTIBLE, symbol);
   }
   changeHealth(_value) {
     return 100;
@@ -179,7 +182,7 @@ export class Boulder extends AbstractAgent {
     super(
       "Boulder",
       PUSHABLE,
-      COLOR_NONE,
+      NONE,
       INDESTRUCTIBLE,
       Symbol.of("O", DARKGOLDENROD),
     );
@@ -192,7 +195,7 @@ export class Boulder extends AbstractAgent {
 
 export class RollingBoulder extends AbstractAgent {
   constructor(direction, color, state) {
-    super("Rolling Boulder", 0, color, INDESTRUCTIBLE, new Symbol("O", BROWN));
+    super("Rolling Boulder", 0, color, INDESTRUCTIBLE, Symbol.of("O", BROWN));
     this.isBoulder = true;
     this._direction = direction;
     this._state = state;
@@ -270,7 +273,7 @@ export class Slider extends AbstractAgent {
     super(
       "Slider",
       PUSHABLE,
-      COLOR_NONE,
+      NONE,
       INDESTRUCTIBLE,
       Symbol.of(glyph, VIOLET, null, MAROON, null),
     );
@@ -301,11 +304,10 @@ export class Campfire extends AbstractAgent {
     super(
       "Campfire",
       PENETRABLE | ETHEREAL,
-      COLOR_NONE,
+      NONE,
       INDESTRUCTIBLE,
-      new Symbol("\u03C9", RED),
-    ); // ω
-    this.isCampfire = true;
+      Symbol.of("ω", RED),
+    );
   }
   changeHealth(_v) {
     return 100;
@@ -317,9 +319,8 @@ export class Pillar extends ImmobileAgent {
     super(
       "Pillar",
       0,
-      new Symbol("\u00B6", LESSNEARBLACK, null, BUILDING_WALL, BUILDING_FLOOR),
+      Symbol.of("¶", LESSNEARBLACK, null, BUILDING_WALL, BUILDING_FLOOR),
     );
-    this.isPillar = true;
   }
 }
 
@@ -327,7 +328,7 @@ export class Pillar extends ImmobileAgent {
 
 export class Asciiroth extends AbstractAgent {
   constructor(color) {
-    super("Asciiroth", 0, color, CTBH.ASCIIROTH, new Symbol("\u05D0", CYAN)); // א
+    super("Asciiroth", 0, color, CTBH.ASCIIROTH, Symbol.of("א", CYAN));
     this._movTargeting = new Targeting()
       .attackPlayer(25)
       .keepDistance(6)
@@ -338,14 +339,16 @@ export class Asciiroth extends AbstractAgent {
     agent.changeHealth(DAMAGE.ASCIIROTH);
   }
   onFrame(_event, cell, frame) {
-    if (frame % 4 === 0)
+    if (frame % 4 === 0) {
       game.agentShoot(
         cell,
         this,
         Registry.get("Fireball"),
         this._fireTargeting,
       );
-    else if (frame % 7 === 0) game.agentMove(cell, this, this._movTargeting);
+    } else if (frame % 7 === 0) {
+      game.agentMove(cell, this, this._movTargeting);
+    }
   }
 }
 
@@ -356,8 +359,8 @@ export class Cephalid extends AbstractAgent {
       ORGANIC,
       color,
       CTBH.CEPHALID,
-      new Symbol("\u20AC", ORCHID, null, DARKORCHID, null),
-    ); // €
+      Symbol.of("€", ORCHID, null, DARKORCHID, null),
+    );
     this._movTargeting = new Targeting()
       .attackPlayer(14)
       .moveRandomly()
@@ -377,21 +380,55 @@ export class Cephalid extends AbstractAgent {
 }
 
 export class Corvid extends AbstractAgent {
-  constructor(color) {
-    super(
-      "Corvid",
-      FLIER | ORGANIC,
-      color,
-      CTBH.CORVID,
-      new Symbol("\u2227", POWDERBLUE, null, MIDNIGHTBLUE, null),
-    ); // ∧
-    this._targeting = new Targeting().attackPlayer(20).moveRandomly();
+  static SYMBOLS = [
+    Symbol.of("∧", POWDERBLUE, null, MIDNIGHTBLUE, null),
+    Symbol.of("∨", POWDERBLUE, null, MIDNIGHTBLUE, null),
+  ];
+  static _stealing = new Targeting()
+    .attackPlayer(12)
+    .moveRandomly()
+    .dodgeBullets(60);
+  static _running = new Targeting().fleePlayer(12).dodgeBullets(60);
+
+  constructor(color, item = null) {
+    super("Corvid", FLIER | ORGANIC, color, CTBH.CORVID, Corvid.SYMBOLS[0]);
+    this._item = item;
   }
-  onHit(event, _attackerLoc, agentLoc, agent) {
-    agent.changeHealth(DAMAGE.CORVID);
+  onHit(event, attackerLoc, _agentLoc, _agent) {
+    const player = event.player;
+    const held = player.bag.getSelected();
+    if (held !== EMPTY_HANDED) {
+      if (player.testResistance(THEFT_RESISTANT)) return;
+      const e = game.createEvent();
+      held.onDeselect(e, e.board?.getCurrentCell?.() ?? attackerLoc);
+      if (e.isCancelled) return;
+      player.bag.remove(held);
+      events.fireModalMessage(
+        `The corvid snatches the ${held.name} from your hands!`,
+      );
+      attackerLoc.removeAgent(this);
+      attackerLoc.setAgent(new Corvid(this.color, held));
+    } else {
+      event.player.changeHealth(DAMAGE.CORVID);
+    }
+  }
+  onHitBy(event, _agentLoc, _agent, _dir) {
+    event.cancel();
+  }
+  onDie(event, cell) {
+    if (this._item) cell.addItem(this._item);
+    super.onDie(event, cell);
   }
   onFrame(_event, cell, frame) {
-    if (frame % 3 === 0) game.agentMove(cell, this, this._targeting);
+    this.symbol = Corvid.SYMBOLS[frame % 2];
+    cell.board._notifyCellChange(cell);
+    if (frame % 3 === 0) {
+      game.agentMove(
+        cell,
+        this,
+        this._item ? Corvid._running : Corvid._stealing,
+      );
+    }
   }
 }
 
@@ -402,8 +439,8 @@ export class Farthapod extends AbstractAgent {
       CARNIVORE | ORGANIC,
       color,
       CTBH.FARTHAPOD,
-      new Symbol("\u00A4", SILVER, null, DARKSLATEBLUE, null),
-    ); // ¤
+      Symbol.of("¤", SILVER, null, DARKSLATEBLUE, null),
+    );
     this._targeting = new Targeting()
       .dodgeBullets(90)
       .attackPlayer(7)
@@ -414,7 +451,9 @@ export class Farthapod extends AbstractAgent {
     agent.changeHealth(DAMAGE.FARTHAPOD);
   }
   onFrame(_event, cell, frame) {
-    if (frame % 5 === 0) game.agentMove(cell, this, this._targeting);
+    if (frame % 5 === 0) {
+      game.agentMove(cell, this, this._targeting);
+    }
   }
 }
 
@@ -425,8 +464,8 @@ export class GreatOldOne extends AbstractAgent {
       0,
       color,
       INDESTRUCTIBLE,
-      new Symbol("\u03BE", WHITE, null, BLACK, null),
-    ); // ξ
+      Symbol.of("ξ", WHITE, null, BLACK, null),
+    );
     this._targeting = new Targeting()
       .attackPlayer(12)
       .moveRandomly()
@@ -436,7 +475,9 @@ export class GreatOldOne extends AbstractAgent {
     agent.changeHealth(DAMAGE.GREAT_OLD_ONE);
   }
   onFrame(_event, cell, frame) {
-    if (frame % 5 === 0) game.agentMove(cell, this, this._targeting);
+    if (frame % 5 === 0) {
+      game.agentMove(cell, this, this._targeting);
+    }
   }
 }
 
@@ -447,7 +488,7 @@ export class Hooloovoo extends AbstractAgent {
       ORGANIC,
       color,
       CTBH.HOOLOOVOO,
-      new Symbol("H", SLATEBLUE, DARKSLATEBLUE),
+      Symbol.of("H", SLATEBLUE, DARKSLATEBLUE),
     );
     this._targeting = new Targeting().attackPlayer(8).moveRandomly();
   }
@@ -455,7 +496,9 @@ export class Hooloovoo extends AbstractAgent {
     agent.changeHealth(DAMAGE.HOOLOOVOO);
   }
   onFrame(_event, cell, frame) {
-    if (frame % 6 === 0) game.agentMove(cell, this, this._targeting);
+    if (frame % 6 === 0) {
+      game.agentMove(cell, this, this._targeting);
+    }
   }
 }
 
@@ -466,7 +509,7 @@ export class KillerBee extends AbstractAgent {
       FLIER | ORGANIC,
       color,
       CTBH.KILLER_BEE,
-      new Symbol("a", GOLD),
+      Symbol.of("a", GOLD),
     );
     this._targeting = new Targeting().attackPlayer(7).moveRandomly();
   }
@@ -477,7 +520,9 @@ export class KillerBee extends AbstractAgent {
     event.cancel();
   }
   onFrame(_event, cell, frame) {
-    if (frame % 3 === 0) game.agentMove(cell, this, this._targeting);
+    if (frame % 3 === 0) {
+      game.agentMove(cell, this, this._targeting);
+    }
   }
 }
 
@@ -496,13 +541,15 @@ export class LavaWorm extends AbstractAgent {
       .trackPlayer();
   }
   canEnter(_direction, _from, to) {
-    return to?.terrain?.is(LAVITIC) ?? false;
+    return to.terrain.is(LAVITIC);
   }
   onHit(event, _attackerLoc, agentLoc, agent) {
     agent.changeHealth(DAMAGE.LAVA_WORM);
   }
   onFrame(_event, cell, frame) {
-    if (frame % 3 === 0) game.agentMove(cell, this, this._targeting);
+    if (frame % 3 === 0) {
+      game.agentMove(cell, this, this._targeting);
+    }
   }
 }
 
@@ -513,8 +560,8 @@ export class LightningLizard extends AbstractAgent {
       CARNIVORE | ORGANIC,
       color,
       CTBH.LIGHTNING_LIZARD,
-      new Symbol("\u00A3", ORANGE, null, DARKORANGE, null),
-    ); // £
+      Symbol.of("£", ORANGE, null, DARKORANGE, null),
+    );
     this._targeting = new Targeting().attackPlayer(12).dodgeBullets(90);
   }
   onHit(event, _attackerLoc, agentLoc, agent) {
@@ -544,14 +591,16 @@ export class Optilisk extends AbstractAgent {
     agent.changeHealth(DAMAGE.OPTILISK);
   }
   onFrame(_event, cell, frame) {
-    if (frame % 6 === 0)
+    if (frame % 6 === 0) {
       game.agentShoot(
         cell,
         this,
         Registry.get("Parabullet"),
         this._shootTargeting,
       );
-    else if (frame % 8 === 0) game.agentMove(cell, this, this._movTargeting);
+    } else if (frame % 8 === 0) {
+      game.agentMove(cell, this, this._movTargeting);
+    }
   }
 }
 
@@ -562,7 +611,7 @@ export class Rhindle extends AbstractAgent {
       CARNIVORE | ORGANIC | FIRE_RESISTANT,
       color,
       CTBH.RHINDLE,
-      new Symbol("&", WHITE, null, BLACK, null),
+      Symbol.of("&", WHITE, null, BLACK, null),
     );
     this._targeting = new Targeting()
       .dodgeBullets(90)
@@ -585,7 +634,7 @@ export class Sleestak extends AbstractAgent {
       CARNIVORE | ORGANIC,
       color,
       CTBH.SLEESTAK,
-      new Symbol("S", OLIVEDRAB, null, DARKOLIVEGREEN, null),
+      Symbol.of("S", OLIVEDRAB, null, DARKOLIVEGREEN, null),
     );
     this._movTargeting = new Targeting()
       .dodgeBullets(90)
@@ -598,9 +647,11 @@ export class Sleestak extends AbstractAgent {
     agent.changeHealth(DAMAGE.SLEESTAK);
   }
   onFrame(_event, cell, frame) {
-    if (frame % 7 === 0) game.agentMove(cell, this, this._movTargeting);
-    else if (frame % 6 === 0)
+    if (frame % 7 === 0) {
+      game.agentMove(cell, this, this._movTargeting);
+    } else if (frame % 6 === 0) {
       game.agentShoot(cell, this, Registry.get("Arrow"), this._shootTargeting);
+    }
   }
 }
 
@@ -611,10 +662,10 @@ export class Tetrite extends AbstractAgent {
     super(
       "Tetrite",
       CARNIVORE | ORGANIC,
-      COLOR_NONE,
+      NONE,
       CTBH.TETRITE,
-      new Symbol("\u2202", color),
-    ); // ∂
+      Symbol.of("∂", color),
+    );
     this._generation = g;
     this._targeting = new Targeting()
       .dodgeBullets(50)
@@ -625,7 +676,9 @@ export class Tetrite extends AbstractAgent {
     agent.changeHealth(DAMAGE.TETRITE);
   }
   onFrame(_event, cell, frame) {
-    if (frame % 5 === 0) game.agentMove(cell, this, this._targeting);
+    if (frame % 5 === 0) {
+      game.agentMove(cell, this, this._targeting);
+    }
   }
 }
 
@@ -636,8 +689,8 @@ export class Thermadon extends AbstractAgent {
       CARNIVORE | ORGANIC | FIRE_RESISTANT,
       color,
       CTBH.THERMADON,
-      new Symbol("\u00D0", FIREBRICK),
-    ); // Ð
+      Symbol.of("Ð", FIREBRICK),
+    );
     this._movTargeting = new Targeting()
       .dodgeBullets(90)
       .attackPlayer(14)
@@ -649,26 +702,22 @@ export class Thermadon extends AbstractAgent {
     agent.changeHealth(DAMAGE.THERMADON);
   }
   onFrame(_event, cell, frame) {
-    if (frame % 15 === 0)
+    if (frame % 15 === 0) {
       game.agentShoot(
         cell,
         this,
         Registry.get("Fireball"),
         this._shootTargeting,
       );
-    else if (frame % 7 === 0) game.agentMove(cell, this, this._movTargeting);
+    } else if (frame % 7 === 0) {
+      game.agentMove(cell, this, this._movTargeting);
+    }
   }
 }
 
 export class Triffid extends AbstractAgent {
   constructor(color) {
-    super(
-      "A Triffid",
-      ORGANIC,
-      color,
-      CTBH.TRIFFID,
-      new Symbol("\u00A5", DARKGREEN),
-    ); // ¥
+    super("A Triffid", ORGANIC, color, CTBH.TRIFFID, Symbol.of("¥", DARKGREEN));
     this._movTargeting = new Targeting().attackPlayer(20).moveRandomly();
     this._dartTargeting = new Targeting().attackPlayer(10);
   }
@@ -676,14 +725,16 @@ export class Triffid extends AbstractAgent {
     agent.changeHealth(DAMAGE.TRIFFID);
   }
   onFrame(_event, cell, frame) {
-    if (frame % 25 === 0) game.agentMove(cell, this, this._movTargeting);
-    else if (frame % 8 === 0)
+    if (frame % 25 === 0) {
+      game.agentMove(cell, this, this._movTargeting);
+    } else if (frame % 8 === 0) {
       game.agentShoot(
         cell,
         this,
         Registry.get("PoisonDart"),
         this._dartTargeting,
       );
+    }
   }
 }
 
@@ -692,9 +743,9 @@ export class Tumbleweed extends AbstractAgent {
     super(
       "Tumbleweed",
       ORGANIC,
-      COLOR_NONE,
+      NONE,
       INDESTRUCTIBLE,
-      new Symbol("*", SADDLEBROWN),
+      Symbol.of("*", SADDLEBROWN),
     );
     this._targeting = new Targeting().moveRandomly();
   }
@@ -716,26 +767,31 @@ export class Tumbleweed extends AbstractAgent {
 export class Statue extends AgentProxy {
   constructor(agent, color) {
     super(agent, 0);
-    this.name = (agent?.name ?? "Statue") + " Statue";
+    this.name = `${agent.name} Statue`;
     this.color = color;
-    this.symbol = new Symbol(
-      agent?.symbol?.entity ?? "\u2503",
+    this.symbol = Symbol.of(
+      agent.symbol.entity ?? "\u2503",
       LESSNEARBLACK,
       null,
       BUILDING_WALL,
       null,
     );
-    this._statueColor = color;
   }
   changeHealth(_v) {
     return 100;
+  }
+  onFrame(event, cell, frame) {
+    if (this.is(PLAYER)) {
+      super.onFrame(event, cell, frame);
+    }
   }
   onHitBy(event, _agentLoc, _agent, _dir) {
     event.cancel();
   }
   onColorEvent(_event, color, cell) {
-    if (color !== this._statueColor) return;
-    if (this.agent) cell.setAgent(this.agent);
+    if (color == this.color && this.agent) {
+      cell.setAgent(this.agent);
+    }
   }
 }
 
@@ -754,21 +810,20 @@ export class Statue extends AgentProxy {
 export class Paralyzed extends AgentProxy {
   constructor(agent) {
     super(agent, NOT_EDITABLE);
-    // Build the paralysis symbol: same glyph, same fg, DARKVIOLET background.
-    const sym = agent?.symbol;
-    this.symbol = new Symbol(
-      sym?.entity ?? "?",
-      sym?.color ?? null,
+    // Paralyzed symbol: same glyph and color, DARKVIOLET background
+    const sym = agent.symbol;
+    this.symbol = Symbol.of(
+      sym.entity,
+      sym.color,
       DARKVIOLET,
-      sym?.outsideColor ?? null,
+      sym.outsideColor,
       DARKVIOLET,
     );
   }
-
   onFrame(event, cell, frame) {
     if (frame <= 40) {
       // Keep the wrapped player's animations running during paralysis.
-      if (this.is(PLAYER) && this.agent?.onFrame) {
+      if (this.is(PLAYER) && this.agent.onFrame) {
         this.agent.onFrame(event, cell, frame);
       }
       return;
@@ -791,11 +846,11 @@ export class Salmon extends AbstractAgent {
       ORGANIC | AQUATIC,
       SALMONCOLOR,
       0,
-      new Symbol("\u03B1", SALMONCOLOR),
+      Symbol.of("α", SALMONCOLOR),
     );
   }
   canEnter(_dir, _from, to) {
-    return to?.terrain?.is?.(AQUATIC) ?? true;
+    return to.terrain.is(AQUATIC);
   }
 }
 
@@ -837,7 +892,15 @@ export function registerCreatures() {
 
   Registry.register("Asciiroth", coloredAgent(Asciiroth));
   Registry.register("Cephalid", coloredAgent(Cephalid));
-  Registry.register("Corvid", coloredAgent(Corvid));
+  // Corvid|{color}|{item?} — item is optional (held stolen item)
+  Registry.register("Corvid", ([color, itemArg]) => {
+    const item = itemArg
+      ? typeof itemArg === "string"
+        ? Registry.get(itemArg)
+        : itemArg
+      : null;
+    return new Corvid(colorByName(color) ?? color, item);
+  });
   Registry.register("Farthapod", coloredAgent(Farthapod));
   Registry.register("GreatOldOne", coloredAgent(GreatOldOne));
   Registry.register("Hooloovoo", coloredAgent(Hooloovoo));
@@ -858,7 +921,7 @@ export function registerCreatures() {
   // Statue|{agent}|{color}  — agent arg is a resolved Piece (^ notation)
   Registry.register("Statue", (args) => {
     const agent = typeof args[0] === "string" ? _tryGetAgent(args[0]) : args[0];
-    const color = colorByName(args[1]) ?? args[1] ?? COLOR_NONE;
+    const color = colorByName(args[1]) ?? args[1] ?? NONE;
     return new Statue(agent, color);
   });
 

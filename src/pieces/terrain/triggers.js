@@ -2,7 +2,7 @@ import { Decorator } from "./decorators.js";
 import { Registry } from "../../core/registry.js";
 import { TerrainUtils } from "../../core/terrain-utils.js";
 import { events } from "../../core/events.js";
-import { NONE as COLOR_NONE, colorByName } from "../../core/color.js";
+import { NONE, colorByName } from "../../core/color.js";
 import { getFlag } from "../../core/flags.js";
 
 // ── Trigger base ──────────────────────────────────────────────────────────────
@@ -14,12 +14,16 @@ import { getFlag } from "../../core/flags.js";
 export class Trigger extends Decorator {
   constructor(terrain, color, message) {
     super(terrain, null, 0, color, null);
-    this.message = message ?? null;
+    this.message = message;
   }
   onEnterInternal(event, _player, cell, _dir) {
-    if (event.isCancelled) return;
+    if (event.isCancelled) {
+      return;
+    }
     event.board.fireColorEvent(event, this.color, cell);
-    if (this.message) events.fireModalMessage(this.message);
+    if (this.message) {
+      events.fireModalMessage(this.message);
+    }
   }
 }
 
@@ -32,9 +36,12 @@ export class TriggerIf extends Trigger {
     this.test = test;
   }
   onEnterInternal(event, player, cell, dir) {
-    if (event.isCancelled) return;
-    if (_playerHas(player, this.test))
+    if (event.isCancelled) {
+      return;
+    }
+    if (_playerHas(player, this.test)) {
       super.onEnterInternal(event, player, cell, dir);
+    }
   }
 }
 
@@ -47,9 +54,12 @@ export class TriggerIfNot extends Trigger {
     this.test = test;
   }
   onEnterInternal(event, player, cell, dir) {
-    if (event.isCancelled) return;
-    if (!_playerHas(player, this.test))
+    if (event.isCancelled) {
+      return;
+    }
+    if (!_playerHas(player, this.test)) {
       super.onEnterInternal(event, player, cell, dir);
+    }
   }
 }
 
@@ -60,7 +70,9 @@ export class TriggerIfNot extends Trigger {
  */
 export class TriggerOnce extends Trigger {
   onEnterInternal(event, player, cell, dir) {
-    if (event.isCancelled) return;
+    if (event.isCancelled) {
+      return;
+    }
     super.onEnterInternal(event, player, cell, dir);
     TerrainUtils.removeDecorator(event, this);
   }
@@ -75,7 +87,9 @@ export class TriggerOnceIf extends TriggerOnce {
     this.test = test;
   }
   onEnterInternal(event, player, cell, dir) {
-    if (event.isCancelled || !_playerHas(player, this.test)) return;
+    if (event.isCancelled || !_playerHas(player, this.test)) {
+      return;
+    }
     super.onEnterInternal(event, player, cell, dir);
   }
 }
@@ -89,7 +103,9 @@ export class TriggerOnceIfNot extends TriggerOnce {
     this.test = test;
   }
   onEnterInternal(event, player, cell, dir) {
-    if (event.isCancelled || _playerHas(player, this.test)) return;
+    if (event.isCancelled || _playerHas(player, this.test)) {
+      return;
+    }
     super.onEnterInternal(event, player, cell, dir);
   }
 }
@@ -105,7 +121,9 @@ export class TriggerOnceOnDrop extends Decorator {
     this.flagStr = flagStr;
   }
   onDropInternal(event, cell, item) {
-    if (event.isCancelled) return;
+    if (event.isCancelled) {
+      return;
+    }
     if (item.name === this.flagStr || _itemMatchesFlag(item, this.flagStr)) {
       event.board.fireColorEvent(event, this.color, cell);
       TerrainUtils.removeDecorator(event, this);
@@ -122,7 +140,9 @@ export class TriggerOnceOnPickup extends Decorator {
     this.flagStr = flagStr;
   }
   onPickupInternal(event, cell, _agent, item) {
-    if (event.isCancelled) return;
+    if (event.isCancelled) {
+      return;
+    }
     if (item.name === this.flagStr || _itemMatchesFlag(item, this.flagStr)) {
       event.board.fireColorEvent(event, this.color, cell);
       TerrainUtils.removeDecorator(event, this);
@@ -224,14 +244,20 @@ export function registerTriggers() {
 
 /** Resolve a terrain arg that may be either a plain string key or an already-resolved Piece. */
 function _resolveTerrain(arg) {
-  if (typeof arg === "string") return Registry.get(arg);
+  if (typeof arg === "string") {
+    return Registry.get(arg);
+  }
   return arg;
 }
 
 function _playerHas(player, test) {
-  if (!player || !test) return false;
+  if (!player || !test) {
+    return false;
+  }
   const flag = getFlag(test);
-  if (flag !== -1 && player.is(flag)) return true;
+  if (flag !== -1 && player.is(flag)) {
+    return true;
+  }
   return player.bag?.find?.((i) => i.name === test) != null;
 }
 

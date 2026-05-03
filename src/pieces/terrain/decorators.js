@@ -3,12 +3,7 @@ import { Registry } from "../../core/registry.js";
 import { TerrainUtils } from "../../core/terrain-utils.js";
 import { events } from "../../core/events.js";
 import { is, not, getFlag, PLAYER } from "../../core/flags.js";
-import {
-  WHITE,
-  BLACK,
-  colorByName,
-  NONE as COLOR_NONE,
-} from "../../core/color.js";
+import { WHITE, BLACK, colorByName, NONE } from "../../core/color.js";
 import { Symbol } from "../../core/symbol.js";
 import { stateFromString } from "../../core/state.js";
 
@@ -33,12 +28,7 @@ export class Decorator extends Terrain {
    * @param {import('../../core/symbol.js').Symbol} symbol  - symbol (use null to inherit)
    */
   constructor(terrain, name, flags, color, symbol) {
-    super(
-      name ?? terrain.name,
-      flags,
-      color ?? COLOR_NONE,
-      symbol ?? terrain.symbol,
-    );
+    super(name ?? terrain.name, flags, color ?? NONE, symbol ?? terrain.symbol);
     /** @type {import('../../core/terrain.js').Terrain} */
     this.terrain = terrain;
   }
@@ -131,7 +121,7 @@ export class Decorator extends Terrain {
 export class DualTerrain extends Terrain {
   constructor(terrain1, terrain2, state, color) {
     const active = state.isOn() ? terrain1 : terrain2;
-    super(active.name, active.flags, color ?? COLOR_NONE, active.symbol);
+    super(active.name, active.flags, color ?? NONE, active.symbol);
     this.terrain1 = terrain1;
     this.terrain2 = terrain2;
     this.state = state;
@@ -213,13 +203,13 @@ export class Sign extends Decorator {
       terrain,
       "Sign",
       terrain.flags,
-      COLOR_NONE,
-      new Symbol(
-        "\u2302", // ⌂ house glyph
+      NONE,
+      Symbol.of(
+        "⌂",
         WHITE,
-        terrain.symbol?.getBackground(false) ?? null,
+        terrain.symbol.getBackground(false),
         BLACK,
-        terrain.symbol?.getBackground(true) ?? null,
+        terrain.symbol.getBackground(true),
       ),
     );
     this.message = message;
@@ -341,7 +331,7 @@ export class AgentDestroyer extends Decorator {
     super(terrain, null, 0, color, null);
   }
   onAgentEnterInternal(_event, agent, cell, _dir) {
-    if (!this.color || this.color === COLOR_NONE) {
+    if (!this.color || this.color === NONE) {
       cell.removeAgent(agent);
     }
   }
@@ -355,7 +345,7 @@ export class AgentDestroyer extends Decorator {
 /** Blocks players from entering unless they have a specific flag or item. */
 export class PlayerGate extends Decorator {
   constructor(terrain, flagStr, message) {
-    super(terrain, null, 0, COLOR_NONE, null);
+    super(terrain, null, 0, NONE, null);
     this.flagStr = flagStr;
     this.message = message ?? null;
   }
@@ -372,7 +362,7 @@ export class PlayerGate extends Decorator {
 /** Blocks all non-player agents from entering or exiting. */
 export class AgentGate extends Decorator {
   constructor(terrain) {
-    super(terrain, null, 0, COLOR_NONE, null);
+    super(terrain, null, 0, NONE, null);
   }
   canEnter(agent, cell, direction) {
     if (is(PLAYER, agent.flags))
@@ -408,7 +398,7 @@ export class Mimic extends Decorator {
 /** SecretPassage — looks like Wall but is traversable like Floor. */
 export class SecretPassage extends Mimic {
   constructor(wall, floor) {
-    super(wall, floor, COLOR_NONE);
+    super(wall, floor, NONE);
   }
   canEnter(agent, cell, direction) {
     if (is(PLAYER, agent.flags))
@@ -420,7 +410,7 @@ export class SecretPassage extends Mimic {
 /** PitTrap — looks like Floor but drops the player into a Pit. */
 export class PitTrap extends Mimic {
   constructor(floor, pit) {
-    super(floor, pit, COLOR_NONE);
+    super(floor, pit, NONE);
   }
   canEnter(agent, _cell, _direction) {
     return !!agent.isBoulder || !!agent.isPusher || !!agent.isSlider;
@@ -444,7 +434,7 @@ export class PitTrap extends Mimic {
 /** Base for containers that release a cloud when opened. */
 class TrapContainerBase extends Decorator {
   constructor(terrain, cloudType) {
-    super(terrain, null, 0, COLOR_NONE, null);
+    super(terrain, null, 0, NONE, null);
     this.cloudType = cloudType;
   }
   onEnterInternal(event, player, cell, _dir) {
@@ -490,21 +480,29 @@ export class ResistancesTrapContainer extends TrapContainerBase {
  */
 export class Cliff extends Decorator {
   constructor(terrain) {
-    super(terrain, null, 0, COLOR_NONE, null);
+    super(terrain, null, 0, NONE, null);
   }
   proxy(terrain) {
     return new Cliff(terrain);
   }
   canEnter(agent, cell, dir) {
-    if (!super.canEnter(agent, cell, dir)) return false;
+    if (!super.canEnter(agent, cell, dir)) {
+      return false;
+    }
     const behind = cell.getAdjacentCell?.(dir?.reverse);
-    if (!behind) return true;
+    if (!behind) {
+      return true;
+    }
     return behind.getApparentTerrain?.()?.name === this.terrain.name;
   }
   canExit(agent, cell, dir) {
-    if (!super.canExit(agent, cell, dir)) return false;
+    if (!super.canExit(agent, cell, dir)) {
+      return false;
+    }
     const ahead = cell.getAdjacentCell?.(dir);
-    if (!ahead) return true;
+    if (!ahead) {
+      return true;
+    }
     return ahead.getApparentTerrain?.()?.name === this.terrain.name;
   }
   onEnterInternal(event, _player, cell, dir) {
@@ -540,7 +538,7 @@ export class Timer extends Decorator {
   // onFrame is called by the AnimationManager each tick
   onFrame(_ctx, cell, frame) {
     if (frame > 0 && frame % this._frames === 0) {
-      cell.board?.fireColorEvent?.(null, this.color, cell);
+      cell.board.fireColorEvent?.(null, this.color, cell);
     }
   }
 }

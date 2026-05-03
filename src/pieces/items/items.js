@@ -54,7 +54,7 @@ import {
   colorByName,
   nameByColor,
 } from "../../core/color.js";
-import { sym, symBg, symFull, Symbol } from "../../core/symbol.js";
+import { Symbol } from "../../core/symbol.js";
 
 // ── Keys ─────────────────────────────────────────────────────────────────────
 
@@ -422,7 +422,7 @@ class HelmOfTheAsciiroth extends Item {
  */
 class Bomb extends Item {
   constructor() {
-    super("Bomb", 0, WHITE, new Symbol("\u03B4", WHITE, null, BLACK, null));
+    super("Bomb", 0, WHITE, Symbol.of("δ", WHITE, null, BLACK, null));
   }
   onSteppedOn(event, agentLoc, agent) {
     if (agent.is(PLAYER)) return;
@@ -437,7 +437,7 @@ class Bomb extends Item {
  */
 class Bone extends Item {
   constructor() {
-    super("Bone", MEAT, WHITE, new Symbol("\u03B9", WHITE, null, BLACK, null));
+    super("Bone", MEAT, WHITE, Symbol.of("ι", WHITE, null, BLACK, null));
   }
   onSteppedOn(_event, agentLoc, agent) {
     if (agent.is(CARNIVORE) && Math.random() < 0.05) {
@@ -471,9 +471,13 @@ class Parabullet extends Item {
   }
   onHit(event, agentLoc, agent) {
     // Do not double-wrap an already-proxied agent.
-    if (agent instanceof AgentProxy) return;
+    if (agent instanceof AgentProxy) {
+      return;
+    }
     if (agent.is(PLAYER)) {
-      if (event.player.testResistance(PARALYSIS_RESISTANT)) return;
+      if (event.player.testResistance(PARALYSIS_RESISTANT)) {
+        return;
+      }
       event.player.add(PARALYZED);
     }
     agentLoc.setAgent(new Paralyzed(agent));
@@ -631,7 +635,9 @@ class PoisonDart extends Item {
     );
   }
   onHit(event, agentLoc, agent) {
-    if (agent.changeHealth(10) === 0) event.kill(agentLoc, agent);
+    if (agent.changeHealth(10) === 0) {
+      event.kill(agentLoc, agent);
+    }
     if (
       agent.is(PLAYER) &&
       event.player &&
@@ -652,7 +658,9 @@ class Stoneray extends Item {
     );
   }
   onHit(event, agentLoc, agent) {
-    if (agent.changeHealth(20) === 0) event.kill(agentLoc, agent);
+    if (agent.changeHealth(20) === 0) {
+      event.kill(agentLoc, agent);
+    }
   }
 }
 
@@ -662,7 +670,9 @@ class Fireball extends Item {
     super("Fireball", AMMUNITION | NOT_EDITABLE, Symbol.of("*", RED));
   }
   onHit(event, agentLoc, agent) {
-    if (agent.changeHealth(20) === 0) event.kill(agentLoc, agent);
+    if (agent.changeHealth(20) === 0) {
+      event.kill(agentLoc, agent);
+    }
   }
 }
 
@@ -708,8 +718,6 @@ export function registerItems() {
   Registry.register("SilverAnkh", () => new SilverAnkh());
   Registry.register("Chalice", () => new Chalice());
   Registry.register("HelmOfTheAsciiroth", () => new HelmOfTheAsciiroth());
-
-  // ── New items ────────────────────────────────────────────────────────────
 
   Registry.register("Bomb", () => new Bomb());
   Registry.register("Bone", () => new Bone());

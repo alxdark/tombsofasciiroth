@@ -25,61 +25,61 @@ class Tree extends ImmobileAgent {
 
 class Alder extends Tree {
   constructor() {
-    super("Alder Tree", new Symbol("\u03D2", FOREST)); // ϒ (upsih)
+    super("Alder Tree", Symbol.of("ϒ", FOREST));
   }
 }
 
 class Cactus extends Tree {
   constructor() {
-    super("Cactus", new Symbol("\u03C8", DARKOLIVEGREEN)); // ψ
+    super("Cactus", Symbol.of("ψ", DARKOLIVEGREEN));
   }
 }
 
 class Cypress extends Tree {
   constructor() {
-    super("Cypress Tree", new Symbol("\u03D2", GRASS)); // ϒ
+    super("Cypress Tree", Symbol.of("ϒ", GRASS));
   }
 }
 
 class Elm extends Tree {
   constructor() {
-    super("Elm Tree", new Symbol("\u2663", BUSHES)); // ♣
+    super("Elm Tree", Symbol.of("♣", BUSHES));
   }
 }
 
 class Fir extends Tree {
   constructor() {
-    super("Fir Tree", new Symbol("\u2660", FOREST)); // ♠
+    super("Fir Tree", Symbol.of("♠", FOREST));
   }
 }
 
 class Hemlock extends Tree {
   constructor() {
-    super("Hemlock Tree", new Symbol("\u2660", BUSHES)); // ♠
+    super("Hemlock Tree", Symbol.of("♠", BUSHES));
   }
 }
 
 class Maple extends Tree {
   constructor() {
-    super("Maple Tree", new Symbol("\u2663", GRASS)); // ♣
+    super("Maple Tree", Symbol.of("♣", GRASS));
   }
 }
 
 class Oak extends Tree {
   constructor() {
-    super("Oak Tree", new Symbol("\u2663", FOREST)); // ♣
+    super("Oak Tree", Symbol.of("♣", FOREST));
   }
 }
 
 class Spruce extends Tree {
   constructor() {
-    super("Spruce Tree", new Symbol("\u2660", GRASS)); // ♠
+    super("Spruce Tree", Symbol.of("♠", GRASS));
   }
 }
 
 class Willow extends Tree {
   constructor() {
-    super("Willow Tree", new Symbol("\u03D2", BUSHES)); // ϒ
+    super("Willow Tree", Symbol.of("ϒ", BUSHES));
   }
 }
 
@@ -89,8 +89,8 @@ class Stump extends ImmobileAgent {
     super(
       "Stump",
       ORGANIC | PENETRABLE,
-      new Symbol("\u2568", SADDLEBROWN, null, BURNTWOOD, null),
-    ); // ╨
+      Symbol.of("╨", SADDLEBROWN, null, BURNTWOOD, null),
+    );
     this.isTree = true;
   }
 }

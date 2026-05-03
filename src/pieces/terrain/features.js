@@ -27,7 +27,7 @@ import {
   STEELBLUE,
   colorByName,
 } from "../../core/color.js";
-import { symFull, Symbol } from "../../core/symbol.js";
+import { Symbol } from "../../core/symbol.js";
 import { ON, OFF, stateFromString } from "../../core/state.js";
 import {
   directionByName,

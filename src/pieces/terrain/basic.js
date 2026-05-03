@@ -51,7 +51,7 @@ import {
   ORANGE,
   colorByName,
 } from "../../core/color.js";
-import { sym, symBg, symFull, Symbol } from "../../core/symbol.js";
+import { Symbol } from "../../core/symbol.js";
 import { stateFromString, ON, OFF } from "../../core/state.js";
 import {
   directionByName,
@@ -402,7 +402,7 @@ export class WishingWell extends Terrain {
     super(
       "Well",
       PENETRABLE,
-      new Symbol("Ф", OCEAN, terrain.symbol.getBackground(false) ?? null),
+      Symbol.of("Ф", OCEAN, terrain.symbol.getBackground(false)),
     );
     this._terrain = terrain;
     this._state = state;
@@ -477,7 +477,7 @@ export class Teleporter extends Terrain {
     this._y = y;
   }
   onEnter(event, player, _cell, dir) {
-    player.teleport?.(event, dir, this._boardID, this._x, this._y);
+    player.teleport(event, dir, this._boardID, this._x, this._y);
   }
   onFrame(event, cell, frame) {
     this.symbol = Teleporter.SYMBOLS[frame % 4];
@@ -491,10 +491,10 @@ export class Teleporter extends Terrain {
  */
 export class ForceField extends Terrain {
   constructor(terrain, direction, color, state) {
-    const bg = terrain.symbol.getBackground(false) ?? null;
-    const bgOut = terrain.symbol.getBackground(true) ?? null;
+    const bg = terrain.symbol.getBackground(false);
+    const bgOut = terrain.symbol.getBackground(true);
     const sym = state.isOff?.()
-      ? (terrain.symbol ?? Symbol.of("\u2003", null, null, null, null))
+      ? (terrain.symbol ?? Symbol.of("\u2003", null))
       : direction?.isNorthSouth?.()
         ? Symbol.of("|", RED, bg, RED, bgOut)
         : Symbol.of("\u2014", RED, bg, RED, bgOut);

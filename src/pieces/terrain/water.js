@@ -10,7 +10,7 @@ import {
   WATER_RESISTANT,
 } from "../../core/flags.js";
 import { OCEAN, SURF, MUD, BUSHES, LAVA, LIGHTPINK } from "../../core/color.js";
-import { sym, symBg, symFull, Symbol } from "../../core/symbol.js";
+import { Symbol } from "../../core/symbol.js";
 
 // ── Water ─────────────────────────────────────────────────────────────────────
 

@@ -14,19 +14,31 @@ export class Piece {
    * @param {import('./symbol.js').Symbol} symbol - Visual representation
    */
   constructor(name, flags, color, symbol) {
+    if (!name) {
+      throw new Error("name is required");
+    }
     if (arguments.length === 3) {
+      if (!color) {
+        throw new Error("symbol is required");
+      }
       // name, flag, symbol
       this.name = name;
       this.flags = flags;
       this.color = NONE;
       this.symbol = color; // actually symbol
     } else if (arguments.length === 2) {
+      if (!flags) {
+        throw new Error("symbol is required");
+      }
       // name, symbol
       this.name = name;
       this.flags = 0;
       this.color = NONE;
       this.symbol = flags; // actually symbol
     } else {
+      if (!symbol) {
+        throw new Error("symbol is required");
+      }
       this.name = name;
       this.flags = flags;
       this.color = color ?? NONE;

@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { Registry } from "../../src/core/registry.js";
 import { Piece } from "../../src/core/piece.js";
-import { sym } from "../../src/core/symbol.js";
+import { Symbol } from "../../src/core/symbol.js";
 import { RED, NONE } from "../../src/core/color.js";
 import { PLAYER } from "../../src/core/flags.js";
 
-const testSym = sym(".", RED);
+const testSym = Symbol.of(".", RED);
 
 // Minimal Piece subclass for testing
 class FakePiece extends Piece {}

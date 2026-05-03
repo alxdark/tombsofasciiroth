@@ -4,7 +4,7 @@ import { Terrain } from "../../src/core/terrain.js";
 import { Item } from "../../src/core/item.js";
 import { Agent } from "../../src/core/agent.js";
 import { Effect } from "../../src/core/effect.js";
-import { sym } from "../../src/core/symbol.js";
+import { Symbol } from "../../src/core/symbol.js";
 import { RED, NONE } from "../../src/core/color.js";
 import {
   PLAYER,
@@ -16,7 +16,7 @@ import {
   WATER_RESISTANT,
 } from "../../src/core/flags.js";
 import { NORTH, NORTHEAST, EAST } from "../../src/core/direction.js";
-const testSymbol = sym("@", RED);
+const testSymbol = Symbol.of("@", RED);
 
 describe("Piece", () => {
   it("stores name, flags, color, symbol", () => {
@@ -147,8 +147,8 @@ describe("Agent", () => {
 });
 
 describe("Effect", () => {
-  const frame1 = sym("*", RED);
-  const frame2 = sym("+", RED);
+  const frame1 = Symbol.of("*", RED);
+  const frame2 = Symbol.of("+", RED);
 
   it("extends Piece and has TRANSIENT flag", () => {
     const e = new Effect("Fire", [frame1], NONE);

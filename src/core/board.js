@@ -1,7 +1,7 @@
 import { Cell } from "./cell.js";
 import { TRANSIENT, TRAVERSABLE } from "./flags.js";
 import { AnimationProxy } from "./animation-proxy.js";
-import { NONE as COLOR_NONE } from "./color.js";
+import { NONE } from "./color.js";
 
 export const COLUMNS = 40;
 export const ROWS = 25;
@@ -271,7 +271,7 @@ export class Board {
    * @param {Cell} _origin   cell that originated the event (informational)
    */
   fireColorEvent(event, color, _origin) {
-    if (color === COLOR_NONE) return;
+    if (color === NONE) return;
     const originStr = _origin ? `(${_origin.x},${_origin.y})` : "?";
     console.log(`[ColorEvent] fired color=${color} from=${originStr}`);
     for (let y = 0; y < ROWS; y++) {

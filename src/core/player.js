@@ -3,7 +3,7 @@ import { Item } from "./item.js";
 import { GameEvent } from "./event.js";
 import { events } from "./events.js";
 import { GREEN, RED, NONE } from "./color.js";
-import { sym } from "./symbol.js";
+import { Symbol } from "./symbol.js";
 import {
   PLAYER,
   NOT_EDITABLE,
@@ -23,7 +23,7 @@ export const MAX_HEALTH = 255;
 
 class EmptyHanded extends Item {
   constructor() {
-    super("Empty-handed", 0, NONE, sym(" ", NONE));
+    super("Empty-handed", 0, NONE, Symbol.of(" ", NONE));
   }
 }
 
@@ -165,10 +165,7 @@ export class PlayerBag {
     const entry = this._findEntry(item);
     if (!entry) return;
 
-    if (
-      entry === this._entries[this._selectedIndex] &&
-      entry.count <= 1
-    ) {
+    if (entry === this._entries[this._selectedIndex] && entry.count <= 1) {
       this.selectUp();
     }
     this._splitAmmoIfNecessary(item);
@@ -267,7 +264,10 @@ export class PlayerBag {
    * @param {number} index
    */
   setInitialSelection(index) {
-    this._selectedIndex = Math.max(0, Math.min(index, this._entries.length - 1));
+    this._selectedIndex = Math.max(
+      0,
+      Math.min(index, this._entries.length - 1),
+    );
   }
 
   // ── Private ───────────────────────────────────────────────────────────────
@@ -339,7 +339,7 @@ export class Player extends Agent {
   constructor(name, scenarioURL, boardID, startX, startY) {
     // Pass a placeholder symbol to satisfy Piece's validation, then replace
     // it with the live PlayerSymbol that closes over this player instance.
-    super(name, NOT_EDITABLE | ORGANIC | PLAYER, NONE, sym("@", NONE));
+    super(name, NOT_EDITABLE | ORGANIC | PLAYER, NONE, Symbol.of("@", NONE));
     this.symbol = new PlayerSymbol(this);
     this.health = MAX_HEALTH;
     this.bag = new PlayerBag();
@@ -421,7 +421,9 @@ export class Player extends Agent {
     const currentCell = event.board?.getCurrentCell?.();
     if (!currentCell) return;
     currentCell.removeAgent(this);
-    const adjCell = event.board.getAdjacentCell(currentCell.x, currentCell.y, dir) ?? currentCell;
+    const adjCell =
+      event.board.getAdjacentCell(currentCell.x, currentCell.y, dir) ??
+      currentCell;
     const fade = new Fade(this.symbol, () => game.teleportTo(boardID, x, y));
     adjCell.addEffect(fade);
     events.fireCellChanged(currentCell);
@@ -475,9 +477,7 @@ export class Player extends Agent {
 
   curePoison(event, healer) {
     if (this.not(POISONED)) {
-      event.cancelWithMessage(
-        "If you were poisoned, this would have cured it"
-      );
+      event.cancelWithMessage("If you were poisoned, this would have cured it");
     } else {
       this.remove(POISONED);
       events.fireModalMessage("The sick feeling goes away. ");
@@ -515,7 +515,9 @@ export class Player extends Agent {
    */
   enforceWeakness(event, loc, item) {
     if (this.not(WEAK) || this.bag.size() <= 1) return false;
-    event.cancelWithMessage("You're weak, you can only hold one thing at a time");
+    event.cancelWithMessage(
+      "You're weak, you can only hold one thing at a time",
+    );
     const wasEmpty = this.bag.getSelected() === EMPTY_HANDED;
     if (wasEmpty) this.bag.select(1);
     const oldItem = this.bag.exchange(item);
@@ -533,9 +535,7 @@ export class Player extends Agent {
     if (this.not(WEAK)) {
       this.add(WEAK);
       const toRemove = this.bag.entries
-        .filter(
-          (e) => !this.bag.isSelected(e) && e.piece !== EMPTY_HANDED
-        )
+        .filter((e) => !this.bag.isSelected(e) && e.piece !== EMPTY_HANDED)
         .slice();
       for (const entry of toRemove) {
         for (let i = 0; i < entry.count; i++) {
@@ -543,7 +543,10 @@ export class Player extends Agent {
           cell.addItem(entry.piece);
         }
       }
-      events.fireMessage(cell, "You are weak; you can only hold one item at a time");
+      events.fireMessage(
+        cell,
+        "You are weak; you can only hold one item at a time",
+      );
     }
   }
 
@@ -554,7 +557,9 @@ export class Player extends Agent {
    * @returns {boolean}
    */
   matchesFlagOrItem(token) {
-    return this.bag.getByName(token) != null || this.is(this._flagFromToken(token));
+    return (
+      this.bag.getByName(token) != null || this.is(this._flagFromToken(token))
+    );
   }
 
   /** @private */

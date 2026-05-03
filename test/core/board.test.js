@@ -6,16 +6,16 @@ import { Agent } from "../../src/core/agent.js";
 import { Item } from "../../src/core/item.js";
 import { Effect } from "../../src/core/effect.js";
 import { Piece } from "../../src/core/piece.js";
-import { sym } from "../../src/core/symbol.js";
+import { Symbol } from "../../src/core/symbol.js";
 import { RED, NONE } from "../../src/core/color.js";
 import { PLAYER, TRAVERSABLE, TRANSIENT } from "../../src/core/flags.js";
 import { NORTH, SOUTH, EAST, UP } from "../../src/core/direction.js";
 
 // ── Minimal concrete subclasses ───────────────────────────────────────────────
 
-const dot = sym(".", RED);
-const at = sym("@", RED);
-const star = sym("*", RED);
+const dot = Symbol.of(".", RED);
+const at = Symbol.of("@", RED);
+const star = Symbol.of("*", RED);
 
 class Floor extends Terrain {}
 class Wall extends Terrain {

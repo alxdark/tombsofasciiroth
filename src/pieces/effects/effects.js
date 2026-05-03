@@ -1,7 +1,7 @@
 import { Effect } from "../../core/effect.js";
 import { Registry } from "../../core/registry.js";
 import {
-  NONE as COLOR_NONE,
+  NONE,
   RED,
   ORANGE,
   YELLOW,
@@ -30,12 +30,12 @@ export class Fire extends Effect {
     super(
       "Fire",
       [
-        new Symbol("\u03C9", RED),
-        new Symbol("\u03C9", ORANGE),
-        new Symbol("\u03C9", RED),
-        new Symbol("\u03C9", YELLOW),
+        Symbol.of("ω", RED),
+        Symbol.of("ω", ORANGE),
+        Symbol.of("ω", RED),
+        Symbol.of("ω", YELLOW),
       ],
-      COLOR_NONE,
+      NONE,
     );
   }
   isAboveAgent() {
@@ -51,11 +51,7 @@ export class Fire extends Effect {
  */
 export class PoisonCloud extends Effect {
   constructor() {
-    super(
-      "Poison Cloud",
-      [new Symbol("\u2003", COLOR_NONE, PURPLE)],
-      COLOR_NONE,
-    );
+    super("Poison Cloud", [Symbol.of("\u2003", NONE, PURPLE)], NONE);
   }
 }
 
@@ -67,11 +63,7 @@ export class PoisonCloud extends Effect {
  */
 export class EnergyCloud extends Effect {
   constructor() {
-    super(
-      "Energy Cloud",
-      [new Symbol("\u2003", COLOR_NONE, YELLOWGREEN)],
-      COLOR_NONE,
-    );
+    super("Energy Cloud", [Symbol.of("\u2003", NONE, YELLOWGREEN)], NONE);
   }
 }
 
@@ -83,11 +75,7 @@ export class EnergyCloud extends Effect {
  */
 export class ResistancesCloud extends Effect {
   constructor() {
-    super(
-      "Resistances Cloud",
-      [new Symbol("\u2003", COLOR_NONE, CORAL)],
-      COLOR_NONE,
-    );
+    super("Resistances Cloud", [Symbol.of("\u2003", NONE, CORAL)], NONE);
   }
 }
 
@@ -100,7 +88,7 @@ export class ResistancesCloud extends Effect {
 export class Hit extends Effect {
   constructor(agentSymbol) {
     const entity = agentSymbol?.getEntity?.() ?? "x";
-    super("Hit", [new Symbol(entity, BLACK, RED)], COLOR_NONE);
+    super("Hit", [Symbol.of(entity, BLACK, RED)], NONE);
   }
   onTick(event, board, cell) {
     this.done = true;
@@ -118,11 +106,11 @@ export class Open extends Effect {
     super(
       "Open",
       [
-        new Symbol("_", WHITE, null, BUILDING_WALL, null),
-        new Symbol("\u2220", WHITE, null, BUILDING_WALL, null), // ∠
-        new Symbol("\u221F", WHITE, null, BUILDING_WALL, null), // ∟
+        Symbol.of("_", WHITE, null, BUILDING_WALL, null),
+        Symbol.of("∠", WHITE, null, BUILDING_WALL, null),
+        Symbol.of("∟", WHITE, null, BUILDING_WALL, null),
       ],
-      COLOR_NONE,
+      NONE,
     );
     this._onComplete = onComplete ?? null;
     this._cycled = false;
@@ -148,13 +136,13 @@ export class Smash extends Effect {
     super(
       "Smash",
       [
-        new Symbol("\u2217", WHITE, null, BUILDING_WALL, null), // ∗ lowast
-        new Symbol("%", WHITE, null, BUILDING_WALL, null),
-        new Symbol("\u2030", WHITE, null, BUILDING_WALL, null), // ‰ permil
-        new Symbol("\u10FB", WHITE, null, BUILDING_WALL, null), // ⁻ Georgian char used as debris
-        new Symbol("\u10FB", LESSNEARBLACK, null, BUILDING_WALL, null),
+        Symbol.of("∗", WHITE, null, BUILDING_WALL, null),
+        Symbol.of("%", WHITE, null, BUILDING_WALL, null),
+        Symbol.of("‰", WHITE, null, BUILDING_WALL, null),
+        Symbol.of("⁻", WHITE, null, BUILDING_WALL, null),
+        Symbol.of("\u10FB", LESSNEARBLACK, null, BUILDING_WALL, null),
       ],
-      COLOR_NONE,
+      NONE,
     );
   }
   onTick(event, board, cell) {
@@ -176,11 +164,11 @@ export class Fade extends Effect {
     super(
       "Fade",
       [
-        new Symbol(entity, WHITE),
-        new Symbol(entity, LESSNEARBLACK),
-        new Symbol(entity, BLACK),
+        Symbol.of(entity, WHITE),
+        Symbol.of(entity, LESSNEARBLACK),
+        Symbol.of(entity, BLACK),
       ],
-      COLOR_NONE,
+      NONE,
     );
     this._onComplete = onComplete ?? null;
   }
@@ -210,7 +198,7 @@ export class Fade extends Effect {
  */
 export class InFlightItem extends Effect {
   constructor(item, direction, originator) {
-    super(item.name, [item.symbol], COLOR_NONE);
+    super(item.name, [item.symbol], NONE);
     this.symbol = item.symbol;
     this.item = item;
     this.direction = direction;

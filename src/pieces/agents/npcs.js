@@ -2,7 +2,7 @@ import { Registry } from "../../core/registry.js";
 import { events } from "../../core/events.js";
 import { ORGANIC, FIRE_RESISTANT } from "../../core/flags.js";
 import {
-  NONE as COLOR_NONE,
+  NONE,
   WHITE,
   BLACK,
   BLUE,
@@ -55,10 +55,10 @@ class NPC extends AbstractAgent {
     glyph,
   ) {
     const sym = state.isOn()
-      ? new Symbol(glyph, PALEVIOLETRED, null, PALEVIOLETRED, null)
-      : questColor != null && questColor !== COLOR_NONE && doneColor == null
-        ? new Symbol(glyph, LIGHTBLUE, null, BLUE, null)
-        : new Symbol(glyph, WHITE, null, BLACK, null);
+      ? Symbol.of(glyph, PALEVIOLETRED)
+      : questColor != null && questColor !== NONE && doneColor == null
+        ? Symbol.of(glyph, LIGHTBLUE, null, BLUE, null)
+        : Symbol.of(glyph, WHITE, null, BLACK, null);
     super(name, flags, color, chanceToHit, sym);
     this._state = state;
     this._message = message;
@@ -85,11 +85,11 @@ class NPC extends AbstractAgent {
   _talk(event, cell) {
     const board = event.board;
     const player = event.player;
-    if (this._questColor && this._questColor !== COLOR_NONE) {
+    if (this._questColor && this._questColor !== NONE) {
       board?.fireColorEvent(event, this._questColor, cell);
     } else if (
       this._doneColor &&
-      this._doneColor !== COLOR_NONE &&
+      this._doneColor !== NONE &&
       player?.matchesFlagOrItem?.(this._flag)
     ) {
       board?.fireColorEvent(event, this._doneColor, cell);

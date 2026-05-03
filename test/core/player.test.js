@@ -6,12 +6,12 @@ import {
   MAX_HEALTH,
 } from "../../src/core/player.js";
 import { Item } from "../../src/core/item.js";
-import { sym } from "../../src/core/symbol.js";
+import { Symbol } from "../../src/core/symbol.js";
 import { RED, NONE } from "../../src/core/color.js";
 import { WEAK, POISONED, PLAYER } from "../../src/core/flags.js";
 import { events } from "../../src/core/events.js";
 
-const dot = sym(".", RED);
+const dot = Symbol.of(".", RED);
 
 class TestItem extends Item {}
 
