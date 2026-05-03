@@ -1,3 +1,4 @@
+import { AbstractBoulder } from "../../pieces/agents/creatures.js";
 import { Terrain } from "../../core/terrain.js";
 import { Registry } from "../../core/registry.js";
 import { TerrainUtils } from "../../core/terrain-utils.js";
@@ -413,14 +414,18 @@ export class PitTrap extends Mimic {
     super(floor, pit, NONE);
   }
   canEnter(agent, _cell, _direction) {
-    return !!agent.isBoulder || !!agent.isPusher || !!agent.isSlider;
+    return (
+      !(agent instanceof AbstractBoulder) ||
+      !!agent.isPusher ||
+      !!agent.isSlider
+    );
   }
   onEnterInternal(event, _player, cell, _dir) {
     events.fireMessage(cell, "You fall into a pit trap!");
     event.cancel();
   }
   onAgentEnterInternal(_event, agent, cell, dir) {
-    if (agent.isBoulder) {
+    if (agent instanceof AbstractBoulder) {
       const prevCell = cell.getAdjacentCell(dir.reverse);
       prevCell?.removeAgent(agent);
       cell.setTerrain(Registry.get("Floor"));

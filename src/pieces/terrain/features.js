@@ -1,4 +1,5 @@
 import { Crowbar, Key } from "../items/items.js";
+import { AbstractBoulder } from "../../pieces/agents/creatures.js";
 import { Terrain } from "../../core/terrain.js";
 import { Registry } from "../../core/registry.js";
 import { TerrainUtils } from "../../core/terrain-utils.js";
@@ -97,7 +98,7 @@ export class Door extends Terrain {
     if (dir.isDiagonal() || dir.isVertical()) event.cancel();
   }
   onAgentEnter(event, agent, cell, dir) {
-    if (agent.isBoulder) {
+    if (agent instanceof AbstractBoulder) {
       event.cancelWithMessage(cell, "It's too big.");
     } else if (dir.isDiagonal() || dir.isVertical() || this.state.isOff()) {
       event.cancel();
@@ -152,7 +153,7 @@ export class Gate extends Terrain {
     TerrainUtils.toggleCellState(cell, this, this.state);
   }
   onAgentEnter(event, agent, cell, dir) {
-    if (agent.isBoulder) {
+    if (agent instanceof AbstractBoulder) {
       event.cancelWithMessage(cell, "It's too big.");
     } else if (this.state.isOff()) {
       TerrainUtils.toggleCellState(cell, this, this.state);
@@ -456,7 +457,7 @@ export class PressurePlate extends Terrain {
 export class Altar extends Terrain {
   constructor(direction) {
     let entity, fg;
-    if (direction === WEST || direction?.name === "west") {
+    if (direction === WEST || direction.name === "west") {
       entity = "[";
       fg = DARKGRAY;
     } else if (direction === EAST || direction?.name === "east") {
@@ -464,7 +465,7 @@ export class Altar extends Terrain {
       fg = DARKGRAY;
     } else {
       entity = "π";
-      fg = LIGHTSLATEGRAY; // π
+      fg = LIGHTSLATEGRAY;
     }
     super(
       "Altar",
@@ -480,19 +481,24 @@ export class Altar extends Terrain {
  * item may be null (empty shelf).
  */
 export class Bookshelf extends Terrain {
+  static UNMARKED_SYM = Symbol.of(
+    "≡",
+    BURLYWOOD,
+    BLACK,
+    BURNTWOOD,
+    BUILDING_FLOOR,
+  );
+  static MARKED_SYM = Symbol.of(
+    "≡",
+    LIMEGREEN,
+    BLACK,
+    LIMEGREEN,
+    BUILDING_FLOOR,
+  );
+
   constructor(item) {
-    super(
-      "Bookshelf",
-      Symbol.of("≡", BURLYWOOD, BLACK, BURNTWOOD, BUILDING_FLOOR),
-    );
+    super("Bookshelf", Bookshelf.UNMARKED_SYM);
     this.item = item;
-    this._markedSymbol = Symbol.of(
-      "≡",
-      LIMEGREEN,
-      BLACK,
-      LIMEGREEN,
-      BUILDING_FLOOR,
-    );
   }
   onEnter(event, player, cell, dir) {
     if (dir.isDiagonal()) {
@@ -512,14 +518,14 @@ export class Bookshelf extends Terrain {
     }
   }
   onAdjacentTo(event, cell) {
-    if (this.item != null && event.player?.is(DETECT_HIDDEN)) {
+    if (this.item != null && event.player.is(DETECT_HIDDEN)) {
       // Re-render with marked symbol via cell change notification
-      cell._highlightSymbol = this._markedSymbol;
+      this.symbol = Bookshelf.MARKED_SYM;
       cell.board._notifyCellChange(cell);
     }
   }
   onNotAdjacentTo(_event, cell) {
-    cell._highlightSymbol = null;
+    this.symbol = Bookshelf.UNMARKED_SYM;
     cell.board._notifyCellChange(cell);
   }
 }
@@ -536,13 +542,14 @@ class Pit extends Terrain {
     );
   }
   canEnter(agent, _cell, _direction) {
-    return !!agent.isBoulder;
+    return agent instanceof AbstractBoulder;
   }
   onEnter(event, _player, cell, _dir) {
+    console.log(_player);
     event.cancelWithMessage(cell, "You'd fall into the pit");
   }
   onAgentEnter(event, agent, cell, dir) {
-    if (agent.isBoulder) {
+    if (agent instanceof AbstractBoulder) {
       const prevCell = cell.getAdjacentCell(dir.reverse);
       prevCell?.removeAgent(agent);
       cell.setTerrain(Registry.get("Floor"));
