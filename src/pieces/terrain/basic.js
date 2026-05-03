@@ -50,6 +50,7 @@ import {
   SALMON as SALMONCOLOR,
   ORANGE,
   colorByName,
+  NONE,
 } from "../../core/color.js";
 import { Symbol } from "../../core/symbol.js";
 import { stateFromString, ON, OFF } from "../../core/state.js";
@@ -74,7 +75,7 @@ class Floor extends Terrain {
     super(
       "Floor",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of("·", VERYBLACK, null, BLACK, BUILDING_FLOOR),
+      Symbol.of("\u2003", VERYBLACK, null, BLACK, BUILDING_FLOOR),
     );
   }
 }
@@ -219,8 +220,12 @@ class ImpassableCliffs extends Terrain {
 /** PyramidWall — impassable, tinted with a designer-chosen color */
 export class PyramidWall extends Terrain {
   constructor(color) {
-    super(color + " Pyramid Wall", 0, color, Symbol.of("\u2003", null, color));
-    this._colorName = color;
+    super(
+      color.name + " Pyramid Wall",
+      0,
+      color,
+      Symbol.of("\u2003", null, color),
+    );
   }
 }
 
@@ -290,12 +295,11 @@ export class Bridge extends Terrain {
 export class Flowers extends Terrain {
   constructor(color) {
     super(
-      color + " Flowers",
+      color.name + " Flowers",
       TRAVERSABLE | PENETRABLE,
       color,
       Symbol.of("ϊ", color, GRASS),
     );
-    this._colorName = color;
   }
 }
 
@@ -547,7 +551,7 @@ export class Reflector extends Terrain {
             ? "\u2014"
             : "\\";
     super(
-      (color ? _resolveColorName(color) + " " : "") + "Reflector",
+      (color && color !== NONE ? color.name + " " : "") + "Reflector",
       ETHEREAL | AMMO_ENLIVENER,
       color,
       Symbol.of(entity, color, SILVER),
@@ -568,12 +572,6 @@ export class Reflector extends Terrain {
       if (reflected) flier.direction = reflected;
     }
   }
-}
-
-function _resolveColorName(colorHex) {
-  if (!colorHex || colorHex === "#000000") return "None";
-  // Try to find the name from serialized key context — return empty if unknown
-  return "";
 }
 
 function _reflectorRotate(cell, reflector) {
@@ -640,9 +638,7 @@ export class BeeHive extends Terrain {
     if (color !== this._hiveColor) return;
     if (cell.agent == null) {
       try {
-        cell.setAgent(
-          Registry.get(`KillerBee|${_colorKeyFor(this._hiveColor)}`),
-        );
+        cell.setAgent(Registry.get(`KillerBee|${this._hiveColor.name}`));
       } catch (_) {
         /* bee not available */
       }
@@ -679,7 +675,7 @@ function _colorKeyFor(colorHex) {
 function _annoyHive(cell, color, state) {
   if (state?.isOn?.()) return;
   try {
-    const bee = Registry.get(`KillerBee|${_colorKeyFor(color)}`);
+    const bee = Registry.get(`KillerBee|${color.name}`);
     const adj = cell.getAdjacentCells?.() ?? [];
     for (const c of adj) {
       if (c?.agent == null) {
@@ -713,9 +709,7 @@ export class FarthapodNest extends Terrain {
     if (color !== this._nestColor) return;
     if (cell.agent == null) {
       try {
-        cell.setAgent(
-          Registry.get(`Farthapod|${_colorKeyFor(this._nestColor)}`),
-        );
+        cell.setAgent(Registry.get(`Farthapod|${this._nestColor.name}`));
       } catch (_) {
         /* ignore */
       }
@@ -768,8 +762,9 @@ export class Turnstile extends Terrain {
         ? "west"
         : "east";
     try {
-      const colorStr = _colorKeyFor(this._turnColor);
-      cell.setTerrain(Registry.get(`Turnstile|${newDirName}|${colorStr}`));
+      cell.setTerrain(
+        Registry.get(`Turnstile|${newDirName}|${this._turnColor.name}`),
+      );
     } catch (_) {
       /* ignore */
     }
@@ -1053,15 +1048,18 @@ export function registerBasicTerrain() {
   Registry.register("ImpassableCliffs", () => new ImpassableCliffs());
   Registry.register(
     "PyramidWall",
-    ([color]) => new PyramidWall(colorByName(color) ?? color),
+    ([color]) => new PyramidWall(colorByName(color) ?? NONE),
   );
   Registry.register("Fence", () => new Fence());
   Registry.register("Boards", () => new Boards());
   Registry.register("Rubble", () => new Rubble());
-  Registry.register("Bridge", ([terrainBg]) => new Bridge(terrainBg));
+  Registry.register(
+    "Bridge",
+    ([terrainBg]) => new Bridge(colorByName(terrainBg) ?? OCEAN),
+  );
   Registry.register(
     "Flowers",
-    ([color]) => new Flowers(colorByName(color) ?? color),
+    ([color]) => new Flowers(colorByName(color) ?? NONE),
   );
   Registry.register("Grass", () => new Grass());
   Registry.register("TallGrass", () => new TallGrass());
@@ -1100,7 +1098,7 @@ export function registerBasicTerrain() {
       return new ForceField(
         _rt(args[0]),
         directionByName(args[1]) ?? DIR_NONE,
-        colorByName(args[2]) ?? args[2],
+        colorByName(args[2]) ?? NONE,
         stateFromString(args[3]) ?? ON,
       );
     }
@@ -1108,7 +1106,7 @@ export function registerBasicTerrain() {
     return new ForceField(
       Registry.get("Floor"),
       directionByName(args[0]) ?? DIR_NONE,
-      colorByName(args[1]) ?? args[1],
+      colorByName(args[1]) ?? NONE,
       stateFromString(args[2]) ?? ON,
     );
   });
@@ -1119,7 +1117,7 @@ export function registerBasicTerrain() {
     (args) =>
       new Reflector(
         directionByName(args[0]) ?? EAST,
-        colorByName(args[1]) ?? args[1],
+        colorByName(args[1]) ?? NONE,
       ),
   );
 
@@ -1128,7 +1126,7 @@ export function registerBasicTerrain() {
     "BeeHive",
     (args) =>
       new BeeHive(
-        colorByName(args[0]) ?? args[0],
+        colorByName(args[0]) ?? NONE,
         stateFromString(args[1]) ?? OFF,
       ),
   );
@@ -1136,7 +1134,7 @@ export function registerBasicTerrain() {
   // FarthapodNest|{color}
   Registry.register(
     "FarthapodNest",
-    ([color]) => new FarthapodNest(colorByName(color) ?? color),
+    ([color]) => new FarthapodNest(colorByName(color) ?? NONE),
   );
 
   // Turnstile|{direction}|{color}
@@ -1145,7 +1143,7 @@ export function registerBasicTerrain() {
     (args) =>
       new Turnstile(
         directionByName(args[0]) ?? EAST,
-        colorByName(args[1]) ?? args[1],
+        colorByName(args[1]) ?? NONE,
       ),
   );
 
@@ -1156,14 +1154,14 @@ export function registerBasicTerrain() {
       return new Shooter(
         ammo,
         directionByName(args[1]) ?? DIR_NONE,
-        colorByName(args[2]) ?? args[2],
+        colorByName(args[2]) ?? NONE,
         stateFromString(args[3]) ?? ON,
       );
     }
     return new Shooter(
       ammo,
       DIR_NONE,
-      colorByName(args[1]) ?? args[1],
+      colorByName(args[1]) ?? NONE,
       stateFromString(args[2]) ?? ON,
     );
   });
@@ -1179,7 +1177,7 @@ export function registerBasicTerrain() {
     "EuclideanEngine",
     (args) =>
       new EuclideanEngine(
-        colorByName(args[0]) ?? args[0],
+        colorByName(args[0]) ?? NONE,
         stateFromString(args[1]) ?? OFF,
       ),
   );

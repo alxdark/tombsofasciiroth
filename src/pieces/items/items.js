@@ -52,17 +52,14 @@ import {
   BUILDING_FLOOR,
   LIGHTBLUE,
   colorByName,
-  nameByColor,
 } from "../../core/color.js";
 import { Symbol } from "../../core/symbol.js";
 
 // ── Keys ─────────────────────────────────────────────────────────────────────
 
 export class Key extends Item {
-  constructor(color, label) {
-    const displayName = label ?? nameByColor(color) ?? color;
-    super(displayName + " Key", 0, color, Symbol.of("~", color));
-    this.isKey = true;
+  constructor(color) {
+    super(color.name + " Key", 0, color, Symbol.of("~", color));
   }
   onUse(event) {
     event.cancelWithMessage("Try walking toward a door while holding the key.");
@@ -73,10 +70,7 @@ export class Key extends Item {
 
 export class Crowbar extends Item {
   constructor() {
-    super("Crowbar", MELEE_WEAPON, Symbol.of("]", WHITE, null));
-    // TODO: in all cases, we should rather do someVar == CROWBAR
-    // for this test
-    this.isCrowbar = true;
+    super("Crowbar", MELEE_WEAPON, Symbol.of("]", WHITE, null, BLACK, null));
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(25) === 0) event.kill(agentLoc, agent);
@@ -101,11 +95,8 @@ export class Chalk extends Item {
 
 /** Crystal — purely cosmetic item with a custom color */
 export class Crystal extends Item {
-  constructor(color, label) {
-    // TODO: doesn't color contain the name? confusing here.
-    const displayName = label ?? nameByColor(color) ?? color;
-    super(displayName + " Crystal", Symbol.of("◊", color));
-    this._colorName = color; // TODO: why?
+  constructor(color) {
+    super(color.name + " Crystal", Symbol.of("◊", color));
   }
 }
 
@@ -678,10 +669,7 @@ class Fireball extends Item {
 
 export function registerItems() {
   // Keys — Key|{color}
-  Registry.register(
-    "Key",
-    ([color]) => new Key(colorByName(color) ?? color, color),
-  );
+  Registry.register("Key", ([color]) => new Key(colorByName(color) ?? NONE));
 
   Registry.register("Crowbar", () => new Crowbar());
   Registry.register("GoldCoin", () => new GoldCoin());
@@ -690,7 +678,7 @@ export function registerItems() {
   // Crystal|{color}
   Registry.register(
     "Crystal",
-    ([color]) => new Crystal(colorByName(color) ?? color, color),
+    ([color]) => new Crystal(colorByName(color) ?? NONE),
   );
 
   Registry.register("Apple", () => new Apple());
@@ -739,6 +727,6 @@ export function registerItems() {
   // EuclideanShard|{color}
   Registry.register(
     "EuclideanShard",
-    ([color]) => new EuclideanShard(colorByName(color) ?? color),
+    ([color]) => new EuclideanShard(colorByName(color) ?? NONE),
   );
 }

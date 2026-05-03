@@ -105,17 +105,17 @@ function makeNpc(args, Cls) {
   if (args.length >= 7) {
     return new Cls(
       stateFromString(args[0]),
-      colorByName(args[1]) ?? args[1],
+      colorByName(args[1]) ?? NONE,
       args[2],
-      colorByName(args[3]) ?? args[3],
-      colorByName(args[4]) ?? args[4],
+      colorByName(args[3]) ?? NONE,
+      colorByName(args[4]) ?? NONE,
       args[5],
       args[6],
     );
   }
   return new Cls(
     stateFromString(args[0]),
-    colorByName(args[1]) ?? args[1],
+    colorByName(args[1]) ?? NONE,
     args[2],
   );
 }

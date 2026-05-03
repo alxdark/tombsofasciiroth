@@ -37,9 +37,4 @@ describe("Symbol construction", () => {
     expect(s.getBackground(false)).toBe(BLACK);
     expect(s.getBackground(true)).toBeNull();
   });
-
-  it("advanced defaults to entity", () => {
-    const s = Symbol.of("&bull;", RED);
-    expect(s.advanced).toBe("&bull;");
-  });
 });

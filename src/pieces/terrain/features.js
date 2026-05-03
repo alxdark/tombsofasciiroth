@@ -1,3 +1,4 @@
+import { Crowbar, Key } from "../items/items.js";
 import { Terrain } from "../../core/terrain.js";
 import { Registry } from "../../core/registry.js";
 import { TerrainUtils } from "../../core/terrain-utils.js";
@@ -23,9 +24,9 @@ import {
   LIGHTSLATEGRAY,
   LIMEGREEN,
   LOW_ROCKS,
-  NONE,
   STEELBLUE,
   colorByName,
+  NONE,
 } from "../../core/color.js";
 import { Symbol } from "../../core/symbol.js";
 import { ON, OFF, stateFromString } from "../../core/state.js";
@@ -49,7 +50,7 @@ export class Door extends Terrain {
       : state.isOff()
         ? Symbol.of("·", WHITE, color, BUILDING_FLOOR, color)
         : null;
-    super(color + " Door", 0, color, sym);
+    super(color.name + " Door", 0, color, sym);
     this.state = state;
   }
   onColorEvent(_event, color, cell) {
@@ -69,7 +70,11 @@ export class Door extends Terrain {
     }
     const item = player.bag.getSelected?.() ?? player.bag.selected;
     if (this.state.isOff()) {
-      if (item?.isKey && item.color === this.color && cell.agent == null) {
+      if (
+        item instanceof Key &&
+        item.color === this.color &&
+        cell.agent == null
+      ) {
         TerrainUtils.toggleCellState(cell, this, this.state);
         player.bag.remove(item);
         event.cancel();
@@ -77,7 +82,11 @@ export class Door extends Terrain {
         event.cancelWithMessage(cell, "The door is locked.");
       }
     } else {
-      if (item?.isKey && item.color === this.color && cell.agent == null) {
+      if (
+        item instanceof Key &&
+        item.color === this.color &&
+        cell.agent == null
+      ) {
         TerrainUtils.toggleCellState(cell, this, this.state);
         player.bag.remove(item);
         event.cancelWithMessage(cell, "You lock the door.");
@@ -244,7 +253,7 @@ class CaveEntrance extends Terrain {
 export class Chest extends Terrain {
   constructor(item, count, color) {
     super(
-      color + " Chest",
+      color.name + " Chest",
       PENETRABLE,
       color,
       Symbol.of("⊠", null, color, color, BUILDING_FLOOR),
@@ -255,7 +264,7 @@ export class Chest extends Terrain {
   onEnter(event, player, cell, _dir) {
     if (!cell.isBagEmpty) return;
     const sel = player.bag.getSelected?.() ?? player.bag.selected;
-    if (sel?.isKey) {
+    if (sel instanceof Key) {
       if (sel.color === this.color) {
         cell.openContainer(
           "chest",
@@ -309,7 +318,7 @@ export class Crate extends Terrain {
     super(
       "Crate",
       PENETRABLE,
-      Symbol.of("⊠", WHITE, null, BLACK, BUILDING_FLOOR),
+      Symbol.of("⊠", WHITE, null, NEARBLACK, BUILDING_FLOOR),
     );
     this.item = item;
     this.count = count ?? 1;
@@ -317,7 +326,7 @@ export class Crate extends Terrain {
   onEnter(event, player, cell, _dir) {
     if (!cell.isBagEmpty) return;
     const sel = player.bag.getSelected?.() ?? player.bag.selected;
-    if (sel?.isCrowbar) {
+    if (sel instanceof Crowbar) {
       cell.openContainer("crate", this.item, this.count, "Boards", player);
     } else {
       events.fireMessage(
@@ -357,7 +366,7 @@ export class Urn extends Terrain {
 export class Switch extends Terrain {
   constructor(color, state) {
     const entity = state.isOn() ? "!" : "\u00A1"; // ¡
-    super(color + " Switch", 0, color, Symbol.of(entity, BLACK, color));
+    super(color.name + " Switch", 0, color, Symbol.of(entity, BLACK, color));
     this.state = state;
   }
   onEnter(event, _player, cell, dir) {
@@ -384,7 +393,12 @@ export class Switch extends Terrain {
 export class KeySwitch extends Terrain {
   constructor(color, state) {
     const entity = state.isOn() ? "?" : "\u00BF"; // ¿
-    super(color + " Key Switch", 0, color, Symbol.of(entity, BLACK, color));
+    super(
+      color.name + " Key Switch",
+      0,
+      color,
+      Symbol.of(entity, BLACK, color),
+    );
     this.state = state;
   }
   onEnter(event, player, cell, dir) {
@@ -394,7 +408,7 @@ export class KeySwitch extends Terrain {
       return;
     }
     const sel = player.bag.getSelected?.() ?? player.bag.selected;
-    if (sel?.isKey && sel.color === this.color) {
+    if (sel instanceof Key && sel.color === this.color) {
       TerrainUtils.toggleCellState(cell, this, this.state);
       event.board.fireColorEvent(event, this.color, cell);
       player.bag.remove(sel);
@@ -567,7 +581,7 @@ export function registerFeaturesTerrain() {
   Registry.register(
     "Door",
     ([color, state]) =>
-      new Door(colorByName(color) ?? color, stateFromString(state)),
+      new Door(colorByName(color) ?? NONE, stateFromString(state)),
   );
 
   Registry.register("Gate", ([state]) => new Gate(stateFromString(state)));
@@ -582,13 +596,13 @@ export function registerFeaturesTerrain() {
   // Chest|{color}  OR  Chest|{item}|{count}|{color}
   Registry.register("Chest", (args) => {
     if (args.length === 1)
-      return new Chest(null, 1, colorByName(args[0]) ?? args[0]);
+      return new Chest(null, 1, colorByName(args[0]) ?? NONE);
     if (args.length === 2)
-      return new Chest(_ri(args[0]), 1, colorByName(args[1]) ?? args[1]);
+      return new Chest(_ri(args[0]), 1, colorByName(args[1]) ?? NONE);
     return new Chest(
       _ri(args[0]),
       parseInt(args[1]) || 1,
-      colorByName(args[2]) ?? args[2],
+      colorByName(args[2]) ?? NONE,
     );
   });
 
@@ -608,18 +622,18 @@ export function registerFeaturesTerrain() {
   Registry.register(
     "Switch",
     ([color, state]) =>
-      new Switch(colorByName(color) ?? color, stateFromString(state)),
+      new Switch(colorByName(color) ?? NONE, stateFromString(state)),
   );
 
   Registry.register(
     "KeySwitch",
     ([color, state]) =>
-      new KeySwitch(colorByName(color) ?? color, stateFromString(state)),
+      new KeySwitch(colorByName(color) ?? NONE, stateFromString(state)),
   );
 
   Registry.register(
     "PressurePlate",
-    ([color]) => new PressurePlate(colorByName(color) ?? color),
+    ([color]) => new PressurePlate(colorByName(color) ?? NONE),
   );
 
   Registry.register(

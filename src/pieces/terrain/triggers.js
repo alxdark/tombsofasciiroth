@@ -160,7 +160,7 @@ export function registerTriggers() {
     (args) =>
       new Trigger(
         _resolveTerrain(args[0]),
-        colorByName(args[1]) ?? args[1],
+        colorByName(args[1]) ?? NONE,
         args[2] ?? null,
       ),
   );
@@ -171,7 +171,7 @@ export function registerTriggers() {
       new TriggerIf(
         _resolveTerrain(args[0]),
         args[1],
-        colorByName(args[2]) ?? args[2],
+        colorByName(args[2]) ?? NONE,
         args[3] ?? null,
       ),
   );
@@ -182,7 +182,7 @@ export function registerTriggers() {
       new TriggerIfNot(
         _resolveTerrain(args[0]),
         args[1],
-        colorByName(args[2]) ?? args[2],
+        colorByName(args[2]) ?? NONE,
         args[3] ?? null,
       ),
   );
@@ -192,7 +192,7 @@ export function registerTriggers() {
     (args) =>
       new TriggerOnce(
         _resolveTerrain(args[0]),
-        colorByName(args[1]) ?? args[1],
+        colorByName(args[1]) ?? NONE,
         args[2] ?? null,
       ),
   );
@@ -203,7 +203,7 @@ export function registerTriggers() {
       new TriggerOnceIf(
         _resolveTerrain(args[0]),
         args[1],
-        colorByName(args[2]) ?? args[2],
+        colorByName(args[2]) ?? NONE,
         args[3] ?? null,
       ),
   );
@@ -214,7 +214,7 @@ export function registerTriggers() {
       new TriggerOnceIfNot(
         _resolveTerrain(args[0]),
         args[1],
-        colorByName(args[2]) ?? args[2],
+        colorByName(args[2]) ?? NONE,
         args[3] ?? null,
       ),
   );
@@ -224,7 +224,7 @@ export function registerTriggers() {
     ([terrain, color, flagStr]) =>
       new TriggerOnceOnDrop(
         _resolveTerrain(terrain),
-        colorByName(color) ?? color,
+        colorByName(color) ?? NONE,
         flagStr,
       ),
   );
@@ -234,7 +234,7 @@ export function registerTriggers() {
     ([terrain, color, flagStr]) =>
       new TriggerOnceOnPickup(
         _resolveTerrain(terrain),
-        colorByName(color) ?? color,
+        colorByName(color) ?? NONE,
         flagStr,
       ),
   );
