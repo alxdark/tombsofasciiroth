@@ -26,18 +26,9 @@ export class Symbol {
    * @param {import('./color.js').Color|null} background - Underground background color (null = inherit)
    * @param {import('./color.js').Color|null} outsideColor - Outside foreground color (null = same as color)
    * @param {import('./color.js').Color|null} outsideBackground - Outside background color (null = same as background)
-   * @param {string} [advanced]     - Optional alternate glyph for extended font support
    */
-  constructor(
-    entity,
-    color,
-    background,
-    outsideColor,
-    outsideBackground,
-    advanced,
-  ) {
+  constructor(entity, color, background, outsideColor, outsideBackground) {
     this.entity = entity;
-    this.advanced = advanced ?? entity;
     // NONE sentinel → null (means "no color override")
     this.color = color === NONE || color === null ? null : color;
     this.background = background !== undefined ? background : null;

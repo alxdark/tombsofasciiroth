@@ -75,7 +75,7 @@ class Floor extends Terrain {
     super(
       "Floor",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of("·", VERYBLACK, null, BLACK, BUILDING_FLOOR),
+      Symbol.of("\u2003", VERYBLACK, null, BLACK, BUILDING_FLOOR),
     );
   }
 }

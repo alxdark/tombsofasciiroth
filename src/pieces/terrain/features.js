@@ -318,7 +318,7 @@ export class Crate extends Terrain {
     super(
       "Crate",
       PENETRABLE,
-      Symbol.of("⊠", WHITE, null, BLACK, BUILDING_FLOOR),
+      Symbol.of("⊠", WHITE, null, NEARBLACK, BUILDING_FLOOR),
     );
     this.item = item;
     this.count = count ?? 1;
