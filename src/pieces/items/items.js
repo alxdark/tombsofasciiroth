@@ -73,9 +73,6 @@ export class Key extends Item {
 export class Crowbar extends Item {
   constructor() {
     super("Crowbar", MELEE_WEAPON, Symbol.of("]", WHITE, null));
-    // TODO: in all cases, we should rather do someVar == CROWBAR
-    // for this test
-    this.isCrowbar = true;
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(25) === 0) event.kill(agentLoc, agent);

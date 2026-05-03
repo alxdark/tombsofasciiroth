@@ -1,4 +1,4 @@
-import { Key } from "../items/items.js";
+import { Crowbar, Key } from "../items/items.js";
 import { Terrain } from "../../core/terrain.js";
 import { Registry } from "../../core/registry.js";
 import { TerrainUtils } from "../../core/terrain-utils.js";
@@ -326,7 +326,7 @@ export class Crate extends Terrain {
   onEnter(event, player, cell, _dir) {
     if (!cell.isBagEmpty) return;
     const sel = player.bag.getSelected?.() ?? player.bag.selected;
-    if (sel?.isCrowbar) {
+    if (sel instanceof Crowbar) {
       cell.openContainer("crate", this.item, this.count, "Boards", player);
     } else {
       events.fireMessage(
