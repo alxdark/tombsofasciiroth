@@ -177,7 +177,13 @@ export class ImmobileAgent extends AbstractAgent {
 
 // ── Static / puzzle agents ────────────────────────────────────────────────────
 
-export class Boulder extends AbstractAgent {
+export class AbstractBoulder extends AbstractAgent {
+  constructor(name, flags, color, chanceToHit, symbol) {
+    super(name, flags, color, chanceToHit, symbol);
+  }
+}
+
+export class Boulder extends AbstractBoulder {
   constructor() {
     super(
       "Boulder",
@@ -186,17 +192,15 @@ export class Boulder extends AbstractAgent {
       INDESTRUCTIBLE,
       Symbol.of("O", DARKGOLDENROD),
     );
-    this.isBoulder = true;
   }
   changeHealth(_v) {
     return 100;
   }
 }
 
-export class RollingBoulder extends AbstractAgent {
+export class RollingBoulder extends AbstractBoulder {
   constructor(direction, color, state) {
     super("Rolling Boulder", 0, color, INDESTRUCTIBLE, Symbol.of("O", BROWN));
-    this.isBoulder = true;
     this._direction = direction;
     this._state = state;
   }

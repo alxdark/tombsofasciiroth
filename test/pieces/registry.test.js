@@ -55,7 +55,7 @@ describe("registerAllPieces()", () => {
     expect(slider).toBeTruthy();
     expect(slider.isSlider).toBe(true);
     const boulder = Registry.get("Boulder");
-    expect(boulder.isBoulder).toBe(true);
+    expect(agent instanceof AbstractBoulder).toBe(true);
   });
 
   it("registers creature agents", () => {
