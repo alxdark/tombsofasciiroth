@@ -756,7 +756,9 @@ export class Tumbleweed extends AbstractAgent {
     return 100;
   }
   onFrame(_event, cell, frame) {
-    if (frame % 20 === 0) game.agentMove(cell, this, this._targeting);
+    if (frame % 20 === 0) {
+      game.agentMove(cell, this, this._targeting);
+    }
   }
 }
 

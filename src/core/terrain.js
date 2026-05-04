@@ -1,5 +1,14 @@
 import { Piece } from "./piece.js";
-import { TRAVERSABLE, AQUATIC, LAVITIC, ETHEREAL, WATER_RESISTANT, FIRE_RESISTANT, FLIER, PENETRABLE } from "./flags.js";
+import {
+  TRAVERSABLE,
+  AQUATIC,
+  LAVITIC,
+  ETHEREAL,
+  WATER_RESISTANT,
+  FIRE_RESISTANT,
+  FLIER,
+  PENETRABLE,
+} from "./flags.js";
 
 /**
  * Base class for all terrain types.
@@ -27,12 +36,17 @@ export class Terrain extends Piece {
    * @returns {boolean}
    */
   canEnter(agent, cell, direction) {
-    if (this.is(TRAVERSABLE)) return true;
     // AQUATIC and LAVITIC are more specific than ETHEREAL — check them first.
     // (AQUATIC and LAVITIC both include the ETHEREAL bit.)
-    if (this.is(AQUATIC)) return !!(agent?.is(AQUATIC) || agent?.is(WATER_RESISTANT));
-    if (this.is(LAVITIC)) return !!(agent?.is(LAVITIC) || agent?.is(FIRE_RESISTANT));
-    if (this.is(ETHEREAL)) return !!(agent?.is(FLIER));
+    if (this.is(TRAVERSABLE)) {
+      return true;
+    } else if (this.is(AQUATIC)) {
+      return agent.is(AQUATIC) || agent.is(WATER_RESISTANT);
+    } else if (this.is(LAVITIC)) {
+      return agent.is(LAVITIC) || agent.is(FIRE_RESISTANT);
+    } else if (this.is(ETHEREAL)) {
+      return agent.is(FLIER);
+    }
     return false;
   }
 

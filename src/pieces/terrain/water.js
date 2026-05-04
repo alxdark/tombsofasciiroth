@@ -25,14 +25,19 @@ class Water extends Terrain {
 
 /**
  * Ocean — same as Water but cancels player entry unless they have
- * the blue ring or WATER_RESISTANT flag.
+ * the blue ring or WATER_RESISTANT flag. (For some reason I thought
+ * it was important that it be the blue ring, not just WATER_RESISTANT,
+ * although the blue ring gives you the WATER_RESISTANT flag).
  */
 class Ocean extends Terrain {
   constructor() {
     super("Ocean", AQUATIC, Symbol.of("\u2003", null, OCEAN));
   }
   onEnter(event, player, cell, _dir) {
-    if (!player.is(WATER_RESISTANT) && !player.bag.find((i) => i.isBlueRing)) {
+    if (
+      !player.is(WATER_RESISTANT) &&
+      !player.bag.find((i) => i instanceof BlueRing)
+    ) {
       events.fireMessage(cell, "You cannot enter the deep water");
       event.cancel();
     }

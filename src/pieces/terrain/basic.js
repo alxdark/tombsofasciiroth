@@ -2,6 +2,7 @@ import { Terrain } from "../../core/terrain.js";
 import { Registry } from "../../core/registry.js";
 import { TerrainUtils } from "../../core/terrain-utils.js";
 import { events } from "../../core/events.js";
+import { ImmobileAgent } from "../../pieces/agents/creatures.js";
 import {
   TRAVERSABLE,
   PENETRABLE,
@@ -19,6 +20,8 @@ import {
   BLACK,
   BUILDING_FLOOR,
   BUILDING_WALL,
+  BURLYWOOD,
+  BURNTWOOD,
   TAN,
   FORESTGREEN,
   FOREST,
@@ -230,9 +233,21 @@ export class PyramidWall extends Terrain {
 }
 
 /** Fence — purely cosmetic barrier (PENETRABLE only, no TRAVERSABLE) */
-class Fence extends Terrain {
-  constructor() {
-    super("Fence", PENETRABLE, Symbol.of("#", BARELY_BUILDING_WALL, null));
+// TODO: This doesn't render correctly
+class Fence extends ImmobileAgent {
+  constructor(direction) {
+    const symbol = Symbol.of(
+      direction == EAST ? "=" : direction == NORTH ? "I" : "†",
+      BURLYWOOD,
+      null,
+      BURNTWOOD,
+      null,
+    );
+    super("Fence", PENETRABLE, symbol);
+    this.direction = direction;
+    if (direction != NORTH && direction != EAST && direction != DIR_NONE) {
+      throw new Error("Fence direction must be north, east or none.");
+    }
   }
 }
 
@@ -1050,7 +1065,7 @@ export function registerBasicTerrain() {
     "PyramidWall",
     ([color]) => new PyramidWall(colorByName(color) ?? NONE),
   );
-  Registry.register("Fence", () => new Fence());
+  Registry.register("Fence", ([dir]) => new Fence(dir));
   Registry.register("Boards", () => new Boards());
   Registry.register("Rubble", () => new Rubble());
   Registry.register(

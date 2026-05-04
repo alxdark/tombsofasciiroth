@@ -56,6 +56,7 @@ class Direction {
 
 const byName = new Map();
 
+export const NO_DIRECTION = new Direction("none", 0, 0, "none");
 export const NONE = new Direction("none", 0, 0, "none");
 export const NORTH = new Direction("north", 0, -1, "south");
 export const SOUTH = new Direction("south", 0, 1, "north");

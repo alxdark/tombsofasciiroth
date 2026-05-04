@@ -257,7 +257,7 @@ export class Chest extends Terrain {
       color.name + " Chest",
       PENETRABLE,
       color,
-      Symbol.of("⊠", null, color, color, BUILDING_FLOOR),
+      Symbol.of("⊠", color, null, color, BUILDING_FLOOR),
     );
     this.item = item;
     this.count = count ?? 1;
@@ -305,7 +305,7 @@ class EmptyChest extends Terrain {
     super(
       "Empty Chest",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of("⊔", BARELY_BUILDING_WALL, BUILDING_FLOOR),
+      Symbol.of("⊔", BARELY_BUILDING_WALL, null, BUILDING_FLOOR, null),
     );
   }
 }
@@ -602,6 +602,7 @@ export function registerFeaturesTerrain() {
 
   // Chest|{color}  OR  Chest|{item}|{count}|{color}
   Registry.register("Chest", (args) => {
+    console.log(args);
     if (args.length === 1)
       return new Chest(null, 1, colorByName(args[0]) ?? NONE);
     if (args.length === 2)

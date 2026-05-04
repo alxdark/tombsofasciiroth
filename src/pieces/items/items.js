@@ -20,6 +20,7 @@ import {
   PARALYZED,
   PARALYSIS_RESISTANT,
   PLAYER,
+  STONING_RESISTANT,
 } from "../../core/flags.js";
 import {
   WHITE,
@@ -44,6 +45,8 @@ import {
   OLIVE,
   PURPLE,
   DARKVIOLET,
+  LIGHTSALMON,
+  PEACHPUFF,
   LIGHTSTEELBLUE,
   DARKSLATEBLUE,
   CHARTREUSE,
@@ -183,6 +186,23 @@ class Healer extends Item {
   }
 }
 
+class PeachElixir extends Item {
+  constructor() {
+    super(
+      "Peach Elixir",
+      Symbol.of("&iexcl;", PEACHPUFF, null, LIGHTSALMON, null),
+    );
+  }
+  onUse(event) {
+    events.fireMessage(
+      event.board.getCurrentCell(),
+      "Delicious! (You can't be turned to stone, but the effect can wear off when used.)",
+    );
+    event.player.add(STONING_RESISTANT);
+    event.player.bag.remove(this);
+  }
+}
+
 // ── Weapons ───────────────────────────────────────────────────────────────────
 
 class Sword extends Item {
@@ -279,13 +299,12 @@ class Sling extends Item {
 class BlueRing extends Item {
   constructor() {
     super("Blue Ring", Symbol.of("o", BLUE));
-    this.isBlueRing = true;
   }
   onSelect(event, cell) {
     event.player.add(WATER_RESISTANT);
   }
   onDeselect(event, cell) {
-    if (cell.terrain?.is(AQUATIC)) {
+    if (cell.terrain.is(AQUATIC)) {
       event.cancelWithMessage(
         "You can't swim. You've got to keep the ring on.",
       );
@@ -311,7 +330,6 @@ class BlueRing extends Item {
 class RedRing extends Item {
   constructor() {
     super("Red Ring", Symbol.of("o", RED));
-    this.isRedRing = true;
   }
   onSelect(event, _cell) {
     event.player.add(FIRE_RESISTANT);
@@ -686,6 +704,7 @@ export function registerItems() {
   Registry.register("Fish", () => new Fish());
   Registry.register("Mushroom", () => new Mushroom());
   Registry.register("Healer", () => new Healer());
+  Registry.register("PeachElixir", () => new PeachElixir());
 
   Registry.register("Sword", () => new Sword());
   Registry.register("Dagger", () => new Dagger());
