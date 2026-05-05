@@ -56,6 +56,7 @@ import {
   NONE,
 } from "../../core/color.js";
 import { Symbol } from "../../core/symbol.js";
+import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
 import { stateFromString, ON, OFF } from "../../core/state.js";
 import {
   directionByName,
@@ -81,24 +82,44 @@ class Floor extends Terrain {
       Symbol.of("\u2003", VERYBLACK, null, BLACK, BUILDING_FLOOR),
     );
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("Floor"); }
+    create(_args) { return new Floor(); }
+    tag() { return "Terrain"; }
+  })();
 }
 
 class Wall extends Terrain {
   constructor() {
     super("Wall", Symbol.of("\u2003", null, NEARBLACK, null, BUILDING_WALL));
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("Wall"); }
+    create(_args) { return new Wall(); }
+    tag() { return "Terrain"; }
+  })();
 }
 
 class Dirt extends Terrain {
   constructor() {
     super("Dirt", TRAVERSABLE | PENETRABLE, Symbol.of("\u2003", null, TAN));
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("Dirt"); }
+    create(_args) { return new Dirt(); }
+    tag() { return "Outside Terrain"; }
+  })();
 }
 
 class Field extends Terrain {
   constructor() {
     super("Field", TRAVERSABLE | PENETRABLE, Symbol.of("„", FORESTGREEN, TAN));
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("Field"); }
+    create(_args) { return new Field(); }
+    tag() { return "Outside Terrain"; }
+  })();
 }
 
 class Forest extends Terrain {
@@ -109,6 +130,41 @@ class Forest extends Terrain {
       Symbol.of("\u2003", null, FOREST),
     );
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("Forest"); }
+    create(_args) { return new Forest(); }
+    tag() { return "Outside Terrain"; }
+  })();
+}
+
+/**
+ * Crevasse — an impassable chasm. Appears as a plain black cell until the
+ * player is adjacent, at which point it reveals itself as "≈" on a very-dark
+ * background. Has no outside representation (looks the same in both modes).
+ */
+class Crevasse extends Terrain {
+  static REVEALED = Symbol.of("\u2248", BLACK, VERYBLACK);
+  static NOT_REVEALED = Symbol.of("\u2003", NONE, BLACK);
+
+  constructor() {
+    super("Crevasse", ETHEREAL | PENETRABLE, Crevasse.NOT_REVEALED);
+  }
+  onEnter(event, _player, cell, _dir) {
+    event.cancelWithMessage(cell, "A deep crevasse spans before you");
+  }
+  onAdjacentTo(_event, cell) {
+    cell._animTerrainSymbol = Crevasse.REVEALED;
+    cell.board._notifyCellChange(cell);
+  }
+  onNotAdjacentTo(_event, cell) {
+    cell._animTerrainSymbol = null;
+    cell.board._notifyCellChange(cell);
+  }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("Crevasse"); }
+    create(_args) { return new Crevasse(); }
+    tag() { return "Terrain"; }
+  })();
 }
 
 /** Sky — ethereal: only fliers can move here, but items pass through */
@@ -119,6 +175,11 @@ class Sky extends Terrain {
   onDrop(event, cell, _item) {
     event.cancel();
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("Sky"); }
+    create(_args) { return new Sky(); }
+    tag() { return "Outside Terrain"; }
+  })();
 }
 
 /** Cloud — traversable; items cannot be dropped here */
@@ -133,6 +194,11 @@ class Cloud extends Terrain {
   onDrop(event, cell, _item) {
     event.cancel();
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("Cloud"); }
+    create(_args) { return new Cloud(); }
+    tag() { return "Outside Terrain"; }
+  })();
 }
 
 class ChalkedFloor extends Terrain {
@@ -143,6 +209,11 @@ class ChalkedFloor extends Terrain {
       Symbol.of("·", WHITE, null, BLACK, BUILDING_FLOOR),
     );
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("ChalkedFloor"); }
+    create(_args) { return new ChalkedFloor(); }
+    tag() { return "Terrain"; }
+  })();
 }
 
 /** TrashPile — HIDES_ITEMS: items are not visible until you step on it */
@@ -154,6 +225,11 @@ class TrashPile extends Terrain {
       Symbol.of("%", SIENNA, BUILDING_FLOOR, BLACK, BUILDING_FLOOR),
     );
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("TrashPile"); }
+    create(_args) { return new TrashPile(); }
+    tag() { return "Room Features"; }
+  })();
 }
 
 /** Haystack — HIDES_ITEMS, with outdoor color variant */
@@ -165,24 +241,44 @@ class Haystack extends Terrain {
       Symbol.of("λ", GOLDENROD, DARKGOLDENROD, BLACK, TAN),
     );
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("Haystack"); }
+    create(_args) { return new Haystack(); }
+    tag() { return "Outside Terrain"; }
+  })();
 }
 
 class Pier extends Terrain {
   constructor() {
     super("Pier", TRAVERSABLE | PENETRABLE, Symbol.of("\u2003", null, PIER));
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("Pier"); }
+    create(_args) { return new Pier(); }
+    tag() { return "Outside Terrain"; }
+  })();
 }
 
 class WoodPiling extends Terrain {
   constructor() {
     super("Wood Piling", Symbol.of("\u2003", null, WOOD_PILING));
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("WoodPiling"); }
+    create(_args) { return new WoodPiling(); }
+    tag() { return "Terrain"; }
+  })();
 }
 
 class Sand extends Terrain {
   constructor() {
     super("Sand", TRAVERSABLE | PENETRABLE, Symbol.of("\u2003", null, SAND));
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("Sand"); }
+    create(_args) { return new Sand(); }
+    tag() { return "Outside Terrain"; }
+  })();
 }
 
 class LowRocks extends Terrain {
@@ -193,6 +289,11 @@ class LowRocks extends Terrain {
       Symbol.of("\u2003", null, LOW_ROCKS),
     );
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("LowRocks"); }
+    create(_args) { return new LowRocks(); }
+    tag() { return "Outside Terrain"; }
+  })();
 }
 
 /** HighRocks — TRAVERSABLE; blocks in-flight items (arrows etc.) */
@@ -207,6 +308,11 @@ class HighRocks extends Terrain {
   onFlyOver(event, _cell, _flier) {
     event.cancel();
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("HighRocks"); }
+    create(_args) { return new HighRocks(); }
+    tag() { return "Outside Terrain"; }
+  })();
 }
 
 /** ImpassableCliffs — totally impassable rock face */
@@ -218,6 +324,11 @@ class ImpassableCliffs extends Terrain {
     events.fireMessage(cell, "The rocks are too steep to climb");
     event.cancel();
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("ImpassableCliffs"); }
+    create(_args) { return new ImpassableCliffs(); }
+    tag() { return "Outside Terrain"; }
+  })();
 }
 
 /** PyramidWall — impassable, tinted with a designer-chosen color */
@@ -230,6 +341,13 @@ export class PyramidWall extends Terrain {
       Symbol.of("\u2003", null, color),
     );
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([color]) { return new PyramidWall(colorByName(color) ?? NONE); }
+    store(pw) { return `PyramidWall|${pw.color.name}`; }
+    example() { return new PyramidWall(NONE); }
+    template(_id) { return "PyramidWall|{color}"; }
+    tag() { return "Outside Terrain"; }
+  })();
 }
 
 /** Fence — purely cosmetic barrier (PENETRABLE only, no TRAVERSABLE) */
@@ -249,6 +367,13 @@ class Fence extends ImmobileAgent {
       throw new Error("Fence direction must be north, east or none.");
     }
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([dir]) { return new Fence(directionByName(dir)); }
+    store(f) { return `Fence|${f.direction?.name ?? f.direction}`; }
+    example() { return new Fence(NORTH); }
+    template(_id) { return "Fence|{direction}"; }
+    tag() { return "Outside Terrain"; }
+  })();
 }
 
 class Boards extends Terrain {
@@ -259,6 +384,11 @@ class Boards extends Terrain {
       Symbol.of("≠", BARELY_BUILDING_WALL, BUILDING_FLOOR),
     );
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("Boards"); }
+    create(_args) { return new Boards(); }
+    tag() { return "Room Features"; }
+  })();
 }
 
 /** Rubble — traversable debris; players can walk through */
@@ -276,6 +406,11 @@ class Rubble extends Terrain {
       ),
     );
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("Rubble"); }
+    create(_args) { return new Rubble(); }
+    tag() { return "Room Features"; }
+  })();
 }
 
 /**
@@ -304,6 +439,13 @@ export class Bridge extends Terrain {
   onExit(event, _player, _cell, dir) {
     if (dir.isDiagonal() || dir.isVertical()) event.cancel();
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([color]) { return new Bridge(colorByName(color) ?? OCEAN); }
+    store(b) { return `Bridge|${b._terrainBg.name}`; }
+    example() { return new Bridge(OCEAN); }
+    template(_id) { return "Bridge|{color}"; }
+    tag() { return "Outside Terrain"; }
+  })();
 }
 
 /** Flowers — decorative ground cover tinted with a color */
@@ -316,6 +458,13 @@ export class Flowers extends Terrain {
       Symbol.of("ϊ", color, GRASS),
     );
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([color]) { return new Flowers(colorByName(color) ?? NONE); }
+    store(f) { return `Flowers|${f.color.name}`; }
+    example() { return new Flowers(NONE); }
+    template(_id) { return "Flowers|{color}"; }
+    tag() { return "Outside Terrain"; }
+  })();
 }
 
 // ── Grasses ───────────────────────────────────────────────────────────────────
@@ -324,6 +473,11 @@ class Grass extends Terrain {
   constructor() {
     super("Grass", TRAVERSABLE | PENETRABLE, Symbol.of("\u2003", null, GRASS));
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("Grass"); }
+    create(_args) { return new Grass(); }
+    tag() { return "Outside Terrain"; }
+  })();
 }
 
 class TallGrass extends Terrain {
@@ -334,6 +488,11 @@ class TallGrass extends Terrain {
       Symbol.of("…", BUSHES, GRASS),
     );
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("TallGrass"); }
+    create(_args) { return new TallGrass(); }
+    tag() { return "Grasses"; }
+  })();
 }
 
 class BunchGrass extends Terrain {
@@ -344,6 +503,11 @@ class BunchGrass extends Terrain {
       Symbol.of("…", FOREST, GRASS),
     );
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("BunchGrass"); }
+    create(_args) { return new BunchGrass(); }
+    tag() { return "Grasses"; }
+  })();
 }
 
 class BeachGrass extends Terrain {
@@ -354,6 +518,11 @@ class BeachGrass extends Terrain {
       Symbol.of("…", DARKKHAKI, SAND),
     );
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("BeachGrass"); }
+    create(_args) { return new BeachGrass(); }
+    tag() { return "Grasses"; }
+  })();
 }
 
 class SwampGrass extends Terrain {
@@ -364,18 +533,33 @@ class SwampGrass extends Terrain {
       Symbol.of("…", GRASS, BUSHES),
     );
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("SwampGrass"); }
+    create(_args) { return new SwampGrass(); }
+    tag() { return "Grasses"; }
+  })();
 }
 
 class Scrub extends Terrain {
   constructor() {
     super("Scrub", TRAVERSABLE | PENETRABLE, Symbol.of("…", BUSHES, SAND));
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("Scrub"); }
+    create(_args) { return new Scrub(); }
+    tag() { return "Grasses"; }
+  })();
 }
 
 class Weeds extends Terrain {
   constructor() {
     super("Weeds", TRAVERSABLE | PENETRABLE, Symbol.of("…", GRASS, TAN));
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("Weeds"); }
+    create(_args) { return new Weeds(); }
+    tag() { return "Grasses"; }
+  })();
 }
 
 // ── New Terrain ───────────────────────────────────────────────────────────────
@@ -389,6 +573,11 @@ class Bushes extends Terrain {
       Symbol.of("\u2003", null, BUSHES),
     );
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("Bushes"); }
+    create(_args) { return new Bushes(); }
+    tag() { return "Outside Terrain"; }
+  })();
 }
 
 /**
@@ -411,6 +600,13 @@ export class Throne extends Terrain {
   onExit(event, _player, _cell, dir) {
     if (dir !== this._direction) event.cancel();
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([dir]) { return new Throne(directionByName(dir) ?? NORTH); }
+    store(t) { return `Throne|${t._direction.name}`; }
+    example() { return new Throne(NORTH); }
+    template(_id) { return "Throne|{direction}"; }
+    tag() { return "Room Features"; }
+  })();
 }
 
 /**
@@ -455,6 +651,15 @@ export class WishingWell extends Terrain {
       events.fireMessage(cell, "Try a coin...");
     }
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create(args) {
+      return new WishingWell(_rt(args[0]), stateFromString(args[1]) ?? ON);
+    }
+    store(w) { return `WishingWell|${this.esc(w._terrain)}|${w._state.name}`; }
+    example() { return new WishingWell(new Floor(), ON); }
+    template(_id) { return "WishingWell|{terrain}|{state}"; }
+    tag() { return "Room Features"; }
+  })();
 }
 
 function _wishingWellHeal(player, cell, well, state) {
@@ -502,6 +707,15 @@ export class Teleporter extends Terrain {
     this.symbol = Teleporter.SYMBOLS[frame % 4];
     cell.board._notifyCellChange(cell);
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([boardID, x, y]) {
+      return new Teleporter(boardID, parseInt(x) || 0, parseInt(y) || 0);
+    }
+    store(t) { return `Teleporter|${t._boardID}|${t._x}|${t._y}`; }
+    example() { return new Teleporter("board1", 0, 0); }
+    template(_id) { return "Teleporter|{boardID}|{x}|{y}"; }
+    tag() { return "Room Features"; }
+  })();
 }
 
 /**
@@ -549,6 +763,30 @@ export class ForceField extends Terrain {
   onFlyOver(event, _cell, _flier) {
     if (this._state?.isOn?.()) event.cancel();
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create(args) {
+      if (args.length >= 4) {
+        return new ForceField(
+          _rt(args[0]),
+          directionByName(args[1]) ?? DIR_NONE,
+          colorByName(args[2]) ?? NONE,
+          stateFromString(args[3]) ?? ON,
+        );
+      }
+      return new ForceField(
+        Registry.get("Floor"),
+        directionByName(args[0]) ?? DIR_NONE,
+        colorByName(args[1]) ?? NONE,
+        stateFromString(args[2]) ?? ON,
+      );
+    }
+    store(ff) {
+      return `ForceField|${this.esc(ff._terrain)}|${ff._direction?.name ?? "none"}|${ff.color.name}|${ff._state.name}`;
+    }
+    example() { return new ForceField(new Floor(), DIR_NONE, NONE, OFF); }
+    template(_id) { return "ForceField|{terrain?}|{direction}|{color}|{state}"; }
+    tag() { return "Room Features"; }
+  })();
 }
 
 /**
@@ -587,6 +825,15 @@ export class Reflector extends Terrain {
       if (reflected) flier.direction = reflected;
     }
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([dir, color]) {
+      return new Reflector(directionByName(dir) ?? EAST, colorByName(color) ?? NONE);
+    }
+    store(r) { return `Reflector|${r._reflectorDir?.name ?? r._reflectorDir}|${r.color.name}`; }
+    example() { return new Reflector(EAST, NONE); }
+    template(_id) { return "Reflector|{direction}|{color}"; }
+    tag() { return "Room Features"; }
+  })();
 }
 
 function _reflectorRotate(cell, reflector) {
@@ -659,6 +906,15 @@ export class BeeHive extends Terrain {
       }
     }
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([color, state]) {
+      return new BeeHive(colorByName(color) ?? NONE, stateFromString(state) ?? OFF);
+    }
+    store(bh) { return `BeeHive|${bh._hiveColor.name}|${bh._hiveState.name}`; }
+    example() { return new BeeHive(NONE, OFF); }
+    template(_id) { return "BeeHive|{color}|{state}"; }
+    tag() { return "Agents"; }
+  })();
 }
 
 // TODO: This should not exist, not sure why it was added.
@@ -730,6 +986,13 @@ export class FarthapodNest extends Terrain {
       }
     }
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([color]) { return new FarthapodNest(colorByName(color) ?? NONE); }
+    store(fn) { return `FarthapodNest|${fn._nestColor.name}`; }
+    example() { return new FarthapodNest(NONE); }
+    template(_id) { return "FarthapodNest|{color}"; }
+    tag() { return "Agents"; }
+  })();
 }
 
 /**
@@ -784,6 +1047,15 @@ export class Turnstile extends Terrain {
       /* ignore */
     }
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([dir, color]) {
+      return new Turnstile(directionByName(dir), colorByName(color) ?? NONE);
+    }
+    store(t) { return `Turnstile|${t._turnDir?.name ?? t._turnDir}|${t._turnColor.name}`; }
+    example() { return new Turnstile(EAST, NONE); }
+    template(_id) { return "Turnstile|{direction}|{color}"; }
+    tag() { return "Room Features"; }
+  })();
 }
 
 /**
@@ -815,6 +1087,31 @@ export class Shooter extends Terrain {
       this._shootDir === DIR_NONE ? getRandomDirection() : this._shootDir;
     game.shoot(event, cell, this, this._shootAmmo, dir);
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create(args) {
+      const ammo = _rt(args[0]);
+      if (args.length >= 4) {
+        return new Shooter(
+          ammo,
+          directionByName(args[1]) ?? DIR_NONE,
+          colorByName(args[2]) ?? NONE,
+          stateFromString(args[3]) ?? ON,
+        );
+      }
+      return new Shooter(
+        ammo,
+        DIR_NONE,
+        colorByName(args[1]) ?? NONE,
+        stateFromString(args[2]) ?? ON,
+      );
+    }
+    store(s) {
+      return `Shooter|${this.esc(s._shootAmmo)}|${s._shootDir?.name ?? "none"}|${s.color.name}|${s._shootState.name}`;
+    }
+    example() { return null; }
+    template(_id) { return "Shooter|{ammo}|{direction}|{color}|{state}"; }
+    tag() { return "Room Features"; }
+  })();
 }
 
 /**
@@ -882,6 +1179,15 @@ export class FishPool extends Terrain {
       target.setTerrain(offPool);
     }
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create(args) {
+      return new FishPool(_rt(args[0]), stateFromString(args[1]) ?? ON);
+    }
+    store(fp) { return `FishPool|${this.esc(fp._poolTerrain)}|${fp._poolState.name}`; }
+    example() { return new FishPool(new Floor(), ON); }
+    template(_id) { return "FishPool|{terrain}|{state}"; }
+    tag() { return "Outside Terrain"; }
+  })();
 }
 
 /**
@@ -910,6 +1216,15 @@ export class EuclideanEngine extends Terrain {
       events.fireMessage(cell, `The ${sel.name} doesn't seem to help`);
     }
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([color, state]) {
+      return new EuclideanEngine(colorByName(color) ?? NONE, stateFromString(state) ?? OFF);
+    }
+    store(ee) { return `EuclideanEngine|${ee._engineColor.name}|${ee._engineState.name}`; }
+    example() { return new EuclideanEngine(NONE, OFF); }
+    template(_id) { return "EuclideanEngine|{color}|{state}"; }
+    tag() { return "Room Features"; }
+  })();
 }
 
 function _checkAllEnginesOn(event) {
@@ -964,6 +1279,22 @@ export class EuclideanTransporter extends Terrain {
   onAgentEnter(event, _agent, _cell, _dir) {
     if (this._etState?.isOn?.()) event.cancel();
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create(args) {
+      return new EuclideanTransporter(
+        args[0],
+        parseInt(args[1]) || 0,
+        parseInt(args[2]) || 0,
+        stateFromString(args[3]) ?? OFF,
+      );
+    }
+    store(et) {
+      return `EuclideanTransporter|${et._etBoardID}|${et._etX}|${et._etY}|${et._etState.name}`;
+    }
+    example() { return new EuclideanTransporter("board1", 0, 0, OFF); }
+    template(_id) { return "EuclideanTransporter|{boardID}|{x}|{y}|{state}"; }
+    tag() { return "Room Features"; }
+  })();
 }
 
 /**
@@ -991,6 +1322,11 @@ export class Exchanger extends Terrain {
       player.bag?.exchange?.(otherItem);
     }
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("Exchanger"); }
+    create(_args) { return new Exchanger(); }
+    tag() { return "Room Features"; }
+  })();
 }
 
 /**
@@ -1032,6 +1368,13 @@ export class VendingMachine extends Terrain {
     bag.add?.(otherItem);
     events.fireMessage(cell, `You purchase the ${otherItem.name}`);
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([cost]) { return new VendingMachine(parseInt(cost) || 1); }
+    store(vm) { return `VendingMachine|${vm._cost}`; }
+    example() { return new VendingMachine(1); }
+    template(_id) { return "VendingMachine|{cost}"; }
+    tag() { return "Room Features"; }
+  })();
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -1045,175 +1388,49 @@ function _rt(arg) {
 // ── Registry ──────────────────────────────────────────────────────────────────
 
 export function registerBasicTerrain() {
-  Registry.register("Floor", () => new Floor());
-  Registry.register("Wall", () => new Wall());
-  Registry.register("Dirt", () => new Dirt());
-  Registry.register("Field", () => new Field());
-  Registry.register("Forest", () => new Forest());
-  Registry.register("Sky", () => new Sky());
-  Registry.register("Cloud", () => new Cloud());
-  Registry.register("ChalkedFloor", () => new ChalkedFloor());
-  Registry.register("TrashPile", () => new TrashPile());
-  Registry.register("Haystack", () => new Haystack());
-  Registry.register("Pier", () => new Pier());
-  Registry.register("WoodPiling", () => new WoodPiling());
-  Registry.register("Sand", () => new Sand());
-  Registry.register("LowRocks", () => new LowRocks());
-  Registry.register("HighRocks", () => new HighRocks());
-  Registry.register("ImpassableCliffs", () => new ImpassableCliffs());
-  Registry.register(
-    "PyramidWall",
-    ([color]) => new PyramidWall(colorByName(color) ?? NONE),
-  );
-  Registry.register("Fence", ([dir]) => new Fence(dir));
-  Registry.register("Boards", () => new Boards());
-  Registry.register("Rubble", () => new Rubble());
-  Registry.register(
-    "Bridge",
-    ([terrainBg]) => new Bridge(colorByName(terrainBg) ?? OCEAN),
-  );
-  Registry.register(
-    "Flowers",
-    ([color]) => new Flowers(colorByName(color) ?? NONE),
-  );
-  Registry.register("Grass", () => new Grass());
-  Registry.register("TallGrass", () => new TallGrass());
-  Registry.register("BunchGrass", () => new BunchGrass());
-  Registry.register("BeachGrass", () => new BeachGrass());
-  Registry.register("SwampGrass", () => new SwampGrass());
-  Registry.register("Scrub", () => new Scrub());
-  Registry.register("Weeds", () => new Weeds());
-
-  // ── New registrations ────────────────────────────────────────────────────
-
-  Registry.register("Bushes", () => new Bushes());
-
-  Registry.register(
-    "Throne",
-    ([dir]) => new Throne(directionByName(dir) ?? NORTH),
-  );
-
-  // WishingWell|{terrain}|{state}
-  Registry.register(
-    "WishingWell",
-    (args) => new WishingWell(_rt(args[0]), stateFromString(args[1]) ?? ON),
-  );
-
-  // Teleporter|{boardID}|{x}|{y}
-  Registry.register(
-    "Teleporter",
-    (args) =>
-      new Teleporter(args[0], parseInt(args[1]) || 0, parseInt(args[2]) || 0),
-  );
-
-  // ForceField|{terrain}|{direction}|{color}|{state}  OR  ForceField|{direction}|{color}|{state}
-  Registry.register("ForceField", (args) => {
-    // If 4+ args or args[0] is a resolved Piece, full form with terrain
-    if (args.length >= 4 || (args[0] && typeof args[0] !== "string")) {
-      return new ForceField(
-        _rt(args[0]),
-        directionByName(args[1]) ?? DIR_NONE,
-        colorByName(args[2]) ?? NONE,
-        stateFromString(args[3]) ?? ON,
-      );
-    }
-    // Short form: ForceField|{direction}|{color}|{state}
-    return new ForceField(
-      Registry.get("Floor"),
-      directionByName(args[0]) ?? DIR_NONE,
-      colorByName(args[1]) ?? NONE,
-      stateFromString(args[2]) ?? ON,
-    );
-  });
-
-  // Reflector|{direction}|{color}
-  Registry.register(
-    "Reflector",
-    (args) =>
-      new Reflector(
-        directionByName(args[0]) ?? EAST,
-        colorByName(args[1]) ?? NONE,
-      ),
-  );
-
-  // BeeHive|{color}|{state}
-  Registry.register(
-    "BeeHive",
-    (args) =>
-      new BeeHive(
-        colorByName(args[0]) ?? NONE,
-        stateFromString(args[1]) ?? OFF,
-      ),
-  );
-
-  // FarthapodNest|{color}
-  Registry.register(
-    "FarthapodNest",
-    ([color]) => new FarthapodNest(colorByName(color) ?? NONE),
-  );
-
-  // Turnstile|{direction}|{color}
-  Registry.register(
-    "Turnstile",
-    (args) =>
-      new Turnstile(
-        directionByName(args[0]) ?? EAST,
-        colorByName(args[1]) ?? NONE,
-      ),
-  );
-
-  // Shooter|{ammo}|{direction}|{color}|{state}  OR  Shooter|{ammo}|{color}|{state}
-  Registry.register("Shooter", (args) => {
-    const ammo = _rt(args[0]);
-    if (args.length >= 4) {
-      return new Shooter(
-        ammo,
-        directionByName(args[1]) ?? DIR_NONE,
-        colorByName(args[2]) ?? NONE,
-        stateFromString(args[3]) ?? ON,
-      );
-    }
-    return new Shooter(
-      ammo,
-      DIR_NONE,
-      colorByName(args[1]) ?? NONE,
-      stateFromString(args[2]) ?? ON,
-    );
-  });
-
-  // FishPool|{terrain}|{state}
-  Registry.register(
-    "FishPool",
-    (args) => new FishPool(_rt(args[0]), stateFromString(args[1]) ?? ON),
-  );
-
-  // EuclideanEngine|{color}|{state}
-  Registry.register(
-    "EuclideanEngine",
-    (args) =>
-      new EuclideanEngine(
-        colorByName(args[0]) ?? NONE,
-        stateFromString(args[1]) ?? OFF,
-      ),
-  );
-
-  // EuclideanTransporter|{boardID}|{x}|{y}|{state}
-  Registry.register(
-    "EuclideanTransporter",
-    (args) =>
-      new EuclideanTransporter(
-        args[0],
-        parseInt(args[1]) || 0,
-        parseInt(args[2]) || 0,
-        stateFromString(args[3]) ?? OFF,
-      ),
-  );
-
-  Registry.register("Exchanger", () => new Exchanger());
-
-  // VendingMachine|{cost}
-  Registry.register(
-    "VendingMachine",
-    ([cost]) => new VendingMachine(parseInt(cost) || 1),
-  );
+  Registry.register("Crevasse", Crevasse.SERIALIZER);
+  Registry.register("Floor", Floor.SERIALIZER);
+  Registry.register("Wall", Wall.SERIALIZER);
+  Registry.register("Dirt", Dirt.SERIALIZER);
+  Registry.register("Field", Field.SERIALIZER);
+  Registry.register("Forest", Forest.SERIALIZER);
+  Registry.register("Sky", Sky.SERIALIZER);
+  Registry.register("Cloud", Cloud.SERIALIZER);
+  Registry.register("ChalkedFloor", ChalkedFloor.SERIALIZER);
+  Registry.register("TrashPile", TrashPile.SERIALIZER);
+  Registry.register("Haystack", Haystack.SERIALIZER);
+  Registry.register("Pier", Pier.SERIALIZER);
+  Registry.register("WoodPiling", WoodPiling.SERIALIZER);
+  Registry.register("Sand", Sand.SERIALIZER);
+  Registry.register("LowRocks", LowRocks.SERIALIZER);
+  Registry.register("HighRocks", HighRocks.SERIALIZER);
+  Registry.register("ImpassableCliffs", ImpassableCliffs.SERIALIZER);
+  Registry.register("PyramidWall", PyramidWall.SERIALIZER);
+  Registry.register("Fence", Fence.SERIALIZER);
+  Registry.register("Boards", Boards.SERIALIZER);
+  Registry.register("Rubble", Rubble.SERIALIZER);
+  Registry.register("Bridge", Bridge.SERIALIZER);
+  Registry.register("Flowers", Flowers.SERIALIZER);
+  Registry.register("Grass", Grass.SERIALIZER);
+  Registry.register("TallGrass", TallGrass.SERIALIZER);
+  Registry.register("BunchGrass", BunchGrass.SERIALIZER);
+  Registry.register("BeachGrass", BeachGrass.SERIALIZER);
+  Registry.register("SwampGrass", SwampGrass.SERIALIZER);
+  Registry.register("Scrub", Scrub.SERIALIZER);
+  Registry.register("Weeds", Weeds.SERIALIZER);
+  Registry.register("Bushes", Bushes.SERIALIZER);
+  Registry.register("Throne", Throne.SERIALIZER);
+  Registry.register("WishingWell", WishingWell.SERIALIZER);
+  Registry.register("Teleporter", Teleporter.SERIALIZER);
+  Registry.register("ForceField", ForceField.SERIALIZER);
+  Registry.register("Reflector", Reflector.SERIALIZER);
+  Registry.register("BeeHive", BeeHive.SERIALIZER);
+  Registry.register("FarthapodNest", FarthapodNest.SERIALIZER);
+  Registry.register("Turnstile", Turnstile.SERIALIZER);
+  Registry.register("Shooter", Shooter.SERIALIZER);
+  Registry.register("FishPool", FishPool.SERIALIZER);
+  Registry.register("EuclideanEngine", EuclideanEngine.SERIALIZER);
+  Registry.register("EuclideanTransporter", EuclideanTransporter.SERIALIZER);
+  Registry.register("Exchanger", Exchanger.SERIALIZER);
+  Registry.register("VendingMachine", VendingMachine.SERIALIZER);
 }

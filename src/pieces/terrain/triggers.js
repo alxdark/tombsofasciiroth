@@ -2,7 +2,8 @@ import { Decorator } from "./decorators.js";
 import { Registry } from "../../core/registry.js";
 import { TerrainUtils } from "../../core/terrain-utils.js";
 import { events } from "../../core/events.js";
-import { NONE, colorByName } from "../../core/color.js";
+import { NONE, STEELBLUE, colorByName } from "../../core/color.js";
+import { BaseSerializer } from "../../core/serializer.js";
 import { getFlag } from "../../core/flags.js";
 
 // ── Trigger base ──────────────────────────────────────────────────────────────
@@ -25,6 +26,22 @@ export class Trigger extends Decorator {
       events.fireModalMessage(this.message);
     }
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create(args) {
+      return new Trigger(
+        _resolveTerrain(args[0]),
+        colorByName(args[1]) ?? NONE,
+        args[2] ?? null,
+      );
+    }
+    store(t) {
+      const base = `Trigger|${this.esc(t.terrain)}|${t.color.name}`;
+      return t.message ? `${base}|${t.message}` : base;
+    }
+    example() { return new Trigger(Registry.get("Floor"), STEELBLUE, null); }
+    template(_id) { return "Trigger|{terrain}|{color}|{message?}"; }
+    tag() { return "Utility Terrain"; }
+  })();
 }
 
 /**
@@ -43,6 +60,23 @@ export class TriggerIf extends Trigger {
       super.onEnterInternal(event, player, cell, dir);
     }
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create(args) {
+      return new TriggerIf(
+        _resolveTerrain(args[0]),
+        args[1],
+        colorByName(args[2]) ?? NONE,
+        args[3] ?? null,
+      );
+    }
+    store(t) {
+      const base = `TriggerIf|${this.esc(t.terrain)}|${t.test}|${t.color.name}`;
+      return t.message ? `${base}|${t.message}` : base;
+    }
+    example() { return new TriggerIf(Registry.get("Floor"), "poisoned", STEELBLUE, null); }
+    template(_id) { return "TriggerIf|{terrain}|{testValue}|{color}|{message?}"; }
+    tag() { return "Utility Terrain"; }
+  })();
 }
 
 /**
@@ -61,6 +95,23 @@ export class TriggerIfNot extends Trigger {
       super.onEnterInternal(event, player, cell, dir);
     }
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create(args) {
+      return new TriggerIfNot(
+        _resolveTerrain(args[0]),
+        args[1],
+        colorByName(args[2]) ?? NONE,
+        args[3] ?? null,
+      );
+    }
+    store(t) {
+      const base = `TriggerIfNot|${this.esc(t.terrain)}|${t.test}|${t.color.name}`;
+      return t.message ? `${base}|${t.message}` : base;
+    }
+    example() { return new TriggerIfNot(Registry.get("Floor"), "poisoned", STEELBLUE, null); }
+    template(_id) { return "TriggerIfNot|{terrain}|{testValue}|{color}|{message?}"; }
+    tag() { return "Utility Terrain"; }
+  })();
 }
 
 // ── TriggerOnce ───────────────────────────────────────────────────────────────
@@ -76,6 +127,28 @@ export class TriggerOnce extends Trigger {
     super.onEnterInternal(event, player, cell, dir);
     TerrainUtils.removeDecorator(event, this);
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([terrain, color, message]) {
+      return new TriggerOnce(
+        _resolveTerrain(terrain),
+        colorByName(color) ?? NONE,
+        message ?? null,
+      );
+    }
+    store(t) {
+      const base = `TriggerOnce|${this.esc(t.terrain)}|${t.color.name}`;
+      return t.message ? `${base}|${t.message}` : base;
+    }
+    example() {
+      return new TriggerOnce(Registry.get("Floor"), STEELBLUE, null);
+    }
+    template(_id) {
+      return "TriggerOnce|{terrain}|{color}|{message?}";
+    }
+    tag() {
+      return "Utility Terrain";
+    }
+  })();
 }
 
 /**
@@ -92,6 +165,23 @@ export class TriggerOnceIf extends TriggerOnce {
     }
     super.onEnterInternal(event, player, cell, dir);
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create(args) {
+      return new TriggerOnceIf(
+        _resolveTerrain(args[0]),
+        args[1],
+        colorByName(args[2]) ?? NONE,
+        args[3] ?? null,
+      );
+    }
+    store(t) {
+      const base = `TriggerOnceIf|${this.esc(t.terrain)}|${t.test}|${t.color.name}`;
+      return t.message ? `${base}|${t.message}` : base;
+    }
+    example() { return new TriggerOnceIf(Registry.get("Floor"), "poisoned", STEELBLUE, null); }
+    template(_id) { return "TriggerOnceIf|{terrain}|{testValue}|{color}|{message?}"; }
+    tag() { return "Utility Terrain"; }
+  })();
 }
 
 /**
@@ -108,6 +198,23 @@ export class TriggerOnceIfNot extends TriggerOnce {
     }
     super.onEnterInternal(event, player, cell, dir);
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create(args) {
+      return new TriggerOnceIfNot(
+        _resolveTerrain(args[0]),
+        args[1],
+        colorByName(args[2]) ?? NONE,
+        args[3] ?? null,
+      );
+    }
+    store(t) {
+      const base = `TriggerOnceIfNot|${this.esc(t.terrain)}|${t.test}|${t.color.name}`;
+      return t.message ? `${base}|${t.message}` : base;
+    }
+    example() { return new TriggerOnceIfNot(Registry.get("Floor"), "poisoned", STEELBLUE, null); }
+    template(_id) { return "TriggerOnceIfNot|{terrain}|{testValue}|{color}|{message?}"; }
+    tag() { return "Utility Terrain"; }
+  })();
 }
 
 // ── Drop / Pickup triggers ────────────────────────────────────────────────────
@@ -129,6 +236,19 @@ export class TriggerOnceOnDrop extends Decorator {
       TerrainUtils.removeDecorator(event, this);
     }
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([terrain, color, flagStr]) {
+      return new TriggerOnceOnDrop(
+        _resolveTerrain(terrain),
+        colorByName(color) ?? NONE,
+        flagStr,
+      );
+    }
+    store(t) { return `TriggerOnceOnDrop|${this.esc(t.terrain)}|${t.color.name}|${t.flagStr}`; }
+    example() { return new TriggerOnceOnDrop(Registry.get("Floor"), STEELBLUE, "Gold Coin"); }
+    template(_id) { return "TriggerOnceOnDrop|{terrain}|{color}|{flag}"; }
+    tag() { return "Utility Terrain"; }
+  })();
 }
 
 /**
@@ -148,96 +268,32 @@ export class TriggerOnceOnPickup extends Decorator {
       TerrainUtils.removeDecorator(event, this);
     }
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([terrain, color, flagStr]) {
+      return new TriggerOnceOnPickup(
+        _resolveTerrain(terrain),
+        colorByName(color) ?? NONE,
+        flagStr,
+      );
+    }
+    store(t) { return `TriggerOnceOnPickup|${this.esc(t.terrain)}|${t.color.name}|${t.flagStr}`; }
+    example() { return new TriggerOnceOnPickup(Registry.get("Floor"), STEELBLUE, "Gold Coin"); }
+    template(_id) { return "TriggerOnceOnPickup|{terrain}|{color}|{flag}"; }
+    tag() { return "Utility Terrain"; }
+  })();
 }
 
 // ── Registry ──────────────────────────────────────────────────────────────────
 
 export function registerTriggers() {
-  // Trigger|{terrain}|{color}  or  Trigger|{terrain}|{color}|{message}
-  // terrain arg is a plain string key — resolve it to a Piece
-  Registry.register(
-    "Trigger",
-    (args) =>
-      new Trigger(
-        _resolveTerrain(args[0]),
-        colorByName(args[1]) ?? NONE,
-        args[2] ?? null,
-      ),
-  );
-
-  Registry.register(
-    "TriggerIf",
-    (args) =>
-      new TriggerIf(
-        _resolveTerrain(args[0]),
-        args[1],
-        colorByName(args[2]) ?? NONE,
-        args[3] ?? null,
-      ),
-  );
-
-  Registry.register(
-    "TriggerIfNot",
-    (args) =>
-      new TriggerIfNot(
-        _resolveTerrain(args[0]),
-        args[1],
-        colorByName(args[2]) ?? NONE,
-        args[3] ?? null,
-      ),
-  );
-
-  Registry.register(
-    "TriggerOnce",
-    (args) =>
-      new TriggerOnce(
-        _resolveTerrain(args[0]),
-        colorByName(args[1]) ?? NONE,
-        args[2] ?? null,
-      ),
-  );
-
-  Registry.register(
-    "TriggerOnceIf",
-    (args) =>
-      new TriggerOnceIf(
-        _resolveTerrain(args[0]),
-        args[1],
-        colorByName(args[2]) ?? NONE,
-        args[3] ?? null,
-      ),
-  );
-
-  Registry.register(
-    "TriggerOnceIfNot",
-    (args) =>
-      new TriggerOnceIfNot(
-        _resolveTerrain(args[0]),
-        args[1],
-        colorByName(args[2]) ?? NONE,
-        args[3] ?? null,
-      ),
-  );
-
-  Registry.register(
-    "TriggerOnceOnDrop",
-    ([terrain, color, flagStr]) =>
-      new TriggerOnceOnDrop(
-        _resolveTerrain(terrain),
-        colorByName(color) ?? NONE,
-        flagStr,
-      ),
-  );
-
-  Registry.register(
-    "TriggerOnceOnPickup",
-    ([terrain, color, flagStr]) =>
-      new TriggerOnceOnPickup(
-        _resolveTerrain(terrain),
-        colorByName(color) ?? NONE,
-        flagStr,
-      ),
-  );
+  Registry.register("Trigger", Trigger.SERIALIZER);
+  Registry.register("TriggerIf", TriggerIf.SERIALIZER);
+  Registry.register("TriggerIfNot", TriggerIfNot.SERIALIZER);
+  Registry.register("TriggerOnce", TriggerOnce.SERIALIZER);
+  Registry.register("TriggerOnceIf", TriggerOnceIf.SERIALIZER);
+  Registry.register("TriggerOnceIfNot", TriggerOnceIfNot.SERIALIZER);
+  Registry.register("TriggerOnceOnDrop", TriggerOnceOnDrop.SERIALIZER);
+  Registry.register("TriggerOnceOnPickup", TriggerOnceOnPickup.SERIALIZER);
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────

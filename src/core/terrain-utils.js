@@ -16,7 +16,7 @@ export const TerrainUtils = {
    * @param {import('./terrain.js').Terrain} terrain  the decorator instance to remove
    */
   removeDecorator(event, terrain) {
-    event.board?.visit((cell) => {
+    event.board.visit((cell) => {
       if (cell.terrain === terrain) {
         // terrain is a Decorator — replace it with the proxied terrain
         cell.setTerrain(terrain.getProxiedTerrain());
@@ -70,19 +70,25 @@ export const TerrainUtils = {
   getCellOnOppositeSide(cell, direction) {
     const { ROWS, COLUMNS } = /** @type {any} */ (cell.board);
     if (cell.y === 0 || cell.y === ROWS - 1) {
-      if (direction.isNortherly())
+      if (direction.isNortherly()) {
         return cell.board.getCellAt(cell.x, ROWS - 1);
-      if (direction.isSoutherly()) return cell.board.getCellAt(cell.x, 0);
-      if (direction.isEasterly()) return cell.board.getCellAt(0, cell.y);
-      if (direction.isWesterly())
+      } else if (direction.isSoutherly()) {
+        return cell.board.getCellAt(cell.x, 0);
+      } else if (direction.isEasterly()) {
+        return cell.board.getCellAt(0, cell.y);
+      } else if (direction.isWesterly()) {
         return cell.board.getCellAt(COLUMNS - 1, cell.y);
+      }
     } else {
-      if (direction.isEasterly()) return cell.board.getCellAt(0, cell.y);
-      if (direction.isWesterly())
+      if (direction.isEasterly()) {
+        return cell.board.getCellAt(0, cell.y);
+      } else if (direction.isWesterly()) {
         return cell.board.getCellAt(COLUMNS - 1, cell.y);
-      if (direction.isNortherly())
+      } else if (direction.isNortherly()) {
         return cell.board.getCellAt(cell.x, ROWS - 1);
-      if (direction.isSoutherly()) return cell.board.getCellAt(cell.x, 0);
+      } else if (direction.isSoutherly()) {
+        return cell.board.getCellAt(cell.x, 0);
+      }
     }
     return null;
   },

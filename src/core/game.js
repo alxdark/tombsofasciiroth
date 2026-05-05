@@ -301,6 +301,9 @@ class Game {
     // Physical traversability check
     if (!toCell.canEnter(fromCell, player, dir)) return;
 
+    // Notify terrain that is no longer adjacent
+    this._notifyNotAdjacent(fromCell);
+
     // Move
     fromCell.moveAgentTo(toCell, player);
 
@@ -321,6 +324,18 @@ class Game {
       const adj = this.board.getAdjacentCell(cell.x, cell.y, dir);
       if (adj?.terrain) {
         adj.terrain.onAdjacentTo(event, adj);
+      }
+    }
+  }
+
+  /** @private */
+  _notifyNotAdjacent(cell) {
+    const event = new GameEvent(this.player, this.board);
+    if (cell.terrain) cell.terrain.onNotAdjacentTo(event, cell);
+    for (const dir of ADJ_DIRECTIONS) {
+      const adj = this.board.getAdjacentCell(cell.x, cell.y, dir);
+      if (adj?.terrain) {
+        adj.terrain.onNotAdjacentTo(event, adj);
       }
     }
   }

@@ -41,7 +41,7 @@ export class Piece {
       }
       this.name = name;
       this.flags = flags;
-      this.color = color ?? NONE;
+      this.color = color;
       this.symbol = symbol;
     }
   }

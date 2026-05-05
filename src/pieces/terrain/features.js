@@ -25,11 +25,14 @@ import {
   LIGHTSLATEGRAY,
   LIMEGREEN,
   LOW_ROCKS,
+  SADDLEBROWN,
+  SANDYBROWN,
   STEELBLUE,
   colorByName,
   NONE,
 } from "../../core/color.js";
 import { Symbol } from "../../core/symbol.js";
+import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
 import { ON, OFF, stateFromString } from "../../core/state.js";
 import {
   directionByName,
@@ -110,6 +113,23 @@ export class Door extends Terrain {
   onFlyOver(event, _cell, flier) {
     if (this.state.isOff() || flier.direction?.isDiagonal()) event.cancel();
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([color, state]) {
+      return new Door(colorByName(color) ?? NONE, stateFromString(state));
+    }
+    store(d) {
+      return `Door|${d.color.name}|${d.state.name}`;
+    }
+    example() {
+      return new Door(NONE, OFF);
+    }
+    template(_id) {
+      return "Door|{color}|{state}";
+    }
+    tag() {
+      return "Room Features";
+    }
+  })();
 }
 
 // ── Gate ─────────────────────────────────────────────────────────────────────
@@ -166,6 +186,23 @@ export class Gate extends Terrain {
   onFlyOver(event, _cell, flier) {
     if (flier.direction?.isDiagonal()) event.cancel();
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([state]) {
+      return new Gate(stateFromString(state));
+    }
+    store(g) {
+      return `Gate|${g.state.name}`;
+    }
+    example() {
+      return new Gate(OFF);
+    }
+    template(_id) {
+      return "Gate|{state}";
+    }
+    tag() {
+      return "Room Features";
+    }
+  })();
 }
 
 /** Rusty gate — permanently open; player can enter but it's impassable for items */
@@ -174,15 +211,29 @@ class RustyGate extends Terrain {
     super(
       "Rusty Gate",
       PENETRABLE,
-      Symbol.of("#", NEARBLACK, null, BARELY_BUILDING_WALL, null),
+      null,
+      Symbol.of("#", SANDYBROWN, null, SADDLEBROWN, BUILDING_FLOOR),
     );
   }
   onEnter(event, _player, cell, _dir) {
     event.cancelWithMessage(cell, "The gate is too rusty to open");
   }
   onFlyOver(event, _cell, flier) {
-    if (flier.direction?.isDiagonal()) event.cancel();
+    if (flier.direction.isDiagonal()) {
+      event.cancel();
+    }
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("RustyGate");
+    }
+    create(_args) {
+      return new RustyGate();
+    }
+    tag() {
+      return "Room Features";
+    }
+  })();
 }
 
 // ── Stairs / Vertical exits ───────────────────────────────────────────────────
@@ -201,6 +252,17 @@ class StairsUp extends Terrain {
   onExit(event, _player, _cell, dir) {
     if (dir.isVertical() && dir.name === "down") event.cancel();
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("StairsUp");
+    }
+    create(_args) {
+      return new StairsUp();
+    }
+    tag() {
+      return "Room Features";
+    }
+  })();
 }
 
 class StairsDown extends Terrain {
@@ -217,6 +279,17 @@ class StairsDown extends Terrain {
   onExit(event, _player, _cell, dir) {
     if (dir.isVertical() && dir.name === "up") event.cancel();
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("StairsDown");
+    }
+    create(_args) {
+      return new StairsDown();
+    }
+    tag() {
+      return "Room Features";
+    }
+  })();
 }
 
 class CaveEntrance extends Terrain {
@@ -243,6 +316,17 @@ class CaveEntrance extends Terrain {
       event.cancel();
     }
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("CaveEntrance");
+    }
+    create(_args) {
+      return new CaveEntrance();
+    }
+    tag() {
+      return "Outside Terrain";
+    }
+  })();
 }
 
 // ── Containers ────────────────────────────────────────────────────────────────
@@ -283,6 +367,33 @@ export class Chest extends Terrain {
     }
     event.cancel();
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create(args) {
+      if (args.length === 1)
+        return new Chest(null, 1, colorByName(args[0]) ?? NONE);
+      if (args.length === 2)
+        return new Chest(_ri(args[0]), 1, colorByName(args[1]) ?? NONE);
+      return new Chest(
+        _ri(args[0]),
+        parseInt(args[1]) || 1,
+        colorByName(args[2]) ?? NONE,
+      );
+    }
+    store(c) {
+      return c.item
+        ? `Chest|${this.esc(c.item)}|${c.count}|${c.color.name}`
+        : `Chest|${c.color.name}`;
+    }
+    example() {
+      return new Chest(null, 1, NONE);
+    }
+    template(_id) {
+      return "Chest|{item?}|{count?}|{color}";
+    }
+    tag() {
+      return "Room Features";
+    }
+  })();
 }
 
 /**
@@ -297,6 +408,17 @@ class Boards extends Terrain {
       Symbol.of("≠", NEARBLACK, null, BARELY_BUILDING_WALL, BUILDING_FLOOR),
     );
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Boards");
+    }
+    create(_args) {
+      return new Boards();
+    }
+    tag() {
+      return "Room Features";
+    }
+  })();
 }
 
 /** Empty chest — traversable floor tile with hollow chest appearance */
@@ -308,6 +430,17 @@ class EmptyChest extends Terrain {
       Symbol.of("⊔", BARELY_BUILDING_WALL, null, BUILDING_FLOOR, null),
     );
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("EmptyChest");
+    }
+    create(_args) {
+      return new EmptyChest();
+    }
+    tag() {
+      return "Room Features";
+    }
+  })();
 }
 
 /**
@@ -337,6 +470,25 @@ export class Crate extends Terrain {
     }
     event.cancel();
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create(args) {
+      if (args.length === 0) return new Crate(null, 1);
+      if (args.length === 1) return new Crate(_ri(args[0]), 1);
+      return new Crate(_ri(args[0]), parseInt(args[1]) || 1);
+    }
+    store(c) {
+      return c.item ? `Crate|${this.esc(c.item)}|${c.count}` : "Crate";
+    }
+    example() {
+      return new Crate(null, 1);
+    }
+    template(_id) {
+      return "Crate|{item}|{count?}";
+    }
+    tag() {
+      return "Room Features";
+    }
+  })();
 }
 
 /**
@@ -356,6 +508,23 @@ export class Urn extends Terrain {
     cell.openContainer("urn", this.item, 1, "EmptyChest", null);
     event.cancel();
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create(args) {
+      return new Urn(args.length > 0 ? _ri(args[0]) : null);
+    }
+    store(u) {
+      return u.item ? `Urn|${this.esc(u.item)}` : "Urn";
+    }
+    example() {
+      return new Urn(null);
+    }
+    template(_id) {
+      return "Urn|{item?}";
+    }
+    tag() {
+      return "Room Features";
+    }
+  })();
 }
 
 // ── Switches / Triggers ───────────────────────────────────────────────────────
@@ -386,6 +555,23 @@ export class Switch extends Terrain {
       event.board.fireColorEvent(event, this.color, cell);
     }
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([color, state]) {
+      return new Switch(colorByName(color) ?? NONE, stateFromString(state));
+    }
+    store(s) {
+      return `Switch|${s.color.name}|${s.state.name}`;
+    }
+    example() {
+      return new Switch(NONE, OFF);
+    }
+    template(_id) {
+      return "Switch|{color}|{state}";
+    }
+    tag() {
+      return "Room Features";
+    }
+  })();
 }
 
 /**
@@ -417,6 +603,23 @@ export class KeySwitch extends Terrain {
       events.fireMessage(cell, "You need the right key");
     }
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([color, state]) {
+      return new KeySwitch(colorByName(color) ?? NONE, stateFromString(state));
+    }
+    store(ks) {
+      return `KeySwitch|${ks.color.name}|${ks.state.name}`;
+    }
+    example() {
+      return new KeySwitch(NONE, OFF);
+    }
+    template(_id) {
+      return "KeySwitch|{color}|{state}";
+    }
+    tag() {
+      return "Room Features";
+    }
+  })();
 }
 
 /**
@@ -446,6 +649,23 @@ export class PressurePlate extends Terrain {
     if (!event.isCancelled)
       event.board.fireColorEvent(event, this._pressColor, cell);
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([color]) {
+      return new PressurePlate(colorByName(color) ?? NONE);
+    }
+    store(pp) {
+      return `PressurePlate|${pp._pressColor.name}`;
+    }
+    example() {
+      return new PressurePlate(NONE);
+    }
+    template(_id) {
+      return "PressurePlate|{color}";
+    }
+    tag() {
+      return "Room Features";
+    }
+  })();
 }
 
 // ── Decorative / Interactive ──────────────────────────────────────────────────
@@ -474,6 +694,23 @@ export class Altar extends Terrain {
     );
     this._direction = direction;
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([direction]) {
+      return new Altar(directionByName(direction) ?? DIR_NONE);
+    }
+    store(a) {
+      return `Altar|${a._direction?.name ?? String(a._direction)}`;
+    }
+    example() {
+      return new Altar(DIR_NONE);
+    }
+    template(_id) {
+      return "Altar|{direction}";
+    }
+    tag() {
+      return "Room Features";
+    }
+  })();
 }
 
 /**
@@ -528,6 +765,23 @@ export class Bookshelf extends Terrain {
     this.symbol = Bookshelf.UNMARKED_SYM;
     cell.board._notifyCellChange(cell);
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create(args) {
+      return new Bookshelf(args.length > 0 ? _ri(args[0]) : null);
+    }
+    store(b) {
+      return b.item ? `Bookshelf|${this.esc(b.item)}` : "Bookshelf";
+    }
+    example() {
+      return new Bookshelf(null);
+    }
+    template(_id) {
+      return "Bookshelf|{item?}";
+    }
+    tag() {
+      return "Room Features";
+    }
+  })();
 }
 
 /**
@@ -573,6 +827,17 @@ class Pit extends Terrain {
       );
     }
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Pit");
+    }
+    create(_args) {
+      return new Pit();
+    }
+    tag() {
+      return "Room Features";
+    }
+  })();
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -585,75 +850,21 @@ function _ri(arg) {
 // ── Registry ──────────────────────────────────────────────────────────────────
 
 export function registerFeaturesTerrain() {
-  Registry.register(
-    "Door",
-    ([color, state]) =>
-      new Door(colorByName(color) ?? NONE, stateFromString(state)),
-  );
-
-  Registry.register("Gate", ([state]) => new Gate(stateFromString(state)));
-
-  Registry.register("RustyGate", () => new RustyGate());
-  Registry.register("StairsUp", () => new StairsUp());
-  Registry.register("StairsDown", () => new StairsDown());
-  Registry.register("CaveEntrance", () => new CaveEntrance());
-  Registry.register("Boards", () => new Boards());
-  Registry.register("EmptyChest", () => new EmptyChest());
-
-  // Chest|{color}  OR  Chest|{item}|{count}|{color}
-  Registry.register("Chest", (args) => {
-    console.log(args);
-    if (args.length === 1)
-      return new Chest(null, 1, colorByName(args[0]) ?? NONE);
-    if (args.length === 2)
-      return new Chest(_ri(args[0]), 1, colorByName(args[1]) ?? NONE);
-    return new Chest(
-      _ri(args[0]),
-      parseInt(args[1]) || 1,
-      colorByName(args[2]) ?? NONE,
-    );
-  });
-
-  // Crate  OR  Crate|{item}  OR  Crate|{item}|{count}
-  Registry.register("Crate", (args) => {
-    if (args.length === 0) return new Crate(null, 1);
-    if (args.length === 1) return new Crate(_ri(args[0]), 1);
-    return new Crate(_ri(args[0]), parseInt(args[1]) || 1);
-  });
-
-  // Urn  OR  Urn|{item}
-  Registry.register(
-    "Urn",
-    (args) => new Urn(args.length > 0 ? _ri(args[0]) : null),
-  );
-
-  Registry.register(
-    "Switch",
-    ([color, state]) =>
-      new Switch(colorByName(color) ?? NONE, stateFromString(state)),
-  );
-
-  Registry.register(
-    "KeySwitch",
-    ([color, state]) =>
-      new KeySwitch(colorByName(color) ?? NONE, stateFromString(state)),
-  );
-
-  Registry.register(
-    "PressurePlate",
-    ([color]) => new PressurePlate(colorByName(color) ?? NONE),
-  );
-
-  Registry.register(
-    "Altar",
-    ([direction]) => new Altar(directionByName(direction) ?? DIR_NONE),
-  );
-
-  // Bookshelf  OR  Bookshelf|{item}
-  Registry.register(
-    "Bookshelf",
-    (args) => new Bookshelf(args.length > 0 ? _ri(args[0]) : null),
-  );
-
-  Registry.register("Pit", () => new Pit());
+  Registry.register("Door", Door.SERIALIZER);
+  Registry.register("Gate", Gate.SERIALIZER);
+  Registry.register("RustyGate", RustyGate.SERIALIZER);
+  Registry.register("StairsUp", StairsUp.SERIALIZER);
+  Registry.register("StairsDown", StairsDown.SERIALIZER);
+  Registry.register("CaveEntrance", CaveEntrance.SERIALIZER);
+  Registry.register("Boards", Boards.SERIALIZER);
+  Registry.register("EmptyChest", EmptyChest.SERIALIZER);
+  Registry.register("Chest", Chest.SERIALIZER);
+  Registry.register("Crate", Crate.SERIALIZER);
+  Registry.register("Urn", Urn.SERIALIZER);
+  Registry.register("Switch", Switch.SERIALIZER);
+  Registry.register("KeySwitch", KeySwitch.SERIALIZER);
+  Registry.register("PressurePlate", PressurePlate.SERIALIZER);
+  Registry.register("Altar", Altar.SERIALIZER);
+  Registry.register("Bookshelf", Bookshelf.SERIALIZER);
+  Registry.register("Pit", Pit.SERIALIZER);
 }

@@ -1,5 +1,7 @@
+import { BlueRing } from "../../pieces/items/items.js";
 import { Terrain } from "../../core/terrain.js";
 import { Registry } from "../../core/registry.js";
+import { TypeOnlySerializer } from "../../core/serializer.js";
 import { events } from "../../core/events.js";
 import {
   TRAVERSABLE,
@@ -21,6 +23,17 @@ class Water extends Terrain {
   constructor() {
     super("Water", AQUATIC, Symbol.of("\u2003", null, OCEAN));
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Water");
+    }
+    create(_args) {
+      return new Water();
+    }
+    tag() {
+      return "Water";
+    }
+  })();
 }
 
 /**
@@ -42,6 +55,17 @@ class Ocean extends Terrain {
       event.cancel();
     }
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Ocean");
+    }
+    create(_args) {
+      return new Ocean();
+    }
+    tag() {
+      return "Water";
+    }
+  })();
 }
 
 /** ShallowWater — traversable by anyone; just wet */
@@ -53,6 +77,17 @@ class ShallowWater extends Terrain {
       Symbol.of("\u2003", null, SURF),
     );
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("ShallowWater");
+    }
+    create(_args) {
+      return new ShallowWater();
+    }
+    tag() {
+      return "Water";
+    }
+  })();
 }
 
 /** Surf — identical appearance to ShallowWater (beach wave edge) */
@@ -60,6 +95,17 @@ class Surf extends Terrain {
   constructor() {
     super("Surf", TRAVERSABLE | PENETRABLE, Symbol.of("\u2003", null, SURF));
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Surf");
+    }
+    create(_args) {
+      return new Surf();
+    }
+    tag() {
+      return "Water";
+    }
+  })();
 }
 
 /**
@@ -87,6 +133,17 @@ class Mud extends Terrain {
       event.cancel();
     }
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Mud");
+    }
+    create(_args) {
+      return new Mud();
+    }
+    tag() {
+      return "Obstacles";
+    }
+  })();
 }
 
 /**
@@ -112,6 +169,17 @@ class ShallowSwamp extends Terrain {
       event.cancel();
     }
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("ShallowSwamp");
+    }
+    create(_args) {
+      return new ShallowSwamp();
+    }
+    tag() {
+      return "Water";
+    }
+  })();
 }
 
 /**
@@ -137,6 +205,17 @@ class Swamp extends Terrain {
       event.cancel();
     }
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Swamp");
+    }
+    create(_args) {
+      return new Swamp();
+    }
+    tag() {
+      return "Water";
+    }
+  })();
 }
 
 /** Lava — LAVITIC: only lava-adapted agents can enter */
@@ -144,6 +223,17 @@ class Lava extends Terrain {
   constructor() {
     super("Lava", LAVITIC, Symbol.of("\u2003", null, LAVA));
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Lava");
+    }
+    create(_args) {
+      return new Lava();
+    }
+    tag() {
+      return "Obstacles";
+    }
+  })();
 }
 
 /**
@@ -205,6 +295,17 @@ class BubblingLava extends Terrain {
     if (candidates.length === 0) return null;
     return candidates[Math.floor(Math.random() * candidates.length)];
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("BubblingLava");
+    }
+    create(_args) {
+      return new BubblingLava();
+    }
+    tag() {
+      return "Obstacles";
+    }
+  })();
 }
 
 /**
@@ -215,6 +316,17 @@ class Waterfall extends Terrain {
   constructor() {
     super("Waterfall", Symbol.of("≈", SURF, OCEAN));
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Waterfall");
+    }
+    create(_args) {
+      return new Waterfall();
+    }
+    tag() {
+      return "Water";
+    }
+  })();
 }
 
 /**
@@ -241,20 +353,31 @@ class Fountain extends Terrain {
       cell.board._notifyCellChange(cell);
     }
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Fountain");
+    }
+    create(_args) {
+      return new Fountain();
+    }
+    tag() {
+      return "Room Features";
+    }
+  })();
 }
 
 // ── Registry ──────────────────────────────────────────────────────────────────
 
 export function registerWaterTerrain() {
-  Registry.register("Water", () => new Water());
-  Registry.register("Ocean", () => new Ocean());
-  Registry.register("ShallowWater", () => new ShallowWater());
-  Registry.register("Surf", () => new Surf());
-  Registry.register("Mud", () => new Mud());
-  Registry.register("ShallowSwamp", () => new ShallowSwamp());
-  Registry.register("Swamp", () => new Swamp());
-  Registry.register("Lava", () => new Lava());
-  Registry.register("BubblingLava", () => new BubblingLava());
-  Registry.register("Waterfall", () => new Waterfall());
-  Registry.register("Fountain", () => new Fountain());
+  Registry.register("Water", Water.SERIALIZER);
+  Registry.register("Ocean", Ocean.SERIALIZER);
+  Registry.register("ShallowWater", ShallowWater.SERIALIZER);
+  Registry.register("Surf", Surf.SERIALIZER);
+  Registry.register("Mud", Mud.SERIALIZER);
+  Registry.register("ShallowSwamp", ShallowSwamp.SERIALIZER);
+  Registry.register("Swamp", Swamp.SERIALIZER);
+  Registry.register("Lava", Lava.SERIALIZER);
+  Registry.register("BubblingLava", BubblingLava.SERIALIZER);
+  Registry.register("Waterfall", Waterfall.SERIALIZER);
+  Registry.register("Fountain", Fountain.SERIALIZER);
 }

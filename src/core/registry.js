@@ -1,3 +1,6 @@
+import { NOT_EDITABLE } from "./flags.js";
+import { Effect } from "./effect.js";
+
 /**
  * Registry — singleton cache for all piece instances.
  *
@@ -7,30 +10,35 @@
  * the piece from key "Altar|none").
  *
  * Usage:
- *   Registry.register("Floor", args => new Floor(...args));
- *   const floor = Registry.get("Floor|none");
- *   Registry.serialize(floor); // → "Floor|none"
+ *   Registry.register("Floor", Floor.SERIALIZER);
+ *   const floor = Registry.get("Floor");
+ *   Registry.serialize(floor); // → "Floor"
  */
 
-const _factories = new Map(); // typeId → factory(resolvedArgs[]) → Piece
+const _serializers = new Map(); // typeId → Serializer
 const _cache = new Map(); // serialized key → Piece
 const _reverse = new Map(); // Piece → serialized key
 
 export const Registry = {
   /**
-   * Register a factory function for a type ID.
-   * The factory receives an array of resolved arguments — strings for plain
-   * args, Piece instances for args that contained ^ (nested references).
+   * Register a Serializer for a type ID.
+   * Also accepts a bare factory function for backward compatibility during
+   * migration — these are wrapped in a minimal shim.
    * @param {string} typeId
-   * @param {function(Array<string|import('./piece.js').Piece>): import('./piece.js').Piece} factory
+   * @param {import('./serializer.js').Serializer|function} serializerOrFactory
    */
-  register(typeId, factory) {
-    _factories.set(typeId, factory);
+  register(typeId, serializerOrFactory) {
+    if (typeof serializerOrFactory === "function") {
+      // Legacy bare factory — wrap automatically
+      _serializers.set(typeId, _wrapFactory(typeId, serializerOrFactory));
+    } else {
+      _serializers.set(typeId, serializerOrFactory);
+    }
   },
 
   /**
    * Get (or create and cache) a piece by its serialized key.
-   * @param {string} key  e.g. "Floor|none" or "TriggerOnceOnDrop|Altar^none|Blue|Chalice"
+   * @param {string} key  e.g. "Floor" or "TriggerOnceOnDrop|Altar^none|Blue|Chalice"
    * @returns {import('./piece.js').Piece}
    */
   get(key) {
@@ -40,15 +48,15 @@ export const Registry = {
     const typeId = parts[0];
     const rawArgs = parts.slice(1);
 
-    const factory = _factories.get(typeId);
-    if (!factory) throw new Error(`Unknown piece type: "${typeId}"`);
+    const serializer = _serializers.get(typeId);
+    if (!serializer) throw new Error(`Unknown piece type: "${typeId}"`);
 
     // Resolve nested piece references: "Altar^none" → Registry.get("Altar|none")
     const args = rawArgs.map((arg) =>
       arg.includes("^") ? this.get(arg.replace(/\^/g, "|")) : arg,
     );
 
-    const piece = factory(args);
+    const piece = serializer.create(args);
     _cache.set(key, piece);
     _reverse.set(piece, key);
     return piece;
@@ -76,10 +84,77 @@ export const Registry = {
     return this.get(str);
   },
 
+  /**
+   * Return a Map of tag → Map<typeId, template> for all registered types.
+   * Excludes types whose example piece has the NOT_EDITABLE flag or is an Effect.
+   * Mirrors Java's Registry.getSerializersByTags().
+   * @returns {Map<string, Map<string, string>>}
+   */
+  getSerializersByTag() {
+    const result = new Map();
+    for (const [typeId, ser] of _serializers) {
+      let ex;
+      try {
+        ex = ser.example();
+      } catch {
+        continue; // legacy shim with no example
+      }
+      if (ex?.is?.(NOT_EDITABLE)) continue;
+      if (ex instanceof Effect) continue;
+      let tag;
+      try {
+        tag = ser.tag();
+      } catch {
+        continue;
+      }
+      if (!result.has(tag)) result.set(tag, new Map());
+      result.get(tag).set(typeId, ser.template(typeId));
+    }
+    return result;
+  },
+
+  /**
+   * Return an example piece for the given typeId.
+   * Used by the editor to render a preview of each type.
+   * @param {string} typeId
+   * @returns {import('./piece.js').Piece}
+   */
+  getExample(typeId) {
+    const ser = _serializers.get(typeId);
+    if (!ser) throw new Error(`Unknown piece type: "${typeId}"`);
+    return ser.example();
+  },
+
   /** Clear all registrations and cache. Intended for use in tests only. */
   reset() {
-    _factories.clear();
+    _serializers.clear();
     _cache.clear();
     _reverse.clear();
   },
 };
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+/**
+ * Wrap a legacy bare factory function in a minimal Serializer-shaped object.
+ * Provides create() only; tag/example/template/store throw (Uncategorised).
+ * @param {string} typeId
+ * @param {function} factory
+ */
+function _wrapFactory(typeId, factory) {
+  return {
+    create: factory,
+    store() {
+      throw new Error(`${typeId}: no Serializer (legacy factory)`);
+    },
+    example() {
+      throw new Error(`${typeId}: no Serializer (legacy factory)`);
+    },
+    template() {
+      return typeId;
+    },
+    tag() {
+      return "Uncategorised";
+    },
+  };
+}

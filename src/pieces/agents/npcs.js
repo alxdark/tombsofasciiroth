@@ -11,6 +11,7 @@ import {
   colorByName,
 } from "../../core/color.js";
 import { Symbol } from "../../core/symbol.js";
+import { BaseSerializer } from "../../core/serializer.js";
 import { stateFromString } from "../../core/state.js";
 import { AbstractAgent } from "./creatures.js";
 
@@ -120,6 +121,32 @@ function makeNpc(args, Cls) {
   );
 }
 
+// ── NPC serializer helper ────────────────────────────────────────────────────
+
+function makeNpcSerializer(typeId, Cls) {
+  return new (class extends BaseSerializer {
+    create(args) {
+      return makeNpc(args, Cls);
+    }
+    store(n) {
+      const q = n._questColor, d = n._doneColor, iq = n._inQuestMsg, f = n._flag;
+      if (q != null && d != null && iq != null && f != null) {
+        return `${typeId}|${n._state}|${n.color.name}|${n._message}|${q.name}|${d.name}|${iq}|${f}`;
+      }
+      return `${typeId}|${n._state}|${n.color.name}|${n._message}`;
+    }
+    example() {
+      return makeNpc(["off", "White", "Hello"], Cls);
+    }
+    template(_id) {
+      return `${typeId}|{state}|{color}|{message}|{questColor?}|{doneColor?}|{inQuestMsg?}|{flag?}`;
+    }
+    tag() {
+      return "NPCs";
+    }
+  })();
+}
+
 // ── Commoner ──────────────────────────────────────────────────────────────────
 
 class Commoner extends NPC {
@@ -139,6 +166,7 @@ class Commoner extends NPC {
       "A",
     );
   }
+  static SERIALIZER = makeNpcSerializer("Commoner", Commoner);
 }
 
 // ── Noble ─────────────────────────────────────────────────────────────────────
@@ -160,6 +188,7 @@ class Noble extends NPC {
       "\u00C4",
     ); // Ä
   }
+  static SERIALIZER = makeNpcSerializer("Noble", Noble);
 }
 
 // ── Archer ────────────────────────────────────────────────────────────────────
@@ -181,6 +210,7 @@ class Archer extends NPC {
       "\u00C5",
     ); // Å
   }
+  static SERIALIZER = makeNpcSerializer("Archer", Archer);
 }
 
 // ── Rifleman ──────────────────────────────────────────────────────────────────
@@ -202,6 +232,7 @@ class Rifleman extends NPC {
       "\u00C2",
     ); // Â
   }
+  static SERIALIZER = makeNpcSerializer("Rifleman", Rifleman);
 }
 
 // ── Wizard ────────────────────────────────────────────────────────────────────
@@ -223,6 +254,7 @@ class Wizard extends NPC {
       "\u00C3",
     ); // Ã
   }
+  static SERIALIZER = makeNpcSerializer("Wizard", Wizard);
 }
 
 // ── Malloc variants (hostile faction) ────────────────────────────────────────
@@ -244,6 +276,7 @@ class MallocCommoner extends NPC {
       "O",
     );
   }
+  static SERIALIZER = makeNpcSerializer("MallocCommoner", MallocCommoner);
 }
 
 class MallocNoble extends NPC {
@@ -263,6 +296,7 @@ class MallocNoble extends NPC {
       "\u00D6",
     ); // Ö
   }
+  static SERIALIZER = makeNpcSerializer("MallocNoble", MallocNoble);
 }
 
 class MallocArcher extends NPC {
@@ -282,6 +316,7 @@ class MallocArcher extends NPC {
       "\u00D3",
     ); // Ó
   }
+  static SERIALIZER = makeNpcSerializer("MallocArcher", MallocArcher);
 }
 
 class MallocRifleman extends NPC {
@@ -301,6 +336,7 @@ class MallocRifleman extends NPC {
       "\u00D4",
     ); // Ô
   }
+  static SERIALIZER = makeNpcSerializer("MallocRifleman", MallocRifleman);
 }
 
 class MallocWizard extends NPC {
@@ -320,20 +356,20 @@ class MallocWizard extends NPC {
       "\u00D5",
     ); // Õ
   }
+  static SERIALIZER = makeNpcSerializer("MallocWizard", MallocWizard);
 }
 
 // ── Registry ──────────────────────────────────────────────────────────────────
 
 export function registerNPCs() {
-  // Format: Type|{state}|{color}|{message}  or  Type|{state}|{color}|{message}|{questColor}|{doneColor}|{inQuestMsg}|{flag}
-  Registry.register("Commoner", (args) => makeNpc(args, Commoner));
-  Registry.register("Noble", (args) => makeNpc(args, Noble));
-  Registry.register("Archer", (args) => makeNpc(args, Archer));
-  Registry.register("Rifleman", (args) => makeNpc(args, Rifleman));
-  Registry.register("Wizard", (args) => makeNpc(args, Wizard));
-  Registry.register("MallocCommoner", (args) => makeNpc(args, MallocCommoner));
-  Registry.register("MallocNoble", (args) => makeNpc(args, MallocNoble));
-  Registry.register("MallocArcher", (args) => makeNpc(args, MallocArcher));
-  Registry.register("MallocRifleman", (args) => makeNpc(args, MallocRifleman));
-  Registry.register("MallocWizard", (args) => makeNpc(args, MallocWizard));
+  Registry.register("Commoner", Commoner.SERIALIZER);
+  Registry.register("Noble", Noble.SERIALIZER);
+  Registry.register("Archer", Archer.SERIALIZER);
+  Registry.register("Rifleman", Rifleman.SERIALIZER);
+  Registry.register("Wizard", Wizard.SERIALIZER);
+  Registry.register("MallocCommoner", MallocCommoner.SERIALIZER);
+  Registry.register("MallocNoble", MallocNoble.SERIALIZER);
+  Registry.register("MallocArcher", MallocArcher.SERIALIZER);
+  Registry.register("MallocRifleman", MallocRifleman.SERIALIZER);
+  Registry.register("MallocWizard", MallocWizard.SERIALIZER);
 }

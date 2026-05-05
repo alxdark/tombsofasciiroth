@@ -54,9 +54,11 @@ import {
   MEDIUMAQUAMARINE,
   BUILDING_FLOOR,
   LIGHTBLUE,
+  STEELBLUE,
   colorByName,
 } from "../../core/color.js";
 import { Symbol } from "../../core/symbol.js";
+import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
 
 // ── Keys ─────────────────────────────────────────────────────────────────────
 
@@ -67,6 +69,23 @@ export class Key extends Item {
   onUse(event) {
     event.cancelWithMessage("Try walking toward a door while holding the key.");
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([color]) {
+      return new Key(colorByName(color) ?? NONE);
+    }
+    store(k) {
+      return `Key|${k.color.name}`;
+    }
+    example() {
+      return new Key(STEELBLUE);
+    }
+    template(_id) {
+      return "Key|{color}";
+    }
+    tag() {
+      return "Mundane Items";
+    }
+  })();
 }
 
 // ── Mundane items ─────────────────────────────────────────────────────────────
@@ -78,12 +97,34 @@ export class Crowbar extends Item {
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(25) === 0) event.kill(agentLoc, agent);
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Crowbar");
+    }
+    create(_args) {
+      return new Crowbar();
+    }
+    tag() {
+      return "Mundane Items";
+    }
+  })();
 }
 
 export class GoldCoin extends Item {
   constructor() {
     super("Gold Coin", Symbol.of("•", GOLD));
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("GoldCoin");
+    }
+    create(_args) {
+      return new GoldCoin();
+    }
+    tag() {
+      return "Mundane Items";
+    }
+  })();
 }
 
 export class Chalk extends Item {
@@ -94,18 +135,46 @@ export class Chalk extends Item {
     // Chalk marks floor cells — full implementation requires board mutation
     event.cancelWithMessage("You draw a chalk mark on the floor.");
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Chalk");
+    }
+    create(_args) {
+      return new Chalk();
+    }
+    tag() {
+      return "Mundane Items";
+    }
+  })();
 }
 
 /** Crystal — purely cosmetic item with a custom color */
 export class Crystal extends Item {
   constructor(color) {
-    super(color.name + " Crystal", Symbol.of("◊", color));
+    super(color.name + " Crystal", 0, color, Symbol.of("◊", color));
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([color]) {
+      return new Crystal(colorByName(color) ?? NONE);
+    }
+    store(c) {
+      return `Crystal|${c.color.name}`;
+    }
+    example() {
+      return new Crystal(STEELBLUE);
+    }
+    template(_id) {
+      return "Crystal|{color}";
+    }
+    tag() {
+      return "Mundane Items";
+    }
+  })();
 }
 
 // ── Food / healing ────────────────────────────────────────────────────────────
 
-class Apple extends Item {
+export class Apple extends Item {
   constructor() {
     super("Apple", Symbol.of("õ", RED));
   }
@@ -118,9 +187,20 @@ class Apple extends Item {
     );
     event.cancel();
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Apple");
+    }
+    create(_args) {
+      return new Apple();
+    }
+    tag() {
+      return "Mundane Items";
+    }
+  })();
 }
 
-class Bread extends Item {
+export class Bread extends Item {
   constructor() {
     super("Bread", Symbol.of("∞", TAN));
   }
@@ -133,9 +213,20 @@ class Bread extends Item {
     );
     event.cancel();
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Bread");
+    }
+    create(_args) {
+      return new Bread();
+    }
+    tag() {
+      return "Mundane Items";
+    }
+  })();
 }
 
-class Fish extends Item {
+export class Fish extends Item {
   constructor() {
     super("Fish", MEAT, Symbol.of("α", DARKKHAKI));
   }
@@ -154,9 +245,20 @@ class Fish extends Item {
       agentLoc.removeItem(this);
     }
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Fish");
+    }
+    create(_args) {
+      return new Fish();
+    }
+    tag() {
+      return "Mundane Items";
+    }
+  })();
 }
 
-class Mushroom extends Item {
+export class Mushroom extends Item {
   constructor() {
     super("Mushroom", Symbol.of("♠", WHEAT));
   }
@@ -169,9 +271,20 @@ class Mushroom extends Item {
     );
     event.cancel();
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Mushroom");
+    }
+    create(_args) {
+      return new Mushroom();
+    }
+    tag() {
+      return "Mundane Items";
+    }
+  })();
 }
 
-class Healer extends Item {
+export class Healer extends Item {
   constructor() {
     super("Healer", Symbol.of("♥", RED));
   }
@@ -184,9 +297,20 @@ class Healer extends Item {
     );
     event.cancel();
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Healer");
+    }
+    create(_args) {
+      return new Healer();
+    }
+    tag() {
+      return "Power-Ups";
+    }
+  })();
 }
 
-class PeachElixir extends Item {
+export class PeachElixir extends Item {
   constructor() {
     super(
       "Peach Elixir",
@@ -201,40 +325,84 @@ class PeachElixir extends Item {
     event.player.add(STONING_RESISTANT);
     event.player.bag.remove(this);
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("PeachElixir");
+    }
+    create(_args) {
+      return new PeachElixir();
+    }
+    tag() {
+      return "Power-Ups";
+    }
+  })();
 }
 
 // ── Weapons ───────────────────────────────────────────────────────────────────
 
-class Sword extends Item {
+export class Sword extends Item {
   constructor() {
     super("Sword", MELEE_WEAPON, Symbol.of("†", WHITE, BLACK));
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(50) === 0) event.kill(agentLoc, agent);
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Sword");
+    }
+    create(_args) {
+      return new Sword();
+    }
+    tag() {
+      return "Weapons";
+    }
+  })();
 }
 
-class Dagger extends Item {
+export class Dagger extends Item {
   constructor() {
     super("Dagger", MELEE_WEAPON, Symbol.of("+", SILVER, NEARBLACK));
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(25) === 0) event.kill(agentLoc, agent);
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Dagger");
+    }
+    create(_args) {
+      return new Dagger();
+    }
+    tag() {
+      return "Weapons";
+    }
+  })();
 }
 
-class Hammer extends Item {
+export class Hammer extends Item {
   constructor() {
     super("Hammer", MELEE_WEAPON, Symbol.of("τ", SILVER, NEARBLACK));
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(35) === 0) event.kill(agentLoc, agent);
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Hammer");
+    }
+    create(_args) {
+      return new Hammer();
+    }
+    tag() {
+      return "Weapons";
+    }
+  })();
 }
 
 // ── Ranged weapons ────────────────────────────────────────────────────────────
 
-class Bow extends Item {
+export class Bow extends Item {
   constructor() {
     super("Bow", RANGED_WEAPON, Symbol.of(")", SADDLEBROWN));
     this._arrow = Registry.get("Arrow");
@@ -247,27 +415,60 @@ class Bow extends Item {
       "Aim and fire with a direction key while holding the bow.",
     );
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Bow");
+    }
+    create(_args) {
+      return new Bow();
+    }
+    tag() {
+      return "Weapons";
+    }
+  })();
 }
 
-class Arrow extends Item {
+export class Arrow extends Item {
   constructor() {
     super("Arrow", AMMUNITION, Symbol.of("'", SADDLEBROWN));
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(20) === 0) event.kill(agentLoc, agent);
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Arrow");
+    }
+    create(_args) {
+      return new Arrow();
+    }
+    tag() {
+      return "Ammunition";
+    }
+  })();
 }
 
-class Rock extends Item {
+export class Rock extends Item {
   constructor() {
     super("Rock", Symbol.of("•", WHITE, null, BLACK, null));
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(10) === 0) event.kill(agentLoc, agent);
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Rock");
+    }
+    create(_args) {
+      return new Rock();
+    }
+    tag() {
+      return "Ammunition";
+    }
+  })();
 }
 
-class SlingRock extends Item {
+export class SlingRock extends Item {
   constructor() {
     super(
       "Rock",
@@ -278,9 +479,20 @@ class SlingRock extends Item {
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(5) === 0) event.kill(agentLoc, agent);
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("SlingRock");
+    }
+    create(_args) {
+      return new SlingRock();
+    }
+    tag() {
+      return "Ammunition";
+    }
+  })();
 }
 
-class Sling extends Item {
+export class Sling extends Item {
   constructor() {
     super("Sling", RANGED_WEAPON, Symbol.of("ϑ", SADDLEBROWN));
     this._rock = Registry.get("SlingRock");
@@ -293,10 +505,21 @@ class Sling extends Item {
       "Aim and fire with a direction key while holding the sling.",
     );
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Sling");
+    }
+    create(_args) {
+      return new Sling();
+    }
+    tag() {
+      return "Weapons";
+    }
+  })();
 }
 // ── Rings / wearable ──────────────────────────────────────────────────────────
 
-class BlueRing extends Item {
+export class BlueRing extends Item {
   constructor() {
     super("Blue Ring", Symbol.of("o", BLUE));
   }
@@ -325,9 +548,20 @@ class BlueRing extends Item {
   onUse(event) {
     event.cancelWithMessage("You can't remove the ring while wearing it.");
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("BlueRing");
+    }
+    create(_args) {
+      return new BlueRing();
+    }
+    tag() {
+      return "Power-Ups";
+    }
+  })();
 }
 
-class RedRing extends Item {
+export class RedRing extends Item {
   constructor() {
     super("Red Ring", Symbol.of("o", RED));
   }
@@ -356,6 +590,17 @@ class RedRing extends Item {
   onUse(event) {
     event.cancelWithMessage("You can't remove the ring while wearing it.");
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("RedRing");
+    }
+    create(_args) {
+      return new RedRing();
+    }
+    tag() {
+      return "Power-Ups";
+    }
+  })();
 }
 
 // ── Scrolls ───────────────────────────────────────────────────────────────────
@@ -380,11 +625,32 @@ export class Scroll extends Item {
     }
     event.cancel();
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create(args) {
+      return args.length >= 2
+        ? new Scroll(args[0], args[1])
+        : new Scroll(args[0]);
+    }
+    store(s) {
+      return s.url
+        ? `Scroll|${s._scrollName}|${s.url}`
+        : `Scroll|${s._scrollName}`;
+    }
+    example() {
+      return new Scroll("An Example");
+    }
+    template(_id) {
+      return "Scroll|{name}|{url?}";
+    }
+    tag() {
+      return "Mundane Items";
+    }
+  })();
 }
 
 // ── Artifacts ─────────────────────────────────────────────────────────────────
 
-class GoldenHarp extends Item {
+export class GoldenHarp extends Item {
   constructor() {
     super("Golden Harp", Symbol.of("ש", GOLD, DARKGOLDENROD));
   }
@@ -395,21 +661,54 @@ class GoldenHarp extends Item {
     );
     event.cancel();
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("GoldenHarp");
+    }
+    create(_args) {
+      return new GoldenHarp();
+    }
+    tag() {
+      return "Artifacts";
+    }
+  })();
 }
 
-class SilverAnkh extends Item {
+export class SilverAnkh extends Item {
   constructor() {
     super("Silver Ankh", Symbol.of("☥", SILVER, BUILDING_WALL));
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("SilverAnkh");
+    }
+    create(_args) {
+      return new SilverAnkh();
+    }
+    tag() {
+      return "Artifacts";
+    }
+  })();
 }
 
-class Chalice extends Item {
+export class Chalice extends Item {
   constructor() {
     super("Chalice", Symbol.of("Y", GOLD));
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Chalice");
+    }
+    create(_args) {
+      return new Chalice();
+    }
+    tag() {
+      return "Artifacts";
+    }
+  })();
 }
 
-class HelmOfTheAsciiroth extends Item {
+export class HelmOfTheAsciiroth extends Item {
   constructor() {
     super("Helm of the Asciiroth", Symbol.of("Ω", WHITE, BLACK));
   }
@@ -420,16 +719,25 @@ class HelmOfTheAsciiroth extends Item {
     );
     event.cancel();
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("HelmOfTheAsciiroth");
+    }
+    create(_args) {
+      return new HelmOfTheAsciiroth();
+    }
+    tag() {
+      return "Artifacts";
+    }
+  })();
 }
 
 // ── Registry ──────────────────────────────────────────────────────────────────
 
-// ── New items ─────────────────────────────────────────────────────────────────
-
 /**
  * Bomb — explodes when a non-player agent steps on it.
  */
-class Bomb extends Item {
+export class Bomb extends Item {
   constructor() {
     super("Bomb", 0, WHITE, Symbol.of("δ", WHITE, null, BLACK, null));
   }
@@ -439,12 +747,23 @@ class Bomb extends Item {
     agentLoc.explosion?.(event.player);
     events.fireMessage(agentLoc, "The bomb explodes!");
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Bomb");
+    }
+    create(_args) {
+      return new Bomb();
+    }
+    tag() {
+      return "Weapons";
+    }
+  })();
 }
 
 /**
  * Bone — MEAT item; carnivore agents will occasionally eat it.
  */
-class Bone extends Item {
+export class Bone extends Item {
   constructor() {
     super("Bone", MEAT, WHITE, Symbol.of("ι", WHITE, null, BLACK, null));
   }
@@ -453,6 +772,17 @@ class Bone extends Item {
       agentLoc.removeItem(this);
     }
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Bone");
+    }
+    create(_args) {
+      return new Bone();
+    }
+    tag() {
+      return "Mundane Items";
+    }
+  })();
 }
 
 /**
@@ -469,12 +799,23 @@ export class Bullet extends Item {
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(30) === 0) event.kill(agentLoc, agent);
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Bullet");
+    }
+    create(_args) {
+      return new Bullet();
+    }
+    tag() {
+      return "Ammunition";
+    }
+  })();
 }
 
 /**
  * Parabullet — AMMUNITION for the Paralyzer. Paralyzes agents on hit.
  */
-class Parabullet extends Item {
+export class Parabullet extends Item {
   constructor() {
     super("Paralyzer Bullet", AMMUNITION, Symbol.of("•", DARKVIOLET));
   }
@@ -491,6 +832,17 @@ class Parabullet extends Item {
     }
     agentLoc.setAgent(new Paralyzed(agent));
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Parabullet");
+    }
+    create(_args) {
+      return new Parabullet();
+    }
+    tag() {
+      return "Ammunition";
+    }
+  })();
 }
 
 /**
@@ -501,12 +853,23 @@ export class FishingPole extends Item {
     super("Fishing Pole", Symbol.of("ſ", SADDLEBROWN));
     this.isFishingPole = true;
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("FishingPole");
+    }
+    create(_args) {
+      return new FishingPole();
+    }
+    tag() {
+      return "Mundane Items";
+    }
+  })();
 }
 
 /**
  * GlassEye — grants DETECT_HIDDEN while selected.
  */
-class GlassEye extends Item {
+export class GlassEye extends Item {
   constructor() {
     super(
       "The Glass Eye",
@@ -528,6 +891,17 @@ class GlassEye extends Item {
   onUse(event) {
     event.cancelWithMessage?.("You see everything more clearly");
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("GlassEye");
+    }
+    create(_args) {
+      return new GlassEye();
+    }
+    tag() {
+      return "Artifacts";
+    }
+  })();
 }
 
 /**
@@ -542,16 +916,27 @@ export class Grenade extends Item {
     event.cancelWithMessage?.("Just throw a grenade to use it, but stand back");
   }
   onThrowEnd(event, cell) {
-    event.cancel?.();
-    cell.explosion?.(event.player);
+    event.cancel();
+    cell.explosion(event.player);
     events.fireMessage(cell, "The grenade explodes!");
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Grenade");
+    }
+    create(_args) {
+      return new Grenade();
+    }
+    tag() {
+      return "Weapons";
+    }
+  })();
 }
 
 /**
  * Gun — RANGED_WEAPON that fires bullets.
  */
-class Gun extends Item {
+export class Gun extends Item {
   constructor() {
     super("Gun", RANGED_WEAPON, Symbol.of("¬", WHITE, null, BLACK, null));
   }
@@ -561,12 +946,23 @@ class Gun extends Item {
   onUse(event) {
     event.cancelWithMessage?.("Use shift-direction to fire at something");
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Gun");
+    }
+    create(_args) {
+      return new Gun();
+    }
+    tag() {
+      return "Weapons";
+    }
+  })();
 }
 
 /**
  * KelpSmoothie — grants POISON_RESISTANT when used (consumed on use).
  */
-class KelpSmoothie extends Item {
+export class KelpSmoothie extends Item {
   constructor() {
     super("Kelp Smoothie", Symbol.of("¡", CHARTREUSE));
   }
@@ -579,12 +975,23 @@ class KelpSmoothie extends Item {
     event.player?.bag?.remove?.(this);
     event.cancel?.();
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("KelpSmoothie");
+    }
+    create(_args) {
+      return new KelpSmoothie();
+    }
+    tag() {
+      return "Power-Ups";
+    }
+  })();
 }
 
 /**
  * Paralyzer — RANGED_WEAPON that fires paralyzer bullets.
  */
-class Paralyzer extends Item {
+export class Paralyzer extends Item {
   constructor() {
     super("Paralyzer", RANGED_WEAPON, Symbol.of("¬", DARKVIOLET));
   }
@@ -596,30 +1003,63 @@ class Paralyzer extends Item {
       "Use shift-direction to fire at something (requires paralyzer bullet ammo)",
     );
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Paralyzer");
+    }
+    create(_args) {
+      return new Paralyzer();
+    }
+    tag() {
+      return "Weapons";
+    }
+  })();
 }
 
 /**
  * ProteinBar — cures the WEAK condition when used.
  */
-class ProteinBar extends Item {
+export class ProteinBar extends Item {
   constructor() {
     super("Protein Bar", Symbol.of("=", BURLYWOOD, null, PERU, null));
   }
   onUse(event) {
     event.player?.cureWeakness?.(event, this);
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("ProteinBar");
+    }
+    create(_args) {
+      return new ProteinBar();
+    }
+    tag() {
+      return "Power-Ups";
+    }
+  })();
 }
 
 /**
  * PurpleMushroom — cures the POISONED condition when used.
  */
-class PurpleMushroom extends Item {
+export class PurpleMushroom extends Item {
   constructor() {
     super("Purple Mushroom", Symbol.of("♠", PURPLE));
   }
   onUse(event) {
     event.player?.curePoison?.(event, this);
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("PurpleMushroom");
+    }
+    create(_args) {
+      return new PurpleMushroom();
+    }
+    tag() {
+      return "Power-Ups";
+    }
+  })();
 }
 
 /**
@@ -627,15 +1067,32 @@ class PurpleMushroom extends Item {
  */
 export class EuclideanShard extends Item {
   constructor(color) {
-    super(`Euclidean Shard`, Symbol.of("◆", color));
+    super(color.name + " Euclidean Shard", 0, color, Symbol.of("◆", color));
     this.isEuclideanShard = true;
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([color]) {
+      return new EuclideanShard(colorByName(color) ?? NONE);
+    }
+    store(s) {
+      return `EuclideanShard|${s.color.name}`;
+    }
+    example() {
+      return new EuclideanShard(STEELBLUE);
+    }
+    template(_id) {
+      return "EuclideanShard|{color}";
+    }
+    tag() {
+      return "Mundane Items";
+    }
+  })();
 }
 
 // ── Agent-only projectile items ───────────────────────────────────────────────
 
 /** PoisonDart — fired by Triffids. Damages and poisons the player. */
-class PoisonDart extends Item {
+export class PoisonDart extends Item {
   constructor() {
     super(
       "Poison Dart",
@@ -655,10 +1112,21 @@ class PoisonDart extends Item {
       event.player.add?.(POISONED);
     }
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("PoisonDart");
+    }
+    create(_args) {
+      return new PoisonDart();
+    }
+    tag() {
+      return "Ammunition";
+    }
+  })();
 }
 
 /** Stoneray — fired by Cephalids. Damages on hit. */
-class Stoneray extends Item {
+export class Stoneray extends Item {
   constructor() {
     super(
       "Stoning Bullet",
@@ -671,10 +1139,21 @@ class Stoneray extends Item {
       event.kill(agentLoc, agent);
     }
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Stoneray");
+    }
+    create(_args) {
+      return new Stoneray();
+    }
+    tag() {
+      return "Ammunition";
+    }
+  })();
 }
 
 /** Fireball — fired by Thermadon. Deals heavy fire damage. */
-class Fireball extends Item {
+export class Fireball extends Item {
   constructor() {
     super("Fireball", AMMUNITION | NOT_EDITABLE, Symbol.of("*", RED));
   }
@@ -683,69 +1162,60 @@ class Fireball extends Item {
       event.kill(agentLoc, agent);
     }
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Fireball");
+    }
+    create(_args) {
+      return new Fireball();
+    }
+    tag() {
+      return "Ammunition";
+    }
+  })();
 }
 
 export function registerItems() {
-  // Keys — Key|{color}
-  Registry.register("Key", ([color]) => new Key(colorByName(color) ?? NONE));
-
-  Registry.register("Crowbar", () => new Crowbar());
-  Registry.register("GoldCoin", () => new GoldCoin());
-  Registry.register("Chalk", () => new Chalk());
-
-  // Crystal|{color}
-  Registry.register(
-    "Crystal",
-    ([color]) => new Crystal(colorByName(color) ?? NONE),
-  );
-
-  Registry.register("Apple", () => new Apple());
-  Registry.register("Bread", () => new Bread());
-  Registry.register("Fish", () => new Fish());
-  Registry.register("Mushroom", () => new Mushroom());
-  Registry.register("Healer", () => new Healer());
-  Registry.register("PeachElixir", () => new PeachElixir());
-
-  Registry.register("Sword", () => new Sword());
-  Registry.register("Dagger", () => new Dagger());
-  Registry.register("Hammer", () => new Hammer());
-  Registry.register("Bow", () => new Bow());
-  Registry.register("Arrow", () => new Arrow());
-  Registry.register("Rock", () => new Rock());
-  Registry.register("SlingRock", () => new SlingRock());
-  Registry.register("Sling", () => new Sling());
-
-  Registry.register("BlueRing", () => new BlueRing());
-  Registry.register("RedRing", () => new RedRing());
-
-  // Scroll|{name}  or  Scroll|{name}|{url}
-  Registry.register("Scroll", (args) => new Scroll(args[0], args[1] ?? null));
-
-  Registry.register("GoldenHarp", () => new GoldenHarp());
-  Registry.register("SilverAnkh", () => new SilverAnkh());
-  Registry.register("Chalice", () => new Chalice());
-  Registry.register("HelmOfTheAsciiroth", () => new HelmOfTheAsciiroth());
-
-  Registry.register("Bomb", () => new Bomb());
-  Registry.register("Bone", () => new Bone());
-  Registry.register("Bullet", () => new Bullet());
-  Registry.register("Parabullet", () => new Parabullet());
-  Registry.register("FishingPole", () => new FishingPole());
-  Registry.register("GlassEye", () => new GlassEye());
-  Registry.register("Grenade", () => new Grenade());
-  Registry.register("Gun", () => new Gun());
-  Registry.register("KelpSmoothie", () => new KelpSmoothie());
-  Registry.register("Paralyzer", () => new Paralyzer());
-  Registry.register("ProteinBar", () => new ProteinBar());
-  Registry.register("PurpleMushroom", () => new PurpleMushroom());
-
-  Registry.register("PoisonDart", () => new PoisonDart());
-  Registry.register("Stoneray", () => new Stoneray());
-  Registry.register("Fireball", () => new Fireball());
-
-  // EuclideanShard|{color}
-  Registry.register(
-    "EuclideanShard",
-    ([color]) => new EuclideanShard(colorByName(color) ?? NONE),
-  );
+  Registry.register("Key", Key.SERIALIZER);
+  Registry.register("Crowbar", Crowbar.SERIALIZER);
+  Registry.register("GoldCoin", GoldCoin.SERIALIZER);
+  Registry.register("Chalk", Chalk.SERIALIZER);
+  Registry.register("Crystal", Crystal.SERIALIZER);
+  Registry.register("Apple", Apple.SERIALIZER);
+  Registry.register("Bread", Bread.SERIALIZER);
+  Registry.register("Fish", Fish.SERIALIZER);
+  Registry.register("Mushroom", Mushroom.SERIALIZER);
+  Registry.register("Healer", Healer.SERIALIZER);
+  Registry.register("PeachElixir", PeachElixir.SERIALIZER);
+  Registry.register("Sword", Sword.SERIALIZER);
+  Registry.register("Dagger", Dagger.SERIALIZER);
+  Registry.register("Hammer", Hammer.SERIALIZER);
+  Registry.register("Bow", Bow.SERIALIZER);
+  Registry.register("Arrow", Arrow.SERIALIZER);
+  Registry.register("Rock", Rock.SERIALIZER);
+  Registry.register("SlingRock", SlingRock.SERIALIZER);
+  Registry.register("Sling", Sling.SERIALIZER);
+  Registry.register("BlueRing", BlueRing.SERIALIZER);
+  Registry.register("RedRing", RedRing.SERIALIZER);
+  Registry.register("Scroll", Scroll.SERIALIZER);
+  Registry.register("GoldenHarp", GoldenHarp.SERIALIZER);
+  Registry.register("SilverAnkh", SilverAnkh.SERIALIZER);
+  Registry.register("Chalice", Chalice.SERIALIZER);
+  Registry.register("HelmOfTheAsciiroth", HelmOfTheAsciiroth.SERIALIZER);
+  Registry.register("Bomb", Bomb.SERIALIZER);
+  Registry.register("Bone", Bone.SERIALIZER);
+  Registry.register("Bullet", Bullet.SERIALIZER);
+  Registry.register("Parabullet", Parabullet.SERIALIZER);
+  Registry.register("FishingPole", FishingPole.SERIALIZER);
+  Registry.register("GlassEye", GlassEye.SERIALIZER);
+  Registry.register("Grenade", Grenade.SERIALIZER);
+  Registry.register("Gun", Gun.SERIALIZER);
+  Registry.register("KelpSmoothie", KelpSmoothie.SERIALIZER);
+  Registry.register("Paralyzer", Paralyzer.SERIALIZER);
+  Registry.register("ProteinBar", ProteinBar.SERIALIZER);
+  Registry.register("PurpleMushroom", PurpleMushroom.SERIALIZER);
+  Registry.register("PoisonDart", PoisonDart.SERIALIZER);
+  Registry.register("Stoneray", Stoneray.SERIALIZER);
+  Registry.register("Fireball", Fireball.SERIALIZER);
+  Registry.register("EuclideanShard", EuclideanShard.SERIALIZER);
 }

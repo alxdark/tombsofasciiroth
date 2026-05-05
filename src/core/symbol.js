@@ -29,13 +29,10 @@ export class Symbol {
    */
   constructor(entity, color, background, outsideColor, outsideBackground) {
     this.entity = entity;
-    // NONE sentinel → null (means "no color override")
-    this.color = color === NONE || color === null ? null : color;
-    this.background = background !== undefined ? background : null;
-    this.outsideColor =
-      outsideColor === NONE || outsideColor === null ? null : outsideColor;
-    this.outsideBackground =
-      outsideBackground !== undefined ? outsideBackground : null;
+    this.color = color;
+    this.background = background;
+    this.outsideColor = outsideColor;
+    this.outsideBackground = outsideBackground;
   }
 
   /** Foreground Color for the given lighting mode. @returns {import('./color.js').Color|null} */

@@ -1,5 +1,6 @@
 import { Effect } from "../../core/effect.js";
 import { Registry } from "../../core/registry.js";
+import { TypeOnlySerializer } from "../../core/serializer.js";
 import {
   NONE,
   RED,
@@ -41,6 +42,17 @@ export class Fire extends Effect {
   isAboveAgent() {
     return true;
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Fire");
+    }
+    create(_args) {
+      return new Fire();
+    }
+    tag() {
+      return "Effects";
+    }
+  })();
 }
 
 // ── PoisonCloud ───────────────────────────────────────────────────────────────
@@ -53,6 +65,17 @@ export class PoisonCloud extends Effect {
   constructor() {
     super("Poison Cloud", [Symbol.of("\u2003", NONE, PURPLE)], NONE);
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("PoisonCloud");
+    }
+    create(_args) {
+      return new PoisonCloud();
+    }
+    tag() {
+      return "Effects";
+    }
+  })();
 }
 
 // ── EnergyCloud ───────────────────────────────────────────────────────────────
@@ -65,6 +88,17 @@ export class EnergyCloud extends Effect {
   constructor() {
     super("Energy Cloud", [Symbol.of("\u2003", NONE, YELLOWGREEN)], NONE);
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("EnergyCloud");
+    }
+    create(_args) {
+      return new EnergyCloud();
+    }
+    tag() {
+      return "Effects";
+    }
+  })();
 }
 
 // ── ResistancesCloud ──────────────────────────────────────────────────────────
@@ -77,6 +111,17 @@ export class ResistancesCloud extends Effect {
   constructor() {
     super("Resistances Cloud", [Symbol.of("\u2003", NONE, CORAL)], NONE);
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("ResistancesCloud");
+    }
+    create(_args) {
+      return new ResistancesCloud();
+    }
+    tag() {
+      return "Effects";
+    }
+  })();
 }
 
 // ── Hit ───────────────────────────────────────────────────────────────────────
@@ -124,6 +169,17 @@ export class Open extends Effect {
       this.done = true;
     }
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Open");
+    }
+    create(_args) {
+      return new Open();
+    }
+    tag() {
+      return "Effects";
+    }
+  })();
 }
 
 // ── Smash ─────────────────────────────────────────────────────────────────────
@@ -149,6 +205,17 @@ export class Smash extends Effect {
     super.onTick(event, board, cell);
     if (this.frameIndex === 0) this.done = true;
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Smash");
+    }
+    create(_args) {
+      return new Smash();
+    }
+    tag() {
+      return "Effects";
+    }
+  })();
 }
 
 // ── Fade ─────────────────────────────────────────────────────────────────────
@@ -209,10 +276,10 @@ export class InFlightItem extends Effect {
 // ── Registry ──────────────────────────────────────────────────────────────────
 
 export function registerEffects() {
-  Registry.register("Fire", () => new Fire());
-  Registry.register("PoisonCloud", () => new PoisonCloud());
-  Registry.register("EnergyCloud", () => new EnergyCloud());
-  Registry.register("ResistancesCloud", () => new ResistancesCloud());
-  Registry.register("Open", () => new Open());
-  Registry.register("Smash", () => new Smash());
+  Registry.register("Fire", Fire.SERIALIZER);
+  Registry.register("PoisonCloud", PoisonCloud.SERIALIZER);
+  Registry.register("EnergyCloud", EnergyCloud.SERIALIZER);
+  Registry.register("ResistancesCloud", ResistancesCloud.SERIALIZER);
+  Registry.register("Open", Open.SERIALIZER);
+  Registry.register("Smash", Smash.SERIALIZER);
 }

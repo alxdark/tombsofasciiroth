@@ -60,6 +60,7 @@ import {
   colorByName,
 } from "../../core/color.js";
 import { Symbol } from "../../core/symbol.js";
+import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
 import { stateFromString } from "../../core/state.js";
 import {
   directionByName,
@@ -68,6 +69,28 @@ import {
   EAST,
   WEST,
 } from "../../core/direction.js";
+
+// ── Serializer helpers ───────────────────────────────────────────────────────
+
+function makeColoredSerializer(typeId, Cls) {
+  return new (class extends BaseSerializer {
+    create([color]) {
+      return new Cls(colorByName(color) ?? NONE);
+    }
+    store(a) {
+      return `${typeId}|${a.color.name}`;
+    }
+    example() {
+      return new Cls(NONE);
+    }
+    template(_id) {
+      return `${typeId}|{color}`;
+    }
+    tag() {
+      return "Creatures";
+    }
+  })();
+}
 
 // ── Combat stats (mirrors CombatStats.java) ───────────────────────────────────
 
@@ -196,6 +219,11 @@ export class Boulder extends AbstractBoulder {
   changeHealth(_v) {
     return 100;
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("Boulder"); }
+    create(_args) { return new Boulder(); }
+    tag() { return "Creatures"; }
+  })();
 }
 
 export class RollingBoulder extends AbstractBoulder {
@@ -222,6 +250,21 @@ export class RollingBoulder extends AbstractBoulder {
   changeHealth(_v) {
     return 100;
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([dir, color, state]) {
+      return new RollingBoulder(
+        directionByName(dir),
+        colorByName(color) ?? NONE,
+        stateFromString(state),
+      );
+    }
+    store(b) {
+      return `RollingBoulder|${b._direction.name}|${b.color.name}|${b._state}`;
+    }
+    example() { return new RollingBoulder(EAST, NONE, stateFromString("off")); }
+    template(_id) { return "RollingBoulder|{direction}|{color}|{state}"; }
+    tag() { return "Creatures"; }
+  })();
 }
 
 export class Pusher extends AbstractAgent {
@@ -268,6 +311,21 @@ export class Pusher extends AbstractAgent {
   changeHealth(_v) {
     return 100;
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([dir, color, state]) {
+      return new Pusher(
+        directionByName(dir),
+        colorByName(color) ?? NONE,
+        stateFromString(state),
+      );
+    }
+    store(p) {
+      return `Pusher|${p._direction.name}|${p.color.name}|${p._state}`;
+    }
+    example() { return new Pusher(NORTH, NONE, stateFromString("off")); }
+    template(_id) { return "Pusher|{direction}|{color}|{state}"; }
+    tag() { return "Creatures"; }
+  })();
 }
 
 export class Slider extends AbstractAgent {
@@ -300,6 +358,13 @@ export class Slider extends AbstractAgent {
       event.cancel();
     }
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([dir]) { return new Slider(directionByName(dir)); }
+    store(s) { return `Slider|${s._direction.name}`; }
+    example() { return new Slider(NORTH); }
+    template(_id) { return "Slider|{direction}"; }
+    tag() { return "Creatures"; }
+  })();
 }
 
 export class Campfire extends AbstractAgent {
@@ -315,6 +380,11 @@ export class Campfire extends AbstractAgent {
   changeHealth(_v) {
     return 100;
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("Campfire"); }
+    create(_args) { return new Campfire(); }
+    tag() { return "Creatures"; }
+  })();
 }
 
 export class Pillar extends ImmobileAgent {
@@ -325,6 +395,11 @@ export class Pillar extends ImmobileAgent {
       Symbol.of("¶", LESSNEARBLACK, null, BUILDING_WALL, BUILDING_FLOOR),
     );
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("Pillar"); }
+    create(_args) { return new Pillar(); }
+    tag() { return "Creatures"; }
+  })();
 }
 
 // ── Animated creatures ────────────────────────────────────────────────────────
@@ -353,6 +428,7 @@ export class Asciiroth extends AbstractAgent {
       game.agentMove(cell, this, this._movTargeting);
     }
   }
+  static SERIALIZER = makeColoredSerializer("Asciiroth", Asciiroth);
 }
 
 export class Cephalid extends AbstractAgent {
@@ -380,6 +456,7 @@ export class Cephalid extends AbstractAgent {
         this._shootTargeting,
       );
   }
+  static SERIALIZER = makeColoredSerializer("Cephalid", Cephalid);
 }
 
 export class Corvid extends AbstractAgent {
@@ -433,6 +510,22 @@ export class Corvid extends AbstractAgent {
       );
     }
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([color, itemArg]) {
+      const item = itemArg
+        ? (typeof itemArg === "string" ? Registry.get(itemArg) : itemArg)
+        : null;
+      return new Corvid(colorByName(color) ?? NONE, item);
+    }
+    store(c) {
+      return c._item
+        ? `Corvid|${c.color.name}|${this.esc(c._item)}`
+        : `Corvid|${c.color.name}`;
+    }
+    example() { return new Corvid(NONE); }
+    template(_id) { return "Corvid|{color}|{item?}"; }
+    tag() { return "Creatures"; }
+  })();
 }
 
 export class Farthapod extends AbstractAgent {
@@ -458,6 +551,7 @@ export class Farthapod extends AbstractAgent {
       game.agentMove(cell, this, this._targeting);
     }
   }
+  static SERIALIZER = makeColoredSerializer("Farthapod", Farthapod);
 }
 
 export class GreatOldOne extends AbstractAgent {
@@ -482,6 +576,7 @@ export class GreatOldOne extends AbstractAgent {
       game.agentMove(cell, this, this._targeting);
     }
   }
+  static SERIALIZER = makeColoredSerializer("GreatOldOne", GreatOldOne);
 }
 
 export class Hooloovoo extends AbstractAgent {
@@ -503,6 +598,7 @@ export class Hooloovoo extends AbstractAgent {
       game.agentMove(cell, this, this._targeting);
     }
   }
+  static SERIALIZER = makeColoredSerializer("Hooloovoo", Hooloovoo);
 }
 
 export class KillerBee extends AbstractAgent {
@@ -527,6 +623,7 @@ export class KillerBee extends AbstractAgent {
       game.agentMove(cell, this, this._targeting);
     }
   }
+  static SERIALIZER = makeColoredSerializer("KillerBee", KillerBee);
 }
 
 export class LavaWorm extends AbstractAgent {
@@ -554,6 +651,7 @@ export class LavaWorm extends AbstractAgent {
       game.agentMove(cell, this, this._targeting);
     }
   }
+  static SERIALIZER = makeColoredSerializer("LavaWorm", LavaWorm);
 }
 
 export class LightningLizard extends AbstractAgent {
@@ -573,6 +671,7 @@ export class LightningLizard extends AbstractAgent {
   onFrame(_event, cell, _frame) {
     game.agentMove(cell, this, this._targeting);
   }
+  static SERIALIZER = makeColoredSerializer("LightningLizard", LightningLizard);
 }
 
 export class Optilisk extends AbstractAgent {
@@ -605,6 +704,7 @@ export class Optilisk extends AbstractAgent {
       game.agentMove(cell, this, this._movTargeting);
     }
   }
+  static SERIALIZER = makeColoredSerializer("Optilisk", Optilisk);
 }
 
 export class Rhindle extends AbstractAgent {
@@ -628,6 +728,7 @@ export class Rhindle extends AbstractAgent {
   onFrame(_event, cell, frame) {
     if (frame % 5 === 0) game.agentMove(cell, this, this._targeting);
   }
+  static SERIALIZER = makeColoredSerializer("Rhindle", Rhindle);
 }
 
 export class Sleestak extends AbstractAgent {
@@ -656,6 +757,7 @@ export class Sleestak extends AbstractAgent {
       game.agentShoot(cell, this, Registry.get("Arrow"), this._shootTargeting);
     }
   }
+  static SERIALIZER = makeColoredSerializer("Sleestak", Sleestak);
 }
 
 export class Tetrite extends AbstractAgent {
@@ -683,6 +785,13 @@ export class Tetrite extends AbstractAgent {
       game.agentMove(cell, this, this._targeting);
     }
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([gen]) { return new Tetrite(parseInt(gen) || 0); }
+    store(t) { return `Tetrite|${t._generation}`; }
+    example() { return new Tetrite(0); }
+    template(_id) { return "Tetrite|{generation}"; }
+    tag() { return "Creatures"; }
+  })();
 }
 
 export class Thermadon extends AbstractAgent {
@@ -716,6 +825,7 @@ export class Thermadon extends AbstractAgent {
       game.agentMove(cell, this, this._movTargeting);
     }
   }
+  static SERIALIZER = makeColoredSerializer("Thermadon", Thermadon);
 }
 
 export class Triffid extends AbstractAgent {
@@ -739,6 +849,7 @@ export class Triffid extends AbstractAgent {
       );
     }
   }
+  static SERIALIZER = makeColoredSerializer("Triffid", Triffid);
 }
 
 export class Tumbleweed extends AbstractAgent {
@@ -760,6 +871,11 @@ export class Tumbleweed extends AbstractAgent {
       game.agentMove(cell, this, this._targeting);
     }
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("Tumbleweed"); }
+    create(_args) { return new Tumbleweed(); }
+    tag() { return "Creatures"; }
+  })();
 }
 
 // ── Statue ────────────────────────────────────────────────────────────────────
@@ -798,6 +914,19 @@ export class Statue extends AgentProxy {
       cell.setAgent(this.agent);
     }
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create(args) {
+      const agent = typeof args[0] === "string" ? _tryGetAgent(args[0]) : args[0];
+      const color = colorByName(args[1]) ?? NONE;
+      return new Statue(agent, color);
+    }
+    store(s) {
+      return `Statue|${this.esc(s.agent)}|${s.color.name}`;
+    }
+    example() { return new Statue(new Boulder(), NONE); }
+    template(_id) { return "Statue|{agent}|{color}"; }
+    tag() { return "Creatures"; }
+  })();
 }
 
 // ── Paralyzed ─────────────────────────────────────────────────────────────────
@@ -839,6 +968,16 @@ export class Paralyzed extends AgentProxy {
     }
     cell.setAgent(this.agent);
   }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([agentArg]) {
+      const agent = typeof agentArg === "string" ? _tryGetAgent(agentArg) : agentArg;
+      return new Paralyzed(agent);
+    }
+    store(p) { return `Paralyzed|${this.esc(p.agent)}`; }
+    example() { return new Paralyzed(new Boulder()); }
+    template(_id) { return "Paralyzed|{agent}"; }
+    tag() { return "Creatures"; }
+  })();
 }
 
 // ── Salmon ────────────────────────────────────────────────────────────────────
@@ -857,87 +996,41 @@ export class Salmon extends AbstractAgent {
   canEnter(_dir, _from, to) {
     return to.terrain.is(AQUATIC);
   }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() { super("Salmon"); }
+    create(_args) { return new Salmon(); }
+    tag() { return "Creatures"; }
+  })();
 }
 
 // ── Registry ──────────────────────────────────────────────────────────────────
 
 export function registerCreatures() {
-  Registry.register("Boulder", () => new Boulder());
-
-  Registry.register(
-    "RollingBoulder",
-    (args) =>
-      new RollingBoulder(
-        directionByName(args[0]),
-        colorByName(args[1]) ?? NONE,
-        stateFromString(args[2]),
-      ),
-  );
-
-  Registry.register(
-    "Pusher",
-    (args) =>
-      new Pusher(
-        directionByName(args[0]),
-        colorByName(args[1]) ?? NONE,
-        stateFromString(args[2]),
-      ),
-  );
-
-  Registry.register("Slider", ([dir]) => new Slider(directionByName(dir)));
-
-  Registry.register("Campfire", () => new Campfire());
-  Registry.register("Pillar", () => new Pillar());
-
-  // Color-keyed animated creatures: Type|{color}
-  const coloredAgent =
-    (Cls) =>
-    ([color]) =>
-      new Cls(colorByName(color) ?? NONE);
-
-  Registry.register("Asciiroth", coloredAgent(Asciiroth));
-  Registry.register("Cephalid", coloredAgent(Cephalid));
-  // Corvid|{color}|{item?} — item is optional (held stolen item)
-  Registry.register("Corvid", ([color, itemArg]) => {
-    const item = itemArg
-      ? typeof itemArg === "string"
-        ? Registry.get(itemArg)
-        : itemArg
-      : null;
-    return new Corvid(colorByName(color) ?? NONE, item);
-  });
-  Registry.register("Farthapod", coloredAgent(Farthapod));
-  Registry.register("GreatOldOne", coloredAgent(GreatOldOne));
-  Registry.register("Hooloovoo", coloredAgent(Hooloovoo));
-  Registry.register("KillerBee", coloredAgent(KillerBee));
-  Registry.register("LavaWorm", coloredAgent(LavaWorm));
-  Registry.register("LightningLizard", coloredAgent(LightningLizard));
-  Registry.register("Optilisk", coloredAgent(Optilisk));
-  Registry.register("Rhindle", coloredAgent(Rhindle));
-  Registry.register("Sleestak", coloredAgent(Sleestak));
-  Registry.register("Thermadon", coloredAgent(Thermadon));
-  Registry.register("Triffid", coloredAgent(Triffid));
-
-  // Tetrite|{generation} — generation 0/1/2
-  Registry.register("Tetrite", ([gen]) => new Tetrite(parseInt(gen) || 0));
-
-  Registry.register("Tumbleweed", () => new Tumbleweed());
-
-  // Statue|{agent}|{color}  — agent arg is a resolved Piece (^ notation)
-  Registry.register("Statue", (args) => {
-    const agent = typeof args[0] === "string" ? _tryGetAgent(args[0]) : args[0];
-    const color = colorByName(args[1]) ?? NONE;
-    return new Statue(agent, color);
-  });
-
-  // Paralyzed|{agent}  — agent arg is a resolved Piece (^ notation)
-  Registry.register("Paralyzed", ([agentArg]) => {
-    const agent =
-      typeof agentArg === "string" ? _tryGetAgent(agentArg) : agentArg;
-    return new Paralyzed(agent);
-  });
-
-  Registry.register("Salmon", () => new Salmon());
+  Registry.register("Boulder", Boulder.SERIALIZER);
+  Registry.register("RollingBoulder", RollingBoulder.SERIALIZER);
+  Registry.register("Pusher", Pusher.SERIALIZER);
+  Registry.register("Slider", Slider.SERIALIZER);
+  Registry.register("Campfire", Campfire.SERIALIZER);
+  Registry.register("Pillar", Pillar.SERIALIZER);
+  Registry.register("Asciiroth", Asciiroth.SERIALIZER);
+  Registry.register("Cephalid", Cephalid.SERIALIZER);
+  Registry.register("Corvid", Corvid.SERIALIZER);
+  Registry.register("Farthapod", Farthapod.SERIALIZER);
+  Registry.register("GreatOldOne", GreatOldOne.SERIALIZER);
+  Registry.register("Hooloovoo", Hooloovoo.SERIALIZER);
+  Registry.register("KillerBee", KillerBee.SERIALIZER);
+  Registry.register("LavaWorm", LavaWorm.SERIALIZER);
+  Registry.register("LightningLizard", LightningLizard.SERIALIZER);
+  Registry.register("Optilisk", Optilisk.SERIALIZER);
+  Registry.register("Rhindle", Rhindle.SERIALIZER);
+  Registry.register("Sleestak", Sleestak.SERIALIZER);
+  Registry.register("Thermadon", Thermadon.SERIALIZER);
+  Registry.register("Triffid", Triffid.SERIALIZER);
+  Registry.register("Tetrite", Tetrite.SERIALIZER);
+  Registry.register("Tumbleweed", Tumbleweed.SERIALIZER);
+  Registry.register("Statue", Statue.SERIALIZER);
+  Registry.register("Paralyzed", Paralyzed.SERIALIZER);
+  Registry.register("Salmon", Salmon.SERIALIZER);
 }
 
 function _tryGetAgent(key) {
