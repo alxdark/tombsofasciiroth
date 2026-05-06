@@ -204,10 +204,19 @@ export class DualTerrain extends Terrain {
       return `DualTerrain|${this.esc(d.terrain1)}|${this.esc(d.terrain2)}|${d.state.name}|${d._color.name}`;
     }
     example() {
-      return new DualTerrain(Registry.get("Floor"), Registry.get("Wall"), stateFromString("on"), NONE);
+      return new DualTerrain(
+        Registry.get("Floor"),
+        Registry.get("Wall"),
+        stateFromString("on"),
+        NONE,
+      );
     }
-    template(_id) { return "DualTerrain|{terrain}|{terrain}|{state}|{color}"; }
-    tag() { return "Utility Terrain"; }
+    template(_id) {
+      return "DualTerrain|{terrain}|{terrain}|{state}|{color}";
+    }
+    tag() {
+      return "Utility Terrain";
+    }
   })();
 }
 
@@ -238,11 +247,21 @@ export class Sign extends Decorator {
     events.fireMessage(cell, this.message);
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain, message]) { return new Sign(_rt(terrain), message); }
-    store(s) { return `Sign|${this.esc(s.terrain)}|${s.message}`; }
-    example() { return new Sign(Registry.get("Floor"), "Hello!"); }
-    template(_id) { return "Sign|{terrain}|{message}"; }
-    tag() { return "Room Features"; }
+    create([terrain, message]) {
+      return new Sign(_rt(terrain), message);
+    }
+    store(s) {
+      return `Sign|${this.esc(s.terrain)}|${s.message}`;
+    }
+    example() {
+      return new Sign(Registry.get("Floor"), "Hello!");
+    }
+    template(_id) {
+      return "Sign|{terrain}|{message}";
+    }
+    tag() {
+      return "Room Features";
+    }
   })();
 }
 
@@ -264,10 +283,18 @@ export class Flagger extends Decorator {
     create([terrain, color, flagStr]) {
       return new Flagger(_rt(terrain), colorByName(color) ?? NONE, flagStr);
     }
-    store(f) { return `Flagger|${this.esc(f.terrain)}|${f.color.name}|${f.flagStr}`; }
-    example() { return new Flagger(Registry.get("Floor"), NONE, "poisoned"); }
-    template(_id) { return "Flagger|{terrain}|{color}|{item}"; }
-    tag() { return "Utility Terrain"; }
+    store(f) {
+      return `Flagger|${this.esc(f.terrain)}|${f.color.name}|${f.flagStr}`;
+    }
+    example() {
+      return new Flagger(Registry.get("Floor"), NONE, "poisoned");
+    }
+    template(_id) {
+      return "Flagger|{terrain}|{color}|{item}";
+    }
+    tag() {
+      return "Utility Terrain";
+    }
   })();
 }
 
@@ -287,10 +314,18 @@ export class Unflagger extends Decorator {
     create([terrain, color, flagStr]) {
       return new Unflagger(_rt(terrain), colorByName(color) ?? NONE, flagStr);
     }
-    store(f) { return `Unflagger|${this.esc(f.terrain)}|${f.color.name}|${f.flagStr}`; }
-    example() { return new Unflagger(Registry.get("Floor"), NONE, "poisoned"); }
-    template(_id) { return "Unflagger|{terrain}|{color}|{item}"; }
-    tag() { return "Utility Terrain"; }
+    store(f) {
+      return `Unflagger|${this.esc(f.terrain)}|${f.color.name}|${f.flagStr}`;
+    }
+    example() {
+      return new Unflagger(Registry.get("Floor"), NONE, "poisoned");
+    }
+    template(_id) {
+      return "Unflagger|{terrain}|{color}|{item}";
+    }
+    tag() {
+      return "Utility Terrain";
+    }
   })();
 }
 
@@ -307,10 +342,18 @@ export class Messenger extends Decorator {
     create([terrain, color, message]) {
       return new Messenger(_rt(terrain), colorByName(color) ?? NONE, message);
     }
-    store(m) { return `Messenger|${this.esc(m.terrain)}|${m.color.name}|${m.message}`; }
-    example() { return new Messenger(Registry.get("Floor"), NONE, "Hello!"); }
-    template(_id) { return "Messenger|{terrain}|{color}|{message}"; }
-    tag() { return "Utility Terrain"; }
+    store(m) {
+      return `Messenger|${this.esc(m.terrain)}|${m.color.name}|${m.message}`;
+    }
+    example() {
+      return new Messenger(Registry.get("Floor"), NONE, "Hello!");
+    }
+    template(_id) {
+      return "Messenger|{terrain}|{color}|{message}";
+    }
+    tag() {
+      return "Utility Terrain";
+    }
   })();
 }
 
@@ -327,10 +370,18 @@ export class Equipper extends Decorator {
     create([terrain, color, item]) {
       return new Equipper(_rt(terrain), colorByName(color) ?? NONE, _rt(item));
     }
-    store(e) { return `Equipper|${this.esc(e.terrain)}|${e.color.name}|${this.esc(e.item)}`; }
-    example() { return null; }
-    template(_id) { return "Equipper|{terrain}|{color}|{item}"; }
-    tag() { return "Utility Terrain"; }
+    store(e) {
+      return `Equipper|${this.esc(e.terrain)}|${e.color.name}|${this.esc(e.item)}`;
+    }
+    example() {
+      return null;
+    }
+    template(_id) {
+      return "Equipper|{terrain}|{color}|{item}";
+    }
+    tag() {
+      return "Utility Terrain";
+    }
   })();
 }
 
@@ -346,12 +397,24 @@ export class Unequipper extends Decorator {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain, color, item]) {
-      return new Unequipper(_rt(terrain), colorByName(color) ?? NONE, _rt(item));
+      return new Unequipper(
+        _rt(terrain),
+        colorByName(color) ?? NONE,
+        _rt(item),
+      );
     }
-    store(e) { return `Unequipper|${this.esc(e.terrain)}|${e.color.name}|${this.esc(e.item)}`; }
-    example() { return null; }
-    template(_id) { return "Unequipper|{terrain}|{color}|{item}"; }
-    tag() { return "Utility Terrain"; }
+    store(e) {
+      return `Unequipper|${this.esc(e.terrain)}|${e.color.name}|${this.esc(e.item)}`;
+    }
+    example() {
+      return null;
+    }
+    template(_id) {
+      return "Unequipper|{terrain}|{color}|{item}";
+    }
+    tag() {
+      return "Utility Terrain";
+    }
   })();
 }
 
@@ -373,10 +436,18 @@ export class ColorRelay extends Decorator {
         colorByName(relayTo) ?? NONE,
       );
     }
-    store(cr) { return `ColorRelay|${this.esc(cr.terrain)}|${cr.color.name}|${cr.relayTo.name}`; }
-    example() { return new ColorRelay(Registry.get("Floor"), NONE, NONE); }
-    template(_id) { return "ColorRelay|{terrain}|{fromColor}|{toColor}"; }
-    tag() { return "Utility Terrain"; }
+    store(cr) {
+      return `ColorRelay|${this.esc(cr.terrain)}|${cr.color.name}|${cr.relayTo.name}`;
+    }
+    example() {
+      return new ColorRelay(Registry.get("Floor"), NONE, NONE);
+    }
+    template(_id) {
+      return "ColorRelay|{terrain}|{fromColor}|{toColor}";
+    }
+    tag() {
+      return "Utility Terrain";
+    }
   })();
 }
 
@@ -396,10 +467,18 @@ export class WinGame extends Decorator {
     create([terrain, color, url]) {
       return new WinGame(_rt(terrain), colorByName(color) ?? NONE, url);
     }
-    store(w) { return `WinGame|${this.esc(w.terrain)}|${w.color.name}|${w.url}`; }
-    example() { return new WinGame(Registry.get("Floor"), NONE, "win.html"); }
-    template(_id) { return "WinGame|{terrain}|{color}|{url}"; }
-    tag() { return "Utility Terrain"; }
+    store(w) {
+      return `WinGame|${this.esc(w.terrain)}|${w.color.name}|${w.url}`;
+    }
+    example() {
+      return new WinGame(Registry.get("Floor"), NONE, "win.html");
+    }
+    template(_id) {
+      return "WinGame|{terrain}|{color}|{url}";
+    }
+    tag() {
+      return "Utility Terrain";
+    }
   })();
 }
 
@@ -427,12 +506,19 @@ export class PieceCreator extends Decorator {
       );
     }
     store(pc) {
-      const pieceKey = typeof pc.piece === "string" ? pc.piece : this.esc(pc.piece);
+      const pieceKey =
+        typeof pc.piece === "string" ? pc.piece : this.esc(pc.piece);
       return `PieceCreator|${this.esc(pc.terrain)}|${pc.color.name}|${pieceKey}|${pc.atOrigin}`;
     }
-    example() { return null; }
-    template(_id) { return "PieceCreator|{terrain}|{color}|{piece}|{atOrigin}"; }
-    tag() { return "Utility Terrain"; }
+    example() {
+      return null;
+    }
+    template(_id) {
+      return "PieceCreator|{terrain}|{color}|{piece}|{atOrigin}";
+    }
+    tag() {
+      return "Utility Terrain";
+    }
   })();
 }
 
@@ -455,10 +541,18 @@ export class AgentDestroyer extends Decorator {
     create([terrain, color]) {
       return new AgentDestroyer(_rt(terrain), colorByName(color) ?? NONE);
     }
-    store(ad) { return `AgentDestroyer|${this.esc(ad.terrain)}|${ad.color.name}`; }
-    example() { return new AgentDestroyer(Registry.get("Floor"), NONE); }
-    template(_id) { return "AgentDestroyer|{terrain}|{color}"; }
-    tag() { return "Utility Terrain"; }
+    store(ad) {
+      return `AgentDestroyer|${this.esc(ad.terrain)}|${ad.color.name}`;
+    }
+    example() {
+      return new AgentDestroyer(Registry.get("Floor"), NONE);
+    }
+    template(_id) {
+      return "AgentDestroyer|{terrain}|{color}";
+    }
+    tag() {
+      return "Utility Terrain";
+    }
   })();
 }
 
@@ -486,9 +580,15 @@ export class PlayerGate extends Decorator {
         ? `PlayerGate|${this.esc(pg.terrain)}|${pg.flagStr}|${pg.message}`
         : `PlayerGate|${this.esc(pg.terrain)}|${pg.flagStr}`;
     }
-    example() { return new PlayerGate(Registry.get("Floor"), "poisoned", null); }
-    template(_id) { return "PlayerGate|{terrain}|{flag}|{message?}"; }
-    tag() { return "Utility Terrain"; }
+    example() {
+      return new PlayerGate(Registry.get("Floor"), "poisoned", null);
+    }
+    template(_id) {
+      return "PlayerGate|{terrain}|{flag}|{message?}";
+    }
+    tag() {
+      return "Utility Terrain";
+    }
   })();
 }
 
@@ -508,11 +608,21 @@ export class AgentGate extends Decorator {
     return false;
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain]) { return new AgentGate(_rt(terrain)); }
-    store(ag) { return `AgentGate|${this.esc(ag.terrain)}`; }
-    example() { return new AgentGate(Registry.get("Floor")); }
-    template(_id) { return "AgentGate|{terrain}"; }
-    tag() { return "Utility Terrain"; }
+    create([terrain]) {
+      return new AgentGate(_rt(terrain));
+    }
+    store(ag) {
+      return `AgentGate|${this.esc(ag.terrain)}`;
+    }
+    example() {
+      return new AgentGate(Registry.get("Floor"));
+    }
+    template(_id) {
+      return "AgentGate|{terrain}";
+    }
+    tag() {
+      return "Utility Terrain";
+    }
   })();
 }
 
@@ -537,10 +647,18 @@ export class Mimic extends Decorator {
     create([appearsAs, actual, color]) {
       return new Mimic(_rt(appearsAs), _rt(actual), colorByName(color) ?? NONE);
     }
-    store(m) { return `Mimic|${this.esc(m.appearsAs)}|${this.esc(m.terrain)}|${m.color.name}`; }
-    example() { return null; }
-    template(_id) { return "Mimic|{appearsAsTerrain}|{actualTerrain}|{color}"; }
-    tag() { return "Utility Terrain"; }
+    store(m) {
+      return `Mimic|${this.esc(m.appearsAs)}|${this.esc(m.terrain)}|${m.color.name}`;
+    }
+    example() {
+      return null;
+    }
+    template(_id) {
+      return "Mimic|{appearsAsTerrain}|{actualTerrain}|{color}";
+    }
+    tag() {
+      return "Utility Terrain";
+    }
   })();
 }
 
@@ -555,11 +673,15 @@ export class SecretPassage extends Mimic {
     return false;
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("SecretPassage"); }
+    constructor() {
+      super("SecretPassage");
+    }
     create(_args) {
       return new SecretPassage(Registry.get("Wall"), Registry.get("Floor"));
     }
-    tag() { return "Terrain"; }
+    tag() {
+      return "Terrain";
+    }
   })();
 }
 
@@ -588,11 +710,15 @@ export class PitTrap extends Mimic {
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("PitTrap"); }
+    constructor() {
+      super("PitTrap");
+    }
     create(_args) {
       return new PitTrap(Registry.get("Floor"), Registry.get("Pit"));
     }
-    tag() { return "Room Features"; }
+    tag() {
+      return "Room Features";
+    }
   })();
 }
 
@@ -623,11 +749,21 @@ export class EnergyTrapContainer extends TrapContainerBase {
     super(terrain, "EnergyCloud");
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain]) { return new EnergyTrapContainer(_rt(terrain)); }
-    store(tc) { return `EnergyTrapContainer|${this.esc(tc.terrain)}`; }
-    example() { return new EnergyTrapContainer(Registry.get("Floor")); }
-    template(_id) { return "EnergyTrapContainer|{terrain}"; }
-    tag() { return "Room Features"; }
+    create([terrain]) {
+      return new EnergyTrapContainer(_rt(terrain));
+    }
+    store(tc) {
+      return `EnergyTrapContainer|${this.esc(tc.terrain)}`;
+    }
+    example() {
+      return new EnergyTrapContainer(Registry.get("Floor"));
+    }
+    template(_id) {
+      return "EnergyTrapContainer|{terrain}";
+    }
+    tag() {
+      return "Room Features";
+    }
   })();
 }
 /** Poison trap container */
@@ -636,11 +772,21 @@ export class PoisonTrapContainer extends TrapContainerBase {
     super(terrain, "PoisonCloud");
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain]) { return new PoisonTrapContainer(_rt(terrain)); }
-    store(tc) { return `PoisonTrapContainer|${this.esc(tc.terrain)}`; }
-    example() { return new PoisonTrapContainer(Registry.get("Floor")); }
-    template(_id) { return "PoisonTrapContainer|{terrain}"; }
-    tag() { return "Room Features"; }
+    create([terrain]) {
+      return new PoisonTrapContainer(_rt(terrain));
+    }
+    store(tc) {
+      return `PoisonTrapContainer|${this.esc(tc.terrain)}`;
+    }
+    example() {
+      return new PoisonTrapContainer(Registry.get("Floor"));
+    }
+    template(_id) {
+      return "PoisonTrapContainer|{terrain}";
+    }
+    tag() {
+      return "Room Features";
+    }
   })();
 }
 /** Resistances trap container */
@@ -649,15 +795,23 @@ export class ResistancesTrapContainer extends TrapContainerBase {
     super(terrain, "ResistancesCloud");
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain]) { return new ResistancesTrapContainer(_rt(terrain)); }
-    store(tc) { return `ResistancesTrapContainer|${this.esc(tc.terrain)}`; }
-    example() { return new ResistancesTrapContainer(Registry.get("Floor")); }
-    template(_id) { return "ResistancesTrapContainer|{terrain}"; }
-    tag() { return "Room Features"; }
+    create([terrain]) {
+      return new ResistancesTrapContainer(_rt(terrain));
+    }
+    store(tc) {
+      return `ResistancesTrapContainer|${this.esc(tc.terrain)}`;
+    }
+    example() {
+      return new ResistancesTrapContainer(Registry.get("Floor"));
+    }
+    template(_id) {
+      return "ResistancesTrapContainer|{terrain}";
+    }
+    tag() {
+      return "Room Features";
+    }
   })();
 }
-
-// ── Registry ──────────────────────────────────────────────────────────────────
 
 // ── Cliff ─────────────────────────────────────────────────────────────────────
 
@@ -681,38 +835,48 @@ export class Cliff extends Decorator {
     if (!behind) {
       return true;
     }
-    return behind.getApparentTerrain?.()?.name === this.terrain.name;
+    return behind.getApparentTerrain().name === this.terrain.name;
   }
   canExit(agent, cell, dir) {
     if (!super.canExit(agent, cell, dir)) {
       return false;
     }
-    const ahead = cell.getAdjacentCell?.(dir);
+    const ahead = cell.getAdjacentCell(dir);
     if (!ahead) {
       return true;
     }
-    return ahead.getApparentTerrain?.()?.name === this.terrain.name;
+    return ahead.getApparentTerrain().name === this.terrain.name;
   }
   onEnterInternal(event, _player, cell, dir) {
-    const behind = cell.getAdjacentCell?.(dir?.reverse);
-    if (behind?.getApparentTerrain?.()?.name !== this.terrain.name) {
+    const behind = cell.getAdjacentCell(dir.reverse);
+    if (behind.getApparentTerrain().name !== this.terrain.name) {
       events.fireMessage(cell, "It's too steep to climb up here.");
       event.cancel();
     }
   }
   onExitInternal(event, _player, cell, dir) {
     const ahead = cell.getAdjacentCell?.(dir);
-    if (ahead?.getApparentTerrain?.()?.name !== this.terrain.name) {
+    if (ahead.getApparentTerrain().name !== this.terrain.name) {
       events.fireMessage(cell, "It's too steep to climb down here.");
       event.cancel();
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain]) { return new Cliff(_rt(terrain)); }
-    store(c) { return `Cliff|${this.esc(c.terrain)}`; }
-    example() { return new Cliff(Registry.get("Floor")); }
-    template(_id) { return "Cliff|{terrain}"; }
-    tag() { return "Outside Terrain"; }
+    create([terrain]) {
+      return new Cliff(_rt(terrain));
+    }
+    store(c) {
+      return `Cliff|${this.esc(c.terrain)}`;
+    }
+    example() {
+      return new Cliff(Registry.get("Floor"));
+    }
+    template(_id) {
+      return "Cliff|{terrain}";
+    }
+    tag() {
+      return "Outside Terrain";
+    }
   })();
 }
 
@@ -733,17 +897,29 @@ export class Timer extends Decorator {
   // onFrame is called by the AnimationManager each tick
   onFrame(_ctx, cell, frame) {
     if (frame > 0 && frame % this._frames === 0) {
-      cell.board.fireColorEvent?.(null, this.color, cell);
+      cell.board.fireColorEvent(null, this.color, cell);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create(args) {
-      return new Timer(_rt(args[0]), colorByName(args[1]) ?? NONE, parseInt(args[2]) || 1);
+      return new Timer(
+        _rt(args[0]),
+        colorByName(args[1]) ?? NONE,
+        parseInt(args[2]) || 1,
+      );
     }
-    store(t) { return `Timer|${this.esc(t.terrain)}|${t.color.name}|${t._frames}`; }
-    example() { return new Timer(Registry.get("Floor"), NONE, 10); }
-    template(_id) { return "Timer|{terrain}|{color}|{frames}"; }
-    tag() { return "Utility Terrain"; }
+    store(t) {
+      return `Timer|${this.esc(t.terrain)}|${t.color.name}|${t._frames}`;
+    }
+    example() {
+      return new Timer(Registry.get("Floor"), NONE, 10);
+    }
+    template(_id) {
+      return "Timer|{terrain}|{color}|{frames}";
+    }
+    tag() {
+      return "Utility Terrain";
+    }
   })();
 }
 
@@ -766,7 +942,10 @@ export function registerDecorators() {
   Registry.register("PitTrap", PitTrap.SERIALIZER);
   Registry.register("EnergyTrapContainer", EnergyTrapContainer.SERIALIZER);
   Registry.register("PoisonTrapContainer", PoisonTrapContainer.SERIALIZER);
-  Registry.register("ResistancesTrapContainer", ResistancesTrapContainer.SERIALIZER);
+  Registry.register(
+    "ResistancesTrapContainer",
+    ResistancesTrapContainer.SERIALIZER,
+  );
   Registry.register("Cliff", Cliff.SERIALIZER);
   Registry.register("Timer", Timer.SERIALIZER);
 
@@ -784,16 +963,19 @@ export function registerDecorators() {
 
 /** Check if a player has a given flag (by label) or item (by name). */
 function checkPlayerHas(player, flagStr) {
-  if (!player || !flagStr) return false;
+  if (!player || !flagStr) {
+    return false;
+  }
   const flag = getFlag(flagStr);
-  if (flag !== -1 && player.is(flag)) return true;
-  return player.bag?.find?.((i) => i.name === flagStr) != null;
+  if (flag !== -1 && player.is(flag)) {
+    return true;
+  }
+  return player.bag.find((i) => i.name === flagStr) != null;
 }
 
 /** Resolve a terrain arg that may be a plain string key or an already-resolved Piece. */
 function _rt(arg) {
-  if (typeof arg === "string") return Registry.get(arg);
-  return arg;
+  return typeof arg === "string" ? Registry.get(arg) : arg;
 }
 
 /** Look up a flag bitmask by its display label, returning 0 if unknown. */

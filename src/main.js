@@ -1,5 +1,3 @@
-// Entry point — wires all modules together.
-
 import { registerAllPieces } from "./pieces/registry.js";
 import { BoardView } from "./ui/board-view.js";
 import { game, STATE } from "./core/game.js";
@@ -19,9 +17,9 @@ import {
   showHelp,
   showConfirm,
 } from "./ui/dialogs.js";
-import { store } from "./core/store.js";
-
-// ── Bootstrap ─────────────────────────────────────────────────────────────────
+import { store, deserializeBoard } from "./core/store.js";
+import { Board } from "./core/board.js";
+import { Player } from "./core/player.js";
 
 registerAllPieces();
 
@@ -34,15 +32,11 @@ initMessageLog();
 initPopupMessages();
 initInventoryPanel();
 initEquippedPanel();
-
 initDialogs(() => returnToMenu());
-
 initInput(document);
 
-document
-  .getElementById("btn-menu")
-  ?.addEventListener("click", () => openMenu());
-document.getElementById("btn-save")?.addEventListener("click", () => {
+document.getElementById("btn-menu").addEventListener("click", () => openMenu());
+document.getElementById("btn-save").addEventListener("click", () => {
   if (game.state !== STATE.PLAYING) return;
   showSaveDialog(async (slotName) => {
     try {
@@ -66,8 +60,6 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// ── Game lifecycle ────────────────────────────────────────────────────────────
-
 game.onGameOver = () => {
   showConfirm("You have died. Return to the main menu?", () => returnToMenu(), {
     okOnly: true,
@@ -86,8 +78,9 @@ async function openMenu() {
   } else if (action === "help") {
     showHelp();
   }
-
-  if (wasPlaying && game.state === STATE.PLAYING) animation.start();
+  if (wasPlaying && game.state === STATE.PLAYING) {
+    animation.start();
+  }
 }
 
 async function startNewGame() {
@@ -123,9 +116,11 @@ async function doLoadGame() {
   showLoadDialog(async (slotName) => {
     try {
       const ok = await game.loadGame(slotName);
-      if (ok) setStatus("Game loaded.");
-      else
+      if (ok) {
+        setStatus("Game loaded.");
+      } else {
         showConfirm("Could not load saved game.", () => {}, { okOnly: true });
+      }
     } catch (e) {
       console.error("Failed to load game:", e);
       showConfirm(`Load failed: ${e.message}`, () => {}, { okOnly: true });
@@ -141,7 +136,51 @@ function returnToMenu() {
 
 function setStatus(text) {
   const el = document.getElementById("status-bar");
-  if (el) el.textContent = text;
+  el.textContent = text;
 }
 
-openMenu();
+// ── Editor test-play support ──────────────────────────────────────────────────
+// If ?board=<url> is present, load that board and start a test-play session.
+// Otherwise, open the normal game menu.
+
+const _boardParam = new URLSearchParams(window.location.search).get("board");
+if (_boardParam) {
+  (async () => {
+    try {
+      const url = new URL(_boardParam, document.baseURI).href;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status} loading ${url}`);
+      const data = await res.json();
+
+      const board = new Board();
+      deserializeBoard(data, board);
+
+      const startX = board.startX >= 0 ? board.startX : 0;
+      const startY = board.startY >= 0 ? board.startY : 0;
+      const player = new Player(
+        "Player",
+        "",
+        board.boardID ?? "",
+        startX,
+        startY,
+      );
+
+      game._setContext(player, board);
+      const startCell = board.getCellAt(startX, startY);
+      if (startCell) startCell.setAgent(player);
+      game._transitionTo(STATE.PLAYING);
+      game._fireFull?.();
+
+      setStatus("Test play: " + _boardParam);
+    } catch (e) {
+      console.error("test-play failed:", e);
+      showConfirm(
+        `Failed to load board for test-play:\n${e.message}`,
+        () => openMenu(),
+        { okOnly: true },
+      );
+    }
+  })();
+} else {
+  openMenu();
+}
