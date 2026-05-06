@@ -84,12 +84,12 @@ export class BoardView {
     const span = this._els[cell.y * COLUMNS + cell.x];
     if (!span) return;
 
-    const outside = this._board?.outside ?? false;
+    const outside = this._board.outside;
     const { entity, fg, bg } = cell.getDisplaySymbol(outside);
 
     span.textContent = entity ?? " ";
-    span.style.color = fg != null ? String(fg) : "";
-    span.style.backgroundColor = bg != null ? String(bg) : "";
+    span.style.color = fg != null ? fg : "transparent";
+    span.style.backgroundColor = bg != null ? bg : "transparent";
 
     // Mark the player's current cell with the cursor class
     const isPlayer = cell.containsPlayer();

@@ -1,5 +1,6 @@
 import { Terrain } from "../../core/terrain.js";
 import { Registry } from "../../core/registry.js";
+import { EuclideanShard, FishingPole } from "../../pieces/items/items.js";
 import { TerrainUtils } from "../../core/terrain-utils.js";
 import { events } from "../../core/events.js";
 import { ImmobileAgent } from "../../pieces/agents/creatures.js";
@@ -83,9 +84,15 @@ class Floor extends Terrain {
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Floor"); }
-    create(_args) { return new Floor(); }
-    tag() { return "Terrain"; }
+    constructor() {
+      super("Floor");
+    }
+    create(_args) {
+      return new Floor();
+    }
+    tag() {
+      return "Terrain";
+    }
   })();
 }
 
@@ -94,9 +101,15 @@ class Wall extends Terrain {
     super("Wall", Symbol.of("\u2003", null, NEARBLACK, null, BUILDING_WALL));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Wall"); }
-    create(_args) { return new Wall(); }
-    tag() { return "Terrain"; }
+    constructor() {
+      super("Wall");
+    }
+    create(_args) {
+      return new Wall();
+    }
+    tag() {
+      return "Terrain";
+    }
   })();
 }
 
@@ -105,9 +118,15 @@ class Dirt extends Terrain {
     super("Dirt", TRAVERSABLE | PENETRABLE, Symbol.of("\u2003", null, TAN));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Dirt"); }
-    create(_args) { return new Dirt(); }
-    tag() { return "Outside Terrain"; }
+    constructor() {
+      super("Dirt");
+    }
+    create(_args) {
+      return new Dirt();
+    }
+    tag() {
+      return "Outside Terrain";
+    }
   })();
 }
 
@@ -116,9 +135,15 @@ class Field extends Terrain {
     super("Field", TRAVERSABLE | PENETRABLE, Symbol.of("„", FORESTGREEN, TAN));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Field"); }
-    create(_args) { return new Field(); }
-    tag() { return "Outside Terrain"; }
+    constructor() {
+      super("Field");
+    }
+    create(_args) {
+      return new Field();
+    }
+    tag() {
+      return "Outside Terrain";
+    }
   })();
 }
 
@@ -131,9 +156,15 @@ class Forest extends Terrain {
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Forest"); }
-    create(_args) { return new Forest(); }
-    tag() { return "Outside Terrain"; }
+    constructor() {
+      super("Forest");
+    }
+    create(_args) {
+      return new Forest();
+    }
+    tag() {
+      return "Outside Terrain";
+    }
   })();
 }
 
@@ -161,9 +192,15 @@ class Crevasse extends Terrain {
     cell.board._notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Crevasse"); }
-    create(_args) { return new Crevasse(); }
-    tag() { return "Terrain"; }
+    constructor() {
+      super("Crevasse");
+    }
+    create(_args) {
+      return new Crevasse();
+    }
+    tag() {
+      return "Terrain";
+    }
   })();
 }
 
@@ -176,9 +213,15 @@ class Sky extends Terrain {
     event.cancel();
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Sky"); }
-    create(_args) { return new Sky(); }
-    tag() { return "Outside Terrain"; }
+    constructor() {
+      super("Sky");
+    }
+    create(_args) {
+      return new Sky();
+    }
+    tag() {
+      return "Outside Terrain";
+    }
   })();
 }
 
@@ -195,9 +238,15 @@ class Cloud extends Terrain {
     event.cancel();
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Cloud"); }
-    create(_args) { return new Cloud(); }
-    tag() { return "Outside Terrain"; }
+    constructor() {
+      super("Cloud");
+    }
+    create(_args) {
+      return new Cloud();
+    }
+    tag() {
+      return "Outside Terrain";
+    }
   })();
 }
 
@@ -210,9 +259,15 @@ class ChalkedFloor extends Terrain {
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("ChalkedFloor"); }
-    create(_args) { return new ChalkedFloor(); }
-    tag() { return "Terrain"; }
+    constructor() {
+      super("ChalkedFloor");
+    }
+    create(_args) {
+      return new ChalkedFloor();
+    }
+    tag() {
+      return "Terrain";
+    }
   })();
 }
 
@@ -226,9 +281,15 @@ class TrashPile extends Terrain {
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("TrashPile"); }
-    create(_args) { return new TrashPile(); }
-    tag() { return "Room Features"; }
+    constructor() {
+      super("TrashPile");
+    }
+    create(_args) {
+      return new TrashPile();
+    }
+    tag() {
+      return "Room Features";
+    }
   })();
 }
 
@@ -242,9 +303,15 @@ class Haystack extends Terrain {
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Haystack"); }
-    create(_args) { return new Haystack(); }
-    tag() { return "Outside Terrain"; }
+    constructor() {
+      super("Haystack");
+    }
+    create(_args) {
+      return new Haystack();
+    }
+    tag() {
+      return "Outside Terrain";
+    }
   })();
 }
 
@@ -253,9 +320,15 @@ class Pier extends Terrain {
     super("Pier", TRAVERSABLE | PENETRABLE, Symbol.of("\u2003", null, PIER));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Pier"); }
-    create(_args) { return new Pier(); }
-    tag() { return "Outside Terrain"; }
+    constructor() {
+      super("Pier");
+    }
+    create(_args) {
+      return new Pier();
+    }
+    tag() {
+      return "Outside Terrain";
+    }
   })();
 }
 
@@ -264,9 +337,15 @@ class WoodPiling extends Terrain {
     super("Wood Piling", Symbol.of("\u2003", null, WOOD_PILING));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("WoodPiling"); }
-    create(_args) { return new WoodPiling(); }
-    tag() { return "Terrain"; }
+    constructor() {
+      super("WoodPiling");
+    }
+    create(_args) {
+      return new WoodPiling();
+    }
+    tag() {
+      return "Terrain";
+    }
   })();
 }
 
@@ -275,9 +354,15 @@ class Sand extends Terrain {
     super("Sand", TRAVERSABLE | PENETRABLE, Symbol.of("\u2003", null, SAND));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Sand"); }
-    create(_args) { return new Sand(); }
-    tag() { return "Outside Terrain"; }
+    constructor() {
+      super("Sand");
+    }
+    create(_args) {
+      return new Sand();
+    }
+    tag() {
+      return "Outside Terrain";
+    }
   })();
 }
 
@@ -290,9 +375,15 @@ class LowRocks extends Terrain {
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("LowRocks"); }
-    create(_args) { return new LowRocks(); }
-    tag() { return "Outside Terrain"; }
+    constructor() {
+      super("LowRocks");
+    }
+    create(_args) {
+      return new LowRocks();
+    }
+    tag() {
+      return "Outside Terrain";
+    }
   })();
 }
 
@@ -309,9 +400,15 @@ class HighRocks extends Terrain {
     event.cancel();
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("HighRocks"); }
-    create(_args) { return new HighRocks(); }
-    tag() { return "Outside Terrain"; }
+    constructor() {
+      super("HighRocks");
+    }
+    create(_args) {
+      return new HighRocks();
+    }
+    tag() {
+      return "Outside Terrain";
+    }
   })();
 }
 
@@ -325,9 +422,15 @@ class ImpassableCliffs extends Terrain {
     event.cancel();
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("ImpassableCliffs"); }
-    create(_args) { return new ImpassableCliffs(); }
-    tag() { return "Outside Terrain"; }
+    constructor() {
+      super("ImpassableCliffs");
+    }
+    create(_args) {
+      return new ImpassableCliffs();
+    }
+    tag() {
+      return "Outside Terrain";
+    }
   })();
 }
 
@@ -342,11 +445,21 @@ export class PyramidWall extends Terrain {
     );
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([color]) { return new PyramidWall(colorByName(color) ?? NONE); }
-    store(pw) { return `PyramidWall|${pw.color.name}`; }
-    example() { return new PyramidWall(NONE); }
-    template(_id) { return "PyramidWall|{color}"; }
-    tag() { return "Outside Terrain"; }
+    create([color]) {
+      return new PyramidWall(colorByName(color) ?? NONE);
+    }
+    store(pw) {
+      return `PyramidWall|${pw.color.name}`;
+    }
+    example() {
+      return new PyramidWall(NONE);
+    }
+    template(_id) {
+      return "PyramidWall|{color}";
+    }
+    tag() {
+      return "Outside Terrain";
+    }
   })();
 }
 
@@ -354,6 +467,9 @@ export class PyramidWall extends Terrain {
 // TODO: This doesn't render correctly
 class Fence extends ImmobileAgent {
   constructor(direction) {
+    if (direction != NORTH && direction != EAST && direction != DIR_NONE) {
+      throw new Error("Fence direction must be north, east or none.");
+    }
     const symbol = Symbol.of(
       direction == EAST ? "=" : direction == NORTH ? "I" : "†",
       BURLYWOOD,
@@ -363,16 +479,23 @@ class Fence extends ImmobileAgent {
     );
     super("Fence", PENETRABLE, symbol);
     this.direction = direction;
-    if (direction != NORTH && direction != EAST && direction != DIR_NONE) {
-      throw new Error("Fence direction must be north, east or none.");
-    }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([dir]) { return new Fence(directionByName(dir)); }
-    store(f) { return `Fence|${f.direction?.name ?? f.direction}`; }
-    example() { return new Fence(NORTH); }
-    template(_id) { return "Fence|{direction}"; }
-    tag() { return "Outside Terrain"; }
+    create([dir]) {
+      return new Fence(directionByName(dir));
+    }
+    store(f) {
+      return `Fence|${f.direction?.name ?? f.direction}`;
+    }
+    example() {
+      return new Fence(NORTH);
+    }
+    template(_id) {
+      return "Fence|{direction}";
+    }
+    tag() {
+      return "Outside Terrain";
+    }
   })();
 }
 
@@ -385,9 +508,15 @@ class Boards extends Terrain {
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Boards"); }
-    create(_args) { return new Boards(); }
-    tag() { return "Room Features"; }
+    constructor() {
+      super("Boards");
+    }
+    create(_args) {
+      return new Boards();
+    }
+    tag() {
+      return "Room Features";
+    }
   })();
 }
 
@@ -407,9 +536,15 @@ class Rubble extends Terrain {
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Rubble"); }
-    create(_args) { return new Rubble(); }
-    tag() { return "Room Features"; }
+    constructor() {
+      super("Rubble");
+    }
+    create(_args) {
+      return new Rubble();
+    }
+    tag() {
+      return "Room Features";
+    }
   })();
 }
 
@@ -440,11 +575,21 @@ export class Bridge extends Terrain {
     if (dir.isDiagonal() || dir.isVertical()) event.cancel();
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([color]) { return new Bridge(colorByName(color) ?? OCEAN); }
-    store(b) { return `Bridge|${b._terrainBg.name}`; }
-    example() { return new Bridge(OCEAN); }
-    template(_id) { return "Bridge|{color}"; }
-    tag() { return "Outside Terrain"; }
+    create([color]) {
+      return new Bridge(colorByName(color) ?? OCEAN);
+    }
+    store(b) {
+      return `Bridge|${b._terrainBg.name}`;
+    }
+    example() {
+      return new Bridge(OCEAN);
+    }
+    template(_id) {
+      return "Bridge|{color}";
+    }
+    tag() {
+      return "Outside Terrain";
+    }
   })();
 }
 
@@ -459,11 +604,21 @@ export class Flowers extends Terrain {
     );
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([color]) { return new Flowers(colorByName(color) ?? NONE); }
-    store(f) { return `Flowers|${f.color.name}`; }
-    example() { return new Flowers(NONE); }
-    template(_id) { return "Flowers|{color}"; }
-    tag() { return "Outside Terrain"; }
+    create([color]) {
+      return new Flowers(colorByName(color) ?? NONE);
+    }
+    store(f) {
+      return `Flowers|${f.color.name}`;
+    }
+    example() {
+      return new Flowers(NONE);
+    }
+    template(_id) {
+      return "Flowers|{color}";
+    }
+    tag() {
+      return "Outside Terrain";
+    }
   })();
 }
 
@@ -474,9 +629,15 @@ class Grass extends Terrain {
     super("Grass", TRAVERSABLE | PENETRABLE, Symbol.of("\u2003", null, GRASS));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Grass"); }
-    create(_args) { return new Grass(); }
-    tag() { return "Outside Terrain"; }
+    constructor() {
+      super("Grass");
+    }
+    create(_args) {
+      return new Grass();
+    }
+    tag() {
+      return "Outside Terrain";
+    }
   })();
 }
 
@@ -489,9 +650,15 @@ class TallGrass extends Terrain {
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("TallGrass"); }
-    create(_args) { return new TallGrass(); }
-    tag() { return "Grasses"; }
+    constructor() {
+      super("TallGrass");
+    }
+    create(_args) {
+      return new TallGrass();
+    }
+    tag() {
+      return "Grasses";
+    }
   })();
 }
 
@@ -504,9 +671,15 @@ class BunchGrass extends Terrain {
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("BunchGrass"); }
-    create(_args) { return new BunchGrass(); }
-    tag() { return "Grasses"; }
+    constructor() {
+      super("BunchGrass");
+    }
+    create(_args) {
+      return new BunchGrass();
+    }
+    tag() {
+      return "Grasses";
+    }
   })();
 }
 
@@ -519,9 +692,15 @@ class BeachGrass extends Terrain {
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("BeachGrass"); }
-    create(_args) { return new BeachGrass(); }
-    tag() { return "Grasses"; }
+    constructor() {
+      super("BeachGrass");
+    }
+    create(_args) {
+      return new BeachGrass();
+    }
+    tag() {
+      return "Grasses";
+    }
   })();
 }
 
@@ -534,9 +713,15 @@ class SwampGrass extends Terrain {
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("SwampGrass"); }
-    create(_args) { return new SwampGrass(); }
-    tag() { return "Grasses"; }
+    constructor() {
+      super("SwampGrass");
+    }
+    create(_args) {
+      return new SwampGrass();
+    }
+    tag() {
+      return "Grasses";
+    }
   })();
 }
 
@@ -545,9 +730,15 @@ class Scrub extends Terrain {
     super("Scrub", TRAVERSABLE | PENETRABLE, Symbol.of("…", BUSHES, SAND));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Scrub"); }
-    create(_args) { return new Scrub(); }
-    tag() { return "Grasses"; }
+    constructor() {
+      super("Scrub");
+    }
+    create(_args) {
+      return new Scrub();
+    }
+    tag() {
+      return "Grasses";
+    }
   })();
 }
 
@@ -556,9 +747,15 @@ class Weeds extends Terrain {
     super("Weeds", TRAVERSABLE | PENETRABLE, Symbol.of("…", GRASS, TAN));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Weeds"); }
-    create(_args) { return new Weeds(); }
-    tag() { return "Grasses"; }
+    constructor() {
+      super("Weeds");
+    }
+    create(_args) {
+      return new Weeds();
+    }
+    tag() {
+      return "Grasses";
+    }
   })();
 }
 
@@ -574,9 +771,15 @@ class Bushes extends Terrain {
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Bushes"); }
-    create(_args) { return new Bushes(); }
-    tag() { return "Outside Terrain"; }
+    constructor() {
+      super("Bushes");
+    }
+    create(_args) {
+      return new Bushes();
+    }
+    tag() {
+      return "Outside Terrain";
+    }
   })();
 }
 
@@ -601,11 +804,21 @@ export class Throne extends Terrain {
     if (dir !== this._direction) event.cancel();
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([dir]) { return new Throne(directionByName(dir) ?? NORTH); }
-    store(t) { return `Throne|${t._direction.name}`; }
-    example() { return new Throne(NORTH); }
-    template(_id) { return "Throne|{direction}"; }
-    tag() { return "Room Features"; }
+    create([dir]) {
+      return new Throne(directionByName(dir) ?? NORTH);
+    }
+    store(t) {
+      return `Throne|${t._direction.name}`;
+    }
+    example() {
+      return new Throne(NORTH);
+    }
+    template(_id) {
+      return "Throne|{direction}";
+    }
+    tag() {
+      return "Room Features";
+    }
   })();
 }
 
@@ -655,10 +868,18 @@ export class WishingWell extends Terrain {
     create(args) {
       return new WishingWell(_rt(args[0]), stateFromString(args[1]) ?? ON);
     }
-    store(w) { return `WishingWell|${this.esc(w._terrain)}|${w._state.name}`; }
-    example() { return new WishingWell(new Floor(), ON); }
-    template(_id) { return "WishingWell|{terrain}|{state}"; }
-    tag() { return "Room Features"; }
+    store(w) {
+      return `WishingWell|${this.esc(w._terrain)}|${w._state.name}`;
+    }
+    example() {
+      return new WishingWell(new Floor(), ON);
+    }
+    template(_id) {
+      return "WishingWell|{terrain}|{state}";
+    }
+    tag() {
+      return "Room Features";
+    }
   })();
 }
 
@@ -711,10 +932,18 @@ export class Teleporter extends Terrain {
     create([boardID, x, y]) {
       return new Teleporter(boardID, parseInt(x) || 0, parseInt(y) || 0);
     }
-    store(t) { return `Teleporter|${t._boardID}|${t._x}|${t._y}`; }
-    example() { return new Teleporter("board1", 0, 0); }
-    template(_id) { return "Teleporter|{boardID}|{x}|{y}"; }
-    tag() { return "Room Features"; }
+    store(t) {
+      return `Teleporter|${t._boardID}|${t._x}|${t._y}`;
+    }
+    example() {
+      return new Teleporter("board1", 0, 0);
+    }
+    template(_id) {
+      return "Teleporter|{boardID}|{x}|{y}";
+    }
+    tag() {
+      return "Room Features";
+    }
   })();
 }
 
@@ -783,9 +1012,15 @@ export class ForceField extends Terrain {
     store(ff) {
       return `ForceField|${this.esc(ff._terrain)}|${ff._direction?.name ?? "none"}|${ff.color.name}|${ff._state.name}`;
     }
-    example() { return new ForceField(new Floor(), DIR_NONE, NONE, OFF); }
-    template(_id) { return "ForceField|{terrain?}|{direction}|{color}|{state}"; }
-    tag() { return "Room Features"; }
+    example() {
+      return new ForceField(new Floor(), DIR_NONE, NONE, OFF);
+    }
+    template(_id) {
+      return "ForceField|{terrain?}|{direction}|{color}|{state}";
+    }
+    tag() {
+      return "Room Features";
+    }
   })();
 }
 
@@ -827,12 +1062,23 @@ export class Reflector extends Terrain {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([dir, color]) {
-      return new Reflector(directionByName(dir) ?? EAST, colorByName(color) ?? NONE);
+      return new Reflector(
+        directionByName(dir) ?? EAST,
+        colorByName(color) ?? NONE,
+      );
     }
-    store(r) { return `Reflector|${r._reflectorDir?.name ?? r._reflectorDir}|${r.color.name}`; }
-    example() { return new Reflector(EAST, NONE); }
-    template(_id) { return "Reflector|{direction}|{color}"; }
-    tag() { return "Room Features"; }
+    store(r) {
+      return `Reflector|${r._reflectorDir?.name ?? r._reflectorDir}|${r.color.name}`;
+    }
+    example() {
+      return new Reflector(EAST, NONE);
+    }
+    template(_id) {
+      return "Reflector|{direction}|{color}";
+    }
+    tag() {
+      return "Room Features";
+    }
   })();
 }
 
@@ -908,12 +1154,23 @@ export class BeeHive extends Terrain {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([color, state]) {
-      return new BeeHive(colorByName(color) ?? NONE, stateFromString(state) ?? OFF);
+      return new BeeHive(
+        colorByName(color) ?? NONE,
+        stateFromString(state) ?? OFF,
+      );
     }
-    store(bh) { return `BeeHive|${bh._hiveColor.name}|${bh._hiveState.name}`; }
-    example() { return new BeeHive(NONE, OFF); }
-    template(_id) { return "BeeHive|{color}|{state}"; }
-    tag() { return "Agents"; }
+    store(bh) {
+      return `BeeHive|${bh._hiveColor.name}|${bh._hiveState.name}`;
+    }
+    example() {
+      return new BeeHive(NONE, OFF);
+    }
+    template(_id) {
+      return "BeeHive|{color}|{state}";
+    }
+    tag() {
+      return "Agents";
+    }
   })();
 }
 
@@ -987,11 +1244,21 @@ export class FarthapodNest extends Terrain {
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([color]) { return new FarthapodNest(colorByName(color) ?? NONE); }
-    store(fn) { return `FarthapodNest|${fn._nestColor.name}`; }
-    example() { return new FarthapodNest(NONE); }
-    template(_id) { return "FarthapodNest|{color}"; }
-    tag() { return "Agents"; }
+    create([color]) {
+      return new FarthapodNest(colorByName(color) ?? NONE);
+    }
+    store(fn) {
+      return `FarthapodNest|${fn._nestColor.name}`;
+    }
+    example() {
+      return new FarthapodNest(NONE);
+    }
+    template(_id) {
+      return "FarthapodNest|{color}";
+    }
+    tag() {
+      return "Agents";
+    }
   })();
 }
 
@@ -1001,8 +1268,7 @@ export class FarthapodNest extends Terrain {
  */
 export class Turnstile extends Terrain {
   constructor(direction, color) {
-    // TODO: We should be consistently passing in one or the other here
-    const entity = direction === WEST || direction?.name === "west" ? "«" : "»";
+    const entity = direction === WEST ? "«" : "»";
     super(
       "Turnstile",
       0,
@@ -1010,51 +1276,62 @@ export class Turnstile extends Terrain {
       Symbol.of(entity, WHITE, BLACK, BLACK, BUILDING_FLOOR),
     );
     this._turnDir = direction;
-    this._turnColor = color;
   }
   canEnter(_agent, _cell, dir) {
-    return dir === this._turnDir || dir?.name === this._turnDir?.name;
+    return dir === this._turnDir || dir.name === this._turnDir.name;
   }
   canExit(_agent, _cell, dir) {
-    return dir === this._turnDir || dir?.name === this._turnDir?.name;
+    return dir === this._turnDir || dir.name === this._turnDir.name;
   }
   onEnter(event, _player, _cell, dir) {
-    if (!this.canEnter(null, null, dir)) event.cancel();
+    if (!this.canEnter(null, null, dir)) {
+      event.cancel();
+    }
   }
   onExit(event, _player, _cell, dir) {
-    if (!this.canExit(null, null, dir)) event.cancel();
+    if (!this.canExit(null, null, dir)) {
+      event.cancel();
+    }
   }
   onAgentEnter(event, _agent, _cell, dir) {
-    if (!this.canEnter(null, null, dir)) event.cancel();
+    if (!this.canEnter(null, null, dir)) {
+      event.cancel();
+    }
   }
   onAgentExit(event, _agent, _cell, dir) {
-    if (!this.canExit(null, null, dir)) event.cancel();
+    if (!this.canExit(null, null, dir)) {
+      event.cancel();
+    }
   }
   onFlyOver(event, _cell, flier) {
-    if (!this.canEnter(null, null, flier?.direction)) event.cancel();
+    if (!this.canEnter(null, null, flier.direction)) {
+      event.cancel();
+    }
   }
   onColorEvent(_event, color, cell) {
-    if (color !== this._turnColor) return;
-    const newDirName =
-      this._turnDir === EAST || this._turnDir?.name === "east"
-        ? "west"
-        : "east";
-    try {
+    if (color === this.color) {
+      const newDirName = this._turnDir === EAST ? "west" : "east";
       cell.setTerrain(
-        Registry.get(`Turnstile|${newDirName}|${this._turnColor.name}`),
+        Registry.get(`Turnstile|${newDirName}|${this.color.name}`),
       );
-    } catch (_) {
-      /* ignore */
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([dir, color]) {
       return new Turnstile(directionByName(dir), colorByName(color) ?? NONE);
     }
-    store(t) { return `Turnstile|${t._turnDir?.name ?? t._turnDir}|${t._turnColor.name}`; }
-    example() { return new Turnstile(EAST, NONE); }
-    template(_id) { return "Turnstile|{direction}|{color}"; }
-    tag() { return "Room Features"; }
+    store(t) {
+      return `Turnstile|${t._turnDir?.name ?? t._turnDir}|${t.color.name}`;
+    }
+    example() {
+      return new Turnstile(EAST, NONE);
+    }
+    template(_id) {
+      return "Turnstile|{direction}|{color}";
+    }
+    tag() {
+      return "Room Features";
+    }
   })();
 }
 
@@ -1108,9 +1385,15 @@ export class Shooter extends Terrain {
     store(s) {
       return `Shooter|${this.esc(s._shootAmmo)}|${s._shootDir?.name ?? "none"}|${s.color.name}|${s._shootState.name}`;
     }
-    example() { return null; }
-    template(_id) { return "Shooter|{ammo}|{direction}|{color}|{state}"; }
-    tag() { return "Room Features"; }
+    example() {
+      return null;
+    }
+    template(_id) {
+      return "Shooter|{ammo}|{direction}|{color}|{state}";
+    }
+    tag() {
+      return "Room Features";
+    }
   })();
 }
 
@@ -1120,15 +1403,15 @@ export class Shooter extends Terrain {
  */
 export class FishPool extends Terrain {
   constructor(terrain, state) {
-    const bg = terrain.symbol.getBackground(false) ?? null;
-    const bgOut = terrain.symbol.getBackground(true) ?? null;
+    const bg = terrain.symbol.getBackground(false);
+    const bgOut = terrain.symbol.getBackground(true);
     super(
-      state?.isOn?.()
+      state.isOn()
         ? (terrain.name ?? "Water") + " with Fish"
         : (terrain.name ?? "Water"),
       AQUATIC,
       SURF,
-      state?.isOn?.()
+      state.isOn()
         ? Symbol.of("α", SURF, bg, SURF, bgOut)
         : Symbol.of("\u2003", SURF, bg, SURF, bgOut),
     );
@@ -1136,24 +1419,23 @@ export class FishPool extends Terrain {
     this._poolState = state;
   }
   onEnter(event, player, cell, _dir) {
-    const sel = player.bag?.getSelected?.() ?? player.bag?.selected;
-    if (this._poolState?.isOn?.() && sel?.isFishingPole) {
-      try {
-        player.bag.add(Registry.get("Fish"));
-      } catch (_) {
-        /* ignore */
-      }
+    const sel = player.bag.getSelected();
+    if (this._poolState.isOn() && sel instanceof FishingPole) {
+      player.bag.add(Registry.get("Fish"));
       events.fireMessage(cell, "You caught a fish!");
       TerrainUtils.toggleCellState(cell, this, this._poolState);
       event.cancel();
     }
   }
   onFrame(event, cell, frame) {
-    if (frame % 8 !== 0) return;
-    const isOn = this._poolState?.isOn?.();
+    if (frame % 8 !== 0) {
+      return;
+    }
+    const isOn = this._poolState.isOn();
     const chanceToChange = isOn ? 40 : 20;
-    if (Math.random() * 100 >= chanceToChange) return;
-
+    if (Math.random() * 100 >= chanceToChange) {
+      return;
+    }
     if (isOn) {
       this._turnOff(cell);
     } else {
@@ -1165,8 +1447,10 @@ export class FishPool extends Terrain {
     const board = cell.board;
     const candidates = [];
     for (const dir of [NORTH, SOUTH, EAST, WEST]) {
-      const adj = board?.getAdjacentCell(cell.x, cell.y, dir);
-      if (adj && adj.terrain === this._poolTerrain) candidates.push(adj);
+      const adj = board.getAdjacentCell(cell.x, cell.y, dir);
+      if (adj && adj.terrain === this._poolTerrain) {
+        candidates.push(adj);
+      }
     }
     const target = candidates.length
       ? candidates[Math.floor(Math.random() * candidates.length)]
@@ -1183,10 +1467,18 @@ export class FishPool extends Terrain {
     create(args) {
       return new FishPool(_rt(args[0]), stateFromString(args[1]) ?? ON);
     }
-    store(fp) { return `FishPool|${this.esc(fp._poolTerrain)}|${fp._poolState.name}`; }
-    example() { return new FishPool(new Floor(), ON); }
-    template(_id) { return "FishPool|{terrain}|{state}"; }
-    tag() { return "Outside Terrain"; }
+    store(fp) {
+      return `FishPool|${this.esc(fp._poolTerrain)}|${fp._poolState.name}`;
+    }
+    example() {
+      return new FishPool(new Floor(), ON);
+    }
+    template(_id) {
+      return "FishPool|{terrain}|{state}";
+    }
+    tag() {
+      return "Outside Terrain";
+    }
   })();
 }
 
@@ -1202,13 +1494,14 @@ export class EuclideanEngine extends Terrain {
       Symbol.of("◊", color, null, color, BUILDING_FLOOR),
     );
     this._engineState = state;
-    this._engineColor = color;
   }
   onEnter(event, player, cell, _dir) {
     event.cancel();
-    if (this._engineState?.isOn?.()) return;
-    const sel = player.bag?.getSelected?.() ?? player.bag?.selected;
-    if (sel?.isEuclideanShard && sel.color === this._engineColor) {
+    if (this._engineState.isOn()) {
+      return;
+    }
+    const sel = player.bag.getSelected();
+    if (sel instanceof EuclideanShard && sel.color === this.color) {
       player.bag.remove(sel);
       TerrainUtils.toggleCellState(cell, this, this._engineState);
       _checkAllEnginesOn(event);
@@ -1218,30 +1511,41 @@ export class EuclideanEngine extends Terrain {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([color, state]) {
-      return new EuclideanEngine(colorByName(color) ?? NONE, stateFromString(state) ?? OFF);
+      return new EuclideanEngine(
+        colorByName(color) ?? NONE,
+        stateFromString(state) ?? OFF,
+      );
     }
-    store(ee) { return `EuclideanEngine|${ee._engineColor.name}|${ee._engineState.name}`; }
-    example() { return new EuclideanEngine(NONE, OFF); }
-    template(_id) { return "EuclideanEngine|{color}|{state}"; }
-    tag() { return "Room Features"; }
+    store(ee) {
+      return `EuclideanEngine|${ee.color.name}|${ee._engineState.name}`;
+    }
+    example() {
+      return new EuclideanEngine(NONE, OFF);
+    }
+    template(_id) {
+      return "EuclideanEngine|{color}|{state}";
+    }
+    tag() {
+      return "Room Features";
+    }
   })();
 }
 
 function _checkAllEnginesOn(event) {
   let count = 0;
-  event.board?.visit?.((cell) => {
+  event.board.visit((cell) => {
     if (
       cell.terrain instanceof EuclideanEngine &&
-      cell.terrain._engineState?.isOn?.()
+      cell.terrain._engineState.isOn()
     )
       count++;
     return false;
   });
   if (count >= 4) {
-    event.board?.visit?.((cell) => {
+    event.board.visit((cell) => {
       if (
         cell.terrain instanceof EuclideanTransporter &&
-        !cell.terrain._etState?.isOn?.()
+        !cell.terrain._etState.isOn()
       ) {
         events.fireMessage(
           cell,
@@ -1270,14 +1574,16 @@ export class EuclideanTransporter extends Terrain {
     this._etState = state;
   }
   onEnter(event, player, cell, dir) {
-    if (this._etState?.isOn?.()) {
+    if (this._etState.isOn()) {
       player.teleport?.(event, dir, this._etBoardID, this._etX, this._etY);
     } else {
       events.fireMessage(cell, "You're standing on a complex device");
     }
   }
   onAgentEnter(event, _agent, _cell, _dir) {
-    if (this._etState?.isOn?.()) event.cancel();
+    if (this._etState.isOn()) {
+      event.cancel();
+    }
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create(args) {
@@ -1291,9 +1597,15 @@ export class EuclideanTransporter extends Terrain {
     store(et) {
       return `EuclideanTransporter|${et._etBoardID}|${et._etX}|${et._etY}|${et._etState.name}`;
     }
-    example() { return new EuclideanTransporter("board1", 0, 0, OFF); }
-    template(_id) { return "EuclideanTransporter|{boardID}|{x}|{y}|{state}"; }
-    tag() { return "Room Features"; }
+    example() {
+      return new EuclideanTransporter("board1", 0, 0, OFF);
+    }
+    template(_id) {
+      return "EuclideanTransporter|{boardID}|{x}|{y}|{state}";
+    }
+    tag() {
+      return "Room Features";
+    }
   })();
 }
 
@@ -1323,9 +1635,15 @@ export class Exchanger extends Terrain {
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Exchanger"); }
-    create(_args) { return new Exchanger(); }
-    tag() { return "Room Features"; }
+    constructor() {
+      super("Exchanger");
+    }
+    create(_args) {
+      return new Exchanger();
+    }
+    tag() {
+      return "Room Features";
+    }
   })();
 }
 
@@ -1369,11 +1687,21 @@ export class VendingMachine extends Terrain {
     events.fireMessage(cell, `You purchase the ${otherItem.name}`);
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([cost]) { return new VendingMachine(parseInt(cost) || 1); }
-    store(vm) { return `VendingMachine|${vm._cost}`; }
-    example() { return new VendingMachine(1); }
-    template(_id) { return "VendingMachine|{cost}"; }
-    tag() { return "Room Features"; }
+    create([cost]) {
+      return new VendingMachine(parseInt(cost) || 1);
+    }
+    store(vm) {
+      return `VendingMachine|${vm._cost}`;
+    }
+    example() {
+      return new VendingMachine(1);
+    }
+    template(_id) {
+      return "VendingMachine|{cost}";
+    }
+    tag() {
+      return "Room Features";
+    }
   })();
 }
 

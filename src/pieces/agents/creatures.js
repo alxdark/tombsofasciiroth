@@ -4,7 +4,8 @@ import { Registry } from "../../core/registry.js";
 import { game } from "../../core/game.js";
 import { events } from "../../core/events.js";
 import { EMPTY_HANDED } from "../../core/player.js";
-import { Targeting } from "./targeting.js";
+import { Targeting, findPathInDirection } from "./targeting.js";
+import { TerrainUtils } from "../../core/terrain-utils.js";
 import {
   ORGANIC,
   PENETRABLE,
@@ -191,7 +192,7 @@ export class AbstractAgent extends Agent {
 /** An agent that cannot be moved or destroyed. */
 export class ImmobileAgent extends AbstractAgent {
   constructor(name, flags, symbol) {
-    super(name, flags, NONE, INDESTRUCTIBLE, symbol);
+    super(name, flags, null, INDESTRUCTIBLE, symbol);
   }
   changeHealth(_value) {
     return 100;
@@ -220,9 +221,15 @@ export class Boulder extends AbstractBoulder {
     return 100;
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Boulder"); }
-    create(_args) { return new Boulder(); }
-    tag() { return "Creatures"; }
+    constructor() {
+      super("Boulder");
+    }
+    create(_args) {
+      return new Boulder();
+    }
+    tag() {
+      return "Creatures";
+    }
   })();
 }
 
@@ -261,9 +268,15 @@ export class RollingBoulder extends AbstractBoulder {
     store(b) {
       return `RollingBoulder|${b._direction.name}|${b.color.name}|${b._state}`;
     }
-    example() { return new RollingBoulder(EAST, NONE, stateFromString("off")); }
-    template(_id) { return "RollingBoulder|{direction}|{color}|{state}"; }
-    tag() { return "Creatures"; }
+    example() {
+      return new RollingBoulder(EAST, NONE, stateFromString("off"));
+    }
+    template(_id) {
+      return "RollingBoulder|{direction}|{color}|{state}";
+    }
+    tag() {
+      return "Creatures";
+    }
   })();
 }
 
@@ -322,9 +335,15 @@ export class Pusher extends AbstractAgent {
     store(p) {
       return `Pusher|${p._direction.name}|${p.color.name}|${p._state}`;
     }
-    example() { return new Pusher(NORTH, NONE, stateFromString("off")); }
-    template(_id) { return "Pusher|{direction}|{color}|{state}"; }
-    tag() { return "Creatures"; }
+    example() {
+      return new Pusher(NORTH, NONE, stateFromString("off"));
+    }
+    template(_id) {
+      return "Pusher|{direction}|{color}|{state}";
+    }
+    tag() {
+      return "Creatures";
+    }
   })();
 }
 
@@ -359,11 +378,21 @@ export class Slider extends AbstractAgent {
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([dir]) { return new Slider(directionByName(dir)); }
-    store(s) { return `Slider|${s._direction.name}`; }
-    example() { return new Slider(NORTH); }
-    template(_id) { return "Slider|{direction}"; }
-    tag() { return "Creatures"; }
+    create([dir]) {
+      return new Slider(directionByName(dir));
+    }
+    store(s) {
+      return `Slider|${s._direction.name}`;
+    }
+    example() {
+      return new Slider(NORTH);
+    }
+    template(_id) {
+      return "Slider|{direction}";
+    }
+    tag() {
+      return "Creatures";
+    }
   })();
 }
 
@@ -381,9 +410,15 @@ export class Campfire extends AbstractAgent {
     return 100;
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Campfire"); }
-    create(_args) { return new Campfire(); }
-    tag() { return "Creatures"; }
+    constructor() {
+      super("Campfire");
+    }
+    create(_args) {
+      return new Campfire();
+    }
+    tag() {
+      return "Creatures";
+    }
   })();
 }
 
@@ -396,9 +431,15 @@ export class Pillar extends ImmobileAgent {
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Pillar"); }
-    create(_args) { return new Pillar(); }
-    tag() { return "Creatures"; }
+    constructor() {
+      super("Pillar");
+    }
+    create(_args) {
+      return new Pillar();
+    }
+    tag() {
+      return "Creatures";
+    }
   })();
 }
 
@@ -513,7 +554,9 @@ export class Corvid extends AbstractAgent {
   static SERIALIZER = new (class extends BaseSerializer {
     create([color, itemArg]) {
       const item = itemArg
-        ? (typeof itemArg === "string" ? Registry.get(itemArg) : itemArg)
+        ? typeof itemArg === "string"
+          ? Registry.get(itemArg)
+          : itemArg
         : null;
       return new Corvid(colorByName(color) ?? NONE, item);
     }
@@ -522,9 +565,15 @@ export class Corvid extends AbstractAgent {
         ? `Corvid|${c.color.name}|${this.esc(c._item)}`
         : `Corvid|${c.color.name}`;
     }
-    example() { return new Corvid(NONE); }
-    template(_id) { return "Corvid|{color}|{item?}"; }
-    tag() { return "Creatures"; }
+    example() {
+      return new Corvid(NONE);
+    }
+    template(_id) {
+      return "Corvid|{color}|{item?}";
+    }
+    tag() {
+      return "Creatures";
+    }
   })();
 }
 
@@ -786,11 +835,21 @@ export class Tetrite extends AbstractAgent {
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([gen]) { return new Tetrite(parseInt(gen) || 0); }
-    store(t) { return `Tetrite|${t._generation}`; }
-    example() { return new Tetrite(0); }
-    template(_id) { return "Tetrite|{generation}"; }
-    tag() { return "Creatures"; }
+    create([gen]) {
+      return new Tetrite(parseInt(gen) || 0);
+    }
+    store(t) {
+      return `Tetrite|${t._generation}`;
+    }
+    example() {
+      return new Tetrite(0);
+    }
+    template(_id) {
+      return "Tetrite|{generation}";
+    }
+    tag() {
+      return "Creatures";
+    }
   })();
 }
 
@@ -853,7 +912,7 @@ export class Triffid extends AbstractAgent {
 }
 
 export class Tumbleweed extends AbstractAgent {
-  constructor() {
+  constructor(direction) {
     super(
       "Tumbleweed",
       ORGANIC,
@@ -861,20 +920,106 @@ export class Tumbleweed extends AbstractAgent {
       INDESTRUCTIBLE,
       Symbol.of("*", SADDLEBROWN),
     );
-    this._targeting = new Targeting().moveRandomly();
+    if (!direction) {
+      throw new Error("Tumbleweed needs a direction");
+    }
+    this.direction = direction;
+    this._targeting = new Targeting();
   }
   changeHealth(_v) {
     return 100;
   }
-  onFrame(_event, cell, frame) {
-    if (frame % 20 === 0) {
-      game.agentMove(cell, this, this._targeting);
+  onHitBy(event, agentLoc, agent, dir) {
+    const newDir = findPathInDirection(
+      agentLoc.board,
+      agentLoc,
+      agent,
+      null,
+      dir,
+      this._targeting,
+    );
+    if (newDir != null) {
+      const myCell = agentLoc.board.getAdjacentCell(
+        agentLoc.x,
+        agentLoc.y,
+        dir,
+      );
+      game.agentMoveInDirection(event, myCell, this, newDir);
+    } else {
+      event.cancel();
     }
   }
-  static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Tumbleweed"); }
-    create(_args) { return new Tumbleweed(); }
-    tag() { return "Creatures"; }
+  onFrame(_event, cell, frame) {
+    if (frame % 20 === 0) {
+      const next = cell.board.getAdjacentCell(cell.x, cell.y, this.direction);
+      if (next != null) {
+        const dir = findPathInDirection(
+          cell.board,
+          cell,
+          this,
+          null,
+          this.direction,
+          this._targeting,
+        );
+        if (dir != null) {
+          const event = game.createEvent();
+          game.agentMoveInDirection(event, cell, this, dir);
+        }
+      } else {
+        // At board edge: wrap to the opposite side.
+        let wrapCell = TerrainUtils.getCellOnOppositeSide(cell, this.direction);
+        if (wrapCell && wrapCell.canEnter(cell, this, this.direction, false)) {
+          cell.removeAgent(this);
+          wrapCell.setAgent(this);
+          return;
+        }
+        // Try a lateral path then wrap from that position.
+        const dir = findPathInDirection(
+          cell.board,
+          cell,
+          this,
+          null,
+          this.direction,
+          this._targeting,
+        );
+        if (dir != null) {
+          const lateralCell = cell.board.getAdjacentCell(cell.x, cell.y, dir);
+          if (lateralCell) {
+            wrapCell = TerrainUtils.getCellOnOppositeSide(
+              lateralCell,
+              this.direction,
+            );
+            if (
+              wrapCell &&
+              wrapCell.canEnter(cell, this, this.direction, false)
+            ) {
+              cell.removeAgent(this);
+              wrapCell.setAgent(this);
+              return;
+            }
+          }
+        }
+        // Last resort: remove the tumbleweed from the board.
+        cell.removeAgent(this);
+      }
+    }
+  }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([dir]) {
+      return new Tumbleweed(directionByName(dir));
+    }
+    store(t) {
+      return `Tumbleweed|${t.direction.name}`;
+    }
+    example() {
+      return new Tumbleweed(WEST);
+    }
+    template(_id) {
+      return "Tumbleweed|{direction}";
+    }
+    tag() {
+      return "Creatures";
+    }
   })();
 }
 
@@ -916,16 +1061,23 @@ export class Statue extends AgentProxy {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create(args) {
-      const agent = typeof args[0] === "string" ? _tryGetAgent(args[0]) : args[0];
+      const agent =
+        typeof args[0] === "string" ? _tryGetAgent(args[0]) : args[0];
       const color = colorByName(args[1]) ?? NONE;
       return new Statue(agent, color);
     }
     store(s) {
       return `Statue|${this.esc(s.agent)}|${s.color.name}`;
     }
-    example() { return new Statue(new Boulder(), NONE); }
-    template(_id) { return "Statue|{agent}|{color}"; }
-    tag() { return "Creatures"; }
+    example() {
+      return new Statue(new Boulder(), NONE);
+    }
+    template(_id) {
+      return "Statue|{agent}|{color}";
+    }
+    tag() {
+      return "Creatures";
+    }
   })();
 }
 
@@ -970,13 +1122,22 @@ export class Paralyzed extends AgentProxy {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([agentArg]) {
-      const agent = typeof agentArg === "string" ? _tryGetAgent(agentArg) : agentArg;
+      const agent =
+        typeof agentArg === "string" ? _tryGetAgent(agentArg) : agentArg;
       return new Paralyzed(agent);
     }
-    store(p) { return `Paralyzed|${this.esc(p.agent)}`; }
-    example() { return new Paralyzed(new Boulder()); }
-    template(_id) { return "Paralyzed|{agent}"; }
-    tag() { return "Creatures"; }
+    store(p) {
+      return `Paralyzed|${this.esc(p.agent)}`;
+    }
+    example() {
+      return new Paralyzed(new Boulder());
+    }
+    template(_id) {
+      return "Paralyzed|{agent}";
+    }
+    tag() {
+      return "Creatures";
+    }
   })();
 }
 
@@ -997,9 +1158,15 @@ export class Salmon extends AbstractAgent {
     return to.terrain.is(AQUATIC);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Salmon"); }
-    create(_args) { return new Salmon(); }
-    tag() { return "Creatures"; }
+    constructor() {
+      super("Salmon");
+    }
+    create(_args) {
+      return new Salmon();
+    }
+    tag() {
+      return "Creatures";
+    }
   })();
 }
 

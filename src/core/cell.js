@@ -289,8 +289,6 @@ export class Cell {
     this.addEffect(openEffect);
   }
 
-  // ── Rendering ─────────────────────────────────────────────────────────────
-
   /**
    * Compute the display symbol for this cell by layering terrain → item →
    * under-effects → agent → above-effects. Used by the board renderer.

@@ -174,7 +174,7 @@ export class Board {
   visit(visitor) {
     for (let y = 0; y < ROWS; y++) {
       for (let x = 0; x < COLUMNS; x++) {
-        visitor(this.cells[x][y], -1);
+        visitor(this.cells[x][y]);
       }
     }
   }

@@ -20,6 +20,7 @@ import {
   BUILDING_WALL,
   BURLYWOOD,
   BURNTWOOD,
+  DARKGOLDENROD,
   DARKGRAY,
   DARKSLATEGRAY,
   LIGHTSLATEGRAY,
@@ -497,7 +498,10 @@ export class Crate extends Terrain {
  */
 export class Urn extends Terrain {
   constructor(item) {
-    super("Urn", Symbol.of("u", null, WHITE, BLACK, BUILDING_FLOOR));
+    super(
+      "Urn",
+      Symbol.of("u", DARKGOLDENROD, BLACK, DARKGOLDENROD, BUILDING_FLOOR),
+    );
     this.item = item;
   }
   onEnter(event, player, cell, _dir) {

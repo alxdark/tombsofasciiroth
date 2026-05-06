@@ -1,3 +1,5 @@
+ALX: Note that this assessment isn't accurate, the Tumbleweed for example was completely wrong. So I will compare piece-by-piece at some point, for completeness.
+
 Here are the missing pieces grouped by category:
 
 Terrain (3 missing)
