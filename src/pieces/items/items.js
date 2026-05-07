@@ -23,38 +23,39 @@ import {
   STONING_RESISTANT,
 } from "../../core/flags.js";
 import {
-  WHITE,
   BLACK,
-  NEARBLACK,
-  SILVER,
-  RED,
   BLUE,
+  BUILDING_FLOOR,
+  BUILDING_WALL,
+  BURLYWOOD,
+  CHARTREUSE,
+  DARKGOLDENROD,
+  DARKKHAKI,
+  DARKRED,
+  DARKSLATEBLUE,
+  DARKVIOLET,
   GOLD,
   GOLDENROD,
-  DARKGOLDENROD,
-  TAN,
-  DARKKHAKI,
-  ORANGE,
-  YELLOW,
-  WHEAT,
-  PERU,
-  BURLYWOOD,
-  SADDLEBROWN,
-  BUILDING_WALL,
+  LIGHTBLUE,
+  LIGHTSALMON,
+  LIGHTSTEELBLUE,
+  MEDIUMAQUAMARINE,
+  MEDIUMSPRINGGREEN,
+  NEARBLACK,
   NONE,
   OLIVE,
-  PURPLE,
-  DARKVIOLET,
-  LIGHTSALMON,
+  ORANGE,
   PEACHPUFF,
-  LIGHTSTEELBLUE,
-  DARKSLATEBLUE,
-  CHARTREUSE,
-  MEDIUMSPRINGGREEN,
-  MEDIUMAQUAMARINE,
-  BUILDING_FLOOR,
-  LIGHTBLUE,
+  PERU,
+  PURPLE,
+  RED,
+  SADDLEBROWN,
+  SILVER,
   STEELBLUE,
+  TAN,
+  WHEAT,
+  WHITE,
+  YELLOW,
   colorByName,
 } from "../../core/color.js";
 import { Symbol } from "../../core/symbol.js";
@@ -336,6 +337,43 @@ export class PeachElixir extends Item {
 }
 
 // ── Weapons ───────────────────────────────────────────────────────────────────
+
+export class TerminusEst extends Item {
+  constructor() {
+    super(
+      "Terminus Est",
+      MELEE_WEAPON,
+      Symbol.of("†", RED, null, DARKRED, null),
+    );
+  }
+  onHit(event, cell, agent) {
+    if (agent.changeHealth(50) === 0) event.kill(agentLoc, agent);
+  }
+  randomSeed() {
+    return true;
+  }
+  onFrame(context, cell, frame) {
+    // todo: there's no oscillate function, Copilot decided to implement
+    // this differently, which should be fixed.
+    const color = !cell.getBoard().isOutside()
+      ? Util.oscillate(RED, ORANGE, 8, frame)
+      : Util.oscillate(DARKRED, DARKORANGE, 8, frame);
+    const s = Symbol.of(symbol.getAdjustedEntity(), color);
+    // not at all sure how this was translated from Java...
+    Events.get().fireRerender(cell, this, s);
+  }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("TerminusEst");
+    }
+    create(_args) {
+      return new TerminusEst();
+    }
+    tag() {
+      return "Power-Ups";
+    }
+  })();
+}
 
 export class Sword extends Item {
   constructor() {
@@ -1186,6 +1224,7 @@ export function registerItems() {
   Registry.register("PeachElixir", PeachElixir.SERIALIZER);
   Registry.register("Sword", Sword.SERIALIZER);
   Registry.register("Dagger", Dagger.SERIALIZER);
+  Registry.register("TerminusEst", TerminusEst.SERIALIZER);
   Registry.register("Hammer", Hammer.SERIALIZER);
   Registry.register("Bow", Bow.SERIALIZER);
   Registry.register("Arrow", Arrow.SERIALIZER);

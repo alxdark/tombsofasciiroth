@@ -183,14 +183,6 @@ export const editorState = {
    * server-accessible path).
    */
   async testPlay() {
-    if (this.board.startX < 0 || this.board.startY < 0) {
-      const { showError } = await import("./dialogs.js");
-      showError(
-        "Start X and Start Y must be set before test-playing.<br/>" +
-          "Open Board Metadata to set the start position.",
-      );
-      return;
-    }
     // Persist to disk first (optional but keeps the file in sync)
     await this.saveBoard();
     // Build a blob URL from the current in-memory board so the game can fetch

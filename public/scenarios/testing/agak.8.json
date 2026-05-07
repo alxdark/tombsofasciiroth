@@ -1,0 +1,131 @@
+{
+  "outside": true,
+  "startX": 17,
+  "startY": 23,
+  "diagram": [
+    "!!!!!!!##!!!!!!!!!##!!!!#!!!!!!!!#!!!!!!",
+    "!!$$$$%%%%$$$$$$$%%%%$$%%%$$$$$$%%%$$$$!",
+    "!$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$!",
+    "!$$$$$$$$$$$$$$$$$$$$$$$$$&&((($$$$$$$$!",
+    "!!$$$$$$$$$$$$$$$$$$$$$$$$&)))($$$$$$$$!",
+    "!!$$$$$$$$$$$$$$$$$$$$$$$$()*)($$$$$$$$!",
+    "!!$$$$$$$$$$+$$$$$$$+$$$$$()))($$$$$$$$!",
+    "!,$$$$$$$$$$$$$$$$$$$$$$$$((((($$$$$$$$!",
+    "!-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$+$$$$$$!",
+    "!.$$$(&(((((((&((((($$$$$$$$$$$$$$$$$$$!",
+    "!$$+$(***((()((*)))($$$$$$$$$$$$$$$$$$$!",
+    "!$$$$())*)))))()*))($$$$$$$$$$$$$$$$$$$!",
+    "!$$$$()))))*))())))(((&((($+$$$((((($$$!",
+    "!$$$$())*)*)))((((((***((($$$$$()))($$$!",
+    "!$$$$()))))))(($$$(()*))(($$$$(())*($$$!",
+    "!!$$$()))*)*)($$$$((((()($$$$$()))*($$$!",
+    "!!$$$(()))))(($$$$$$$(((($$$$$((((&($$$!",
+    "!!////(((((((////(((((///////////((////!",
+    "!!$$$$$$$$(($$$$$()*)($$$$$$$$$$$$$$$$$!",
+    "!!$$$$$$$&(((($$$())*($$(((((($$$$$$$$$!",
+    "!!$$$$$$$&*))($$$((((&$$(*)))($$$$$$$$$!",
+    "!!!!$$$$$(**)($$$$$$$$$$&*)*)($$$$$$$!!!",
+    "!!!!$$$$$()))($$!$$$$$$$&()))($$$$$$!!!!",
+    "!!!!$$$$$((((($$$$$$$$$$$((((($$$!!!!!!!",
+    "!!!!$$$$$$$$$$$$$$$$$$$$$$$$$$$$$!!!!!!!"
+  ],
+  "terrain": {
+    "!": "ImpassableCliffs",
+    "#": "PieceCreator|Grass|Blue|MallocArcher^on^None^Argh!|false",
+    "$": "Grass",
+    "%": "TriggerIfNot|Grass|Terminus Est|None|You should speak to the wizard before heading north.",
+    "&": "Door|Blue|on",
+    "(": "Wall",
+    ")": "Floor",
+    "*": "AgentGate|Floor",
+    "+": "FishPool|Grass|on",
+    ",": "WinGame|Grass|Silver|win.html",
+    "-": "Messenger|Grass|White|Go to the Malloc lands in the north. Kill the supreme Malloc wizard who rules over them. Bring his head back to me. To help you in this quest, I am lending you Terminus Est, a sword of great power.",
+    ".": "Equipper|Grass|White|TerminusEst",
+    "/": "TriggerOnce|Grass|Blue|Malloc archers! Hide!"
+  },
+  "pieces": [
+    {
+      "x": 21,
+      "y": 4,
+      "key": "TerminusEst"
+    },
+    {
+      "x": 28,
+      "y": 5,
+      "key": "Commoner|off|None|Not now!"
+    },
+    {
+      "x": 8,
+      "y": 11,
+      "key": "Commoner|off|None|Not now!"
+    },
+    {
+      "x": 16,
+      "y": 11,
+      "key": "Commoner|off|None|Not now!"
+    },
+    {
+      "x": 11,
+      "y": 12,
+      "key": "Commoner|off|None|Not now!"
+    },
+    {
+      "x": 8,
+      "y": 13,
+      "key": "Commoner|off|None|Not now!"
+    },
+    {
+      "x": 10,
+      "y": 13,
+      "key": "Commoner|off|None|Not now!"
+    },
+    {
+      "x": 22,
+      "y": 13,
+      "key": "Commoner|off|None|Not now!"
+    },
+    {
+      "x": 21,
+      "y": 14,
+      "key": "Commoner|off|None|Not now!"
+    },
+    {
+      "x": 34,
+      "y": 14,
+      "key": "Commoner|off|None|Not now!"
+    },
+    {
+      "x": 9,
+      "y": 15,
+      "key": "Commoner|off|None|Not now!"
+    },
+    {
+      "x": 11,
+      "y": 15,
+      "key": "Commoner|off|None|Not now!"
+    },
+    {
+      "x": 19,
+      "y": 18,
+      "key": "Commoner|off|None|Not now!"
+    },
+    {
+      "x": 11,
+      "y": 21,
+      "key": "Commoner|off|None|Not now!"
+    },
+    {
+      "x": 27,
+      "y": 21,
+      "key": "Commoner|off|None|Not now!"
+    },
+    {
+      "x": 20,
+      "y": 23,
+      "key": "Wizard|off|None|Thank you for killing that MallocWizard!|White|Silver|You have not brought me the head of that MallocWizard!|MallocWizard Head"
+    }
+  ],
+  "north": "agak.9",
+  "south": "agak.7"
+}

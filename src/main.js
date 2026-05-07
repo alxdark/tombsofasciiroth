@@ -153,16 +153,20 @@ if (_boardParam) {
       const data = await res.json();
 
       const { board, startX, startY } = buildBoard(data, "");
+      // Fall back to (0,0) when startX/startY is -1 (boards that rely on
+      // directional entry don't specify an explicit start position).
+      const testX = startX < 0 ? 0 : startX;
+      const testY = startY < 0 ? 0 : startY;
       const player = new Player(
         "Player",
         "",
         board.boardID ?? "",
-        startX,
-        startY,
+        testX,
+        testY,
       );
 
       game._setContext(player, board);
-      const startCell = board.getCellAt(startX, startY);
+      const startCell = board.getCellAt(testX, testY);
       if (startCell) startCell.setAgent(player);
       game._transitionTo(STATE.PLAYING);
       game._fireFull?.();
