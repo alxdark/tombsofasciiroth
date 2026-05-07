@@ -31,6 +31,7 @@ import {
   CHARTREUSE,
   DARKGOLDENROD,
   DARKKHAKI,
+  DARKORANGE,
   DARKRED,
   DARKSLATEBLUE,
   DARKVIOLET,
@@ -60,6 +61,7 @@ import {
 } from "../../core/color.js";
 import { Symbol } from "../../core/symbol.js";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
+import { oscillate } from "../effects/effects.js";
 
 // ── Keys ─────────────────────────────────────────────────────────────────────
 
@@ -347,20 +349,17 @@ export class TerminusEst extends Item {
     );
   }
   onHit(event, cell, agent) {
-    if (agent.changeHealth(50) === 0) event.kill(agentLoc, agent);
+    if (agent.changeHealth(50) === 0) event.kill(cell, agent);
   }
   randomSeed() {
     return true;
   }
-  onFrame(context, cell, frame) {
-    // todo: there's no oscillate function, Copilot decided to implement
-    // this differently, which should be fixed.
-    const color = !cell.getBoard().isOutside()
-      ? Util.oscillate(RED, ORANGE, 8, frame)
-      : Util.oscillate(DARKRED, DARKORANGE, 8, frame);
-    const s = Symbol.of(symbol.getAdjustedEntity(), color);
-    // not at all sure how this was translated from Java...
-    Events.get().fireRerender(cell, this, s);
+  onFrame(event, cell, frame) {
+    const color = !cell.board.outside
+      ? oscillate(RED, ORANGE, 8, frame)
+      : oscillate(DARKRED, DARKORANGE, 8, frame);
+    cell._animItemSymbol = Symbol.of(this.symbol.entity, color);
+    cell.board._notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {

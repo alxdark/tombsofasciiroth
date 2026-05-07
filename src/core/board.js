@@ -89,7 +89,9 @@ export class Board {
    * @param {object} piece
    */
   addAnimated(x, y, piece) {
-    this._animated.push(new AnimationProxy(x, y, piece));
+    this._animated.push(
+      new AnimationProxy(x, y, piece, piece.randomSeed?.() ?? true),
+    );
   }
 
   /**

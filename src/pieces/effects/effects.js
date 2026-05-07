@@ -37,7 +37,7 @@ function oscillateComponent(start, end, frames, frame) {
   return c < start ? start : c > end ? end : c;
 }
 
-function oscillate(from, to, rate, frame) {
+export function oscillate(from, to, rate, frame) {
   const fHex = from?.hex ?? from?.toString() ?? "#000000";
   const tHex = to?.hex ?? to?.toString() ?? "#000000";
   const [fr, fg, fb] = hexToRgb(fHex);

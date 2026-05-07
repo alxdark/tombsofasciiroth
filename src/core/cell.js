@@ -36,6 +36,12 @@ export class Cell {
      */
     this._animTerrainSymbol = null;
     /**
+     * Per-cell animated item symbol set by onFrame. Same mechanism as
+     * _animTerrainSymbol but for the topmost item.
+     * @type {import('./symbol.js').Symbol|null}
+     */
+    this._animItemSymbol = null;
+    /**
      * Breadcrumb counter: updated each time the player steps here.
      * Used for pathfinding heuristics.
      */
@@ -179,6 +185,8 @@ export class Cell {
 
   /** @param {import('./item.js').Item} item */
   addItem(item) {
+    if (item.onFrame) this.board.addAnimated(this.x, this.y, item);
+    this._animItemSymbol = null;
     this._items.push(item);
     this.board._notifyCellChange(this);
   }
@@ -188,6 +196,8 @@ export class Cell {
    * @param {import('./item.js').Item} item
    */
   removeItem(item) {
+    if (item.onFrame) this.board.removeAnimated(this.x, this.y, item);
+    this._animItemSymbol = null;
     const i = this._items.lastIndexOf(item);
     if (i !== -1) this._items.splice(i, 1);
     this.board._notifyCellChange(this);
@@ -321,7 +331,7 @@ export class Cell {
     };
 
     if (t && !t.is(HIDES_ITEMS)) {
-      layer(this.topItem?.symbol);
+      layer(this._animItemSymbol ?? this.topItem?.symbol);
     }
 
     const topFx = this.topEffect;

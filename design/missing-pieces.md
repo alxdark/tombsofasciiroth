@@ -202,6 +202,7 @@ Agents and effects are fully ported. The four Ammo\* classes are notable — the
 - [ ] Sword
 - [ ] TallGrass
 - [ ] Teleporter
+- [x] Terminus Est - I missed this!
 - [ ] Terrain
 - [ ] Tetrite
 - [ ] Thermadon

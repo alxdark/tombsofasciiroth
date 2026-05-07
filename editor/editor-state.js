@@ -14,8 +14,8 @@ export const editorState = {
   /** @type {Board|null} */
   board: null,
 
-  /** @type {FileSystemFileHandle|null} */
-  fileHandle: null,
+  /** @type {string|null} — filename used as the download suggestion */
+  _fileName: null,
 
   /** @type {boolean} */
   isDirty: false,
@@ -83,7 +83,7 @@ export const editorState = {
     }
     const board = new Board();
     this.board = board;
-    this.fileHandle = null;
+    this._fileName = null;
     this.userHasPlacedPiece = false;
     this.setFilePath(null);
     this.setDirty(false);
@@ -92,87 +92,64 @@ export const editorState = {
     this.boardEditor.floodFill(this.boardEditor.getDefaultTerrain());
   },
 
-  /**
-   * Open a board from disk.
-   * @param {FileSystemFileHandle} [handle] — pre-supplied handle (e.g. from navigateTo)
-   */
-  async loadBoard(handle) {
-    if (this.isDirty || !this.fileHandle) {
-      if (this.isDirty) {
-        const proceed = await this._saveFirst();
-        if (!proceed) return;
-      }
+  /** Open a board from disk using a file input picker. */
+  async loadBoard() {
+    if (this.isDirty) {
+      const proceed = await this._saveFirst();
+      if (!proceed) return;
     }
-    try {
-      if (!handle) {
-        [handle] = await window.showOpenFilePicker({
-          types: [
-            {
-              description: "Board JSON",
-              accept: { "application/json": [".json"] },
-            },
-          ],
-        });
-      }
-      const file = await handle.getFile();
-      const text = await file.text();
-      const data = JSON.parse(text);
-      const { board } = buildBoard(data, handle.name.replace(/\.json$/, ""));
-      this.board = board;
-      this.fileHandle = handle;
-      this.userHasPlacedPiece = true; // treat loaded board as having been placed
-      const name = handle.name;
-      this.setFilePath(name);
-      this.setDirty(false);
-      this.boardEditor.attach(board);
-      this.instancePalette.resetToBoard(board);
-    } catch (e) {
-      if (e.name !== "AbortError") {
-        const { showError } = await import("./dialogs.js");
-        showError("Failed to load board: " + e.message);
-      }
-    }
+    return new Promise((resolve) => {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = ".json,application/json";
+      input.onchange = async () => {
+        const file = input.files?.[0];
+        if (!file) {
+          resolve();
+          return;
+        }
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          const { board } = buildBoard(data, file.name.replace(/\.json$/, ""));
+          this.board = board;
+          this._fileName = file.name;
+          this.userHasPlacedPiece = true;
+          this.setFilePath(file.name);
+          this.setDirty(false);
+          this.boardEditor.attach(board);
+          this.instancePalette.resetToBoard(board);
+        } catch (e) {
+          const { showError } = await import("./dialogs.js");
+          showError("Failed to load board: " + e.message);
+        }
+        resolve();
+      };
+      input.click();
+    });
   },
 
-  /** Save to the current file handle, or prompt for one. */
+  /** Download the board as a JSON file. */
   async saveBoard() {
-    if (!this.fileHandle) {
-      await this.saveBoardAs();
-    } else {
-      await this._writeTo(this.fileHandle);
-    }
+    await this._download(this._fileName ?? "board.json");
   },
 
-  /** Save under a new filename. */
+  /** Download the board under a new filename (same as saveBoard with this API). */
   async saveBoardAs() {
-    try {
-      const handle = await window.showSaveFilePicker({
-        suggestedName: this.filePath ?? "board.json",
-        types: [
-          {
-            description: "Board JSON",
-            accept: { "application/json": [".json"] },
-          },
-        ],
-      });
-      this.fileHandle = handle;
-      this.setFilePath(handle.name);
-      await this._writeTo(handle);
-    } catch (e) {
-      if (e.name !== "AbortError") {
-        const { showError } = await import("./dialogs.js");
-        showError("Failed to save: " + e.message);
-      }
-    }
+    await this._download(this._fileName ?? "board.json");
   },
 
-  /** @private */
-  async _writeTo(handle) {
+  /** @private — triggers a browser download of the serialized board. */
+  _download(filename) {
     const data = serializeBoardForScenario(this.board);
     const json = JSON.stringify(data, null, 2);
-    const writable = await handle.createWritable();
-    await writable.write(json);
-    await writable.close();
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
     this.setDirty(false);
   },
 
@@ -183,10 +160,6 @@ export const editorState = {
    * server-accessible path).
    */
   async testPlay() {
-    // Persist to disk first (optional but keeps the file in sync)
-    await this.saveBoard();
-    // Build a blob URL from the current in-memory board so the game can fetch
-    // it without needing a Vite-served path.
     const data = serializeBoardForScenario(this.board);
     const json = JSON.stringify(data);
     const blob = new Blob([json], { type: "application/json" });
@@ -205,21 +178,9 @@ export const editorState = {
       showError("No adjacent board linked in direction: " + direction.name);
       return;
     }
-    if (!this.fileHandle || this.isDirty) {
-      const proceed = await this._saveFirst();
-      if (!proceed) return;
-      if (!this.fileHandle) return; // still unsaved after prompt
-    }
-    // Resolve the adjacent board path relative to the current file
-    const { showError } = await import("./dialogs.js");
-    try {
-      // Use File System Access API to navigate — we need a directory handle.
-      // Since we can't resolve relative paths directly, ask user to open it.
-      // In practice, boards in the same folder will be opened by name.
-      await this.loadBoard(undefined);
-    } catch (e) {
-      showError("Could not navigate to adjacent board: " + e.message);
-    }
+    // With the file-input API we can't resolve paths automatically — prompt
+    // the user to open the adjacent board file manually.
+    await this.loadBoard();
   },
 
   /**
