@@ -6,7 +6,8 @@
  */
 
 import { Board } from "../src/core/board.js";
-import { serializeBoard, deserializeBoard } from "../src/core/store.js";
+import { buildBoard } from "../src/scenarios/loader.js";
+import { serializeBoardForScenario } from "./scenario-serializer.js";
 import { Registry } from "../src/core/registry.js";
 
 export const editorState = {
@@ -116,8 +117,7 @@ export const editorState = {
       const file = await handle.getFile();
       const text = await file.text();
       const data = JSON.parse(text);
-      const board = new Board();
-      deserializeBoard(data, board);
+      const { board } = buildBoard(data, handle.name.replace(/\.json$/, ""));
       this.board = board;
       this.fileHandle = handle;
       this.userHasPlacedPiece = true; // treat loaded board as having been placed
@@ -168,7 +168,7 @@ export const editorState = {
 
   /** @private */
   async _writeTo(handle) {
-    const data = serializeBoard(this.board);
+    const data = serializeBoardForScenario(this.board);
     const json = JSON.stringify(data, null, 2);
     const writable = await handle.createWritable();
     await writable.write(json);
@@ -195,7 +195,7 @@ export const editorState = {
     await this.saveBoard();
     // Build a blob URL from the current in-memory board so the game can fetch
     // it without needing a Vite-served path.
-    const data = serializeBoard(this.board);
+    const data = serializeBoardForScenario(this.board);
     const json = JSON.stringify(data);
     const blob = new Blob([json], { type: "application/json" });
     const blobUrl = URL.createObjectURL(blob);

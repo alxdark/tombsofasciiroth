@@ -88,7 +88,7 @@ function makeColoredSerializer(typeId, Cls) {
       return `${typeId}|{color}`;
     }
     tag() {
-      return "Creatures";
+      return "Agents";
     }
   })();
 }
@@ -228,7 +228,7 @@ export class Boulder extends AbstractBoulder {
       return new Boulder();
     }
     tag() {
-      return "Creatures";
+      return "Room Features";
     }
   })();
 }
@@ -275,7 +275,7 @@ export class RollingBoulder extends AbstractBoulder {
       return "RollingBoulder|{direction}|{color}|{state}";
     }
     tag() {
-      return "Creatures";
+      return "Room Features";
     }
   })();
 }
@@ -342,7 +342,7 @@ export class Pusher extends AbstractAgent {
       return "Pusher|{direction}|{color}|{state}";
     }
     tag() {
-      return "Creatures";
+      return "Room Features";
     }
   })();
 }
@@ -391,7 +391,7 @@ export class Slider extends AbstractAgent {
       return "Slider|{direction}";
     }
     tag() {
-      return "Creatures";
+      return "Room Features";
     }
   })();
 }
@@ -417,7 +417,7 @@ export class Campfire extends AbstractAgent {
       return new Campfire();
     }
     tag() {
-      return "Creatures";
+      return "Room Features";
     }
   })();
 }
@@ -438,7 +438,7 @@ export class Pillar extends ImmobileAgent {
       return new Pillar();
     }
     tag() {
-      return "Creatures";
+      return "Room Features";
     }
   })();
 }
@@ -572,7 +572,7 @@ export class Corvid extends AbstractAgent {
       return "Corvid|{color}|{item?}";
     }
     tag() {
-      return "Creatures";
+      return "Agents";
     }
   })();
 }
@@ -848,7 +848,7 @@ export class Tetrite extends AbstractAgent {
       return "Tetrite|{generation}";
     }
     tag() {
-      return "Creatures";
+      return "Agents";
     }
   })();
 }
@@ -1018,7 +1018,7 @@ export class Tumbleweed extends AbstractAgent {
       return "Tumbleweed|{direction}";
     }
     tag() {
-      return "Creatures";
+      return "Outside Terrain";
     }
   })();
 }
@@ -1076,7 +1076,7 @@ export class Statue extends AgentProxy {
       return "Statue|{agent}|{color}";
     }
     tag() {
-      return "Creatures";
+      return "Room Features";
     }
   })();
 }
@@ -1136,7 +1136,7 @@ export class Paralyzed extends AgentProxy {
       return "Paralyzed|{agent}";
     }
     tag() {
-      return "Creatures";
+      return "Room Features";
     }
   })();
 }
@@ -1165,7 +1165,7 @@ export class Salmon extends AbstractAgent {
       return new Salmon();
     }
     tag() {
-      return "Creatures";
+      return "Agents";
     }
   })();
 }

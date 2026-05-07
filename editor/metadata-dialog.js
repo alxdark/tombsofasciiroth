@@ -17,6 +17,12 @@ function _getOrCreate() {
     <h2>Board Metadata</h2>
     <form method="dialog" id="metadata-form">
       <fieldset>
+        <legend>Scenario Info</legend>
+        <label class="md-field"><span>Scenario name</span><input type="text" id="md-scenname" /></label>
+        <label class="md-field"><span>Creator</span><input type="text" id="md-creator" /></label>
+        <label class="md-field"><span>Description</span><input type="text" id="md-desc" /></label>
+      </fieldset>
+      <fieldset>
         <legend>Board</legend>
         <label>
           <input type="radio" name="board-type" value="inside" id="md-inside" />
@@ -26,25 +32,23 @@ function _getOrCreate() {
           <input type="radio" name="board-type" value="outside" id="md-outside" />
           Outside (Ocean default)
         </label>
-        <div style="margin-top:0.4rem; font-size:0.75rem; color:#666;">Adjacent boards:</div>
-        <label>North <input type="text" id="md-north" /></label>
-        <label>South <input type="text" id="md-south" /></label>
-        <label>East  <input type="text" id="md-east"  /></label>
-        <label>West  <input type="text" id="md-west"  /></label>
-        <label>Up    <input type="text" id="md-up"    /></label>
-        <label>Down  <input type="text" id="md-down"  /></label>
+        <div class="md-section-label">Adjacent boards:</div>
+        <div class="md-grid-2">
+          <label class="md-field"><span>North</span><input type="text" id="md-north" /></label>
+          <label class="md-field"><span>South</span><input type="text" id="md-south" /></label>
+          <label class="md-field"><span>East</span><input type="text" id="md-east" /></label>
+          <label class="md-field"><span>West</span><input type="text" id="md-west" /></label>
+          <label class="md-field"><span>Up</span><input type="text" id="md-up" /></label>
+          <label class="md-field"><span>Down</span><input type="text" id="md-down" /></label>
+        </div>
       </fieldset>
       <fieldset>
         <legend>Start Position</legend>
-        <label>Start X <input type="number" id="md-startx" min="0" max="39" /></label>
-        <label>Start Y <input type="number" id="md-starty" min="0" max="24" /></label>
-        <label>Start inventory <input type="text" id="md-startinv" /></label>
-      </fieldset>
-      <fieldset>
-        <legend>Scenario Info</legend>
-        <label>Scenario name <input type="text" id="md-scenname" /></label>
-        <label>Creator       <input type="text" id="md-creator"  /></label>
-        <label>Description   <input type="text" id="md-desc"     /></label>
+        <div class="md-grid-2">
+          <label class="md-field"><span>Start X</span><input type="number" id="md-startx" min="0" max="39" /></label>
+          <label class="md-field"><span>Start Y</span><input type="number" id="md-starty" min="0" max="24" /></label>
+        </div>
+        <label class="md-field"><span>Start inventory</span><input type="text" id="md-startinv" /></label>
       </fieldset>
       <div class="dialog-buttons">
         <button type="button" id="md-cancel">Cancel</button>

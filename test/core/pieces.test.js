@@ -48,9 +48,9 @@ describe("Piece", () => {
     expect(() => new Piece("Test", PLAYER, RED, null)).toThrow();
   });
 
-  it("defaults color to NONE", () => {
+  it("defaults color to null", () => {
     const p = new Piece("Test", 0, null, testSymbol);
-    expect(p.color).toBe(NONE);
+    expect(p.color).toBeNull();
   });
 });
 

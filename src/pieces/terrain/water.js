@@ -31,7 +31,7 @@ class Water extends Terrain {
       return new Water();
     }
     tag() {
-      return "Water";
+      return "Outside Terrain";
     }
   })();
 }
@@ -63,7 +63,7 @@ class Ocean extends Terrain {
       return new Ocean();
     }
     tag() {
-      return "Water";
+      return "Outside Terrain";
     }
   })();
 }
@@ -85,7 +85,7 @@ class ShallowWater extends Terrain {
       return new ShallowWater();
     }
     tag() {
-      return "Water";
+      return "Outside Terrain";
     }
   })();
 }
@@ -103,7 +103,7 @@ class Surf extends Terrain {
       return new Surf();
     }
     tag() {
-      return "Water";
+      return "Outside Terrain";
     }
   })();
 }
@@ -141,7 +141,7 @@ class Mud extends Terrain {
       return new Mud();
     }
     tag() {
-      return "Obstacles";
+      return "Outside Terrain";
     }
   })();
 }
@@ -177,7 +177,7 @@ class ShallowSwamp extends Terrain {
       return new ShallowSwamp();
     }
     tag() {
-      return "Water";
+      return "Outside Terrain";
     }
   })();
 }
@@ -213,7 +213,7 @@ class Swamp extends Terrain {
       return new Swamp();
     }
     tag() {
-      return "Water";
+      return "Outside Terrain";
     }
   })();
 }
@@ -231,7 +231,7 @@ class Lava extends Terrain {
       return new Lava();
     }
     tag() {
-      return "Obstacles";
+      return "Terrain";
     }
   })();
 }
@@ -246,14 +246,14 @@ class Lava extends Terrain {
  */
 class BubblingLava extends Terrain {
   static SYMBOLS = [
-    Symbol.of(".", null, LAVA),
-    Symbol.of(":", null, LAVA),
-    Symbol.of("'", null, LAVA),
-    Symbol.of("ν", null, LAVA),
-    Symbol.of("∴", null, LAVA),
-    Symbol.of("⋅", null, LAVA),
-    Symbol.of(".", null, LAVA),
-    Symbol.of("\u2003", null, LAVA),
+    Symbol.of(".", LIGHTPINK, LAVA),
+    Symbol.of(":", LIGHTPINK, LAVA),
+    Symbol.of("'", LIGHTPINK, LAVA),
+    Symbol.of("ν", LIGHTPINK, LAVA),
+    Symbol.of("∴", LIGHTPINK, LAVA),
+    Symbol.of("⋅", LIGHTPINK, LAVA),
+    Symbol.of(".", LIGHTPINK, LAVA),
+    Symbol.of("\u2003", LIGHTPINK, LAVA),
   ];
   constructor() {
     super("Bubbling Lava", LAVITIC, BubblingLava.SYMBOLS[0]);
@@ -303,7 +303,7 @@ class BubblingLava extends Terrain {
       return new BubblingLava();
     }
     tag() {
-      return "Obstacles";
+      return "Terrain";
     }
   })();
 }
@@ -324,7 +324,7 @@ class Waterfall extends Terrain {
       return new Waterfall();
     }
     tag() {
-      return "Water";
+      return "Outside Terrain";
     }
   })();
 }

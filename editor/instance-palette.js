@@ -22,11 +22,18 @@ export class InstancePalette {
     this._selected = null;
     /** @type {import('./board-editor.js').BoardEditor|null} */
     this._boardEditor = null;
+    /** @type {import('./brush-panel.js').BrushPanel|null} */
+    this._brushPanel = null;
   }
 
   /** @param {import('./board-editor.js').BoardEditor} boardEditor */
   setBoardEditor(boardEditor) {
     this._boardEditor = boardEditor;
+  }
+
+  /** @param {import('./brush-panel.js').BrushPanel} brushPanel */
+  setBrushPanel(brushPanel) {
+    this._brushPanel = brushPanel;
   }
 
   // ── Public API ────────────────────────────────────────────────────────────
@@ -42,11 +49,16 @@ export class InstancePalette {
    * @param {string} template
    */
   createInstance(template) {
-    const existing = this._editors.find((e) => e.template === template);
-    if (existing) {
-      this.setSelectedEditor(existing);
-      this._scrollToTop();
-      return;
+    // Parameterized templates (containing a {placeholder}) can be added multiple
+    // times with different argument values, so skip deduplication for them.
+    const isParameterized = template.includes("{");
+    if (!isParameterized) {
+      const existing = this._editors.find((e) => e.template === template);
+      if (existing) {
+        this.setSelectedEditor(existing);
+        this._scrollToTop();
+        return;
+      }
     }
     const editor = new InstanceEditor(template, this, this._boardEditor);
     this._editors.unshift(editor);
@@ -57,7 +69,8 @@ export class InstancePalette {
 
   /**
    * Select the editor whose current value matches the serialized key of the
-   * given piece (eyedropper / right-click).
+   * given piece (eyedropper / right-click). Scrolls the palette to reveal it.
+   * If no matching editor exists, creates one.
    * @param {import('../src/core/piece.js').Piece} piece
    */
   selectPiece(piece) {
@@ -70,7 +83,12 @@ export class InstancePalette {
     const editor = this._editors.find(
       (e) => e.getCurrentValue().trim() === key,
     );
-    if (editor) this.setSelectedEditor(editor);
+    if (editor) {
+      this.setSelectedEditor(editor);
+      editor.el.scrollIntoView({ block: "nearest", inline: "nearest" });
+    } else {
+      this.createInstance(key);
+    }
   }
 
   /**
@@ -81,6 +99,7 @@ export class InstancePalette {
     if (this._selected) this._selected.setSelected(false);
     this._selected = editor;
     if (editor) editor.setSelected(true);
+    if (this._brushPanel) this._brushPanel.reset();
   }
 
   /**

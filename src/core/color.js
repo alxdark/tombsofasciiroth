@@ -208,10 +208,15 @@ export const WOOD_PILING = new Color("Wood Piling", "#543C1C");
  * @returns {Color|null}
  */
 export function colorByName(name) {
-  if (name) {
-    return byName.get(name);
+  let color = byName.get(name) ?? null;
+  if (color === null && name) {
+    const titleName = name
+      .split(" ")
+      .map((s) => s.substring(0, 1).toUpperCase() + s.substring(1))
+      .join(" ");
+    color = byName.get(titleName) ?? null;
   }
-  return null;
+  return color;
 }
 
 /**

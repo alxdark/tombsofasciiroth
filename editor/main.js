@@ -30,6 +30,7 @@ editorState.init({ board, boardEditor, instancePalette, brushPanel });
 boardEditor.setBrushPanel(brushPanel);
 boardEditor.setInstancePalette(instancePalette);
 instancePalette.setBoardEditor(boardEditor);
+instancePalette.setBrushPanel(brushPanel);
 
 // Start with a blank board (Floor for indoor, Ocean for outdoor).
 editorState.newBoard();

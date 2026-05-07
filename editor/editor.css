@@ -32,7 +32,7 @@ body {
 /* ── Editor layout ──────────────────────────────────────────────────────────── */
 #editor-layout {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto 1fr;
   height: 100vh;
   overflow: hidden;
 }
@@ -52,6 +52,14 @@ body {
   display: flex;
   overflow: hidden;
   flex: 1;
+}
+
+#left-column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
 }
 
 #board-area {
@@ -90,6 +98,7 @@ body {
   white-space: nowrap;
   overflow: hidden;
   position: relative;
+  outline: .5px dotted #333;
 }
 
 /* Yellow corner mark for TerrainProxy (Decorator) cells */
@@ -231,6 +240,7 @@ body {
   min-height: 3.5rem;
   max-height: 12rem;
   flex-shrink: 0;
+  width: 100%;
 }
 
 .instance-editor {
@@ -375,6 +385,11 @@ dialog {
   padding: 1rem 1.2rem;
   min-width: 320px;
   max-width: 520px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
 }
 
 dialog::backdrop {
@@ -409,6 +424,39 @@ dialog label {
   font-size: 0.8rem;
 }
 
+/* Input fields with label text stacked above */
+dialog label.md-field {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  margin-bottom: 0.4rem;
+}
+
+dialog label.md-field > span {
+  font-size: 0.7rem;
+  color: #888;
+}
+
+dialog label.md-field input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 2-column grid for paired inputs (adj boards, start X/Y) */
+.md-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 0.8rem;
+  margin-bottom: 0.1rem;
+}
+
+.md-section-label {
+  font-size: 0.7rem;
+  color: #888;
+  margin-top: 0.3rem;
+  margin-bottom: 0.25rem;
+}
+
 dialog input[type="text"],
 dialog input[type="number"],
 dialog textarea {
@@ -418,7 +466,6 @@ dialog textarea {
   font-family: var(--font);
   font-size: 0.8rem;
   padding: 0.15rem 0.3rem;
-  flex: 1;
 }
 
 dialog input[type="radio"] {

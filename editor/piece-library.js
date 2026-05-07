@@ -4,7 +4,7 @@
  */
 
 import { Registry } from "../src/core/registry.js";
-import { Decorator } from "../src/pieces/terrain/decorators.js";
+import { Decorator, DualTerrain } from "../src/pieces/terrain/decorators.js";
 
 export class PieceLibrary {
   /**
@@ -59,7 +59,8 @@ export class PieceLibrary {
         row.title = typeId;
 
         const symbolEl = document.createElement("span");
-        const isDecorator = piece instanceof Decorator;
+        const isDecorator =
+          piece instanceof Decorator || piece instanceof DualTerrain;
         symbolEl.className = isDecorator ? "sc" : "s";
 
         const sym = piece.symbol;

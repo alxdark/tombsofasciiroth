@@ -393,7 +393,7 @@ class HighRocks extends Terrain {
     super(
       "High Rocks",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of("^", HIGH_ROCKS, LOW_ROCKS),
+      Symbol.of("⛰", HIGH_ROCKS, LOW_ROCKS), // alt: ^
     );
   }
   onFlyOver(event, _cell, _flier) {
@@ -526,13 +526,7 @@ class Rubble extends Terrain {
     super(
       "Rubble",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of(
-        "჻",
-        NEARBLACK,
-        BUILDING_FLOOR,
-        BARELY_BUILDING_WALL,
-        BUILDING_FLOOR,
-      ),
+      Symbol.of("∴", NEARBLACK, null, BARELY_BUILDING_WALL, BUILDING_FLOOR),
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -600,7 +594,7 @@ export class Flowers extends Terrain {
       color.name + " Flowers",
       TRAVERSABLE | PENETRABLE,
       color,
-      Symbol.of("ϊ", color, GRASS),
+      Symbol.of("⚘" /*"ϊ"*/, color, GRASS),
     );
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -1031,11 +1025,11 @@ export class ForceField extends Terrain {
 export class Reflector extends Terrain {
   constructor(direction, color) {
     const entity =
-      direction === NORTH || direction?.name === "north"
+      direction === NORTH
         ? "|"
-        : direction === NORTHEAST || direction?.name === "northeast"
+        : direction === NORTHEAST
           ? "/"
-          : direction === EAST || direction?.name === "east"
+          : direction === EAST
             ? "\u2014"
             : "\\";
     super(
@@ -1071,7 +1065,7 @@ export class Reflector extends Terrain {
       return `Reflector|${r._reflectorDir?.name ?? r._reflectorDir}|${r.color.name}`;
     }
     example() {
-      return new Reflector(EAST, NONE);
+      return new Reflector(NORTH, RED);
     }
     template(_id) {
       return "Reflector|{direction}|{color}";

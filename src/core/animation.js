@@ -3,7 +3,7 @@ import { InFlightItem } from "../pieces/effects/effects.js";
 import { ROWS, COLUMNS } from "./board.js";
 import { PLAYER as PLAYER_FLAG, AMMUNITION } from "./flags.js";
 
-const TARGET_FPS = 6;
+const TARGET_FPS = 10;
 const FRAME_MS = 1000 / TARGET_FPS;
 
 /**

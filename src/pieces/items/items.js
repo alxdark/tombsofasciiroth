@@ -312,10 +312,7 @@ export class Healer extends Item {
 
 export class PeachElixir extends Item {
   constructor() {
-    super(
-      "Peach Elixir",
-      Symbol.of("&iexcl;", PEACHPUFF, null, LIGHTSALMON, null),
-    );
+    super("Peach Elixir", Symbol.of("¡", PEACHPUFF, null, LIGHTSALMON, null));
   }
   onUse(event) {
     events.fireMessage(
@@ -362,7 +359,7 @@ export class Sword extends Item {
 
 export class Dagger extends Item {
   constructor() {
-    super("Dagger", MELEE_WEAPON, Symbol.of("+", SILVER, NEARBLACK));
+    super("Dagger", MELEE_WEAPON, Symbol.of("+", SILVER));
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(25) === 0) event.kill(agentLoc, agent);
@@ -382,7 +379,7 @@ export class Dagger extends Item {
 
 export class Hammer extends Item {
   constructor() {
-    super("Hammer", MELEE_WEAPON, Symbol.of("τ", SILVER, NEARBLACK));
+    super("Hammer", MELEE_WEAPON, Symbol.of("τ", SILVER));
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(35) === 0) event.kill(agentLoc, agent);
@@ -652,7 +649,7 @@ export class Scroll extends Item {
 
 export class GoldenHarp extends Item {
   constructor() {
-    super("Golden Harp", Symbol.of("ש", GOLD, DARKGOLDENROD));
+    super("Golden Harp", Symbol.of("ש", GOLD, null, DARKGOLDENROD, null));
   }
   onUse(event) {
     events.fireMessage(
@@ -676,7 +673,7 @@ export class GoldenHarp extends Item {
 
 export class SilverAnkh extends Item {
   constructor() {
-    super("Silver Ankh", Symbol.of("☥", SILVER, BUILDING_WALL));
+    super("Silver Ankh", Symbol.of("☥", SILVER, null, BUILDING_WALL, null));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {

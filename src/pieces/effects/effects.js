@@ -15,6 +15,50 @@ import {
   BUILDING_WALL,
 } from "../../core/color.js";
 import { Symbol } from "../../core/symbol.js";
+import { PLAYER } from "../../core/flags.js";
+
+// ── Color oscillation (mirrors Util.java#oscillate) ───────────────────────────
+
+function hexToRgb(hex) {
+  const n = parseInt(hex.replace("#", ""), 16);
+  return [(n >> 16) & 0xff, (n >> 8) & 0xff, n & 0xff];
+}
+
+function oscillateComponent(start, end, frames, frame) {
+  if (start === end) return start;
+  const diff = Math.abs(end - start);
+  const steps = Math.ceil(diff / frames);
+  const inc = Math.abs((frame % (frames * 2)) - frames) * steps;
+  if (end < start) {
+    const c = start - inc;
+    return c < end ? end : c > start ? start : c;
+  }
+  const c = start + inc;
+  return c < start ? start : c > end ? end : c;
+}
+
+function oscillate(from, to, rate, frame) {
+  const fHex = from?.hex ?? from?.toString() ?? "#000000";
+  const tHex = to?.hex ?? to?.toString() ?? "#000000";
+  const [fr, fg, fb] = hexToRgb(fHex);
+  const [tr, tg, tb] = hexToRgb(tHex);
+  const r = oscillateComponent(fr, tr, rate, frame);
+  const g = oscillateComponent(fg, tg, rate, frame);
+  const b = oscillateComponent(fb, tb, rate, frame);
+  const hex =
+    "#" +
+    [r, g, b]
+      .map((c) => c.toString(16).padStart(2, "0"))
+      .join("")
+      .toUpperCase();
+  return {
+    hex,
+    name: hex,
+    toString() {
+      return this.hex;
+    },
+  };
+}
 
 // HTML entity → Unicode
 // &emsp; → \u2003, &omega; → \u03C9, &lowast; → \u2217,
@@ -81,12 +125,33 @@ export class PoisonCloud extends Effect {
 // ── EnergyCloud ───────────────────────────────────────────────────────────────
 
 /**
- * A cloud of energy — similar to poison cloud but removes player flags.
- * Rendered as a yellowgreen background fill.
+ * An energy field that will weaken the player.
+ * Oscillates from the terrain background to yellowgreen over 7 frames,
+ * then removes itself. Weakens the player each tick they stand in it.
  */
 export class EnergyCloud extends Effect {
   constructor() {
     super("Energy Cloud", [Symbol.of("\u2003", NONE, YELLOWGREEN)], NONE);
+    this._frame = 0;
+    this._frameSymbol = this.frames[0];
+  }
+  get currentSymbol() {
+    return this._frameSymbol;
+  }
+  onTick(event, board, cell) {
+    const outside = board.outside;
+    const terrainBg = cell.terrain?.symbol?.getBackground(outside) ?? NONE;
+    const cloudBg = this.frames[0].getBackground(outside);
+    const newBg = oscillate(terrainBg, cloudBg, 7, this._frame);
+    this._frameSymbol = new Symbol("\u2003", NONE, newBg, NONE, newBg);
+    const agent = cell.agent;
+    if (agent?.is(PLAYER)) {
+      event.player.weaken(cell);
+    }
+    this._frame++;
+    if (this._frame >= 7) {
+      this.done = true;
+    }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {

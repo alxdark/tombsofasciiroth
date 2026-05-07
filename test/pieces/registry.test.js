@@ -1,3 +1,4 @@
+import { AbstractBoulder } from "../../src/pieces/agents/creatures.js";
 import { describe, it, expect, beforeAll } from "vitest";
 import { registerAllPieces } from "../../src/pieces/registry.js";
 import { Registry } from "../../src/core/registry.js";
@@ -55,7 +56,7 @@ describe("registerAllPieces()", () => {
     expect(slider).toBeTruthy();
     expect(slider.isSlider).toBe(true);
     const boulder = Registry.get("Boulder");
-    expect(agent instanceof AbstractBoulder).toBe(true);
+    expect(boulder instanceof AbstractBoulder).toBe(true);
   });
 
   it("registers creature agents", () => {

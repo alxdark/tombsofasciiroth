@@ -123,13 +123,16 @@ function makeNpc(args, Cls) {
 
 // ── NPC serializer helper ────────────────────────────────────────────────────
 
-function makeNpcSerializer(typeId, Cls) {
+function makeNpcSerializer(typeId, Cls, tag = "People") {
   return new (class extends BaseSerializer {
     create(args) {
       return makeNpc(args, Cls);
     }
     store(n) {
-      const q = n._questColor, d = n._doneColor, iq = n._inQuestMsg, f = n._flag;
+      const q = n._questColor,
+        d = n._doneColor,
+        iq = n._inQuestMsg,
+        f = n._flag;
       if (q != null && d != null && iq != null && f != null) {
         return `${typeId}|${n._state}|${n.color.name}|${n._message}|${q.name}|${d.name}|${iq}|${f}`;
       }
@@ -142,7 +145,7 @@ function makeNpcSerializer(typeId, Cls) {
       return `${typeId}|{state}|{color}|{message}|{questColor?}|{doneColor?}|{inQuestMsg?}|{flag?}`;
     }
     tag() {
-      return "NPCs";
+      return tag;
     }
   })();
 }
@@ -276,7 +279,11 @@ class MallocCommoner extends NPC {
       "O",
     );
   }
-  static SERIALIZER = makeNpcSerializer("MallocCommoner", MallocCommoner);
+  static SERIALIZER = makeNpcSerializer(
+    "MallocCommoner",
+    MallocCommoner,
+    "Mallocs",
+  );
 }
 
 class MallocNoble extends NPC {
@@ -296,7 +303,7 @@ class MallocNoble extends NPC {
       "\u00D6",
     ); // Ö
   }
-  static SERIALIZER = makeNpcSerializer("MallocNoble", MallocNoble);
+  static SERIALIZER = makeNpcSerializer("MallocNoble", MallocNoble, "Mallocs");
 }
 
 class MallocArcher extends NPC {
@@ -316,7 +323,11 @@ class MallocArcher extends NPC {
       "\u00D3",
     ); // Ó
   }
-  static SERIALIZER = makeNpcSerializer("MallocArcher", MallocArcher);
+  static SERIALIZER = makeNpcSerializer(
+    "MallocArcher",
+    MallocArcher,
+    "Mallocs",
+  );
 }
 
 class MallocRifleman extends NPC {
@@ -336,7 +347,11 @@ class MallocRifleman extends NPC {
       "\u00D4",
     ); // Ô
   }
-  static SERIALIZER = makeNpcSerializer("MallocRifleman", MallocRifleman);
+  static SERIALIZER = makeNpcSerializer(
+    "MallocRifleman",
+    MallocRifleman,
+    "Mallocs",
+  );
 }
 
 class MallocWizard extends NPC {
@@ -356,7 +371,11 @@ class MallocWizard extends NPC {
       "\u00D5",
     ); // Õ
   }
-  static SERIALIZER = makeNpcSerializer("MallocWizard", MallocWizard);
+  static SERIALIZER = makeNpcSerializer(
+    "MallocWizard",
+    MallocWizard,
+    "Mallocs",
+  );
 }
 
 // ── Registry ──────────────────────────────────────────────────────────────────

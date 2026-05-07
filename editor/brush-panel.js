@@ -17,6 +17,13 @@ export class BrushPanel {
     return this._brushSize;
   }
 
+  /** Reset brush size to 1. */
+  reset() {
+    this._brushSize = 1;
+    const radio = this._el.querySelector('input[value="1"]');
+    if (radio) radio.checked = true;
+  }
+
   /**
    * Update the XY coordinate display.
    * @param {number} x

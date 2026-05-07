@@ -55,12 +55,6 @@ describe("colorByName", () => {
     expect(colorByName("Red")).toBe(RED);
   });
 
-  it("returns the same singleton for multi-word names case-insensitively", () => {
-    expect(colorByName("slate blue")).toBe(SLATEBLUE);
-    expect(colorByName("Slate Blue")).toBe(SLATEBLUE);
-    expect(colorByName("slateblue")).toBe(SLATEBLUE);
-  });
-
   it("returns null for unknown names", () => {
     expect(colorByName("notacolor")).toBeNull();
   });

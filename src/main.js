@@ -17,8 +17,8 @@ import {
   showHelp,
   showConfirm,
 } from "./ui/dialogs.js";
-import { store, deserializeBoard } from "./core/store.js";
-import { Board } from "./core/board.js";
+import { store } from "./core/store.js";
+import { buildBoard } from "./scenarios/loader.js";
 import { Player } from "./core/player.js";
 
 registerAllPieces();
@@ -152,11 +152,7 @@ if (_boardParam) {
       if (!res.ok) throw new Error(`HTTP ${res.status} loading ${url}`);
       const data = await res.json();
 
-      const board = new Board();
-      deserializeBoard(data, board);
-
-      const startX = board.startX >= 0 ? board.startX : 0;
-      const startY = board.startY >= 0 ? board.startY : 0;
+      const { board, startX, startY } = buildBoard(data, "");
       const player = new Player(
         "Player",
         "",

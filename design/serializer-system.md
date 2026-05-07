@@ -859,7 +859,7 @@ Verify at the end of the refactoring that every piece listed here has been updat
 - [ ] TriggerOnceIfNot
 - [ ] TriggerOnceOnDrop
 - [ ] TriggerOnceOnPickup
-- [x] Tumbleweed
+- [ ] Tumbleweed
 - [ ] Turnstile
 - [ ] Unequipper
 - [ ] Unflagger

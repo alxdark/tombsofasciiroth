@@ -134,7 +134,7 @@ export class BoardEditor extends BoardView {
   /** @private */
   _attachMouseListeners(boardEl) {
     boardEl.addEventListener("mousedown", (e) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || e.ctrlKey) return;
       const cell = this._cellFromEvent(e);
       if (!cell) return;
       this._dragging = true;

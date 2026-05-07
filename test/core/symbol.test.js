@@ -10,10 +10,10 @@ describe("Symbol construction", () => {
     expect(s.background).toBeNull();
   });
 
-  it("treats NONE color as null", () => {
+  it("treats NONE color as NONE", () => {
     const s = Symbol.of("@", NONE);
-    expect(s.color).toBeNull();
-    expect(s.outsideColor).toBeNull();
+    expect(s.color).toBe(NONE);
+    expect(s.outsideColor).toBe(NONE);
   });
 
   it("Symbol.of (2 arguments) uses same color for underground and outside", () => {

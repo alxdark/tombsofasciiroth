@@ -52,9 +52,7 @@ export class Door extends Terrain {
   constructor(color, state) {
     const sym = state.isOn()
       ? Symbol.of("·", color, null, color, BUILDING_FLOOR)
-      : state.isOff()
-        ? Symbol.of("·", WHITE, color, BUILDING_FLOOR, color)
-        : null;
+      : Symbol.of("·", WHITE, color, BUILDING_FLOOR, color);
     super(color.name + " Door", 0, color, sym);
     this.state = state;
   }
