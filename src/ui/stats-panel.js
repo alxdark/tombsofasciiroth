@@ -1,6 +1,11 @@
 import { events } from "../core/events.js";
 import { MAX_HEALTH } from "../core/player.js";
-import { description as flagDescription } from "../core/flags.js";
+import {
+  MELEE_WEAPON,
+  RANGED_WEAPON,
+  AMMUNITION,
+  description as flagDescription,
+} from "../core/flags.js";
 
 /**
  * Stats panel — keeps the HP bar, HP text, XP, gold, and flags display
@@ -9,13 +14,24 @@ import { description as flagDescription } from "../core/flags.js";
 export function initStatsPanel() {
   const hpBarFill = document.getElementById("hp-bar-fill");
   const hpText = document.getElementById("hp-text");
-  const xpEl = document.getElementById("stat-xp");
-  const goldEl = document.getElementById("stat-gold");
   const flagsEl = document.getElementById("flags-display");
+  const weaponEl = document.getElementById("eq-weapon");
+
+  function updateBag(bag) {
+    const selected = bag.getSelected();
+    if (weaponEl) {
+      if (
+        selected &&
+        (selected.is(MELEE_WEAPON) || selected.is(RANGED_WEAPON))
+      ) {
+        weaponEl.textContent = selected.name;
+      } else {
+        weaponEl.textContent = "Empty-handed";
+      }
+    }
+  }
 
   function update(player) {
-    if (!player) return;
-
     const pct = Math.round((player.health / MAX_HEALTH) * 100);
     if (hpBarFill) {
       hpBarFill.style.width = `${pct}%`;
@@ -23,18 +39,17 @@ export function initStatsPanel() {
       const hue = Math.round((pct / 100) * 120);
       hpBarFill.style.backgroundColor = `hsl(${hue},80%,40%)`;
     }
-    if (hpText) hpText.textContent = `${player.health} / ${MAX_HEALTH}`;
-    if (xpEl) xpEl.textContent = player.xp ?? 0;
-    if (goldEl) goldEl.textContent = player.gold ?? 0;
+    if (hpText) {
+      hpText.textContent = `${player.health} / ${MAX_HEALTH}`;
+    }
     if (flagsEl) {
       const desc = flagDescription(player.flags);
       flagsEl.textContent = desc || "None";
     }
+    updateBag(player.bag);
   }
 
   events.onPlayerChanged(update);
-  events.onFlagsChanged((agent) => {
-    // Only care about the player's flags
-    if (agent && agent.is?.(1 /* PLAYER */)) update(agent);
-  });
+  events.onFlagsChanged(update);
+  events.onInventoryChanged(updateBag);
 }

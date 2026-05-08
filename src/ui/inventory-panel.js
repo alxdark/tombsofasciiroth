@@ -38,7 +38,5 @@ export function initInventoryPanel() {
     }
   }
 
-  events.onInventoryChanged((bag) => {
-    if (bag) render(bag);
-  });
+  events.onInventoryChanged(render);
 }

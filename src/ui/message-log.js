@@ -23,7 +23,9 @@ export function initMessageLog() {
 
   // Regular game messages (from a cell context)
   events.onMessage((_cell, text) => {
-    if (text) append(text);
+    if (text) {
+      append(text);
+    }
   });
 
   // Cancel messages routed through the message log (not modals)

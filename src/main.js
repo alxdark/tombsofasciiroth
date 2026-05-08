@@ -7,7 +7,6 @@ import { initStatsPanel } from "./ui/stats-panel.js";
 import { initMessageLog } from "./ui/message-log.js";
 import { initPopupMessages } from "./ui/popup-messages.js";
 import { initInventoryPanel } from "./ui/inventory-panel.js";
-import { initEquippedPanel } from "./ui/equipped-panel.js";
 import {
   initDialogs,
   showMenu,
@@ -31,7 +30,6 @@ initStatsPanel();
 initMessageLog();
 initPopupMessages();
 initInventoryPanel();
-initEquippedPanel();
 initDialogs(() => returnToMenu());
 initInput(document);
 
