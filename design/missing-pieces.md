@@ -56,7 +56,7 @@ Agents and effects are fully ported. The four Ammo\* classes are notable — the
 - [ ] Campfire
 - [ ] CaveEntrance
 - [ ] Cephalid
-- [ ] Chalice
+- [x] Chalice
 - [ ] Chalk
 - [ ] ChalkedFloor
 - [ ] Chest
@@ -86,7 +86,7 @@ Agents and effects are fully ported. The four Ammo\* classes are notable — the
 - [ ] Fade
 - [ ] Farthapod
 - [ ] FarthapodNest
-- [ ] Fence
+- [x] Fence
 - [ ] Field
 - [ ] Fir
 - [ ] Fire
@@ -158,7 +158,7 @@ Agents and effects are fully ported. The four Ammo\* classes are notable — the
 - [ ] Pusher
 - [ ] PyramidWall
 - [ ] RedRing
-- [ ] Reflector
+- [x] Reflector
 - [ ] ResistancesCloud
 - [ ] ResistancesTrapContainer
 - [ ] Rhindle
@@ -222,10 +222,10 @@ Agents and effects are fully ported. The four Ammo\* classes are notable — the
 - [ ] WoodPiling
 - [ ] Agentray
 - [O] AgentUtils
-- [O] AmmoBow
-- [O] AmmoGun
-- [O] AmmoParalyzer
-- [O] AmmoSling
+- [x] AmmoBow
+- [x] AmmoGun
+- [x] AmmoParalyzer
+- [x] AmmoSling
 - [O] CopperPill
 - [O] EffectBag
 - [O] ItemBag

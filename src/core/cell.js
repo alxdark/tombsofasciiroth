@@ -284,14 +284,13 @@ export class Cell {
     // while the animation plays (mirrors Java Cell.openContainer).
     this.setTerrain(Registry.get(emptyTerrainKey));
 
-    // Play the Open animation, then give items + message on completion.
+    // Play the Open animation, then drop items onto the cell floor on completion.
     const cell = this;
     const openEffect = new Open(() => {
-      if (item && player) {
+      if (item) {
         for (let i = 0; i < count; i++) {
-          player.bag.add(item);
+          cell.addItem(item);
         }
-        events.fireMessage(cell, item.getIndefiniteNoun("You find {0} inside"));
       } else {
         events.fireMessage(cell, `The ${containerName} is empty`);
       }

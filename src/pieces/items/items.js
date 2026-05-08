@@ -38,6 +38,7 @@ import {
   DARKVIOLET,
   GOLD,
   GOLDENROD,
+  GREEN,
   LIGHTBLUE,
   LIGHTSALMON,
   LIGHTSTEELBLUE,
@@ -96,7 +97,7 @@ export class Key extends Item {
 
 export class Crowbar extends Item {
   constructor() {
-    super("Crowbar", MELEE_WEAPON, Symbol.of("]", WHITE, null, BLACK, null));
+    super("Crowbar", MELEE_WEAPON, Symbol.of("∫", WHITE, null, BLACK, null));
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(25) === 0) event.kill(agentLoc, agent);
@@ -888,8 +889,22 @@ export class SilverAnkh extends Item {
 }
 
 export class Chalice extends Item {
+  static SYMBOLS = [
+    Symbol.of("Y", GOLD),
+    Symbol.of("Y", RED),
+    Symbol.of("Y", YELLOW, null, BLACK, null),
+    Symbol.of("Y", GREEN),
+    Symbol.of("Y", WHITE),
+  ];
   constructor() {
-    super("Chalice", Symbol.of("Y", GOLD));
+    super("The Chalice", Chalice.SYMBOLS[0]);
+  }
+  randomSeed() {
+    return true;
+  }
+  onFrame(_event, cell, frame) {
+    cell._animItemSymbol = Chalice.SYMBOLS[frame % 5];
+    cell.board._notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {

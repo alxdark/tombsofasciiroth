@@ -1,7 +1,11 @@
 import { GameEvent } from "./event.js";
 import { InFlightItem } from "../pieces/effects/effects.js";
 import { ROWS, COLUMNS } from "./board.js";
-import { PLAYER as PLAYER_FLAG, AMMUNITION } from "./flags.js";
+import {
+  PLAYER as PLAYER_FLAG,
+  AMMUNITION,
+  PENETRABLE as PENETRABLE_FLAG,
+} from "./flags.js";
 
 const TARGET_FPS = 10;
 const FRAME_MS = 1000 / TARGET_FPS;
@@ -148,7 +152,8 @@ export class AnimationManager {
     }
 
     // Check if agent in next cell intercepts the projectile
-    if (nextCell.agent) {
+    // PENETRABLE agents (e.g. Fence) do not stop projectiles
+    if (nextCell.agent && !nextCell.agent.is(PENETRABLE_FLAG)) {
       const agent = nextCell.agent;
       agent.onHitByItem(event, nextCell, projectile.item, dir);
       // Call item.onHit when a player-originated projectile hits an agent,

@@ -337,7 +337,7 @@ class CaveEntrance extends Terrain {
 export class Chest extends Terrain {
   constructor(item, count, color) {
     super(
-      color.name + " Chest",
+      `${color.name} Chest`,
       PENETRABLE,
       color,
       Symbol.of("⊠", color, null, color, BUILDING_FLOOR),
@@ -426,7 +426,7 @@ class EmptyChest extends Terrain {
     super(
       "Empty Chest",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of("⊔", BARELY_BUILDING_WALL, null, BUILDING_FLOOR, null),
+      Symbol.of("⊔", NEARBLACK, null, BARELY_BUILDING_WALL, BUILDING_FLOOR),
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -721,7 +721,7 @@ export class Altar extends Terrain {
  */
 export class Bookshelf extends Terrain {
   static UNMARKED_SYM = Symbol.of(
-    "≡",
+    "≣",
     BURLYWOOD,
     BLACK,
     BURNTWOOD,

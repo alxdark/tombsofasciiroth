@@ -5,6 +5,7 @@
 
 export const PLAYER = 1 << 0;
 export const TRAVERSABLE = 1 << 1;
+/** Thrown items can fly over this terrain. */
 export const PENETRABLE = 1 << 2;
 export const ETHEREAL = 1 << 3;
 export const AQUATIC = (1 << 4) | PENETRABLE | ETHEREAL;

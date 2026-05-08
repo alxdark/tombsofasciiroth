@@ -53,6 +53,8 @@ import {
   GOLD,
   SALMON as SALMONCOLOR,
   ORANGE,
+  YELLOW,
+  VIOLET,
   colorByName,
   NONE,
 } from "../../core/color.js";
@@ -464,14 +466,13 @@ export class PyramidWall extends Terrain {
 }
 
 /** Fence — purely cosmetic barrier (PENETRABLE only, no TRAVERSABLE) */
-// TODO: This doesn't render correctly
 class Fence extends ImmobileAgent {
   constructor(direction) {
     if (direction != NORTH && direction != EAST && direction != DIR_NONE) {
       throw new Error("Fence direction must be north, east or none.");
     }
     const symbol = Symbol.of(
-      direction == EAST ? "=" : direction == NORTH ? "I" : "†",
+      direction == EAST ? "=" : direction == NORTH ? "I" : "‡",
       BURLYWOOD,
       null,
       BURNTWOOD,
@@ -786,7 +787,13 @@ export class Throne extends Terrain {
     super(
       "Throne",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of("±", SILVER, BLACK, BUILDING_WALL, BUILDING_FLOOR),
+      Symbol.of(
+        direction === NORTH ? "◛" : "◚",
+        SILVER,
+        BLACK,
+        BUILDING_WALL,
+        BUILDING_FLOOR,
+      ),
     );
     this._direction = direction;
   }
@@ -946,14 +953,15 @@ export class Teleporter extends Terrain {
  * When OFF, behaves like the wrapped terrain.
  */
 export class ForceField extends Terrain {
+  static COLORS = [RED, YELLOW, ORANGE, VIOLET];
   constructor(terrain, direction, color, state) {
     const bg = terrain.symbol.getBackground(false);
     const bgOut = terrain.symbol.getBackground(true);
     const sym = state.isOff?.()
       ? (terrain.symbol ?? Symbol.of("\u2003", null))
-      : direction?.isNorthSouth?.()
+      : direction === NORTH
         ? Symbol.of("|", RED, bg, RED, bgOut)
-        : Symbol.of("\u2014", RED, bg, RED, bgOut);
+        : Symbol.of("—", RED, bg, RED, bgOut);
     super("Force Field", TRAVERSABLE | PENETRABLE, color, sym);
     this._direction = direction;
     this._state = state;
@@ -962,6 +970,17 @@ export class ForceField extends Terrain {
   onColorEvent(_event, color, cell) {
     if (color !== this.color) return;
     TerrainUtils.toggleCellState(cell, this, this._state);
+  }
+  randomSeed() {
+    return true;
+  }
+  onFrame(_event, cell, frame) {
+    if (!this._state?.isOn?.()) return;
+    const outside = cell.board.outside;
+    const bg = this._terrain.symbol.getBackground(outside);
+    const char = this._direction === NORTH ? "|" : "\u2014";
+    this.symbol = Symbol.of(char, ForceField.COLORS[frame % 4], bg);
+    cell.board._notifyCellChange(cell);
   }
   onEnter(_event, player, cell, dir) {
     if (!this._state?.isOn?.()) return;
@@ -1045,13 +1064,16 @@ export class Reflector extends Terrain {
     _reflectorRotate(cell, this);
   }
   onColorEvent(_event, color, cell) {
-    if (color !== this.color) return;
-    _reflectorRotate(cell, this);
+    if (color === this.color) {
+      _reflectorRotate(cell, this);
+    }
   }
   onFlyOver(_event, _cell, flier) {
-    if (flier?.direction) {
+    if (flier.direction) {
       const reflected = _reflectedDir(this._reflectorDir, flier.direction);
-      if (reflected) flier.direction = reflected;
+      if (reflected) {
+        flier.direction = reflected;
+      }
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -1093,6 +1115,7 @@ function _reflectorRotate(cell, reflector) {
 }
 
 function _reflectedDir(mirror, incoming) {
+  console.log(mirror, incoming);
   const map = {
     north: {
       southeast: "southwest",
@@ -1109,9 +1132,19 @@ function _reflectedDir(mirror, incoming) {
     },
     southeast: { east: "south", south: "east", north: "west", west: "north" },
   };
-  const mirrorName = mirror?.name ?? String(mirror);
-  const incomingName = incoming?.name ?? String(incoming);
+  const mirrorName = mirror.name ?? String(mirror);
+  const incomingName = incoming.name ?? String(incoming);
   const row = map[mirrorName];
+
+  console.log(
+    "mirrorName",
+    mirrorName,
+    "incomingName",
+    incomingName,
+    "row",
+    row,
+  );
+
   if (!row || !row[incomingName]) return incoming.reverse ?? incoming;
   return directionByName(row[incomingName]) ?? incoming;
 }
