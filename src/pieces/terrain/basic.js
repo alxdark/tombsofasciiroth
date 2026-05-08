@@ -1114,38 +1114,31 @@ function _reflectorRotate(cell, reflector) {
   }
 }
 
+const map = {
+  north: {
+    southeast: "southwest",
+    southwest: "southeast",
+    northeast: "northwest",
+    northwest: "northeast",
+  },
+  northeast: { south: "west", west: "south", north: "east", east: "north" },
+  east: {
+    southeast: "northeast",
+    northeast: "southeast",
+    southwest: "northwest",
+    northwest: "southwest",
+  },
+  southeast: { east: "south", south: "east", north: "west", west: "north" },
+};
+
 function _reflectedDir(mirror, incoming) {
-  console.log(mirror, incoming);
-  const map = {
-    north: {
-      southeast: "southwest",
-      southwest: "southeast",
-      northeast: "northwest",
-      northwest: "northeast",
-    },
-    northeast: { south: "west", west: "south", north: "east", east: "north" },
-    east: {
-      southeast: "northeast",
-      northeast: "southeast",
-      southwest: "northwest",
-      northwest: "southwest",
-    },
-    southeast: { east: "south", south: "east", north: "west", west: "north" },
-  };
   const mirrorName = mirror.name ?? String(mirror);
   const incomingName = incoming.name ?? String(incoming);
   const row = map[mirrorName];
 
-  console.log(
-    "mirrorName",
-    mirrorName,
-    "incomingName",
-    incomingName,
-    "row",
-    row,
-  );
-
-  if (!row || !row[incomingName]) return incoming.reverse ?? incoming;
+  if (!row || !row[incomingName]) {
+    return incoming.reverse ?? incoming;
+  }
   return directionByName(row[incomingName]) ?? incoming;
 }
 
@@ -1199,32 +1192,6 @@ export class BeeHive extends Terrain {
       return "Agents";
     }
   })();
-}
-
-// TODO: This should not exist, not sure why it was added.
-function _colorKeyFor(colorHex) {
-  if (!colorHex) return "None";
-  // Map known hex values to color names used in registry keys
-  const names = {
-    "#4B0082": "Indigo",
-    "#FFA500": "Orange",
-    "#FF0000": "Red",
-    "#0000FF": "Blue",
-    "#008000": "Green",
-    "#800080": "Purple",
-    "#CD853F": "Peru",
-    "#FFB6C1": "Pink",
-    "#DAA520": "Goldenrod",
-    "#D2B48C": "Tan",
-    "#A52A2A": "Brown",
-    "#000080": "Navy",
-    "#2F4F4F": "Dark Slate Gray",
-    "#483D8B": "Dark Slate Blue",
-    "#4682B4": "Steel Blue",
-    "#8B0000": "Dark Red",
-    "#000000": "None",
-  };
-  return names[colorHex] ?? colorHex;
 }
 
 function _annoyHive(cell, color, state) {
