@@ -8,6 +8,7 @@ import {
   RANGED_WEAPON,
   AMMUNITION,
   NOT_EDITABLE,
+  REQUIRES_AMMO,
   MEAT,
   AQUATIC,
   LAVITIC,
@@ -436,6 +437,26 @@ export class Hammer extends Item {
 
 // ── Ranged weapons ────────────────────────────────────────────────────────────
 
+/**
+ * Check whether the player has loaded ammo for `weapon`. If so, decrement the
+ * ammo count and return `ammoItem` to be fired. Otherwise fire an "Out of ammo"
+ * message and return null.
+ * @param {import('../../core/event.js').GameEvent} event
+ * @param {Item} weapon   — the weapon item (used to locate the bag entry)
+ * @param {Item} ammoItem — the projectile to return when ammo is available
+ * @returns {Item|null}
+ */
+function assessAmmo(event, weapon, ammoItem) {
+  const entry = event.player.bag._findEntry(weapon);
+  if (entry && entry.ammo > 0) {
+    entry.ammo--;
+    events.fireInventoryChanged(event.player.bag);
+    return ammoItem;
+  }
+  events.fireMessage(event.board.getCurrentCell(), "Out of ammo");
+  return null;
+}
+
 export class Bow extends Item {
   constructor() {
     super("Bow", RANGED_WEAPON, Symbol.of(")", SADDLEBROWN));
@@ -551,6 +572,147 @@ export class Sling extends Item {
     }
   })();
 }
+
+/**
+ * AmmoBow — a bow that tracks arrow ammo. Fires only when the player has
+ * arrows loaded; each shot consumes one arrow from the weapon's ammo count.
+ */
+export class AmmoBow extends Item {
+  constructor() {
+    super("Bow", RANGED_WEAPON | REQUIRES_AMMO, Symbol.of(")", SADDLEBROWN));
+    this._arrow = Registry.get("Arrow");
+  }
+  onFire(event) {
+    return assessAmmo(event, this, this._arrow);
+  }
+  onUse(event) {
+    event.cancelWithMessage(
+      "Use shift-direction to aim at something (requires arrow ammo).",
+    );
+  }
+  getAmmoType() {
+    return this._arrow;
+  }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("AmmoBow");
+    }
+    create(_args) {
+      return new AmmoBow();
+    }
+    tag() {
+      return "Weapons";
+    }
+  })();
+}
+
+/**
+ * AmmoGun — a gun that tracks bullet ammo. Fires only when the player has
+ * bullets loaded; each shot consumes one bullet from the weapon's ammo count.
+ */
+export class AmmoGun extends Item {
+  constructor() {
+    super(
+      "Gun",
+      RANGED_WEAPON | REQUIRES_AMMO,
+      Symbol.of("¬", WHITE, null, BLACK, null),
+    );
+    this._bullet = Registry.get("Bullet");
+  }
+  onFire(event) {
+    return assessAmmo(event, this, this._bullet);
+  }
+  onUse(event) {
+    event.cancelWithMessage?.(
+      "Use shift-direction to fire at something (requires bullet ammo).",
+    );
+  }
+  getAmmoType() {
+    return this._bullet;
+  }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("AmmoGun");
+    }
+    create(_args) {
+      return new AmmoGun();
+    }
+    tag() {
+      return "Weapons";
+    }
+  })();
+}
+
+/**
+ * AmmoParalyzer — a paralyzer gun that tracks parabullet ammo. Fires only when
+ * the player has parabullets loaded; each shot consumes one from the ammo count.
+ */
+export class AmmoParalyzer extends Item {
+  constructor() {
+    super(
+      "Paralyzer",
+      RANGED_WEAPON | REQUIRES_AMMO,
+      Symbol.of("¬", DARKVIOLET),
+    );
+    this._bullet = Registry.get("Parabullet");
+  }
+  onFire(event) {
+    return assessAmmo(event, this, this._bullet);
+  }
+  onUse(event) {
+    event.cancelWithMessage?.(
+      "Use shift-direction to fire at something (requires paralyzer bullet ammo).",
+    );
+  }
+  getAmmoType() {
+    return this._bullet;
+  }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("AmmoParalyzer");
+    }
+    create(_args) {
+      return new AmmoParalyzer();
+    }
+    tag() {
+      return "Weapons";
+    }
+  })();
+}
+
+/**
+ * AmmoSling — a sling that tracks sling-rock ammo. Fires only when the player
+ * has rocks loaded; each shot consumes one rock from the weapon's ammo count.
+ */
+export class AmmoSling extends Item {
+  constructor() {
+    super("Sling", RANGED_WEAPON | REQUIRES_AMMO, Symbol.of("ϑ", SADDLEBROWN));
+    this._rock = Registry.get("SlingRock");
+  }
+  onFire(event) {
+    return assessAmmo(event, this, this._rock);
+  }
+  onUse(event) {
+    event.cancelWithMessage(
+      "Use shift-direction to aim at something (requires rock ammo).",
+    );
+  }
+  getAmmoType() {
+    return Registry.get("Rock");
+  }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("AmmoSling");
+    }
+    create(_args) {
+      return new AmmoSling();
+    }
+    tag() {
+      return "Weapons";
+    }
+  })();
+}
+
 // ── Rings / wearable ──────────────────────────────────────────────────────────
 
 export class BlueRing extends Item {
@@ -1125,6 +1287,45 @@ export class EuclideanShard extends Item {
 
 // ── Agent-only projectile items ───────────────────────────────────────────────
 
+/**
+ * Agentray — ammunition that releases an embedded agent on the target cell
+ * when it lands. If the cell is already occupied, the shot has no effect.
+ */
+export class Agentray extends Item {
+  /** @param {import('../../core/agent.js').Agent} agent */
+  constructor(agent) {
+    super(
+      "Agentray",
+      AMMUNITION | NOT_EDITABLE,
+      Symbol.of("°", agent.symbol.color, null, agent.symbol.outsideColor, null),
+    );
+    this.agent = agent;
+  }
+  onThrowEnd(event, cell) {
+    event.cancel();
+    if (cell.agent == null) {
+      cell.setAgent(this.agent);
+    }
+  }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([agent]) {
+      return new Agentray(agent);
+    }
+    store(a) {
+      return `Agentray|${Registry.serialize(a.agent).replace(/\|/g, "^")}`;
+    }
+    example() {
+      return new Agentray(Registry.get("Sleestak"));
+    }
+    template(_id) {
+      return "Agentray|{agent}";
+    }
+    tag() {
+      return "Ammunition";
+    }
+  })();
+}
+
 /** PoisonDart — fired by Triffids. Damages and poisons the player. */
 export class PoisonDart extends Item {
   constructor() {
@@ -1226,10 +1427,12 @@ export function registerItems() {
   Registry.register("TerminusEst", TerminusEst.SERIALIZER);
   Registry.register("Hammer", Hammer.SERIALIZER);
   Registry.register("Bow", Bow.SERIALIZER);
+  Registry.register("AmmoBow", AmmoBow.SERIALIZER);
   Registry.register("Arrow", Arrow.SERIALIZER);
   Registry.register("Rock", Rock.SERIALIZER);
   Registry.register("SlingRock", SlingRock.SERIALIZER);
   Registry.register("Sling", Sling.SERIALIZER);
+  Registry.register("AmmoSling", AmmoSling.SERIALIZER);
   Registry.register("BlueRing", BlueRing.SERIALIZER);
   Registry.register("RedRing", RedRing.SERIALIZER);
   Registry.register("Scroll", Scroll.SERIALIZER);
@@ -1245,10 +1448,13 @@ export function registerItems() {
   Registry.register("GlassEye", GlassEye.SERIALIZER);
   Registry.register("Grenade", Grenade.SERIALIZER);
   Registry.register("Gun", Gun.SERIALIZER);
+  Registry.register("AmmoGun", AmmoGun.SERIALIZER);
   Registry.register("KelpSmoothie", KelpSmoothie.SERIALIZER);
   Registry.register("Paralyzer", Paralyzer.SERIALIZER);
+  Registry.register("AmmoParalyzer", AmmoParalyzer.SERIALIZER);
   Registry.register("ProteinBar", ProteinBar.SERIALIZER);
   Registry.register("PurpleMushroom", PurpleMushroom.SERIALIZER);
+  Registry.register("Agentray", Agentray.SERIALIZER);
   Registry.register("PoisonDart", PoisonDart.SERIALIZER);
   Registry.register("Stoneray", Stoneray.SERIALIZER);
   Registry.register("Fireball", Fireball.SERIALIZER);

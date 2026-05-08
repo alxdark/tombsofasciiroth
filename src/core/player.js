@@ -305,14 +305,68 @@ export class PlayerBag {
   }
 
   _combineAmmoIfNecessary(item) {
-    // If the item is a weapon that consumes ammo, or ammo for an existing weapon,
-    // merge the ammo count into the weapon entry.
-    // Full implementation requires knowledge of ConsumesAmmo/ProvidesAmmo interfaces;
-    // this will be fleshed out when those item types are implemented.
+    // Duck-typed ConsumesAmmo: weapon has getAmmoType()
+    // Duck-typed ProvidesAmmo: ammo item is AMMUNITION and some weapon in bag has getAmmoType() === item
+    let weapon = null;
+    let ammo = null;
+
+    if (typeof item.getAmmoType === "function") {
+      // item is the weapon
+      weapon = item;
+      ammo = item.getAmmoType();
+    } else {
+      // item might be ammo for a weapon already in the bag
+      for (const e of this._entries) {
+        if (
+          typeof e.piece.getAmmoType === "function" &&
+          e.piece.getAmmoType() === item
+        ) {
+          weapon = e.piece;
+          ammo = item;
+          break;
+        }
+      }
+    }
+
+    if (weapon === null || ammo === null) return;
+
+    const weaponEntry = this._findEntry(weapon);
+    const ammoEntry = this._findEntry(ammo);
+    if (weaponEntry === null || ammoEntry === null) return;
+
+    // Transfer all ammo counts into the weapon entry and remove the ammo item.
+    weaponEntry.ammo += ammoEntry.count;
+    ammoEntry.count = 0;
+    const i = this._entries.indexOf(ammoEntry);
+    if (i !== -1) this._entries.splice(i, 1);
+    if (this._selectedIndex >= this._entries.length) {
+      this._selectedIndex = this._entries.length - 1;
+    }
   }
 
   _splitAmmoIfNecessary(item) {
-    // Inverse of _combineAmmoIfNecessary.
+    // When the last copy of a ConsumesAmmo weapon is removed and it has loaded
+    // ammo, split that ammo back into individual items at the same position.
+    if (typeof item.getAmmoType !== "function") return;
+
+    const weaponEntry = this._findEntry(item);
+    if (weaponEntry === null) return;
+    if (weaponEntry.count !== 1 || weaponEntry.ammo <= 0) return;
+
+    const ammoItem = item.getAmmoType();
+    const index = this._entries.indexOf(weaponEntry);
+    const ammoCount = weaponEntry.ammo;
+    weaponEntry.ammo = 0;
+
+    // Insert ammo items directly without triggering another combine cycle.
+    for (let i = 0; i < ammoCount; i++) {
+      const existing = this._findEntry(ammoItem);
+      if (existing) {
+        existing.count++;
+      } else {
+        this._entries.splice(index, 0, { piece: ammoItem, count: 1, ammo: 0 });
+      }
+    }
   }
 }
 

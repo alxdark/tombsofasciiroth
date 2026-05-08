@@ -10,6 +10,7 @@ export const ETHEREAL = 1 << 3;
 export const AQUATIC = (1 << 4) | PENETRABLE | ETHEREAL;
 export const LAVITIC = (1 << 5) | PENETRABLE | ETHEREAL;
 export const FLIER = 1 << 6;
+/** This piece should not be available in the map editor. */
 export const NOT_EDITABLE = 1 << 7;
 export const AMMUNITION = 1 << 8;
 export const WEAPON = 1 << 9;

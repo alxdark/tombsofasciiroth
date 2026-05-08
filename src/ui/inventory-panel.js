@@ -18,10 +18,14 @@ export function initInventoryPanel() {
     for (let i = 0; i < bag.entries.length; i++) {
       const entry = bag.entries[i];
       const li = document.createElement("li");
-      const label =
+      let label =
         entry.count > 1
           ? `${entry.piece.name} (×${entry.count})`
           : entry.piece.name;
+      if (typeof entry.piece.getAmmoType === "function") {
+        const ammoName = entry.piece.getAmmoType().name.toLowerCase() + "s";
+        label += ` (${entry.ammo} ${ammoName})`;
+      }
       li.textContent = label;
       if (bag.isSelected(entry)) {
         li.classList.add("selected");

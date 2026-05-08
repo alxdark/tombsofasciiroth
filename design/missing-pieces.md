@@ -23,22 +23,24 @@ Weakray Ranged weapon
 Agents and effects are fully ported. The four Ammo\* classes are notable — the JS ranged weapons (Bow, Gun, etc.) already exist but their ammo-container intermediaries are absent, which is also why \_combineAmmoIfNecessary / \_splitAmmoIfNecessary in PlayerBag are currently stubbed out.
 
 - [ ] AbstractAgent
-- [ ] AbstractBoulder
-- [ ] Agent
+- [ ] AbstractAnimatedAgent
+- [ ] AbstractEffect
+- [ ] AbstractItem
+- [ ] AbstractPiece
+- [ ] AbstractTerrain
 - [ ] AgentDestroyer
 - [ ] AgentGate
 - [ ] AgentProxy
 - [ ] Alder
 - [ ] Altar
 - [ ] Apple
-- [ ] Archer
 - [ ] Arrow
 - [ ] Asciiroth
+- [ ] Bag
+- [ ] BaseSerializer
 - [ ] BeachGrass
 - [ ] BeeHive
 - [ ] BlueRing
-- [ ] Boards
-- [ ] Boards
 - [ ] Bomb
 - [ ] Bone
 - [ ] Bookshelf
@@ -61,7 +63,6 @@ Agents and effects are fully ported. The four Ammo\* classes are notable — the
 - [ ] Cliff
 - [ ] Cloud
 - [ ] ColorRelay
-- [ ] Commoner
 - [ ] Corvid
 - [ ] Crate
 - [ ] Crevasse
@@ -73,9 +74,8 @@ Agents and effects are fully ported. The four Ammo\* classes are notable — the
 - [ ] Dirt
 - [ ] Door
 - [ ] DualTerrain
-- [ ] Effect
 - [ ] Elm
-- [ ] EmptyChest
+- [ ] EmptyHanded
 - [ ] EnergyCloud
 - [ ] EnergyTrapContainer
 - [ ] Equipper
@@ -83,7 +83,6 @@ Agents and effects are fully ported. The four Ammo\* classes are notable — the
 - [ ] EuclideanShard
 - [ ] EuclideanTransporter
 - [ ] Exchanger
-- [ ] extends
 - [ ] Fade
 - [ ] Farthapod
 - [ ] FarthapodNest
@@ -120,7 +119,6 @@ Agents and effects are fully ported. The four Ammo\* classes are notable — the
 - [ ] ImmobileAgent
 - [ ] ImpassableCliffs
 - [ ] InFlightItem
-- [ ] Item
 - [ ] KelpSmoothie
 - [ ] Key
 - [ ] KeySwitch
@@ -129,17 +127,11 @@ Agents and effects are fully ported. The four Ammo\* classes are notable — the
 - [ ] LavaWorm
 - [ ] LightningLizard
 - [ ] LowRocks
-- [ ] MallocArcher
-- [ ] MallocCommoner
-- [ ] MallocNoble
-- [ ] MallocRifleman
-- [ ] MallocWizard
 - [ ] Maple
 - [ ] Messenger
 - [ ] Mimic
 - [ ] Mud
 - [ ] Mushroom
-- [ ] Noble
 - [ ] NPC
 - [ ] Oak
 - [ ] Ocean
@@ -154,6 +146,8 @@ Agents and effects are fully ported. The four Ammo\* classes are notable — the
 - [ ] Pillar
 - [ ] Pit
 - [ ] PitTrap
+- [ ] Player
+- [ ] PlayerBag
 - [ ] PlayerGate
 - [ ] PoisonCloud
 - [ ] PoisonDart
@@ -168,12 +162,9 @@ Agents and effects are fully ported. The four Ammo\* classes are notable — the
 - [ ] ResistancesCloud
 - [ ] ResistancesTrapContainer
 - [ ] Rhindle
-- [ ] Rifleman
 - [ ] Rock
 - [ ] RollingBoulder
-- [ ] Rubble
 - [ ] RustyGate
-- [ ] Salmon
 - [ ] Sand
 - [ ] Scroll
 - [ ] Scrub
@@ -195,15 +186,14 @@ Agents and effects are fully ported. The four Ammo\* classes are notable — the
 - [ ] Statue
 - [ ] Stoneray
 - [ ] Stump
-- [ ] Surf
 - [ ] Swamp
 - [ ] SwampGrass
 - [ ] Switch
 - [ ] Sword
 - [ ] TallGrass
 - [ ] Teleporter
-- [x] Terminus Est - I missed this!
-- [ ] Terrain
+- [ ] TerminusEst
+- [ ] TerrainUtils
 - [ ] Tetrite
 - [ ] Thermadon
 - [ ] Throne
@@ -213,14 +203,9 @@ Agents and effects are fully ported. The four Ammo\* classes are notable — the
 - [ ] Tree
 - [ ] Triffid
 - [ ] Trigger
-- [ ] TriggerIf
-- [ ] TriggerIfNot
-- [ ] TriggerOnce
-- [ ] TriggerOnceIf
-- [ ] TriggerOnceIfNot
 - [ ] TriggerOnceOnDrop
 - [ ] TriggerOnceOnPickup
-- [x] Tumbleweed
+- [ ] Tumbleweed
 - [ ] Turnstile
 - [ ] Unequipper
 - [ ] Unflagger
@@ -229,9 +214,23 @@ Agents and effects are fully ported. The four Ammo\* classes are notable — the
 - [ ] Wall
 - [ ] Water
 - [ ] Waterfall
+- [ ] Weakray
 - [ ] Weeds
 - [ ] Willow
 - [ ] WinGame
 - [ ] WishingWell
-- [ ] Wizard
 - [ ] WoodPiling
+- [ ] Agentray
+- [O] AgentUtils
+- [O] AmmoBow
+- [O] AmmoGun
+- [O] AmmoParalyzer
+- [O] AmmoSling
+- [O] CopperPill
+- [O] EffectBag
+- [O] ItemBag
+- [O] Kiwi
+- [O] MirrorShield
+- [O] OpeningMarker
+- [O] Pylon
+- [O] Raft
