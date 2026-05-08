@@ -30,8 +30,6 @@ import {
   getDistance,
 } from "../pieces/agents/targeting.js";
 
-// ── State constants ───────────────────────────────────────────────────────────
-
 export const STATE = {
   MENU: "menu",
   PLAYING: "playing",
@@ -39,8 +37,6 @@ export const STATE = {
   GAME_OVER: "game_over",
   WON: "won",
 };
-
-// ── Game singleton ────────────────────────────────────────────────────────────
 
 class Game {
   constructor() {
@@ -66,8 +62,6 @@ class Game {
     });
   }
 
-  // ── Start / load ────────────────────────────────────────────────────────────
-
   /**
    * Start a brand-new game.
    * @param {string} boardPath  e.g. "tutorial/start"
@@ -82,15 +76,19 @@ class Game {
     // Grant starting inventory
     for (const key of startInv) {
       const item = Registry.get(key);
-      if (item instanceof Item) player.bag.add(item);
+      if (item instanceof Item) {
+        player.bag.add(item);
+      } else {
+        console.warn(`could not find ${key} to add to player inventory`);
+      }
     }
-
     this._setContext(player, board);
 
     // Place the player
     const startCell = board.getCellAt(startX, startY);
-    if (startCell) startCell.setAgent(player);
-
+    if (startCell) {
+      startCell.setAgent(player);
+    }
     this._transitionTo(STATE.PLAYING);
     this._fireFull();
   }
@@ -158,20 +156,19 @@ class Game {
     return true;
   }
 
-  // ── Context wiring ──────────────────────────────────────────────────────────
-
   /** @private */
   _setContext(player, board) {
     this.player = player;
     this.board = board;
     animation.setContext(board, player);
+    // why are we doing this?
     if (this.boardView) {
-      this.boardView.detach?.();
+      this.boardView.detach();
       this.boardView.attach(board);
     }
     animation.start();
 
-    animation.onProjectileLanded = (event, cell, projectile) => {
+    animation.onProjectileLanded = (event, _cell, _projectile) => {
       this._runAgentTurns(event);
     };
   }
@@ -180,8 +177,6 @@ class Game {
   _transitionTo(newState) {
     this.state = newState;
   }
-
-  // ── Input dispatch ──────────────────────────────────────────────────────────
 
   /**
    * Handle a player action.
@@ -462,8 +457,6 @@ class Game {
     this._fireFull();
   }
 
-  // ── Vertical movement ───────────────────────────────────────────────────────
-
   /** @private */
   async _verticalMove() {
     const cell = this.board.getCurrentCell();
@@ -485,8 +478,6 @@ class Game {
       }
     }
   }
-
-  // ── Item actions ────────────────────────────────────────────────────────────
 
   /** @private */
   _pickup() {
