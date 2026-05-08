@@ -17,6 +17,14 @@ export const editorState = {
   /** @type {string|null} — filename used as the download suggestion */
   _fileName: null,
 
+  /**
+   * Server-relative path of the current board (e.g. "scenarios/malloc-wizard/start.json").
+   * Set when the board is loaded via URL param or auto-fetch navigation.
+   * Null when loaded from a local file input (path is unknown to the server).
+   * @type {string|null}
+   */
+  _serverPath: null,
+
   /** @type {boolean} */
   isDirty: false,
 
@@ -111,14 +119,7 @@ export const editorState = {
         try {
           const text = await file.text();
           const data = JSON.parse(text);
-          const { board } = buildBoard(data, file.name.replace(/\.json$/, ""));
-          this.board = board;
-          this._fileName = file.name;
-          this.userHasPlacedPiece = true;
-          this.setFilePath(file.name);
-          this.setDirty(false);
-          this.boardEditor.attach(board);
-          this.instancePalette.resetToBoard(board);
+          this._applyBoardData(data, null, file.name);
         } catch (e) {
           const { showError } = await import("./dialogs.js");
           showError("Failed to load board: " + e.message);
@@ -127,6 +128,54 @@ export const editorState = {
       };
       input.click();
     });
+  },
+
+  /**
+   * Load a board from a server-relative URL path.
+   * Sets _serverPath so adjacent-board navigation can auto-fetch without a
+   * file-picker dialog.
+   * @param {string} serverPath  e.g. "scenarios/malloc-wizard/start.json"
+   */
+  async loadBoardFromUrl(serverPath) {
+    const url = serverPath.endsWith(".json")
+      ? serverPath
+      : serverPath + ".json";
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      this._applyBoardData(data, url);
+    } catch (e) {
+      const { showError } = await import("./dialogs.js");
+      showError("Failed to load board: " + e.message);
+    }
+  },
+
+  /**
+   * Apply parsed board JSON to the editor.
+   * @param {object} data        parsed JSON from a scenario file
+   * @param {string|null} serverPath  full server-relative path (e.g. "scenarios/foo/bar.json"),
+   *                                  or null when loaded from a local file input
+   * @param {string} [fileName]  display name; defaults to the basename of serverPath
+   * @private
+   */
+  _applyBoardData(data, serverPath, fileName) {
+    // boardPath passed to buildBoard determines how adjacent-board stems are
+    // resolved into full paths inside the board's _adjacentBoards map.
+    const boardPath = serverPath
+      ? serverPath.replace(/\.json$/, "")
+      : (fileName ?? "board").replace(/\.json$/, "");
+    fileName =
+      fileName ?? (serverPath ? serverPath.split("/").pop() : "board.json");
+    const { board } = buildBoard(data, boardPath);
+    this.board = board;
+    this._fileName = fileName;
+    this._serverPath = serverPath ?? null;
+    this.userHasPlacedPiece = true;
+    this.setFilePath(serverPath ?? fileName);
+    this.setDirty(false);
+    this.boardEditor.attach(board);
+    this.instancePalette.resetToBoard(board);
   },
 
   /** Download the board as a JSON file. */
@@ -169,18 +218,49 @@ export const editorState = {
 
   /**
    * Navigate to an adjacent board in the given direction.
+   *
+   * When the current board was loaded from a known server path (via URL param
+   * or a prior auto-fetch navigation), the adjacent board is fetched
+   * automatically. Otherwise the user is prompted with a file-picker as a
+   * fallback.
    * @param {import('../src/core/direction.js').Direction} direction
    */
   async navigateTo(direction) {
     const adjacentPath = this.board._adjacentBoards.get(direction.name);
     if (!adjacentPath) {
       const { showError } = await import("./dialogs.js");
-      showError("No adjacent board linked in direction: " + direction.name);
+      showError(`No adjacent board linked in the ${direction.name} direction.`);
       return;
     }
-    // With the file-input API we can't resolve paths automatically — prompt
-    // the user to open the adjacent board file manually.
-    await this.loadBoard();
+
+    if (!this.board.folder) {
+      const { showError } = await import("./dialogs.js");
+      showError(
+        "This board has no Scenario Folder set. " +
+          "Open Board Metadata and set the Scenario Folder field before navigating.",
+      );
+      return;
+    }
+
+    if (this.isDirty) {
+      const proceed = await this._saveFirst();
+      if (!proceed) return;
+    }
+
+    // adjacent path may be a full stem like "scenarios/temp/under" (when loaded
+    // via ?board=) or a bare name like "under" (file-picker load). Use only the
+    // basename, combined with board.folder, to build the canonical URL.
+    const stem = adjacentPath.split("/").pop();
+    const fetchUrl = `/scenarios/${this.board.folder}/${stem}.json`;
+    try {
+      const res = await fetch(fetchUrl);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      this._applyBoardData(data, fetchUrl);
+    } catch (e) {
+      const { showError } = await import("./dialogs.js");
+      showError(`Failed to load adjacent board "${fetchUrl}": ${e.message}`);
+    }
   },
 
   /**

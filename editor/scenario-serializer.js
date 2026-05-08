@@ -9,7 +9,7 @@
  *   outside  – boolean
  *   startX/Y – numbers
  *   north/south/east/west/up/down – adjacent board stems (omitted if absent)
- *   scenarioName/creator/description/startInventory – omitted if null
+ *   scenarioName/creator/description/startInv – omitted if null
  */
 
 import { Registry } from "../src/core/registry.js";
@@ -104,11 +104,13 @@ export function serializeBoardForScenario(board) {
   if (board.scenarioName) result.scenarioName = board.scenarioName;
   if (board.creator) result.creator = board.creator;
   if (board.description) result.description = board.description;
-  if (board.startInventory) result.startInventory = board.startInventory;
+  if (board.startInv) result.startInv = board.startInv;
+  if (board.folder) result.folder = board.folder;
 
-  // Adjacent boards as top-level direction fields (the format buildBoard() reads).
+  // Adjacent boards: write only the basename stem (e.g. "under", not the full
+  // server path that buildBoard prefixes for game navigation).
   for (const [dirName, path] of board._adjacentBoards) {
-    result[dirName] = path;
+    result[dirName] = path.split("/").pop();
   }
 
   return result;

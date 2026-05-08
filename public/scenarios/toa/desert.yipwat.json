@@ -33,16 +33,58 @@
     "#####$##########$#######################",
     "###############$#####$$######$##########"
   ],
-  "terrain": { "#": "Sand", "$": "BeachGrass", "%": "Scrub", "&": "Water" },
+  "terrain": {
+    "#": "Sand",
+    "$": "BeachGrass",
+    "%": "Scrub",
+    "&": "Water"
+  },
   "pieces": [
-    { "x": 3, "y": 1, "key": "Cactus" },
-    { "x": 24, "y": 3, "key": "Cactus" },
-    { "x": 33, "y": 6, "key": "Cactus" },
-    { "x": 8, "y": 9, "key": "Cactus" },
-    { "x": 27, "y": 13, "key": "Cactus" },
-    { "x": 14, "y": 14, "key": "Cactus" },
-    { "x": 37, "y": 19, "key": "Cactus" },
-    { "x": 6, "y": 20, "key": "Cactus" },
-    { "x": 21, "y": 22, "key": "Cactus" }
-  ]
+    {
+      "x": 3,
+      "y": 1,
+      "key": "Cactus"
+    },
+    {
+      "x": 24,
+      "y": 3,
+      "key": "Cactus"
+    },
+    {
+      "x": 33,
+      "y": 6,
+      "key": "Cactus"
+    },
+    {
+      "x": 8,
+      "y": 9,
+      "key": "Cactus"
+    },
+    {
+      "x": 27,
+      "y": 13,
+      "key": "Cactus"
+    },
+    {
+      "x": 14,
+      "y": 14,
+      "key": "Cactus"
+    },
+    {
+      "x": 37,
+      "y": 19,
+      "key": "Cactus"
+    },
+    {
+      "x": 6,
+      "y": 20,
+      "key": "Cactus"
+    },
+    {
+      "x": 21,
+      "y": 22,
+      "key": "Cactus"
+    }
+  ],
+  "folder": "toa"
 }

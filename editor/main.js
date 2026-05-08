@@ -32,5 +32,13 @@ boardEditor.setInstancePalette(instancePalette);
 instancePalette.setBoardEditor(boardEditor);
 instancePalette.setBrushPanel(brushPanel);
 
-// Start with a blank board (Floor for indoor, Ocean for outdoor).
-editorState.newBoard();
+// If a ?board=path query param is present, load that board from the dev server
+// so adjacent-board navigation can auto-fetch without a file-picker dialog.
+// Example: /editor.html?board=scenarios/malloc-wizard/start.json
+const _boardParam = new URLSearchParams(window.location.search).get("board");
+if (_boardParam) {
+  await editorState.loadBoardFromUrl(_boardParam);
+} else {
+  // Start with a blank board (Floor for indoor, Ocean for outdoor).
+  editorState.newBoard();
+}

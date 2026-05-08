@@ -12,7 +12,7 @@ const BASE_URL = "/scenarios/";
  *
  * @param {string} boardPath - path stem, e.g. "tutorial/start"
  * @param {string} [baseURL] - base URL, default "/scenarios/"
- * @returns {Promise<{board: Board, startX: number, startY: number, startInventory: string[]}>}
+ * @returns {Promise<{board: Board, startX: number, startY: number, startInv: string[]}>}
  */
 export async function loadBoard(boardPath, baseURL = BASE_URL) {
   const url = `${baseURL}${boardPath}.json`;
@@ -30,7 +30,7 @@ export async function loadBoard(boardPath, baseURL = BASE_URL) {
  *
  * @param {object} data  - raw JSON or deserialized save data
  * @param {string} boardPath
- * @returns {{board: Board, startX: number, startY: number, startInventory: string[]}}
+ * @returns {{board: Board, startX: number, startY: number, startInv: string[]}}
  */
 export function buildBoard(data, boardPath) {
   const board = new Board();
@@ -40,7 +40,8 @@ export function buildBoard(data, boardPath) {
   board.scenarioName = data.scenarioName ?? data.name ?? null;
   board.creator = data.creator ?? null;
   board.description = data.description ?? null;
-  board.startInventory = data.startInventory ?? null;
+  board.startInv = data.startInv ?? null;
+  board.folder = data.folder ?? null;
   board.boardID = boardPath;
 
   // Parse diagram: diagram[y][x] gives the char for cell (x, y)
@@ -90,6 +91,6 @@ export function buildBoard(data, boardPath) {
     board,
     startX: data.startX ?? 0,
     startY: data.startY ?? 0,
-    startInventory: data.startInventory ?? [],
+    startInv: data.startInv ?? [],
   };
 }

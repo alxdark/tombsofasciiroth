@@ -49,7 +49,13 @@ export class Board {
     this.scenarioName = null;
     this.creator = null;
     this.description = null;
-    this.startInventory = null;
+    this.startInv = null;
+    /**
+     * Scenario folder name (e.g. "malloc-wizard"). Used by the editor to
+     * resolve adjacent board paths without needing the full server path.
+     * @type {string|null}
+     */
+    this.folder = null;
     /** Path stem identifying this board, e.g. "tutorial/start". */
     this.boardID = "";
 

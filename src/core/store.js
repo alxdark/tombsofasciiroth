@@ -61,7 +61,7 @@ export function serializeBoard(board) {
     scenarioName: board.scenarioName,
     creator: board.creator,
     description: board.description,
-    startInventory: board.startInventory,
+    startInv: board.startInv,
     adjacentBoards: Object.fromEntries(board._adjacentBoards),
   };
 }
@@ -79,7 +79,7 @@ export function deserializeBoard(data, board) {
   board.scenarioName = data.scenarioName ?? null;
   board.creator = data.creator ?? null;
   board.description = data.description ?? null;
-  board.startInventory = data.startInventory ?? null;
+  board.startInv = data.startInv ?? null;
 
   for (const [dirName, path] of Object.entries(data.adjacentBoards ?? {})) {
     board.setAdjacentBoard(dirName, path);

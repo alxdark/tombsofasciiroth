@@ -74,14 +74,13 @@ class Game {
    * @param {string} scenarioURL  base URL for scenario assets
    */
   async newGame(boardPath, scenarioURL) {
-    const { board, startX, startY, startInventory } =
-      await loadBoard(boardPath);
+    const { board, startX, startY, startInv } = await loadBoard(boardPath);
 
     const player = new Player("Player", scenarioURL, boardPath, startX, startY);
     player.bag.setEventFactory(() => new GameEvent(player, this.board));
 
     // Grant starting inventory
-    for (const key of startInventory) {
+    for (const key of startInv) {
       const item = Registry.get(key);
       if (item instanceof Item) player.bag.add(item);
     }

@@ -19,6 +19,7 @@ function _getOrCreate() {
       <fieldset>
         <legend>Scenario Info</legend>
         <label class="md-field"><span>Scenario name</span><input type="text" id="md-scenname" /></label>
+        <label class="md-field"><span>Scenario folder</span><input type="text" id="md-folder" placeholder="e.g. malloc-wizard" /></label>
         <label class="md-field"><span>Creator</span><input type="text" id="md-creator" /></label>
         <label class="md-field"><span>Description</span><input type="text" id="md-desc" /></label>
       </fieldset>
@@ -107,13 +108,15 @@ function _populateForm() {
     ["md-down", DOWN],
   ];
   for (const [id, dir] of dirMap) {
-    d.querySelector(`#${id}`).value = board._adjacentBoards.get(dir.name) ?? "";
+    const full = board._adjacentBoards.get(dir.name) ?? "";
+    d.querySelector(`#${id}`).value = full.split("/").pop();
   }
 
   d.querySelector("#md-startx").value = board.startX >= 0 ? board.startX : "";
   d.querySelector("#md-starty").value = board.startY >= 0 ? board.startY : "";
-  d.querySelector("#md-startinv").value = board.startInventory ?? "";
+  d.querySelector("#md-startinv").value = board.startInv ?? "";
   d.querySelector("#md-scenname").value = board.scenarioName ?? "";
+  d.querySelector("#md-folder").value = board.folder ?? "";
   d.querySelector("#md-creator").value = board.creator ?? "";
   d.querySelector("#md-desc").value = board.description ?? "";
 }
@@ -156,8 +159,9 @@ function _applyToBoard() {
   const sy = parseInt(d.querySelector("#md-starty").value, 10);
   board.startX = isNaN(sx) ? -1 : sx;
   board.startY = isNaN(sy) ? -1 : sy;
-  board.startInventory = d.querySelector("#md-startinv").value.trim() || null;
+  board.startInv = d.querySelector("#md-startinv").value.trim() || null;
   board.scenarioName = d.querySelector("#md-scenname").value.trim() || null;
+  board.folder = d.querySelector("#md-folder").value.trim() || null;
   board.creator = d.querySelector("#md-creator").value.trim() || null;
   board.description = d.querySelector("#md-desc").value.trim() || null;
 

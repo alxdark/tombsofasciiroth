@@ -41,5 +41,13 @@
     "*": "Reflector|east|Blue",
     "+": "Switch|Dodger Blue|on"
   },
-  "pieces": [{ "x": 4, "y": 4, "key": "EuclideanShard|Cyan", "$H": 6 }]
+  "pieces": [
+    {
+      "x": 4,
+      "y": 4,
+      "key": "EuclideanShard|Cyan",
+      "$H": 6
+    }
+  ],
+  "folder": "toa"
 }
