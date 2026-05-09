@@ -24,7 +24,7 @@
     "docs": "node_modules/.bin/jsdoc -c jsdoc.json",
     "build": "vite build",
     "test": "vitest run",
-    "coverage": "c8 --alWl --include 'src/**/*.js' --reporter text --reporter html npm run test"
+    "coverage": "c8 --alWl --include 'game/src/**/*.js' --reporter text --reporter html npm run test"
   },
   "devDependencies": {
     "c8": "^10.1.3",

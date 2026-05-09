@@ -73,8 +73,11 @@ class Game {
     const player = new Player("Player", scenarioURL, boardPath, startX, startY);
     player.bag.setEventFactory(() => new GameEvent(player, this.board));
 
+    const startInventory = startInv
+      ? startInv.split(",").map((s) => s.trim())
+      : [];
     // Grant starting inventory
-    for (const key of startInv) {
+    for (const key of startInventory) {
       const item = Registry.get(key);
       if (item instanceof Item) {
         player.bag.add(item);
