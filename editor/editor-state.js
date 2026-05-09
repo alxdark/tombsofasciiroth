@@ -213,7 +213,10 @@ export const editorState = {
     const json = JSON.stringify(data);
     const blob = new Blob([json], { type: "application/json" });
     const blobUrl = URL.createObjectURL(blob);
-    window.open("../index.html?board=" + encodeURIComponent(blobUrl), "_blank");
+    window.open(
+      "../game/index.html?board=" + encodeURIComponent(blobUrl),
+      "_blank",
+    );
   },
 
   /**

@@ -116,6 +116,7 @@ const CTBH = {
 
 const DAMAGE = {
   ASCIIROTH: 50,
+  BOULDER: 30,
   CORVID: 5,
   FARTHAPOD: 5,
   GREAT_OLD_ONE: 130,
@@ -238,6 +239,18 @@ export class RollingBoulder extends AbstractBoulder {
     super("Rolling Boulder", 0, color, INDESTRUCTIBLE, Symbol.of("O", BROWN));
     this._direction = direction;
     this._state = state;
+  }
+  onHit(_event, _boulderCell, playerCell, player) {
+    // Deal rolling damage; if it kills the player stop here.
+    if (player.changeHealth(DAMAGE.BOULDER) === 0) return;
+    // Push the player one step further in the rolling direction if possible.
+    const beyond = playerCell.getAdjacentCell(this._direction);
+    if (beyond && beyond.canEnter(playerCell, player, this._direction)) {
+      game._movePlayer(this._direction);
+    } else {
+      // Player is trapped between boulder and obstacle — crush damage.
+      player.changeHealth(500);
+    }
   }
   onFrame(_event, cell, frame) {
     if (this._state.isOn() && frame % 5 === 0) {

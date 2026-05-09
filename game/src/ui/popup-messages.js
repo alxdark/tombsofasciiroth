@@ -118,7 +118,7 @@ function _createPopup(boardEl, popupLayer, text, cellX, cellY, isItemList) {
   popup.innerHTML = text;
   // Anchored to the right of the cell, vertically centred on it
   popup.style.left = `${cellRect.right - layerRect.left}px`;
-  popup.style.top = `${cellRect.top - layerRect.top + cellRect.height / 2}px`;
+  popup.style.top = `${cellRect.bottom - layerRect.top + cellRect.height}px`;
 
   popupLayer.appendChild(popup);
   setTimeout(() => popup.remove(), POPUP_DURATION_MS);

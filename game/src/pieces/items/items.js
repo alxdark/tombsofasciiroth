@@ -134,11 +134,18 @@ export class GoldCoin extends Item {
 
 export class Chalk extends Item {
   constructor() {
-    super("Chalk", Symbol.of("-", WHITE));
+    super("Chalk", Symbol.of("-", WHITE, null, BLACK, null));
   }
   onUse(event) {
-    // Chalk marks floor cells — full implementation requires board mutation
-    event.cancelWithMessage("You draw a chalk mark on the floor.");
+    const current = event.board.getCurrentCell();
+    const terrain = current.terrain;
+    if (terrain === Registry.get("Floor")) {
+      current.setTerrain(Registry.get("ChalkedFloor"));
+      events.fireMessage(current, "You mark the floor");
+    } else if (terrain === Registry.get("ChalkedFloor")) {
+      current.setTerrain(Registry.get("Floor"));
+      events.fireMessage(current, "You wipe the chalk off the floor");
+    }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
