@@ -1,13 +1,13 @@
 import {
   ADJ_DIRECTIONS,
-  NORTH,
-  SOUTH,
   EAST,
-  WEST,
-  NORTHWEST,
+  NORTH,
   NORTHEAST,
-  SOUTHWEST,
+  NORTHWEST,
+  SOUTH,
   SOUTHEAST,
+  SOUTHWEST,
+  WEST,
 } from "../../core/direction.js";
 import { PLAYER } from "../../core/flags.js";
 

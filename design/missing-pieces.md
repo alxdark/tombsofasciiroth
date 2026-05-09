@@ -163,7 +163,7 @@ Agents and effects are fully ported. The four Ammo\* classes are notable — the
 - [ ] ResistancesTrapContainer
 - [ ] Rhindle
 - [ ] Rock
-- [ ] RollingBoulder
+- [x] RollingBoulder
 - [ ] RustyGate
 - [ ] Sand
 - [ ] Scroll
@@ -191,8 +191,8 @@ Agents and effects are fully ported. The four Ammo\* classes are notable — the
 - [ ] Switch
 - [ ] Sword
 - [ ] TallGrass
-- [ ] Teleporter
-- [ ] TerminusEst
+- [x] Teleporter
+- [x] TerminusEst
 - [ ] TerrainUtils
 - [ ] Tetrite
 - [ ] Thermadon

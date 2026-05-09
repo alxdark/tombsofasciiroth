@@ -2,12 +2,12 @@ import { Registry } from "../../core/registry.js";
 import { events } from "../../core/events.js";
 import { ORGANIC, FIRE_RESISTANT } from "../../core/flags.js";
 import {
-  NONE,
-  WHITE,
   BLACK,
   BLUE,
   LIGHTBLUE,
+  NONE,
   PALEVIOLETRED,
+  WHITE,
   colorByName,
 } from "../../core/color.js";
 import { Symbol } from "../../core/symbol.js";

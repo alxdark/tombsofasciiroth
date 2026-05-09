@@ -13,5 +13,11 @@ export default defineConfig({
   },
   test: {
     globals: true,
+    coverage: {
+      provider: "v8",
+      include: ["game/src/**/*.js"],
+      reporter: ["text", "html"],
+      reportsDirectory: "./coverage",
+    },
   },
 });

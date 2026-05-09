@@ -1,0 +1,164 @@
+<!doctype html>
+<html>
+  <head>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <title>The Tombs of Asciiroth</title>
+    <link rel="stylesheet" type="text/css" href="public/site/asciiroth.css" />
+    <script
+      type="text/javascript"
+      src="public/site/jquery-1.2.3.min.js"
+    ></script>
+    <script type="text/javascript">
+      $(document).ready(function () {
+        var section = document.location.hash
+          ? document.location.hash.substring(1)
+          : "play";
+        toggle(section);
+        $("a.secLink").click(function (event) {
+          // next two lines prevent scrolling in Firefox
+          event.preventDefault();
+          document.location.hash = this.href.split("#")[1];
+          toggle(this.href.split("#")[1]);
+        });
+        function toggle(id) {
+          $("a.secLink")
+            .removeClass("selected")
+            .each(function () {
+              if (this.href.split("#")[1] == id) {
+                $(this).addClass("selected");
+              }
+            });
+          $("div.section").hide();
+          $("div#" + id).show();
+        }
+      });
+    </script>
+  </head>
+
+  <body>
+    <div class="header">
+      <h1>The Tombs of Asciiroth</h1>
+
+      <h2>A puzzle/adventure game you can play on-line</h2>
+
+      <div class="navcontainer">
+        <ul class="navlist">
+          <li><a class="secLink selected" href="#play">Play</a></li>
+          <li><a class="secLink" href="#create">Create</a></li>
+          <li><a class="secLink" href="#license">License</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="version">Version 0.7.0 released 1 June 2026.</p>
+
+    <div class="section" id="play">
+      <img
+        class="screenshot"
+        alt="[Screenshot]"
+        src="public/site/screenshot.png"
+        style="
+          border: 1px solid #333;
+          padding: 3px;
+          width: 393px;
+          height: 213px;
+        "
+      />
+
+      <p>
+        The Tombs of Asciiroth is a free, open source game you can play right
+        now in your browser. It has arcade, puzzle and exploration-style game
+        play in an extensive world of font-based abstraction (it is similar to
+        Nethack but really, closest to
+        <a href="https://www.dosgamesarchive.com/play/zzt/">ZZT,</a> which you
+        can also play on-line).
+      </p>
+
+      <p>Hope you have some fun with it.</p>
+
+      <p class="playLink">
+        <a href="game/index.html">The Tombs of Asciiroth</a>
+      </p>
+      <p class="playLink">
+        <a target="_blank" href="public/site/player.html">Player's Guide</a>
+      </p>
+      <p class="playFor">
+        The guide talks tactics and introduces many of the things you'll find in
+        the game.
+      </p>
+
+      <p>
+        <b class="news">News:</b> This game was written in the late 2000s. It
+        was posted for many years at icculus.org and to the best of my
+        knowledge, only two people ever finished the main scenario: myself, and
+        one other person who wrote to tell me about it. However, Anna Anthropy
+        wrote a <em>better</em> scenario for the game which you can also play!
+        And that was it for many years. Becuase it was initially written in Java
+        and converted to JavaScript using GWT, I was no longer able to update it
+        and the code seemed dead. It was just too big a job to re-write natively
+        in JavaScript. Even though I am still a Java programmer by trade, and
+        still love and use JavaScript every day for my game-making projects.
+      </p>
+
+      <p>
+        But then AI happened, and it became feasible to resurrect the code
+        because the AI could do a lot of the conversion. So here it is again!
+      </p>
+    </div>
+
+    <div class="section" id="create">
+      <img
+        class="screenshot"
+        alt="[Editor Screenshot]"
+        src="public/site/screenshot-editor.png"
+        style="
+          border: 1px solid #333;
+          padding: 3px;
+          width: 396px;
+          height: 323px;
+        "
+      />
+
+      <p>
+        Asciiroth has a map editor that can be used to create maps. Read the
+        <a href="public/site/map-guide.html"
+          >Guide to Creating Asciiroth Maps</a
+        >
+        for details, and the <a href="docs/index.html">API documentation</a> for
+        a description of all the available pieces and how they work. I'm also
+        happy to answer questions and/or fix the code if it's needed to create
+        scenarios.
+      </p>
+
+      <p class="playLink">
+        <a href="editor/index.html">Asciiroth Map Editor</a>
+      </p>
+    </div>
+
+    <div class="section" id="license">
+      <p>
+        The Tombs of Asciiroth and the map editor are provided under the
+        <a href="http://www.apache.org/licenses/LICENSE-2.0"
+          >Apache 2.0 license</a
+        >.
+      </p>
+
+      <p>
+        (That means it's free to play, and available to change as you like, with
+        attribution.)
+      </p>
+
+      <p>
+        The development tools are, with the exception of Adobe AIR, open source
+        under various licenses. AIR isn't necessary to build the game and/or
+        play it in a browser.
+      </p>
+    </div>
+
+    <div class="footer">
+      &copy; 2026 <a href="https://alxdark.com">Alx Dark</a> -
+      <a href="mailto:admin@alxdark.com">admin@alxdark.com</a> - All Rights
+      Reserved
+    </div>
+  </body>
+</html>

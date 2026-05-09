@@ -1,13 +1,13 @@
 import { Registry } from "../../core/registry.js";
 import { ORGANIC, PENETRABLE } from "../../core/flags.js";
 import {
+  BURNTWOOD,
+  BUSHES,
   DARKGREEN,
+  DARKOLIVEGREEN,
   FOREST,
   GRASS,
-  BUSHES,
   SADDLEBROWN,
-  BURNTWOOD,
-  DARKOLIVEGREEN,
 } from "../../core/color.js";
 import { Symbol } from "../../core/symbol.js";
 import { TypeOnlySerializer } from "../../core/serializer.js";
@@ -29,9 +29,15 @@ class Alder extends Tree {
     super("Alder Tree", Symbol.of("ϒ", FOREST));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Alder"); }
-    create(_args) { return new Alder(); }
-    tag() { return "Trees"; }
+    constructor() {
+      super("Alder");
+    }
+    create(_args) {
+      return new Alder();
+    }
+    tag() {
+      return "Trees";
+    }
   })();
 }
 
@@ -40,9 +46,15 @@ class Cactus extends Tree {
     super("Cactus", Symbol.of("ψ", DARKOLIVEGREEN));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Cactus"); }
-    create(_args) { return new Cactus(); }
-    tag() { return "Trees"; }
+    constructor() {
+      super("Cactus");
+    }
+    create(_args) {
+      return new Cactus();
+    }
+    tag() {
+      return "Trees";
+    }
   })();
 }
 
@@ -51,9 +63,15 @@ class Cypress extends Tree {
     super("Cypress Tree", Symbol.of("ϒ", GRASS));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Cypress"); }
-    create(_args) { return new Cypress(); }
-    tag() { return "Trees"; }
+    constructor() {
+      super("Cypress");
+    }
+    create(_args) {
+      return new Cypress();
+    }
+    tag() {
+      return "Trees";
+    }
   })();
 }
 
@@ -62,9 +80,15 @@ class Elm extends Tree {
     super("Elm Tree", Symbol.of("♣", BUSHES));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Elm"); }
-    create(_args) { return new Elm(); }
-    tag() { return "Trees"; }
+    constructor() {
+      super("Elm");
+    }
+    create(_args) {
+      return new Elm();
+    }
+    tag() {
+      return "Trees";
+    }
   })();
 }
 
@@ -73,9 +97,15 @@ class Fir extends Tree {
     super("Fir Tree", Symbol.of("♠", FOREST));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Fir"); }
-    create(_args) { return new Fir(); }
-    tag() { return "Trees"; }
+    constructor() {
+      super("Fir");
+    }
+    create(_args) {
+      return new Fir();
+    }
+    tag() {
+      return "Trees";
+    }
   })();
 }
 
@@ -84,9 +114,15 @@ class Hemlock extends Tree {
     super("Hemlock Tree", Symbol.of("♠", BUSHES));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Hemlock"); }
-    create(_args) { return new Hemlock(); }
-    tag() { return "Trees"; }
+    constructor() {
+      super("Hemlock");
+    }
+    create(_args) {
+      return new Hemlock();
+    }
+    tag() {
+      return "Trees";
+    }
   })();
 }
 
@@ -95,9 +131,15 @@ class Maple extends Tree {
     super("Maple Tree", Symbol.of("♣", GRASS));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Maple"); }
-    create(_args) { return new Maple(); }
-    tag() { return "Trees"; }
+    constructor() {
+      super("Maple");
+    }
+    create(_args) {
+      return new Maple();
+    }
+    tag() {
+      return "Trees";
+    }
   })();
 }
 
@@ -106,9 +148,15 @@ class Oak extends Tree {
     super("Oak Tree", Symbol.of("♣", FOREST));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Oak"); }
-    create(_args) { return new Oak(); }
-    tag() { return "Trees"; }
+    constructor() {
+      super("Oak");
+    }
+    create(_args) {
+      return new Oak();
+    }
+    tag() {
+      return "Trees";
+    }
   })();
 }
 
@@ -117,9 +165,15 @@ class Spruce extends Tree {
     super("Spruce Tree", Symbol.of("♠", GRASS));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Spruce"); }
-    create(_args) { return new Spruce(); }
-    tag() { return "Trees"; }
+    constructor() {
+      super("Spruce");
+    }
+    create(_args) {
+      return new Spruce();
+    }
+    tag() {
+      return "Trees";
+    }
   })();
 }
 
@@ -128,9 +182,15 @@ class Willow extends Tree {
     super("Willow Tree", Symbol.of("ϒ", BUSHES));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Willow"); }
-    create(_args) { return new Willow(); }
-    tag() { return "Trees"; }
+    constructor() {
+      super("Willow");
+    }
+    create(_args) {
+      return new Willow();
+    }
+    tag() {
+      return "Trees";
+    }
   })();
 }
 
@@ -145,9 +205,15 @@ class Stump extends ImmobileAgent {
     this.isTree = true;
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() { super("Stump"); }
-    create(_args) { return new Stump(); }
-    tag() { return "Trees"; }
+    constructor() {
+      super("Stump");
+    }
+    create(_args) {
+      return new Stump();
+    }
+    tag() {
+      return "Trees";
+    }
   })();
 }
 
