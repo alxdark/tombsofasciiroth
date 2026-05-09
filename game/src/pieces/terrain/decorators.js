@@ -3,11 +3,12 @@ import { Terrain } from "../../core/terrain.js";
 import { Registry } from "../../core/registry.js";
 import { TerrainUtils } from "../../core/terrain-utils.js";
 import { events } from "../../core/events.js";
-import { is, not, getFlag, PLAYER } from "../../core/flags.js";
+import { is, not, getFlag, DETECT_HIDDEN, PLAYER } from "../../core/flags.js";
 import { WHITE, BLACK, colorByName, NONE } from "../../core/color.js";
 import { Symbol } from "../../core/symbol.js";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
 import { stateFromString } from "../../core/state.js";
+import { DOWN } from "../../core/direction.js";
 
 // ── Decorator base class ──────────────────────────────────────────────────────
 
@@ -690,24 +691,57 @@ export class PitTrap extends Mimic {
   constructor(floor, pit) {
     super(floor, pit, NONE);
   }
-  canEnter(agent, _cell, _direction) {
-    return (
-      !(agent instanceof AbstractBoulder) ||
-      !!agent.isPusher ||
-      !!agent.isSlider
-    );
+  // PitTrap looks and behaves like Floor for entry purposes. canEnter must
+  // return true so the JS movement loop lets the player (and boulders) onto
+  // the cell; the actual trap effect is handled in onEnter/onAgentEnter.
+  canEnter(agent, cell, direction) {
+    return this.appearsAs.canEnter(agent, cell, direction);
   }
-  onEnterInternal(event, _player, cell, _dir) {
-    events.fireMessage(cell, "You fall into a pit trap!");
-    event.cancel();
+  // Override onEnter directly (not onEnterInternal) so that Pit's onEnter
+  // never runs — otherwise the Decorator base would call Pit.onEnter first,
+  // which cancels the event with "You'd fall into the pit".
+  onEnter(_event, player, cell, _dir) {
+    events.fireMessage(cell, "You fall into a pit!");
+    player.changeHealth(20);
+    // Schedule terrain reveal and fall-through teleport after a brief delay,
+    // matching Java's Timer.schedule(200) pattern.
+    setTimeout(() => {
+      cell.setTerrain(this.terrain); // reveal the pit
+      if (player.health > 0) {
+        events.fireFallThrough(cell.x, cell.y);
+      }
+    }, 200);
+    // Do not cancel — player moves onto the cell, then gets teleported.
   }
-  onAgentEnterInternal(_event, agent, cell, dir) {
+  // Override onAgentEnter directly so that Pit's onAgentEnter never runs.
+  // Java PitTrap.onAgentEnter also overrides directly; the Java Javadoc notes
+  // "Yes, agents walk right over these things" for non-boulder agents.
+  onAgentEnter(_event, agent, cell, dir) {
     if (agent instanceof AbstractBoulder) {
       const prevCell = cell.getAdjacentCell(dir.reverse);
       prevCell?.removeAgent(agent);
       cell.setTerrain(Registry.get("Floor"));
-      events.fireMessage(cell, "The pit trap is filled by the boulder");
+      events.fireMessage(cell, "The boulder fills a hidden pit!");
+    } else if (agent.isSlider || agent.isPusher) {
+      const prevCell = cell.getAdjacentCell(dir.reverse);
+      prevCell?.removeAgent(agent);
+      cell.setTerrain(this.terrain); // reveal the pit
+      events.fireMessage(
+        cell,
+        `The ${agent.name.toLowerCase()} falls through a hidden pit`,
+      );
     }
+    // Regular agents walk right over hidden pits (no cancel, no action).
+  }
+  onAdjacentTo(event, cell) {
+    if (event.player.is(DETECT_HIDDEN)) {
+      cell._animTerrainSymbol = Registry.get("Pit").symbol;
+      cell.board._notifyCellChange(cell);
+    }
+  }
+  onNotAdjacentTo(_event, cell) {
+    cell._animTerrainSymbol = null;
+    cell.board._notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {

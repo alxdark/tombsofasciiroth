@@ -49,6 +49,8 @@ class Events {
     this._handleInventoryMessaging = [];
     /** @type {VoidFn[]} */
     this._handleModalMessage = [];
+    /** @type {function(number, number): void[]} */
+    this._fallThrough = [];
   }
 
   // ── Registration ──────────────────────────────────────────────────────────
@@ -104,6 +106,10 @@ class Events {
   /** @param {VoidFn} fn */
   onHandleModalMessage(fn) {
     this._handleModalMessage.push(fn);
+  }
+  /** @param {function(number, number): void} fn */
+  onFallThrough(fn) {
+    this._fallThrough.push(fn);
   }
 
   // ── Firing ────────────────────────────────────────────────────────────────
@@ -170,6 +176,19 @@ class Events {
     for (const fn of this._handleModalMessage) fn();
   }
 
+  /**
+   * @param {string} boardId
+   * @param {number} x
+   * @param {number} y
+   */
+  /**
+   * @param {number} x
+   * @param {number} y
+   */
+  fireFallThrough(x, y) {
+    for (const fn of this._fallThrough) fn(x, y);
+  }
+
   /** Remove all listeners. Useful in tests and on game teardown. */
   reset() {
     this._gamePaused = [];
@@ -185,6 +204,7 @@ class Events {
     this._clearAllCells = [];
     this._handleInventoryMessaging = [];
     this._handleModalMessage = [];
+    this._fallThrough = [];
   }
 }
 

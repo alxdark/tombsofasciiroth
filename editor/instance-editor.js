@@ -2,8 +2,8 @@
  * A single row in the instance palette. Mirrors InstanceEditor.java.
  */
 
-import { Registry } from "../src/core/registry.js";
-import { Decorator } from "../src/pieces/terrain/decorators.js";
+import { Registry } from "../game/src/core/registry.js";
+import { Decorator } from "../game/src/pieces/terrain/decorators.js";
 
 export class InstanceEditor {
   /**

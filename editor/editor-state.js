@@ -5,10 +5,10 @@
  * `main.js` via `editorState.init(...)` after all other modules are created.
  */
 
-import { Board } from "../src/core/board.js";
-import { buildBoard } from "../src/scenarios/loader.js";
+import { Board } from "../game/src/core/board.js";
+import { buildBoard } from "../game/src/scenarios/loader.js";
 import { serializeBoardForScenario } from "./scenario-serializer.js";
-import { Registry } from "../src/core/registry.js";
+import { Registry } from "../game/src/core/registry.js";
 
 export const editorState = {
   /** @type {Board|null} */

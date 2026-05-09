@@ -86,11 +86,14 @@ export function buildBoard(data, boardPath) {
       board.setAdjacentBoard(dirName, fullPath);
     }
   }
+  const startInventory = data.startInv
+    ? data.startInv.split(",").map((s) => s.trim())
+    : [];
 
   return {
     board,
     startX: data.startX ?? 0,
     startY: data.startY ?? 0,
-    startInv: data.startInv ?? [],
+    startInv: startInventory,
   };
 }

@@ -12,9 +12,9 @@
  *   scenarioName/creator/description/startInv – omitted if null
  */
 
-import { Registry } from "../src/core/registry.js";
-import { PLAYER } from "../src/core/flags.js";
-import { ROWS, COLUMNS } from "../src/core/board.js";
+import { Registry } from "../game/src/core/registry.js";
+import { PLAYER } from "../game/src/core/flags.js";
+import { ROWS, COLUMNS } from "../game/src/core/board.js";
 
 // Printable ASCII chars usable as diagram symbols, excluding:
 //   |  (124) – piece-key segment delimiter

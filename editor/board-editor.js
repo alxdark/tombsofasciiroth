@@ -3,13 +3,13 @@
  * Mirrors BoardEditor.java.
  */
 
-import { BoardView } from "../src/ui/board-view.js";
-import { Terrain } from "../src/core/terrain.js";
-import { Agent } from "../src/core/agent.js";
-import { Item } from "../src/core/item.js";
-import { Registry } from "../src/core/registry.js";
-import { COLUMNS, ROWS } from "../src/core/board.js";
-import { Decorator } from "../src/pieces/terrain/decorators.js";
+import { BoardView } from "../game/src/ui/board-view.js";
+import { Terrain } from "../game/src/core/terrain.js";
+import { Agent } from "../game/src/core/agent.js";
+import { Item } from "../game/src/core/item.js";
+import { Registry } from "../game/src/core/registry.js";
+import { COLUMNS, ROWS } from "../game/src/core/board.js";
+import { Decorator } from "../game/src/pieces/terrain/decorators.js";
 
 export class BoardEditor extends BoardView {
   /**

@@ -3,8 +3,11 @@
  * Mirrors TypePalette.java.
  */
 
-import { Registry } from "../src/core/registry.js";
-import { Decorator, DualTerrain } from "../src/pieces/terrain/decorators.js";
+import { Registry } from "../game/src/core/registry.js";
+import {
+  Decorator,
+  DualTerrain,
+} from "../game/src/pieces/terrain/decorators.js";
 
 export class PieceLibrary {
   /**

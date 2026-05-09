@@ -4,7 +4,14 @@
  */
 
 import { editorState } from "./editor-state.js";
-import { NORTH, SOUTH, EAST, WEST, UP, DOWN } from "../src/core/direction.js";
+import {
+  NORTH,
+  SOUTH,
+  EAST,
+  WEST,
+  UP,
+  DOWN,
+} from "../game/src/core/direction.js";
 
 let _dialog = null;
 

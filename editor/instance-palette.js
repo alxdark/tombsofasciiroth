@@ -3,12 +3,12 @@
  * Mirrors InstancePalette.java.
  */
 
-import { Registry } from "../src/core/registry.js";
+import { Registry } from "../game/src/core/registry.js";
 import { InstanceEditor } from "./instance-editor.js";
-import { Terrain } from "../src/core/terrain.js";
-import { Agent } from "../src/core/agent.js";
-import { Item } from "../src/core/item.js";
-import { COLUMNS, ROWS } from "../src/core/board.js";
+import { Terrain } from "../game/src/core/terrain.js";
+import { Agent } from "../game/src/core/agent.js";
+import { Item } from "../game/src/core/item.js";
+import { COLUMNS, ROWS } from "../game/src/core/board.js";
 
 export class InstancePalette {
   /**

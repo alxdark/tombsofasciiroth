@@ -493,10 +493,10 @@ export class Player extends Agent {
    */
   onFrame(cell) {
     if (this._damageCountDown > 0 && --this._damageCountDown === 0) {
-      cell?.board._notifyCellChange(cell);
+      cell.board._notifyCellChange(cell);
     }
     if (this._healCountDown > 0 && --this._healCountDown === 0) {
-      cell?.board._notifyCellChange(cell);
+      cell.board._notifyCellChange(cell);
     }
   }
 

@@ -378,10 +378,12 @@ export class TerminusEst extends Item {
 
 export class Sword extends Item {
   constructor() {
-    super("Sword", MELEE_WEAPON, Symbol.of("†", WHITE, BLACK));
+    super("Sword", MELEE_WEAPON, Symbol.of("†", WHITE, null, BLACK));
   }
   onHit(event, agentLoc, agent) {
-    if (agent.changeHealth(50) === 0) event.kill(agentLoc, agent);
+    if (agent.changeHealth(50) === 0) {
+      event.kill(agentLoc, agent);
+    }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -1088,16 +1090,16 @@ export class GlassEye extends Item {
     );
   }
   onSelect(event, _cell) {
-    event.player?.add?.(DETECT_HIDDEN);
+    event.player.add(DETECT_HIDDEN);
   }
   onDeselect(event, _cell) {
-    event.player?.remove?.(DETECT_HIDDEN);
+    event.player.remove(DETECT_HIDDEN);
   }
   onDrop(event, _cell) {
-    event.player?.remove?.(DETECT_HIDDEN);
+    event.player.remove(DETECT_HIDDEN);
   }
   onThrow(event, _cell) {
-    event.player?.remove?.(DETECT_HIDDEN);
+    event.player.remove(DETECT_HIDDEN);
   }
   onUse(event) {
     event.cancelWithMessage?.("You see everything more clearly");

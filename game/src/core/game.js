@@ -60,6 +60,14 @@ class Game {
         if (this.onGameOver) this.onGameOver();
       }
     });
+
+    // Handle pit-trap fall-through: navigate to the board below (DOWN direction)
+    events.onFallThrough((x, y) => {
+      if (this.state === STATE.PLAYING) {
+        const cell = this.board?.getCellAt(x, y);
+        if (cell) this._navigateBoard(DOWN, cell);
+      }
+    });
   }
 
   /**
@@ -73,11 +81,8 @@ class Game {
     const player = new Player("Player", scenarioURL, boardPath, startX, startY);
     player.bag.setEventFactory(() => new GameEvent(player, this.board));
 
-    const startInventory = startInv
-      ? startInv.split(",").map((s) => s.trim())
-      : [];
     // Grant starting inventory
-    for (const key of startInventory) {
+    for (const key of startInv) {
       const item = Registry.get(key);
       if (item instanceof Item) {
         player.bag.add(item);
