@@ -1,4 +1,5 @@
-import { Crowbar, Key } from "../items/items.js";
+import { Crowbar, Crystal, Key } from "../items/items.js";
+import { oscillate } from "../effects/effects.js";
 import { AbstractBoulder } from "../../pieces/agents/creatures.js";
 import { Terrain } from "../../core/terrain.js";
 import { Registry } from "../../core/registry.js";
@@ -842,6 +843,87 @@ class Pit extends Terrain {
   })();
 }
 
+// ── Pylon ────────────────────────────────────────────────────────────────────
+
+/**
+ * Pylon — a color-keyed teleporter. When OFF, can only be activated by
+ * consuming a matching Crystal. When ON, teleports the player to the
+ * configured destination. Stepping off an inactive pylon auto-activates it,
+ * enabling two-way travel with a single crystal.
+ */
+export class Pylon extends Terrain {
+  constructor(color, state, boardID, x, y) {
+    super(
+      color.name + " Pylon",
+      0,
+      color,
+      Symbol.of("Δ", color, null, color, BUILDING_FLOOR),
+    );
+    this.state = state;
+    this._boardID = boardID;
+    this._x = x;
+    this._y = y;
+  }
+  randomSeed() {
+    return true;
+  }
+  onEnter(event, player, cell, dir) {
+    if (this.state.isOff()) {
+      event.cancel();
+      const item = player.bag.getSelected?.();
+      if (item instanceof Key && item.color === this.color) {
+        event.cancelWithMessage(cell, "Pylons cannot be activated with keys.");
+      } else if (item instanceof Crystal && item.color === this.color) {
+        player.bag.remove(item);
+        TerrainUtils.toggleCellState(cell, this, this.state);
+      } else {
+        event.cancelWithMessage(cell, "The pylon must be activated.");
+      }
+    } else if (dir != null) {
+      player.teleport(event, dir, this._boardID, this._x, this._y);
+    }
+  }
+  onExit(_event, _player, cell, _dir) {
+    if (this.state.isOff()) {
+      const other = TerrainUtils.getTerrainOtherState(cell.terrain, this.state);
+      cell.setTerrain(other);
+    }
+  }
+  onFrame(_event, cell, frame) {
+    if (this.state.isOn()) {
+      const outside = cell.board.outside ?? false;
+      const bg = cell.terrain.symbol.getBackground(outside);
+      const nfg = oscillate(this.color, null, 15, frame);
+      const nbg = oscillate(bg, this.color, 15, frame);
+      cell._animTerrainSymbol = Symbol.of("Δ", nfg, nbg, nfg, nbg);
+      cell.board._notifyCellChange(cell);
+    }
+  }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([color, state, boardID, x, y]) {
+      return new Pylon(
+        colorByName(color) ?? NONE,
+        stateFromString(state),
+        boardID,
+        parseInt(x) || 0,
+        parseInt(y) || 0,
+      );
+    }
+    store(p) {
+      return `Pylon|${p.color.name}|${p.state.name}|${p._boardID}|${p._x}|${p._y}`;
+    }
+    example() {
+      return new Pylon(STEELBLUE, OFF, "", 0, 0);
+    }
+    template(_id) {
+      return "Pylon|{color}|{state}|{boardID}|{x}|{y}";
+    }
+    tag() {
+      return "Room Features";
+    }
+  })();
+}
+
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 /** Resolve an item arg: if it's a plain string key, look it up in the Registry. */
@@ -869,4 +951,5 @@ export function registerFeaturesTerrain() {
   Registry.register("Altar", Altar.SERIALIZER);
   Registry.register("Bookshelf", Bookshelf.SERIALIZER);
   Registry.register("Pit", Pit.SERIALIZER);
+  Registry.register("Pylon", Pylon.SERIALIZER);
 }

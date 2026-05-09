@@ -39,6 +39,7 @@ import {
   GOLD,
   GOLDENROD,
   GREEN,
+  LIMEGREEN,
   LIGHTBLUE,
   LIGHTSALMON,
   LIGHTSTEELBLUE,
@@ -270,6 +271,32 @@ export class Fish extends Item {
   })();
 }
 
+export class Kiwi extends Item {
+  constructor() {
+    super("Kiwi", Symbol.of("°", LIMEGREEN));
+  }
+  onUse(event) {
+    event.player.changeHealth(-5);
+    event.player.bag.remove(this);
+    events.fireMessage(
+      event.player.getCurrentCell(),
+      "You eat the kiwi. (+5 HP)",
+    );
+    event.cancel();
+  }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Kiwi");
+    }
+    create(_args) {
+      return new Kiwi();
+    }
+    tag() {
+      return "Power-Ups";
+    }
+  })();
+}
+
 export class Mushroom extends Item {
   constructor() {
     super("Mushroom", Symbol.of("♠", WHEAT));
@@ -340,6 +367,31 @@ export class PeachElixir extends Item {
     }
     create(_args) {
       return new PeachElixir();
+    }
+    tag() {
+      return "Power-Ups";
+    }
+  })();
+}
+
+export class CopperPill extends Item {
+  constructor() {
+    super("Copper Pill", Symbol.of("θ", PERU));
+  }
+  onUse(event) {
+    events.fireMessage(
+      event.board.getCurrentCell(),
+      "Is it healthy to swallow this much copper? (You can't be paralyzed, but the effect can wear off when used.)",
+    );
+    event.player.add(PARALYSIS_RESISTANT);
+    event.player.bag.remove(this);
+  }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("CopperPill");
+    }
+    create(_args) {
+      return new CopperPill();
     }
     tag() {
       return "Power-Ups";
@@ -952,6 +1004,28 @@ export class HelmOfTheAsciiroth extends Item {
   })();
 }
 
+/**
+ * MirrorShield — when wielded, Optilisks and Cephalids will not shoot at the
+ * player. If a Parabullet or Stoneray does hit the player while the shield is
+ * held, it is reflected back in the reverse direction.
+ */
+export class MirrorShield extends Item {
+  constructor() {
+    super("The Mirror Shield", Symbol.of("ø", WHITE, null, BLACK, null));
+  }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("MirrorShield");
+    }
+    create(_args) {
+      return new MirrorShield();
+    }
+    tag() {
+      return "Artifacts";
+    }
+  })();
+}
+
 // ── Registry ──────────────────────────────────────────────────────────────────
 
 /**
@@ -1443,9 +1517,11 @@ export function registerItems() {
   Registry.register("Apple", Apple.SERIALIZER);
   Registry.register("Bread", Bread.SERIALIZER);
   Registry.register("Fish", Fish.SERIALIZER);
+  Registry.register("Kiwi", Kiwi.SERIALIZER);
   Registry.register("Mushroom", Mushroom.SERIALIZER);
   Registry.register("Healer", Healer.SERIALIZER);
   Registry.register("PeachElixir", PeachElixir.SERIALIZER);
+  Registry.register("CopperPill", CopperPill.SERIALIZER);
   Registry.register("Sword", Sword.SERIALIZER);
   Registry.register("Dagger", Dagger.SERIALIZER);
   Registry.register("TerminusEst", TerminusEst.SERIALIZER);
@@ -1464,6 +1540,7 @@ export function registerItems() {
   Registry.register("SilverAnkh", SilverAnkh.SERIALIZER);
   Registry.register("Chalice", Chalice.SERIALIZER);
   Registry.register("HelmOfTheAsciiroth", HelmOfTheAsciiroth.SERIALIZER);
+  Registry.register("MirrorShield", MirrorShield.SERIALIZER);
   Registry.register("Bomb", Bomb.SERIALIZER);
   Registry.register("Bone", Bone.SERIALIZER);
   Registry.register("Bullet", Bullet.SERIALIZER);

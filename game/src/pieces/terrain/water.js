@@ -11,7 +11,16 @@ import {
   LAVITIC,
   WATER_RESISTANT,
 } from "../../core/flags.js";
-import { OCEAN, SURF, MUD, BUSHES, LAVA, LIGHTPINK } from "../../core/color.js";
+import {
+  DARKKHAKI,
+  OCEAN,
+  SIENNA,
+  SURF,
+  MUD,
+  BUSHES,
+  LAVA,
+  LIGHTPINK,
+} from "../../core/color.js";
 import { Symbol } from "../../core/symbol.js";
 
 // ── Water ─────────────────────────────────────────────────────────────────────
@@ -330,6 +339,54 @@ class Waterfall extends Terrain {
 }
 
 /**
+ * Raft — a water-traversal terrain. When an agent moves off a raft onto
+ * Water or Ocean, the raft moves with them (swapping cells). Moving onto
+ * Waterfall or shallow water is blocked with a message.
+ */
+class Raft extends Terrain {
+  constructor() {
+    super(
+      "Raft",
+      TRAVERSABLE | PENETRABLE,
+      Symbol.of("\u2263", SIENNA, DARKKHAKI),
+    );
+  }
+  _moveRaft(event, cell, dir) {
+    const next = cell.getAdjacentCell(dir);
+    if (!next) return;
+    const t = next.terrain;
+    if (t instanceof Water) {
+      next.setTerrain(this);
+      cell.setTerrain(Registry.get("Water"));
+    } else if (t instanceof Ocean) {
+      next.setTerrain(this);
+      cell.setTerrain(Registry.get("Ocean"));
+    } else if (t instanceof Waterfall) {
+      event.cancelWithMessage(cell, "The water is too turbulent for a raft");
+    } else if (t instanceof ShallowWater || t instanceof Surf) {
+      event.cancelWithMessage(cell, "It's too shallow for the raft here.");
+    }
+  }
+  onExit(event, _player, cell, dir) {
+    this._moveRaft(event, cell, dir);
+  }
+  onAgentExit(event, _agent, cell, dir) {
+    this._moveRaft(event, cell, dir);
+  }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Raft");
+    }
+    create(_args) {
+      return new Raft();
+    }
+    tag() {
+      return "Outside Terrain";
+    }
+  })();
+}
+
+/**
  * Fountain — impassable animated fountain.
  *
  * Java: 5 symbols, cycles every 3 ticks, full period = 15.
@@ -379,5 +436,6 @@ export function registerWaterTerrain() {
   Registry.register("Lava", Lava.SERIALIZER);
   Registry.register("BubblingLava", BubblingLava.SERIALIZER);
   Registry.register("Waterfall", Waterfall.SERIALIZER);
+  Registry.register("Raft", Raft.SERIALIZER);
   Registry.register("Fountain", Fountain.SERIALIZER);
 }

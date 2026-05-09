@@ -502,13 +502,16 @@ export class Cephalid extends AbstractAgent {
   }
   onFrame(_event, cell, frame) {
     if (frame % 5 === 0) game.agentMove(cell, this, this._movTargeting);
-    else if (frame % 7 === 0)
-      game.agentShoot(
-        cell,
-        this,
-        Registry.get("Stoneray"),
-        this._shootTargeting,
-      );
+    else if (frame % 7 === 0) {
+      if (game.player?.bag?.getSelected()?.name !== "The Mirror Shield") {
+        game.agentShoot(
+          cell,
+          this,
+          Registry.get("Stoneray"),
+          this._shootTargeting,
+        );
+      }
+    }
   }
   static SERIALIZER = makeColoredSerializer("Cephalid", Cephalid);
 }
@@ -756,12 +759,14 @@ export class Optilisk extends AbstractAgent {
   }
   onFrame(_event, cell, frame) {
     if (frame % 6 === 0) {
-      game.agentShoot(
-        cell,
-        this,
-        Registry.get("Parabullet"),
-        this._shootTargeting,
-      );
+      if (game.player?.bag?.getSelected()?.name !== "The Mirror Shield") {
+        game.agentShoot(
+          cell,
+          this,
+          Registry.get("Parabullet"),
+          this._shootTargeting,
+        );
+      }
     } else if (frame % 8 === 0) {
       game.agentMove(cell, this, this._movTargeting);
     }

@@ -20,6 +20,15 @@ export async function loadBoard(boardPath, baseURL = BASE_URL) {
   if (!response.ok) {
     throw new Error(`Failed to load board: ${url} (${response.status})`);
   }
+  const contentType = response.headers.get("content-type") ?? "";
+  if (
+    !contentType.includes("application/json") &&
+    !contentType.includes("text/json")
+  ) {
+    throw new Error(
+      `Failed to load board: ${url} (response was not JSON — board file may be missing)`,
+    );
+  }
   const data = await response.json();
   return buildBoard(data, boardPath);
 }

@@ -464,6 +464,16 @@ export class Player extends Agent {
     event.cancel();
   }
 
+  onHitByItem(event, itemLoc, item, dir) {
+    const selected = this.bag.getSelected();
+    if (
+      (item.name === "Paralyzer Bullet" || item.name === "Stoning Bullet") &&
+      selected.name === "The Mirror Shield"
+    ) {
+      game.shoot(event, itemLoc, this, item, dir.reverse);
+    }
+  }
+
   /**
    * Called by Teleporter (and similar terrain) when the player steps on it.
    * Mirrors Java Player.teleport(): cancels the enter event, removes the player

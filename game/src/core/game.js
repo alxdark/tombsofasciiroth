@@ -416,11 +416,11 @@ class Game {
   async teleportTo(boardID, x, y) {
     const { player, board: oldBoard } = this;
 
-    // Resolve relative boardID using the current board's directory — mirrors
-    // how adjacent board paths are resolved in the scenario loader.
+    // Resolve relative boardID using the current board's directory, falling
+    // back to board.folder when the boardID has no directory component.
     const boardDir = oldBoard.boardID.includes("/")
       ? oldBoard.boardID.split("/").slice(0, -1).join("/")
-      : "";
+      : (oldBoard.folder ?? "");
     const fullBoardID = boardDir ? `${boardDir}/${boardID}` : boardID;
 
     // Save current board state
