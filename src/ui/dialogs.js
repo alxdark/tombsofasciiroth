@@ -178,11 +178,11 @@ export async function showSaveDialog(onSave) {
  * The `onLoad` callback receives the chosen slot name.
  * @param {function(string): void} onLoad
  */
-export async function showLoadDialog(onLoad) {
+export async function showLoadDialog() {
   const saves = await store.listSaves();
   if (saves.length === 0) {
     showConfirm("No saved games found.", () => {}, { okOnly: true });
-    return;
+    return null;
   }
 
   const dialog = getDialog("saveload-dialog");
@@ -203,6 +203,15 @@ export async function showLoadDialog(onLoad) {
   if (deleteBtn) deleteBtn.disabled = true;
 
   let selectedSlot = null;
+  let _resolve;
+
+  const resolveWith = (value) => {
+    if (_resolve) {
+      const r = _resolve;
+      _resolve = null;
+      r(value);
+    }
+  };
 
   function renderList(saveList) {
     slotList.innerHTML = "";
@@ -222,8 +231,8 @@ export async function showLoadDialog(onLoad) {
         if (confirmBtn) confirmBtn.disabled = false;
       });
       li.addEventListener("dblclick", () => {
+        resolveWith(save.slotName);
         dialog.close();
-        onLoad(save.slotName);
       });
       slotList.appendChild(li);
     }
@@ -250,21 +259,25 @@ export async function showLoadDialog(onLoad) {
 
   const handler = () => {
     if (selectedSlot) {
+      resolveWith(selectedSlot);
       dialog.close();
-      onLoad(selectedSlot);
     }
   };
   confirmBtn.addEventListener("click", handler, { once: true });
-  dialog.addEventListener(
-    "close",
-    () => {
-      confirmBtn.removeEventListener("click", handler);
-      if (deleteBtn) deleteBtn.removeEventListener("click", deleteHandler);
-    },
-    { once: true },
-  );
+  return new Promise((resolve) => {
+    _resolve = resolve;
+    dialog.addEventListener(
+      "close",
+      () => {
+        confirmBtn.removeEventListener("click", handler);
+        if (deleteBtn) deleteBtn.removeEventListener("click", deleteHandler);
+        resolveWith(null);
+      },
+      { once: true },
+    );
 
-  dialog.showModal();
+    dialog.showModal();
+  });
 }
 
 // ── Confirm dialog ────────────────────────────────────────────────────────────
@@ -344,7 +357,10 @@ export function showHelp() {
   const dialog = getDialog("help-dialog");
   wireCloseButtons(dialog);
   closeOnBackdrop(dialog);
-  dialog.showModal();
+  return new Promise((resolve) => {
+    dialog.addEventListener("close", () => resolve(), { once: true });
+    dialog.showModal();
+  });
 }
 
 // ── Wiring ────────────────────────────────────────────────────────────────────

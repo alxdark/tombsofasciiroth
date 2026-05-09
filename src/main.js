@@ -16,7 +16,6 @@ import {
   showHelp,
   showConfirm,
 } from "./ui/dialogs.js";
-import { store } from "./core/store.js";
 import { buildBoard } from "./scenarios/loader.js";
 import { Player } from "./core/player.js";
 
@@ -68,14 +67,25 @@ async function openMenu() {
   const wasPlaying = game.state === STATE.PLAYING;
   if (wasPlaying) animation.stop();
 
-  const action = await showMenu();
-  if (action === "new-game") {
-    await startNewGame();
-  } else if (action === "load-game") {
-    await doLoadGame();
-  } else if (action === "help") {
-    showHelp();
+  // Loop so that escaping a sub-dialog (New Game, Load Game, Help) returns
+  // to the main menu rather than dropping back to the game board.
+  while (true) {
+    const action = await showMenu();
+    if (action === "new-game") {
+      const started = await startNewGame();
+      if (started) break;
+    } else if (action === "load-game") {
+      const loaded = await doLoadGame();
+      if (loaded) break;
+    } else if (action === "help") {
+      await showHelp();
+      // Always loop back to menu after help
+    } else {
+      // null — user dismissed the main menu, stop looping
+      break;
+    }
   }
+
   if (wasPlaying && game.state === STATE.PLAYING) {
     animation.start();
   }
@@ -88,42 +98,43 @@ async function startNewGame() {
     scenarios = await res.json();
   } catch (e) {
     console.error("Failed to load scenario index:", e);
-    return;
+    return false;
   }
 
   const chosen = await showScenarioDialog(scenarios);
-  if (!chosen) return;
+  if (!chosen) return false;
 
   const scenarioURL = `/scenarios/${chosen.id}/`;
   try {
     await game.newGame(chosen.start, scenarioURL);
     setStatus(`Playing: ${chosen.name}`);
+    return true;
   } catch (e) {
     console.error("Failed to start game:", e);
     showConfirm(`Failed to load scenario: ${e.message}`, () => {}, {
       okOnly: true,
     });
+    return false;
   }
 }
 
 async function doLoadGame() {
-  if (!(await store.hasSave())) {
-    showConfirm("No saved games found.", () => {}, { okOnly: true });
-    return;
-  }
-  showLoadDialog(async (slotName) => {
-    try {
-      const ok = await game.loadGame(slotName);
-      if (ok) {
-        setStatus("Game loaded.");
-      } else {
-        showConfirm("Could not load saved game.", () => {}, { okOnly: true });
-      }
-    } catch (e) {
-      console.error("Failed to load game:", e);
-      showConfirm(`Load failed: ${e.message}`, () => {}, { okOnly: true });
+  const slotName = await showLoadDialog();
+  if (!slotName) return false;
+  try {
+    const ok = await game.loadGame(slotName);
+    if (ok) {
+      setStatus("Game loaded.");
+      return true;
+    } else {
+      showConfirm("Could not load saved game.", () => {}, { okOnly: true });
+      return false;
     }
-  });
+  } catch (e) {
+    console.error("Failed to load game:", e);
+    showConfirm(`Load failed: ${e.message}`, () => {}, { okOnly: true });
+    return false;
+  }
 }
 
 function returnToMenu() {

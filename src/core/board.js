@@ -70,8 +70,6 @@ export class Board {
     this._changeListeners = [];
   }
 
-  // ── Change notifications ──────────────────────────────────────────────────
-
   /**
    * Register a callback invoked whenever a cell's state changes.
    * @param {function(Cell): void} fn
@@ -84,8 +82,6 @@ export class Board {
   _notifyCellChange(cell) {
     for (const fn of this._changeListeners) fn(cell);
   }
-
-  // ── Animation proxy management ────────────────────────────────────────────
 
   /**
    * Register an animated piece at (x, y). Called by Cell when an agent or
@@ -126,8 +122,6 @@ export class Board {
     if (proxy) proxy.setXY(toX, toY);
   }
 
-  // ── Cell access ───────────────────────────────────────────────────────────
-
   /**
    * Return the cell at (x, y), or null if out-of-bounds.
    * @param {number} x
@@ -155,8 +149,6 @@ export class Board {
     return this.getCellAt(this.playerX, this.playerY);
   }
 
-  // ── Adjacent boards ───────────────────────────────────────────────────────
-
   /**
    * @param {string} directionName  e.g. "north"
    * @param {string} boardPath      path stem, e.g. "desert.rimmos"
@@ -173,10 +165,8 @@ export class Board {
     return this._adjacentBoards.get(direction.name) ?? null;
   }
 
-  // ── Traversal ─────────────────────────────────────────────────────────────
-
   /**
-   * Call visitor(cell, -1) for every cell on the board.
+   * Call visitor(cell) for every cell on the board.
    * @param {function(Cell, number): void} visitor
    */
   visit(visitor) {
@@ -198,19 +188,27 @@ export class Board {
   visitRange(center, range, includeCenter, visitor) {
     const sx = center.x;
     const sy = center.y;
-    if (includeCenter && !visitor(center, 0)) return;
+    if (includeCenter && !visitor(center, 0)) {
+      return;
+    }
     for (let dist = 1; dist < range; dist++) {
       for (let dy = -dist; dy <= dist; dy++) {
         if (dy === -dist || dy === dist) {
           for (let dx = -dist; dx <= dist; dx++) {
             const cell = this.getCellAt(sx + dx, sy + dy);
-            if (cell && !visitor(cell, dist)) return;
+            if (cell && !visitor(cell, dist)) {
+              return;
+            }
           }
         } else {
           let cell = this.getCellAt(sx + dist, sy + dy);
-          if (cell && !visitor(cell, dist)) return;
+          if (cell && !visitor(cell, dist)) {
+            return;
+          }
           cell = this.getCellAt(sx - dist, sy + dy);
-          if (cell && !visitor(cell, dist)) return;
+          if (cell && !visitor(cell, dist)) {
+            return;
+          }
         }
       }
     }
@@ -224,7 +222,9 @@ export class Board {
   find(filter) {
     for (let y = 0; y < ROWS; y++) {
       for (let x = 0; x < COLUMNS; x++) {
-        if (filter(this.cells[x][y], null)) return this.cells[x][y];
+        if (filter(this.cells[x][y], null)) {
+          return this.cells[x][y];
+        }
       }
     }
     return null;
@@ -279,29 +279,17 @@ export class Board {
    * @param {Cell} _origin   cell that originated the event (informational)
    */
   fireColorEvent(event, color, _origin) {
-    if (color === NONE) return;
-    const originStr = _origin ? `(${_origin.x},${_origin.y})` : "?";
-    console.log(`[ColorEvent] fired color=${color} from=${originStr}`);
+    if (color === NONE) {
+      return;
+    }
     for (let y = 0; y < ROWS; y++) {
       for (let x = 0; x < COLUMNS; x++) {
         const cell = this.cells[x][y];
         if (cell.terrain?.onColorEvent) {
-          const t = cell.terrain;
-          if (t.color === color) {
-            console.log(
-              `  [ColorEvent] → terrain "${t.name}" at (${x},${y}) matches`,
-            );
-          }
-          t.onColorEvent(event, color, cell);
+          cell.terrain.onColorEvent(event, color, cell);
         }
         if (cell.agent?.onColorEvent) {
-          const a = cell.agent;
-          if (a.color === color) {
-            console.log(
-              `  [ColorEvent] → agent "${a.name}" at (${x},${y}) matches`,
-            );
-          }
-          a.onColorEvent(event, color, cell);
+          cell.agent.onColorEvent(event, color, cell);
         }
       }
     }

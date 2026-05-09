@@ -25,9 +25,9 @@ export class Cell {
     /** @type {import('./agent.js').Agent|null} */
     this.agent = null;
     /** @type {import('./item.js').Item[]} */
-    this._items = [];
+    this.items = [];
     /** @type {import('./effect.js').Effect[]} */
-    this._effects = [];
+    this.effects = [];
     /**
      * Per-cell animated terrain symbol set by onFrame. Equivalent to Java's
      * fireRerender(cell, piece, symbol) — lets singleton terrain pieces render
@@ -60,7 +60,9 @@ export class Cell {
    * @returns {Cell|null}
    */
   getAdjacentCell(direction) {
-    if (direction == null || direction.isVertical()) return null;
+    if (direction == null || direction.isVertical()) {
+      return null;
+    }
     return this.board.getCellAt(
       this.x + direction.xDelta,
       this.y + direction.yDelta,
@@ -102,8 +104,12 @@ export class Cell {
    * @param {import('./agent.js').Agent} agent
    */
   setAgent(agent) {
-    if (agent == null) throw new Error("Use removeAgent() to clear an agent");
-    if (this.agent != null) this._clearAgent(this.agent);
+    if (agent == null) {
+      throw new Error("Use removeAgent() to clear an agent");
+    }
+    if (this.agent != null) {
+      this._clearAgent(this.agent);
+    }
     this.agent = agent;
     if (agent.is(PLAYER)) {
       this.board.playerX = this.x;
@@ -166,28 +172,23 @@ export class Cell {
     }
   }
 
-  // ── Items ─────────────────────────────────────────────────────────────────
-
-  /** @returns {import('./item.js').Item[]} */
-  get items() {
-    return this._items;
-  }
-
   /** True if there are no items on the ground in this cell. */
   get isBagEmpty() {
-    return this._items.length === 0;
+    return this.items.length === 0;
   }
 
   /** The topmost item, or null. */
   get topItem() {
-    return this._items.length > 0 ? this._items[this._items.length - 1] : null;
+    return this.items.length > 0 ? this.items[this.items.length - 1] : null;
   }
 
   /** @param {import('./item.js').Item} item */
   addItem(item) {
-    if (item.onFrame) this.board.addAnimated(this.x, this.y, item);
+    if (item.onFrame) {
+      this.board.addAnimated(this.x, this.y, item);
+    }
     this._animItemSymbol = null;
-    this._items.push(item);
+    this.items.push(item);
     this.board._notifyCellChange(this);
   }
 
@@ -198,40 +199,37 @@ export class Cell {
   removeItem(item) {
     if (item.onFrame) this.board.removeAnimated(this.x, this.y, item);
     this._animItemSymbol = null;
-    const i = this._items.lastIndexOf(item);
-    if (i !== -1) this._items.splice(i, 1);
+    const i = this.items.lastIndexOf(item);
+    if (i !== -1) {
+      this.items.splice(i, 1);
+    }
     this.board._notifyCellChange(this);
-  }
-
-  // ── Effects ───────────────────────────────────────────────────────────────
-
-  /** @returns {import('./effect.js').Effect[]} */
-  get effects() {
-    return this._effects;
   }
 
   /** True if there are no active effects in this cell. */
   get hasNoEffects() {
-    return this._effects.length === 0;
+    return this.effects.length === 0;
   }
 
   /** The topmost effect, or null. */
   get topEffect() {
-    return this._effects.length > 0
-      ? this._effects[this._effects.length - 1]
+    return this.effects.length > 0
+      ? this.effects[this.effects.length - 1]
       : null;
   }
 
   /** @param {import('./effect.js').Effect} effect */
   addEffect(effect) {
-    this._effects.push(effect);
+    this.effects.push(effect);
     this.board._notifyCellChange(this);
   }
 
   /** @param {import('./effect.js').Effect} effect */
   removeEffect(effect) {
-    const i = this._effects.indexOf(effect);
-    if (i !== -1) this._effects.splice(i, 1);
+    const i = this.effects.indexOf(effect);
+    if (i !== -1) {
+      this.effects.splice(i, 1);
+    }
     this.board._notifyCellChange(this);
   }
 
@@ -262,7 +260,7 @@ export class Cell {
    */
   onSteppedOn(event, agentLoc, agent) {
     // Iterate a copy in case an item removes itself during iteration
-    for (const item of [...this._items]) {
+    for (const item of [...this.items]) {
       item.onSteppedOn(event, agentLoc, agent);
     }
   }

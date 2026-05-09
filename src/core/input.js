@@ -169,7 +169,7 @@ export function initInput(target = document) {
       const digit = parseInt(e.key);
       const index = digit === 0 ? 9 : digit - 1; // '1'→0, '2'→1, …, '0'→9
       e.preventDefault();
-      game.pickupItemAtIndex(index);
+      game.handleInput("pickup-index", index);
       return;
     }
 

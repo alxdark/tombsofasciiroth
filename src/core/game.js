@@ -226,17 +226,10 @@ class Game {
       case "reorder-down":
         this.player.bag.moveSelectedDown();
         break;
+      case "pickup-index":
+        this._pickupAtIndex(dir);
+        break;
     }
-    events.fireHandleInventoryMessaging();
-  }
-
-  /**
-   * Pick up an item by its display-list index (0 = first shown in popup).
-   * Called directly from input.js for digit keys 1–9 and 0.
-   * @param {number} index
-   */
-  pickupItemAtIndex(index) {
-    this._pickupAtIndex(index);
     events.fireHandleInventoryMessaging();
   }
 

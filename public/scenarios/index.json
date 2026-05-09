@@ -39,13 +39,20 @@
     "start": "temp/start",
     "name": "Temp (dev)",
     "description": "Development scenario.",
-    "creator": ""
+    "creator": "Alx"
   },
   {
     "id": "test",
     "start": "test/start",
     "name": "Test (dev)",
     "description": "Development scenario.",
-    "creator": ""
+    "creator": "Alx"
+  },
+  {
+    "id": "testing",
+    "start": "testing/board",
+    "name": "Testing (dev)",
+    "description": "Development scenario.",
+    "creator": "Alx"
   }
 ]
