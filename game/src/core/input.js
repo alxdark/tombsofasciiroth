@@ -1,4 +1,6 @@
 import { game, STATE } from "./game.js";
+import { RANGED_WEAPON, VERTICAL } from "./flags.js";
+import { ROWS, COLUMNS } from "./board.js";
 import {
   NORTH,
   SOUTH,
@@ -11,6 +13,7 @@ import {
   UP,
   DOWN,
 } from "./direction.js";
+import { findPathInDirection, Targeting } from "../pieces/agents/targeting.js";
 
 /**
  * Key → { action, dir? } mapping — matches original Java InputManager key bindings.
@@ -192,4 +195,128 @@ export function initInput(target = document) {
 
     game.handleInput(binding.action, binding.dir ?? null);
   });
+}
+
+/** Lookup table: `"${xDelta},${yDelta}"` → Direction constant */
+const DIR_BY_DELTA = new Map([
+  ["0,-1", NORTH],
+  ["0,1", SOUTH],
+  ["1,0", EAST],
+  ["-1,0", WEST],
+  ["-1,-1", NORTHWEST],
+  ["1,-1", NORTHEAST],
+  ["-1,1", SOUTHWEST],
+  ["1,1", SOUTHEAST],
+]);
+
+/**
+ * Wire mouse clicks on the board and inventory to game actions.
+ * Board click rules:
+ *   - Click on a different cell: move one step toward it (or fire with Shift).
+ *   - Click on the player's own cell: pick up the topmost item.
+ * Inventory click: select that item in the bag.
+ *
+ * @param {HTMLElement} boardEl
+ */
+export function initMouseInput(boardEl) {
+  // ── Board clicks ────────────────────────────────────────────────────────
+  boardEl.addEventListener("click", (e) => {
+    if (game.state !== STATE.PLAYING) return;
+    if (document.querySelector("dialog[open]")) return;
+
+    const span =
+      e.target.closest?.(".cell") ??
+      (e.target.classList.contains("cell") ? e.target : null);
+    if (!span) return;
+
+    const tx = parseInt(span.dataset.x, 10);
+    const ty = parseInt(span.dataset.y, 10);
+    if (isNaN(tx) || isNaN(ty)) return;
+
+    const px = game.board?.playerX;
+    const py = game.board?.playerY;
+    if (px == null || py == null) return;
+
+    e.preventDefault();
+
+    if (tx === px && ty === py) {
+      // Clicked the player's own cell.
+      // If there are items, pick up.
+      // If on VERTICAL terrain (stairs/cave), use it.
+      // Otherwise, if on a map edge, walk off it.
+      if (!game.board?.getCurrentCell()?.isBagEmpty) {
+        game.handleInput("pickup", null);
+        return;
+      }
+      if (game.board?.getCurrentCell()?.terrain?.is(VERTICAL)) {
+        game.handleInput("vertical", null);
+        return;
+      }
+      // Determine edge direction (north/south take priority over east/west)
+      const edgeDir =
+        py === 0
+          ? NORTH
+          : py === ROWS - 1
+            ? SOUTH
+            : px === 0
+              ? WEST
+              : px === COLUMNS - 1
+                ? EAST
+                : null;
+      if (edgeDir) game.handleInput("move", edgeDir);
+      return;
+    }
+
+    // Compute direction toward the target
+    const dx = tx - px;
+    const dy = ty - py;
+    const adx = Math.abs(dx);
+    const ady = Math.abs(dy);
+    const normDir = DIR_BY_DELTA.get(`${Math.sign(dx)},${Math.sign(dy)}`);
+    if (!normDir) return;
+
+    let action;
+    if (e.shiftKey) {
+      const selected = game.player?.bag?.getSelected();
+      action = selected?.is(RANGED_WEAPON) ? "fire" : "throw";
+    } else {
+      action = "move";
+    }
+
+    let dir = normDir;
+    // For move actions when the target isn't the immediate adjacent cell,
+    // use pathfinding to navigate around obstacles (mirrors Java InputManager).
+    if (action === "move" && (adx > 1 || ady > 1)) {
+      const fromCell = game.board?.getCurrentCell();
+      const targetCell = game.board?.getCellAt(tx, ty);
+      const player = game.player;
+      if (fromCell && targetCell && player) {
+        const found = findPathInDirection(
+          game.board,
+          fromCell,
+          player,
+          targetCell,
+          normDir,
+          new Targeting(),
+        );
+        if (found) dir = found;
+      }
+    }
+
+    game.handleInput(action, dir);
+  });
+
+  // ── Inventory clicks ─────────────────────────────────────────────────────
+  // Delegate on the list container so it works even after the list is re-rendered.
+  const inventoryList = document.getElementById("inventory-list");
+  if (inventoryList) {
+    inventoryList.addEventListener("click", (e) => {
+      if (game.state !== STATE.PLAYING) return;
+      const li = e.target.closest("li");
+      if (!li) return;
+      const index = Array.from(inventoryList.children).indexOf(li);
+      if (index < 0) return;
+      game.player?.bag?.select(index);
+    });
+  }
 }

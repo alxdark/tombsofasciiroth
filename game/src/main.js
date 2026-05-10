@@ -2,7 +2,7 @@ import { registerAllPieces } from "./pieces/registry.js";
 import { BoardView } from "./ui/board-view.js";
 import { game, STATE } from "./core/game.js";
 import { animation } from "./core/animation.js";
-import { initInput } from "./core/input.js";
+import { initInput, initMouseInput } from "./core/input.js";
 import { initStatsPanel } from "./ui/stats-panel.js";
 import { initMessageLog } from "./ui/message-log.js";
 import { initPopupMessages, initCellHoverPopup } from "./ui/popup-messages.js";
@@ -32,6 +32,7 @@ initCellHoverPopup();
 initInventoryPanel();
 initDialogs(() => returnToMenu());
 initInput(document);
+initMouseInput(boardEl);
 
 document.getElementById("btn-menu").addEventListener("click", () => openMenu());
 document.getElementById("btn-save").addEventListener("click", () => {

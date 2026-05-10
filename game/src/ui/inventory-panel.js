@@ -30,10 +30,6 @@ export function initInventoryPanel() {
       if (bag.isSelected(entry)) {
         li.classList.add("selected");
       }
-      const idx = i;
-      li.addEventListener("click", () => {
-        bag.select(idx);
-      });
       list.appendChild(li);
     }
   }
