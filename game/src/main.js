@@ -5,7 +5,7 @@ import { animation } from "./core/animation.js";
 import { initInput } from "./core/input.js";
 import { initStatsPanel } from "./ui/stats-panel.js";
 import { initMessageLog } from "./ui/message-log.js";
-import { initPopupMessages } from "./ui/popup-messages.js";
+import { initPopupMessages, initCellHoverPopup } from "./ui/popup-messages.js";
 import { initInventoryPanel } from "./ui/inventory-panel.js";
 import {
   initDialogs,
@@ -28,6 +28,7 @@ game.boardView = boardView;
 initStatsPanel();
 initMessageLog();
 initPopupMessages();
+initCellHoverPopup();
 initInventoryPanel();
 initDialogs(() => returnToMenu());
 initInput(document);

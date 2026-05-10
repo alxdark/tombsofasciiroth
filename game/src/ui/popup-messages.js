@@ -1,7 +1,7 @@
 import { events } from "../core/events.js";
 import { COLUMNS } from "../core/board.js";
 import { game, STATE } from "../core/game.js";
-import { HIDES_ITEMS } from "../core/flags.js";
+import { HIDES_ITEMS, PLAYER } from "../core/flags.js";
 
 const POPUP_DURATION_MS = 2000;
 
@@ -18,22 +18,23 @@ export function initPopupMessages() {
 
   events.onMessage((cell, text) => {
     if (!text || !cell) return;
-    _showPopup(boardEl, popupLayer, text, cell.x, cell.y);
+    _showFadePopup(boardEl, popupLayer, text, cell.x, cell.y);
   });
 
   events.onHandleInventoryMessaging(() => {
     const cell = game.board?.getCurrentCell();
     if (!cell) return;
     const text = _buildItemListText(cell);
+    // Only remove item-list popups, not terrain/trigger message popups
+    for (const el of popupLayer.querySelectorAll(
+      ".cell-popup[data-item-list]",
+    )) {
+      el.remove();
+    }
     if (text) {
-      _showItemListPopup(boardEl, popupLayer, text, cell.x, cell.y);
-    } else {
-      // Only remove item-list popups, not terrain/trigger message popups
-      for (const el of popupLayer.querySelectorAll(
-        ".cell-popup[data-item-list]",
-      )) {
-        el.remove();
-      }
+      _showFadePopup(boardEl, popupLayer, text, cell.x, cell.y, {
+        isItemList: true,
+      });
     }
   });
 
@@ -44,25 +45,6 @@ export function initPopupMessages() {
     if (!cell) return;
     _showModalPopup(boardEl, popupLayer, msg, cell.x, cell.y);
   });
-}
-
-/**
- * @param {HTMLElement} boardEl
- * @param {HTMLElement} popupLayer
- * @param {string} text
- * @param {number} cellX
- * @param {number} cellY
- */
-function _showPopup(boardEl, popupLayer, text, cellX, cellY) {
-  _createPopup(boardEl, popupLayer, text, cellX, cellY, false);
-}
-
-function _showItemListPopup(boardEl, popupLayer, text, cellX, cellY) {
-  // Remove any existing item-list popup before showing the new one
-  for (const el of popupLayer.querySelectorAll(".cell-popup[data-item-list]")) {
-    el.remove();
-  }
-  _createPopup(boardEl, popupLayer, text, cellX, cellY, true);
 }
 
 /**
@@ -105,9 +87,27 @@ function _showModalPopup(boardEl, popupLayer, text, cellX, cellY) {
   document.addEventListener("keydown", dismiss, { capture: true });
 }
 
-function _createPopup(boardEl, popupLayer, text, cellX, cellY, isItemList) {
+/**
+ * Show a fade-out popup anchored to the right of a cell.
+ * Returns the popup element so callers can remove it early if needed.
+ * @param {HTMLElement} boardEl
+ * @param {HTMLElement} popupLayer
+ * @param {string} text
+ * @param {number} cellX
+ * @param {number} cellY
+ * @param {{ isItemList?: boolean }} [options]
+ * @returns {HTMLElement|null}
+ */
+function _showFadePopup(
+  boardEl,
+  popupLayer,
+  text,
+  cellX,
+  cellY,
+  { isItemList = false } = {},
+) {
   const cellEl = boardEl.children[cellY * COLUMNS + cellX];
-  if (!cellEl) return;
+  if (!cellEl) return null;
 
   const cellRect = cellEl.getBoundingClientRect();
   const layerRect = popupLayer.getBoundingClientRect();
@@ -116,12 +116,12 @@ function _createPopup(boardEl, popupLayer, text, cellX, cellY, isItemList) {
   popup.className = "cell-popup";
   if (isItemList) popup.dataset.itemList = "true";
   popup.innerHTML = text;
-  // Anchored to the right of the cell, vertically centred on it
   popup.style.left = `${cellRect.right - layerRect.left}px`;
   popup.style.top = `${cellRect.bottom - layerRect.top + cellRect.height}px`;
 
   popupLayer.appendChild(popup);
   setTimeout(() => popup.remove(), POPUP_DURATION_MS);
+  return popup;
 }
 
 /**
@@ -170,4 +170,128 @@ function _buildItemListText(cell) {
     );
   }
   return lines.join("<br>");
+}
+
+// ── Cell hover info popup ─────────────────────────────────────────────────────
+
+/**
+ * Show a brief legend popup when the player hovers over a cell.
+ * Mirrors the Java CellInfoPanel behaviour: 600 ms delay to show,
+ * auto-hides after 2100 ms or on mouseout/mousedown.
+ */
+export function initCellHoverPopup() {
+  const boardEl = document.getElementById("board");
+  const popupLayer = document.getElementById("popup-layer");
+  if (!boardEl || !popupLayer) return;
+
+  let showTimer = null;
+  let hideTimer = null;
+  let lastCell = null;
+  let popup = null;
+
+  function hidePopup() {
+    if (popup) {
+      popup.remove();
+      popup = null;
+    }
+  }
+
+  function showPopup(cell) {
+    hidePopup();
+    const text = _buildCellHoverText(cell);
+    if (!text) return;
+    popup = _showFadePopup(boardEl, popupLayer, text, cell.x, cell.y);
+  }
+
+  boardEl.addEventListener("mouseover", (e) => {
+    if (game.state !== STATE.PLAYING) return;
+    if (document.querySelector("dialog[open]")) return;
+
+    const span =
+      e.target.closest?.(".cell") ??
+      (e.target.classList.contains("cell") ? e.target : null);
+    if (!span) return;
+
+    const x = parseInt(span.dataset.x, 10);
+    const y = parseInt(span.dataset.y, 10);
+    if (isNaN(x) || isNaN(y)) return;
+
+    const cell = game.board?.cells?.[x]?.[y];
+    if (!cell) return;
+
+    // Same cell — don't reset the timer (handles animated-cell mouseover storms)
+    if (cell === lastCell) return;
+
+    clearTimeout(showTimer);
+    clearTimeout(hideTimer);
+    hidePopup();
+    lastCell = cell;
+
+    showTimer = setTimeout(() => {
+      showPopup(cell);
+      hideTimer = setTimeout(() => {
+        hidePopup();
+        lastCell = null;
+      }, 2100);
+    }, 600);
+  });
+
+  boardEl.addEventListener("mouseout", (e) => {
+    // Only clear when the mouse leaves the board entirely
+    if (!boardEl.contains(e.relatedTarget)) {
+      clearTimeout(showTimer);
+      clearTimeout(hideTimer);
+      hidePopup();
+      lastCell = null;
+    }
+  });
+
+  boardEl.addEventListener("mousedown", () => {
+    clearTimeout(showTimer);
+    clearTimeout(hideTimer);
+    hidePopup();
+    lastCell = null;
+  });
+}
+
+/**
+ * Build the HTML legend for a hovered cell: terrain, then agent (if any),
+ * then the topmost item (unless the terrain has HIDES_ITEMS).
+ * Mirrors Java's CellInfoPanel.renderCellInfo().
+ * @param {import('../core/cell.js').Cell} cell
+ * @returns {string|null}
+ */
+function _buildCellHoverText(cell) {
+  const terrain = cell.getApparentTerrain?.() ?? cell.terrain;
+  if (!terrain) return null;
+
+  const outside = game.board?.outside ?? false;
+  const lines = [_renderPieceLabel(terrain, outside)];
+
+  if (cell.agent && !cell.agent.is(PLAYER)) {
+    lines.push(_renderPieceLabel(cell.agent, outside));
+  }
+
+  if (!cell.isBagEmpty && terrain.not(HIDES_ITEMS)) {
+    const topItem = cell.items[cell.items.length - 1];
+    const count = cell.items.filter((i) => i.name === topItem.name).length;
+    const countStr = count > 1 ? ` (x${count})` : "";
+    lines.push(_renderPieceLabel(topItem, outside) + countStr);
+  }
+
+  return lines.join("<br>");
+}
+
+/**
+ * Render a colored symbol + name label for one piece.
+ * @param {import('../core/piece.js').Piece} piece
+ * @param {boolean} outside
+ * @returns {string}
+ */
+function _renderPieceLabel(piece, outside) {
+  const sym = piece.symbol;
+  const fg = sym?.getColor?.(outside)?.hex ?? sym?.color?.hex ?? "inherit";
+  const bg =
+    sym?.getBackground?.(outside)?.hex ?? sym?.background?.hex ?? "transparent";
+  return `<span style="color:${fg};background:${bg}">${sym?.entity ?? "?"}</span> ${piece.name}`;
 }
