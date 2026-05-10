@@ -2,8 +2,12 @@ html { overflow-y: scroll; }
 body, td { background-color: black; color: white; font: 9pt Tahoma, sans-serif; margin: 5% 20%; 
  
 }
-h1 { font: 13pt Tahoma, sans-serif; margin: 0px; height: 48px; background: black url(asciiroth_48.png) right center no-repeat; }
-h2 { font: 9pt Tahoma, sans-serif; margin: 0px; margin-bottom: 25px; margin-top: -20px; }
+h1 {
+    font: 13pt Tahoma, sans-serif;
+    margin: 0px;
+    height: 48px;
+}
+h2, h3 { font: 9pt Tahoma, sans-serif; margin: 0px; margin-bottom: 25px; margin-top: -20px; }
 td { vertical-align: top; padding: 1px 2px; }
 li { margin-bottom: 1em; }
 li ul { margin-top: 1em; }

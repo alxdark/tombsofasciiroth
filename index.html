@@ -3,56 +3,73 @@
   <head>
     <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
     <title>The Tombs of Asciiroth</title>
-    <link rel="stylesheet" type="text/css" href="public/site/asciiroth.css" />
-    <script
-      type="text/javascript"
-      src="public/site/jquery-1.2.3.min.js"
-    ></script>
-    <script type="text/javascript">
-      $(document).ready(function () {
-        var section = document.location.hash
-          ? document.location.hash.substring(1)
-          : "play";
-        toggle(section);
-        $("a.secLink").click(function (event) {
-          // next two lines prevent scrolling in Firefox
-          event.preventDefault();
-          document.location.hash = this.href.split("#")[1];
-          toggle(this.href.split("#")[1]);
-        });
-        function toggle(id) {
-          $("a.secLink")
-            .removeClass("selected")
-            .each(function () {
-              if (this.href.split("#")[1] == id) {
-                $(this).addClass("selected");
-              }
-            });
-          $("div.section").hide();
-          $("div#" + id).show();
-        }
-      });
-    </script>
+    <style>
+      @font-face {
+        font-family: "Grenze Gotisch";
+        font-style: normal;
+        font-weight: 400;
+        src: url(public/site/GrenzeGotisch-VariableFont_wght.ttf)
+          format("truetype");
+      }
+      * {
+        font-family: serif;
+        line-height: 1.6;
+        letter-spacing: 1px;
+        font-size: 15pt;
+        color: white;
+        background-color: black;
+      }
+      div.header,
+      div.footer,
+      div.section {
+        width: 40rem;
+        margin: 1rem auto;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: "Grenze Gotisch", serif;
+        font-optical-sizing: auto;
+        font-weight: 400;
+        font-style: normal;
+      }
+      h1 {
+        font-size: 200%;
+        margin: 0;
+      }
+      h2 {
+        font-size: 120%;
+        margin: 0;
+      }
+      h3 {
+        font-size: 140%;
+      }
+      a {
+        text-decoration: none;
+        color: steelblue;
+        font-weight: bold;
+      }
+      .news {
+        font-size: larger;
+        color: lime;
+        font-variant: small-caps;
+        font-weight: bold;
+      }
+      .footer {
+        padding-top: 2em;
+      }
+    </style>
   </head>
 
   <body>
     <div class="header">
-      <h1>The Tombs of Asciiroth</h1>
-
-      <h2>A puzzle/adventure game you can play on-line</h2>
-
-      <div class="navcontainer">
-        <ul class="navlist">
-          <li><a class="secLink selected" href="#play">Play</a></li>
-          <li><a class="secLink" href="#create">Create</a></li>
-          <li><a class="secLink" href="#license">License</a></li>
-        </ul>
-      </div>
+      <h1>The Tombs of the Asciiroth</h1>
+      <h2>An on-line puzzle/adventure game</h2>
     </div>
 
-    <p class="version">Version 0.7.0 released 1 June 2026.</p>
-
     <div class="section" id="play">
+      <h3>The Game</h3>
+      <p>Version 0.7.0 released 1 June 2026</p>
       <img
         class="screenshot"
         alt="[Screenshot]"
@@ -74,17 +91,18 @@
         can also play on-line).
       </p>
 
-      <p>Hope you have some fun with it.</p>
+      <p>
+        Although named after the primary scenario that shipped with the game,
+        there’s a tutorial and another completed scenario, “The Chalice of
+        Goldcastle” (Anna Anthropy).
+      </p>
 
       <p class="playLink">
-        <a href="game/index.html">The Tombs of Asciiroth</a>
-      </p>
-      <p class="playLink">
-        <a target="_blank" href="public/site/player.html">Player's Guide</a>
+        <a href="game/index.html">The Tombs of the Asciiroth</a>
       </p>
       <p class="playFor">
-        The guide talks tactics and introduces many of the things you'll find in
-        the game.
+        The <a href="public/site/player.html">Player’s Guide</a> talks tactics
+        and introduces many of the things you'll find in the game.
       </p>
 
       <p>
@@ -93,20 +111,21 @@
         knowledge, only two people ever finished the main scenario: myself, and
         one other person who wrote to tell me about it. However, Anna Anthropy
         wrote a <em>better</em> scenario for the game which you can also play!
-        And that was it for many years. Becuase it was initially written in Java
-        and converted to JavaScript using GWT, I was no longer able to update it
-        and the code seemed dead. It was just too big a job to re-write natively
-        in JavaScript. Even though I am still a Java programmer by trade, and
-        still love and use JavaScript every day for my game-making projects.
+        And that was it for many years. Because it was written in Java and
+        converted to JavaScript using GWT, I was no longer able to update it and
+        the code seemed dead. It was just too big a job to re-write the game
+        directly in JavaScript.
       </p>
 
       <p>
         But then AI happened, and it became feasible to resurrect the code
-        because the AI could do a lot of the conversion. So here it is again!
+        because the AI could do a lot of the grunt work. So here it is again!
       </p>
     </div>
 
     <div class="section" id="create">
+      <h3>The Game Editor</h3>
+
       <img
         class="screenshot"
         alt="[Editor Screenshot]"
@@ -125,33 +144,13 @@
           >Guide to Creating Asciiroth Maps</a
         >
         for details, and the <a href="docs/index.html">API documentation</a> for
-        a description of all the available pieces and how they work. I'm also
-        happy to answer questions and/or fix the code if it's needed to create
-        scenarios.
+        a description of all the available pieces and how they work. If you
+        actually do this (again, only one person besides myself ever created a
+        scenario, or ever completed a scenario), contact me and we’ll add it!
       </p>
 
       <p class="playLink">
         <a href="editor/index.html">Asciiroth Map Editor</a>
-      </p>
-    </div>
-
-    <div class="section" id="license">
-      <p>
-        The Tombs of Asciiroth and the map editor are provided under the
-        <a href="http://www.apache.org/licenses/LICENSE-2.0"
-          >Apache 2.0 license</a
-        >.
-      </p>
-
-      <p>
-        (That means it's free to play, and available to change as you like, with
-        attribution.)
-      </p>
-
-      <p>
-        The development tools are, with the exception of Adobe AIR, open source
-        under various licenses. AIR isn't necessary to build the game and/or
-        play it in a browser.
       </p>
     </div>
 
