@@ -96,8 +96,7 @@ async function openMenu() {
 async function startNewGame() {
   let scenarios;
   try {
-    const res = await fetch("../scenarios/index.json");
-    console.log(res);
+    const res = await fetch("../public/scenarios/index.json");
     scenarios = await res.json();
   } catch (e) {
     console.error("Failed to load scenario index:", e);
@@ -107,7 +106,7 @@ async function startNewGame() {
   const chosen = await showScenarioDialog(scenarios);
   if (!chosen) return false;
 
-  const scenarioURL = `../scenarios/${chosen.id}/`;
+  const scenarioURL = `../public/scenarios/${chosen.id}/`;
   try {
     await game.newGame(chosen.start, scenarioURL);
     setStatus(`Playing: ${chosen.name}`);
