@@ -3,7 +3,7 @@
         "allowUnknownTags": false
     },
     "source": {
-        "include": "./src",
+        "include": "./game/src",
         "includePattern": "\\.js$"
     },
     "plugins": [
