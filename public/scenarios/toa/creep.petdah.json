@@ -41,7 +41,7 @@
     "&": "HighRocks",
     "%": "ImpassableCliffs",
     "'": "LowRocks",
-    "(": "Rubble",
+    "(": "Rubble|Floor",
     ")": "Altar|west",
     "*": "Altar|none",
     "+": "Altar|east",

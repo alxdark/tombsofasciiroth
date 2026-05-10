@@ -36,7 +36,7 @@
     "#": "Wall",
     "$": "Water",
     "%": "SecretPassage",
-    "&": "Rubble",
+    "&": "Rubble|Floor",
     "'": "Floor",
     "(": "Messenger|Wall|Orange|Yeah. That wasn't too smart.",
     ")": "Switch|Orange|off",

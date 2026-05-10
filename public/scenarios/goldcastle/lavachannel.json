@@ -42,7 +42,7 @@
     "'": "BubblingLava",
     ",": "StairsUp",
     "*": "RustyGate",
-    "(": "Rubble"
+    "(": "Rubble|Floor"
   },
   "pieces": [
     {

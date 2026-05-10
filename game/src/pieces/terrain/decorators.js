@@ -3,8 +3,23 @@ import { Terrain } from "../../core/terrain.js";
 import { Registry } from "../../core/registry.js";
 import { TerrainUtils } from "../../core/terrain-utils.js";
 import { events } from "../../core/events.js";
-import { is, not, getFlag, DETECT_HIDDEN, PLAYER } from "../../core/flags.js";
-import { WHITE, BLACK, colorByName, NONE } from "../../core/color.js";
+import {
+  is,
+  not,
+  getFlag,
+  DETECT_HIDDEN,
+  PLAYER,
+  TRAVERSABLE,
+  PENETRABLE,
+} from "../../core/flags.js";
+import {
+  WHITE,
+  BLACK,
+  colorByName,
+  NONE,
+  NEARBLACK,
+  BARELY_BUILDING_WALL,
+} from "../../core/color.js";
 import { Symbol } from "../../core/symbol.js";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
 import { stateFromString } from "../../core/state.js";
@@ -264,34 +279,34 @@ export class Sign extends Decorator {
   })();
 }
 
-class Rubble2 extends Decorator {
-  constructor(terrrain) {
-    suer(
+class Rubble extends Decorator {
+  constructor(terrain) {
+    super(
       terrain,
-      "Rubble2",
+      "Rubble",
       TRAVERSABLE | PENETRABLE,
       null,
       Symbol.of(
         "∴",
-        NEARBLACK,
-        this.terrain.symbool.getBackground(),
         BARELY_BUILDING_WALL,
-        this.terrain.symbool.getOutsideBackground(),
+        terrain.symbol.getBackground(false),
+        BARELY_BUILDING_WALL,
+        terrain.symbol.getBackground(true),
       ),
     );
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain, message]) {
-      return new Rubble2(_rt(terrain));
-    }
-    create(_args) {
-      return new Rubble2(Registry.get("Floor"));
+    create([terrain]) {
+      return new Rubble(_rt(terrain));
     }
     example() {
-      return new Rubble2(Registry.get("Floor"));
+      return new Rubble(Registry.get("Floor"));
     }
     store(s) {
-      return `Rubble2|${this.esc(s.terrain)}`;
+      return `Rubble|${this.esc(s.terrain)}`;
+    }
+    template(_id) {
+      return "Rubble|{terrain}";
     }
     tag() {
       return "Room Features";
@@ -992,7 +1007,7 @@ export class Timer extends Decorator {
 
 export function registerDecorators() {
   Registry.register("Sign", Sign.SERIALIZER);
-  Registry.register("Rubble2", Rubble2.SERIALIZER);
+  Registry.register("Rubble", Rubble.SERIALIZER);
   Registry.register("DualTerrain", DualTerrain.SERIALIZER);
   Registry.register("Flagger", Flagger.SERIALIZER);
   Registry.register("Unflagger", Unflagger.SERIALIZER);

@@ -38,7 +38,7 @@
     "$": "Floor",
     "%": "Water",
     "&": "FishPool|Water|on",
-    "'": "Rubble"
+    "'": "Rubble|Floor"
   },
   "pieces": [
     {

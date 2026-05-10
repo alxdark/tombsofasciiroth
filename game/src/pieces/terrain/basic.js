@@ -523,30 +523,6 @@ class Boards extends Terrain {
   })();
 }
 
-/** Rubble — traversable debris; players can walk through */
-// NOTE: This doesn't wrap a terriain so you can't put rubble just anywhere, It would be nice
-// for it to wrap terriain
-class Rubble extends Terrain {
-  constructor() {
-    super(
-      "Rubble",
-      TRAVERSABLE | PENETRABLE,
-      Symbol.of("∴", NEARBLACK, null, BARELY_BUILDING_WALL, BUILDING_FLOOR),
-    );
-  }
-  static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() {
-      super("Rubble");
-    }
-    create(_args) {
-      return new Rubble();
-    }
-    tag() {
-      return "Room Features";
-    }
-  })();
-}
-
 /**
  * Bridge — only N/S/E/W movement allowed; diagonal and vertical blocked.
  * The background mirrors the terrain below it (water, lava, etc.).
@@ -1737,7 +1713,6 @@ export function registerBasicTerrain() {
   Registry.register("PyramidWall", PyramidWall.SERIALIZER);
   Registry.register("Fence", Fence.SERIALIZER);
   Registry.register("Boards", Boards.SERIALIZER);
-  Registry.register("Rubble", Rubble.SERIALIZER);
   Registry.register("Bridge", Bridge.SERIALIZER);
   Registry.register("Flowers", Flowers.SERIALIZER);
   Registry.register("Grass", Grass.SERIALIZER);

@@ -35,8 +35,8 @@
     "#": "Wall",
     "$": "Floor",
     "%": "Boards",
-    "&": "Rubble",
-    "'": "AgentGate|Rubble"
+    "&": "Rubble|Floor",
+    "'": "AgentGate|Rubble^Floor"
   },
   "pieces": [
     {
