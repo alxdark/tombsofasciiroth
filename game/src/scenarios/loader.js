@@ -5,7 +5,7 @@ import { Agent } from "../core/agent.js";
 import { Item } from "../core/item.js";
 import { ROWS, COLUMNS } from "../core/board.js";
 
-const BASE_URL = "/scenarios/";
+const BASE_URL = window.location.href.split("/game/")[0] + "/public/scenarios/";
 
 /**
  * Load a board from a scenario JSON file.
