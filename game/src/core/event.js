@@ -4,7 +4,7 @@
  * read game state and fire messages without needing to import Game.
  */
 export class GameEvent {
-  /** @param {import('./player.js').Player} player @param {import('./board.js').Board} board */
+  /** @param {Player} player @param {Board} board */
   constructor(player, board) {
     this.player = player;
     this.board = board;
@@ -18,7 +18,7 @@ export class GameEvent {
    * Record that an agent has been killed (changeHealth returned 0).
    * Callers are responsible for removing the agent from the board after
    * processing all callbacks.
-   * @param {import('./cell.js').Cell} cell
+   * @param {Cell} cell
    * @param {object} agent
    */
   kill(cell, agent) {

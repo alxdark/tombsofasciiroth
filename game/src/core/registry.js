@@ -25,7 +25,7 @@ export const Registry = {
    * Also accepts a bare factory function for backward compatibility during
    * migration — these are wrapped in a minimal shim.
    * @param {string} typeId
-   * @param {import('./serializer.js').Serializer|function} serializerOrFactory
+   * @param {Serializer|function} serializerOrFactory
    */
   register(typeId, serializerOrFactory) {
     if (typeof serializerOrFactory === "function") {
@@ -39,7 +39,7 @@ export const Registry = {
   /**
    * Get (or create and cache) a piece by its serialized key.
    * @param {string} key  e.g. "Floor" or "TriggerOnceOnDrop|Altar^none|Blue|Chalice"
-   * @returns {import('./piece.js').Piece}
+   * @returns {Piece}
    */
   get(key) {
     if (_cache.has(key)) return _cache.get(key);
@@ -65,7 +65,7 @@ export const Registry = {
   /**
    * Return the serialized key for a piece created via Registry.get().
    * Throws if the piece was not created through the registry.
-   * @param {import('./piece.js').Piece} piece
+   * @param {Piece} piece
    * @returns {string}
    */
   serialize(piece) {
@@ -78,7 +78,7 @@ export const Registry = {
   /**
    * Parse a serialized key and return the piece. Alias for get().
    * @param {string} str
-   * @returns {import('./piece.js').Piece}
+   * @returns {Piece}
    */
   deserialize(str) {
     return this.get(str);
@@ -117,7 +117,7 @@ export const Registry = {
    * Return an example piece for the given typeId.
    * Used by the editor to render a preview of each type.
    * @param {string} typeId
-   * @returns {import('./piece.js').Piece}
+   * @returns {Piece}
    */
   getExample(typeId) {
     const ser = _serializers.get(typeId);

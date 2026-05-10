@@ -499,7 +499,7 @@ export class Player extends Agent {
   /**
    * Called each animation tick. Counts down the damage/heal flash and
    * triggers a re-render when they expire.
-   * @param {import('./cell.js').Cell} cell
+   * @param {Cell} cell
    */
   onFrame(cell) {
     if (this._damageCountDown > 0 && --this._damageCountDown === 0) {
@@ -551,10 +551,10 @@ export class Player extends Agent {
 
   /**
    * Heal the player by amount. Consumes healer item if successful.
-   * @param {import('./event.js').GameEvent} event
+   * @param {GameEvent} event
    * @param {Item} healer
    * @param {number} amount  positive = healing
-   * @param {import('./board.js').Board} board
+   * @param {Board} board
    */
   heal(event, healer, amount, board) {
     if (this.is(POISONED)) {
@@ -572,8 +572,8 @@ export class Player extends Agent {
 
   /**
    * If the player is WEAK, enforce the single-item inventory limit.
-   * @param {import('./event.js').GameEvent} event
-   * @param {import('./cell.js').Cell} loc
+   * @param {GameEvent} event
+   * @param {Cell} loc
    * @param {Item} item
    * @returns {boolean} true if weakness enforcement fired
    */
@@ -593,7 +593,7 @@ export class Player extends Agent {
 
   /**
    * Apply the WEAK flag and drop all but the selected item.
-   * @param {import('./cell.js').Cell} cell
+   * @param {Cell} cell
    */
   weaken(cell) {
     if (this.not(WEAK)) {

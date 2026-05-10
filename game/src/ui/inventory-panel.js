@@ -9,7 +9,7 @@ export function initInventoryPanel() {
   const list = document.getElementById("inventory-list");
   if (!list) return;
 
-  /** @type {import('../core/player.js').PlayerBag|null} */
+  /** @type {PlayerBag|null} */
   let currentBag = null;
 
   function render(bag) {

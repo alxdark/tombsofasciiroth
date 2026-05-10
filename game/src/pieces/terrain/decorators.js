@@ -39,15 +39,15 @@ import { DOWN } from "../../core/direction.js";
  */
 export class Decorator extends Terrain {
   /**
-   * @param {import('../../core/terrain.js').Terrain} terrain - wrapped terrain
+   * @param {Terrain} terrain - wrapped terrain
    * @param {string} name        - override name, or null to inherit from terrain
    * @param {number} flags       - flag mask (use 0 to inherit from terrain)
    * @param {string} color       - color (use null to inherit from terrain)
-   * @param {import('../../core/symbol.js').Symbol} symbol  - symbol (use null to inherit)
+   * @param {Symbol} symbol  - symbol (use null to inherit)
    */
   constructor(terrain, name, flags, color, symbol) {
     super(name ?? terrain.name, flags, color ?? NONE, symbol ?? terrain.symbol);
-    /** @type {import('../../core/terrain.js').Terrain} */
+    /** @type {Terrain} */
     this.terrain = terrain;
   }
 
@@ -678,8 +678,8 @@ export class AgentGate extends Decorator {
 /** Mimic — appears as one terrain but behaves as another. */
 export class Mimic extends Decorator {
   /**
-   * @param {import('../../core/terrain.js').Terrain} appearsAs - visual terrain
-   * @param {import('../../core/terrain.js').Terrain} actual    - behavioral terrain
+   * @param {Terrain} appearsAs - visual terrain
+   * @param {Terrain} actual    - behavioral terrain
    * @param {string} color  - trigger color
    */
   constructor(appearsAs, actual, color) {

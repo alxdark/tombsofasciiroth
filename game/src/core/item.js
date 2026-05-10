@@ -10,8 +10,8 @@ export class Item extends Piece {
   /**
    * The player is about to throw this item.
    * Cancel event to prevent the throw.
-   * @param {import('./event.js').GameEvent} event
-   * @param {import('./cell.js').Cell} cell - player's current cell
+   * @param {GameEvent} event
+   * @param {Cell} cell - player's current cell
    */
   onThrow(event, cell) {}
 
@@ -19,7 +19,7 @@ export class Item extends Piece {
    * The player is firing this item (ranged weapon).
    * Return the ammunition piece to launch, or null if unable to fire.
    * Cancel event to abort firing.
-   * @param {import('./event.js').GameEvent} event
+   * @param {GameEvent} event
    * @returns {Item|null}
    */
   onFire(event) {
@@ -28,9 +28,9 @@ export class Item extends Piece {
 
   /**
    * This item has struck an agent (thrown or wielded).
-   * @param {import('./event.js').GameEvent} event
-   * @param {import('./cell.js').Cell} agentLoc
-   * @param {import('./agent.js').Agent} agent
+   * @param {GameEvent} event
+   * @param {Cell} agentLoc
+   * @param {Agent} agent
    */
   onHit(event, agentLoc, agent) {}
 

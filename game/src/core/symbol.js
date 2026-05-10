@@ -22,10 +22,10 @@ export class Symbol {
   }
   /**
    * @param {string} entity         - HTML entity / character to display
-   * @param {import('./color.js').Color|null} color     - Underground foreground color (null = inherit)
-   * @param {import('./color.js').Color|null} background - Underground background color (null = inherit)
-   * @param {import('./color.js').Color|null} outsideColor - Outside foreground color (null = same as color)
-   * @param {import('./color.js').Color|null} outsideBackground - Outside background color (null = same as background)
+   * @param {Color|null} color     - Underground foreground color (null = inherit)
+   * @param {Color|null} background - Underground background color (null = inherit)
+   * @param {Color|null} outsideColor - Outside foreground color (null = same as color)
+   * @param {Color|null} outsideBackground - Outside background color (null = same as background)
    */
   constructor(entity, color, background, outsideColor, outsideBackground) {
     this.entity = entity;
@@ -35,12 +35,12 @@ export class Symbol {
     this.outsideBackground = outsideBackground;
   }
 
-  /** Foreground Color for the given lighting mode. @returns {import('./color.js').Color|null} */
+  /** Foreground Color for the given lighting mode. @returns {Color|null} */
   getColor(outside) {
     return outside ? this.outsideColor : this.color;
   }
 
-  /** Background Color for the given lighting mode. @returns {import('./color.js').Color|null} */
+  /** Background Color for the given lighting mode. @returns {Color|null} */
   getBackground(outside) {
     return outside ? this.outsideBackground : this.background;
   }

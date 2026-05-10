@@ -137,7 +137,7 @@ export class Board {
    * Return the cell adjacent to (x, y) in dir, or null.
    * @param {number} x
    * @param {number} y
-   * @param {import('./direction.js').Direction} dir
+   * @param {Direction} dir
    * @returns {Cell|null}
    */
   getAdjacentCell(x, y, dir) {
@@ -158,7 +158,7 @@ export class Board {
   }
 
   /**
-   * @param {import('./direction.js').Direction} direction
+   * @param {Direction} direction
    * @returns {string|null}
    */
   getAdjacentBoard(direction) {
@@ -274,7 +274,7 @@ export class Board {
    * Broadcast a color event to all terrain and agents on the board.
    * Each piece's onColorEvent() is called; pieces compare their own color
    * to decide whether to react.
-   * @param {import('./event.js').GameEvent} event
+   * @param {GameEvent} event
    * @param {string} color   CSS color hex string
    * @param {Cell} _origin   cell that originated the event (informational)
    */

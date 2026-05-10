@@ -40,8 +40,8 @@ export class AnimationProxy {
   /**
    * Execute one animation frame: call piece.onFrame with the current counter,
    * then increment it.
-   * @param {import('./event.js').GameEvent} event
-   * @param {import('./board.js').Board} board
+   * @param {GameEvent} event
+   * @param {Board} board
    */
   tick(event, board) {
     const cell = board.getCellAt(this.x, this.y);

@@ -24,9 +24,9 @@ const FRAME_MS = 1000 / TARGET_FPS;
  */
 export class AnimationManager {
   constructor() {
-    /** @type {import('./board.js').Board|null} */
+    /** @type {Board|null} */
     this._board = null;
-    /** @type {import('./player.js').Player|null} */
+    /** @type {Player|null} */
     this._player = null;
     this._running = false;
     this._rafId = null;
@@ -37,8 +37,8 @@ export class AnimationManager {
 
   /**
    * Inject game context. Called by the Game controller before start().
-   * @param {import('./board.js').Board} board
-   * @param {import('./player.js').Player} player
+   * @param {Board} board
+   * @param {Player} player
    */
   setContext(board, player) {
     this._board = board;

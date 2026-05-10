@@ -503,7 +503,7 @@ export class Hammer extends Item {
  * Check whether the player has loaded ammo for `weapon`. If so, decrement the
  * ammo count and return `ammoItem` to be fired. Otherwise fire an "Out of ammo"
  * message and return null.
- * @param {import('../../core/event.js').GameEvent} event
+ * @param {GameEvent} event
  * @param {Item} weapon   — the weapon item (used to locate the bag entry)
  * @param {Item} ammoItem — the projectile to return when ammo is available
  * @returns {Item|null}
@@ -1390,7 +1390,7 @@ export class EuclideanShard extends Item {
  * when it lands. If the cell is already occupied, the shot has no effect.
  */
 export class Agentray extends Item {
-  /** @param {import('../../core/agent.js').Agent} agent */
+  /** @param {Agent} agent */
   constructor(agent) {
     super(
       "Agentray",

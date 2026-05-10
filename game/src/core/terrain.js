@@ -30,9 +30,9 @@ export class Terrain extends Piece {
    *   - ETHEREAL     → only FLIER agents
    *   - (none)       → impassable (Wall, Waterfall, etc.)
    * Return false to unconditionally block movement — no side effects.
-   * @param {import('./agent.js').Agent} agent
-   * @param {import('./cell.js').Cell} cell    - destination cell
-   * @param {import('./direction.js').Direction} direction
+   * @param {Agent} agent
+   * @param {Cell} cell    - destination cell
+   * @param {Direction} direction
    * @returns {boolean}
    */
   canEnter(agent, cell, direction) {
@@ -52,9 +52,9 @@ export class Terrain extends Piece {
 
   /**
    * Can a non-player agent exit this terrain in the given direction?
-   * @param {import('./agent.js').Agent} agent
-   * @param {import('./cell.js').Cell} cell    - current cell
-   * @param {import('./direction.js').Direction} direction
+   * @param {Agent} agent
+   * @param {Cell} cell    - current cell
+   * @param {Direction} direction
    * @returns {boolean}
    */
   canExit(agent, cell, direction) {
@@ -64,10 +64,10 @@ export class Terrain extends Piece {
   /**
    * The player is entering this terrain.
    * Cancel event to prevent the move.
-   * @param {import('./event.js').GameEvent} event
-   * @param {import('./player.js').Player} player
-   * @param {import('./cell.js').Cell} cell    - destination cell
-   * @param {import('./direction.js').Direction} dir
+   * @param {GameEvent} event
+   * @param {Player} player
+   * @param {Cell} cell    - destination cell
+   * @param {Direction} dir
    */
   onEnter(event, player, cell, dir) {}
 
@@ -91,9 +91,9 @@ export class Terrain extends Piece {
   /**
    * An in-flight item is passing over this terrain.
    * Cancel event to make the item land here instead of continuing.
-   * @param {import('./event.js').GameEvent} event
-   * @param {import('./cell.js').Cell} cell
-   * @param {import('../pieces/effects/in-flight-item.js').InFlightItem} flier
+   * @param {GameEvent} event
+   * @param {Cell} cell
+   * @param {InFlightItem} flier
    */
   onFlyOver(event, _cell, _flier) {
     if (!this.is(PENETRABLE)) event.cancel();
@@ -114,8 +114,8 @@ export class Terrain extends Piece {
   /**
    * This terrain is now adjacent to the player. Called after each move.
    * Use this to reveal secret passages, trigger proximity effects, etc.
-   * @param {import('./event.js').GameEvent} event
-   * @param {import('./cell.js').Cell} cell
+   * @param {GameEvent} event
+   * @param {Cell} cell
    */
   onAdjacentTo(event, cell) {}
 
@@ -128,9 +128,9 @@ export class Terrain extends Piece {
    * A color event is being broadcast on this board.
    * Implementations compare `this.color` to the event `color` parameter
    * and react only when they match.
-   * @param {import('./event.js').GameEvent} event
+   * @param {GameEvent} event
    * @param {string} color   CSS color string of the event
-   * @param {import('./cell.js').Cell} cell   the cell holding this terrain
+   * @param {Cell} cell   the cell holding this terrain
    */
   onColorEvent(event, color, cell) {}
 }

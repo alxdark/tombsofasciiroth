@@ -14,7 +14,7 @@ import { TRANSIENT } from "./flags.js";
 export class Effect extends Piece {
   /**
    * @param {string} name
-   * @param {import('./symbol.js').Symbol[]} frames - animation frame symbols
+   * @param {Symbol[]} frames - animation frame symbols
    * @param {string} color
    */
   constructor(name, frames, color) {
@@ -49,9 +49,9 @@ export class Effect extends Piece {
   /**
    * Advance the effect by one tick. Called by AnimationManager each animation frame.
    * Override in subclasses to implement movement, spreading, damage, etc.
-   * @param {import('./event.js').GameEvent} event
-   * @param {import('./board.js').Board} board
-   * @param {import('./cell.js').Cell} cell
+   * @param {GameEvent} event
+   * @param {Board} board
+   * @param {Cell} cell
    */
   onTick(event, board, cell) {
     this.frameIndex = (this.frameIndex + 1) % this.frames.length;

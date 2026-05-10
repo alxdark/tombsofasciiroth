@@ -128,7 +128,7 @@ function _showFadePopup(
  * Build the HTML text for the item-list popup, mirroring Java's
  * MessageManager.displayItemsAtCurrentCell().
  * Returns null if the cell has no items.
- * @param {import('../core/cell.js').Cell} cell
+ * @param {Cell} cell
  * @returns {string|null}
  */
 function _buildItemListText(cell) {
@@ -258,7 +258,7 @@ export function initCellHoverPopup() {
  * Build the HTML legend for a hovered cell: terrain, then agent (if any),
  * then the topmost item (unless the terrain has HIDES_ITEMS).
  * Mirrors Java's CellInfoPanel.renderCellInfo().
- * @param {import('../core/cell.js').Cell} cell
+ * @param {Cell} cell
  * @returns {string|null}
  */
 function _buildCellHoverText(cell) {
@@ -284,7 +284,7 @@ function _buildCellHoverText(cell) {
 
 /**
  * Render a colored symbol + name label for one piece.
- * @param {import('../core/piece.js').Piece} piece
+ * @param {Piece} piece
  * @param {boolean} outside
  * @returns {string}
  */

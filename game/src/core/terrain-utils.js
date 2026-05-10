@@ -12,8 +12,8 @@ export const TerrainUtils = {
    *
    * Used by TriggerOnce and similar one-shot decorators.
    *
-   * @param {import('./event.js').GameEvent} event
-   * @param {import('./terrain.js').Terrain} terrain  the decorator instance to remove
+   * @param {GameEvent} event
+   * @param {Terrain} terrain  the decorator instance to remove
    */
   removeDecorator(event, terrain) {
     event.board.visit((cell) => {
@@ -29,9 +29,9 @@ export const TerrainUtils = {
    * Toggle the state of the terrain in `cell` (ON→OFF or OFF→ON).
    * Does nothing if an agent occupies the cell.
    *
-   * @param {import('../core/cell.js').Cell} cell
-   * @param {import('./terrain.js').Terrain} terrain
-   * @param {import('./state.js').State} state  current state of the terrain
+   * @param {Cell} cell
+   * @param {Terrain} terrain
+   * @param {State} state  current state of the terrain
    */
   toggleCellState(cell, terrain, state) {
     if (cell.agent == null) {
@@ -45,9 +45,9 @@ export const TerrainUtils = {
    * Works by manipulating the Registry serialization key: replaces the
    * word "on" with "off" (or vice-versa) then looks up the new key.
    *
-   * @param {import('./terrain.js').Terrain} terrain
-   * @param {import('./state.js').State} state  current state
-   * @returns {import('./terrain.js').Terrain}
+   * @param {Terrain} terrain
+   * @param {State} state  current state
+   * @returns {Terrain}
    */
   getTerrainOtherState(terrain, state) {
     let key = Registry.serialize(terrain);
@@ -63,9 +63,9 @@ export const TerrainUtils = {
    * Return the cell on the opposite side of the board from `cell`
    * when traveling in `direction`. Used by rolling-boulder wrap-around.
    *
-   * @param {import('../core/cell.js').Cell} cell
-   * @param {import('./direction.js').Direction} direction
-   * @returns {import('../core/cell.js').Cell|null}
+   * @param {Cell} cell
+   * @param {Direction} direction
+   * @returns {Cell|null}
    */
   getCellOnOppositeSide(cell, direction) {
     const { ROWS, COLUMNS } = /** @type {any} */ (cell.board);

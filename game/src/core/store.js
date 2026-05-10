@@ -30,7 +30,7 @@ function _openDB() {
  * Serialize a Board's cell state to a plain object (safe to JSON.stringify).
  * Player position is NOT saved here (managed by game.js).
  *
- * @param {import('./board.js').Board} board
+ * @param {Board} board
  * @returns {object}
  */
 export function serializeBoard(board) {
@@ -69,7 +69,7 @@ export function serializeBoard(board) {
 /**
  * Restore a Board's state from a serialized data object.
  * @param {object} data
- * @param {import('./board.js').Board} board
+ * @param {Board} board
  */
 export function deserializeBoard(data, board) {
   board.outside = data.outside ?? false;
@@ -110,7 +110,7 @@ export function deserializeBoard(data, board) {
 
 /**
  * Serialize the player to a plain object.
- * @param {import('./player.js').Player} player
+ * @param {Player} player
  * @returns {object}
  */
 export function serializePlayer(player, board) {
@@ -140,7 +140,7 @@ export function serializePlayer(player, board) {
  * Restore the player's mutable state from a serialized object.
  * The player instance must already exist; this mutates it.
  * @param {object} data
- * @param {import('./player.js').Player} player
+ * @param {Player} player
  */
 export function deserializePlayer(data, player) {
   player.health = data.health ?? 255;
@@ -172,8 +172,8 @@ export function deserializePlayer(data, player) {
 export const store = {
   /**
    * Save the current game state under the given slot name.
-   * @param {import('./player.js').Player} player
-   * @param {import('./board.js').Board} board
+   * @param {Player} player
+   * @param {Board} board
    * @param {string} slotName
    * @returns {Promise<void>}
    */

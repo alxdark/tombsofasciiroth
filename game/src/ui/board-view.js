@@ -19,7 +19,7 @@ export class BoardView {
     this._el = boardEl;
     /** @type {HTMLElement[]} flat array, index = y * COLUMNS + x */
     this._els = [];
-    /** @type {import('../core/board.js').Board|null} */
+    /** @type {Board|null} */
     this._board = null;
   }
 
@@ -28,7 +28,7 @@ export class BoardView {
   /**
    * Attach the view to a board: build DOM elements, subscribe to changes,
    * and render the initial state.
-   * @param {import('../core/board.js').Board} board
+   * @param {Board} board
    */
   attach(board) {
     this._board = board;
@@ -78,7 +78,7 @@ export class BoardView {
 
   /**
    * Update the span for a single cell.
-   * @param {import('../core/cell.js').Cell} cell
+   * @param {Cell} cell
    */
   _updateCell(cell) {
     const span = this._els[cell.y * COLUMNS + cell.x];

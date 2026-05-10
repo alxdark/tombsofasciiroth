@@ -12,7 +12,7 @@ import { Open } from "../pieces/effects/effects.js";
  */
 export class Cell {
   /**
-   * @param {import('./board.js').Board} board
+   * @param {Board} board
    * @param {number} x  column (0-based)
    * @param {number} y  row (0-based)
    */
@@ -20,25 +20,25 @@ export class Cell {
     this.board = board;
     this.x = x;
     this.y = y;
-    /** @type {import('./terrain.js').Terrain|null} */
+    /** @type {Terrain|null} */
     this.terrain = null;
-    /** @type {import('./agent.js').Agent|null} */
+    /** @type {Agent|null} */
     this.agent = null;
-    /** @type {import('./item.js').Item[]} */
+    /** @type {Item[]} */
     this.items = [];
-    /** @type {import('./effect.js').Effect[]} */
+    /** @type {Effect[]} */
     this.effects = [];
     /**
      * Per-cell animated terrain symbol set by onFrame. Equivalent to Java's
      * fireRerender(cell, piece, symbol) — lets singleton terrain pieces render
      * different symbols at different positions without lock-step.
-     * @type {import('./symbol.js').Symbol|null}
+     * @type {Symbol|null}
      */
     this._animTerrainSymbol = null;
     /**
      * Per-cell animated item symbol set by onFrame. Same mechanism as
      * _animTerrainSymbol but for the topmost item.
-     * @type {import('./symbol.js').Symbol|null}
+     * @type {Symbol|null}
      */
     this._animItemSymbol = null;
     /**
@@ -56,7 +56,7 @@ export class Cell {
   /**
    * The adjacent cell in the given direction, or null for vertical directions
    * (UP/DOWN cross board boundaries, handled at a higher level).
-   * @param {import('./direction.js').Direction} direction
+   * @param {Direction} direction
    * @returns {Cell|null}
    */
   getAdjacentCell(direction) {
@@ -73,7 +73,7 @@ export class Cell {
 
   /**
    * Replace the terrain on this cell. Fires a cell-change notification.
-   * @param {import('./terrain.js').Terrain} terrain
+   * @param {Terrain} terrain
    */
   setTerrain(terrain) {
     if (this.terrain?.onFrame) {
@@ -90,7 +90,7 @@ export class Cell {
   /**
    * The terrain as it should appear to the player. Subclasses that implement
    * a TerrainProxy decorator should override this to return the wrapped terrain.
-   * @returns {import('./terrain.js').Terrain}
+   * @returns {Terrain}
    */
   getApparentTerrain() {
     return this.terrain;
@@ -101,7 +101,7 @@ export class Cell {
   /**
    * Place an agent on this cell. Any previously present agent is cleared first.
    * Do NOT pass null — use removeAgent() to clear.
-   * @param {import('./agent.js').Agent} agent
+   * @param {Agent} agent
    */
   setAgent(agent) {
     if (agent == null) {
@@ -128,7 +128,7 @@ export class Cell {
 
   /**
    * Remove the given agent from this cell (no-op if agent is null or differs).
-   * @param {import('./agent.js').Agent} agent
+   * @param {Agent} agent
    */
   removeAgent(agent) {
     if (agent != null && this.agent === agent) {
@@ -142,7 +142,7 @@ export class Cell {
    * Move an agent from this cell to another cell in one operation (more
    * efficient than remove + set, avoids creating an intermediate state).
    * @param {Cell} next
-   * @param {import('./agent.js').Agent} agent
+   * @param {Agent} agent
    */
   moveAgentTo(next, agent) {
     if (agent != null) {
@@ -182,7 +182,7 @@ export class Cell {
     return this.items.length > 0 ? this.items[this.items.length - 1] : null;
   }
 
-  /** @param {import('./item.js').Item} item */
+  /** @param {Item} item */
   addItem(item) {
     if (item.onFrame) {
       this.board.addAnimated(this.x, this.y, item);
@@ -194,7 +194,7 @@ export class Cell {
 
   /**
    * Remove the last occurrence of the given item from this cell.
-   * @param {import('./item.js').Item} item
+   * @param {Item} item
    */
   removeItem(item) {
     if (item.onFrame) this.board.removeAnimated(this.x, this.y, item);
@@ -218,13 +218,13 @@ export class Cell {
       : null;
   }
 
-  /** @param {import('./effect.js').Effect} effect */
+  /** @param {Effect} effect */
   addEffect(effect) {
     this.effects.push(effect);
     this.board._notifyCellChange(this);
   }
 
-  /** @param {import('./effect.js').Effect} effect */
+  /** @param {Effect} effect */
   removeEffect(effect) {
     const i = this.effects.indexOf(effect);
     if (i !== -1) {
@@ -238,8 +238,8 @@ export class Cell {
   /**
    * Can an agent enter this cell from agentLoc in direction dir?
    * @param {Cell} agentLoc         current cell of the moving agent
-   * @param {import('./agent.js').Agent} agent
-   * @param {import('./direction.js').Direction} dir
+   * @param {Agent} agent
+   * @param {Direction} dir
    * @param {boolean} [targetPlayer=false]  true if the agent intends to attack the player
    * @returns {boolean}
    */
@@ -254,9 +254,9 @@ export class Cell {
 
   /**
    * Notify items on this cell that an agent has stepped onto it.
-   * @param {import('./event.js').GameEvent} event
+   * @param {GameEvent} event
    * @param {Cell} agentLoc
-   * @param {import('./agent.js').Agent} agent
+   * @param {Agent} agent
    */
   onSteppedOn(event, agentLoc, agent) {
     // Iterate a copy in case an item removes itself during iteration
@@ -272,10 +272,10 @@ export class Cell {
    * state, add items to the player's bag, and fire a message.
    *
    * @param {string} containerName  e.g. "chest" or "crate"
-   * @param {import('./item.js').Item|null} item  item inside (null if empty)
+   * @param {Item|null} item  item inside (null if empty)
    * @param {number} count          how many to give
    * @param {string} emptyTerrainKey  Registry key for the empty terrain
-   * @param {import('./player.js').Player} player
+   * @param {Player} player
    */
   openContainer(containerName, item, count, emptyTerrainKey, player) {
     // Swap terrain immediately so the container can't be triggered again

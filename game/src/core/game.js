@@ -40,11 +40,11 @@ export const STATE = {
 
 class Game {
   constructor() {
-    /** @type {import('./player.js').Player|null} */
+    /** @type {Player|null} */
     this.player = null;
-    /** @type {import('./board.js').Board|null} */
+    /** @type {Board|null} */
     this.board = null;
-    /** @type {import('../ui/board-view.js').BoardView|null} */
+    /** @type {BoardView|null} */
     this.boardView = null;
     this.state = STATE.MENU;
 
@@ -189,7 +189,7 @@ class Game {
   /**
    * Handle a player action.
    * @param {string} action
-   * @param {import('./direction.js').Direction} [dir]
+   * @param {Direction} [dir]
    */
   async handleInput(action, dir) {
     if (this.state !== STATE.PLAYING) return;
@@ -715,11 +715,11 @@ class Game {
   /**
    * Fire a projectile from a cell in a specific direction (used by terrain
    * like Shooter, and internally by agentShoot).
-   * @param {import('./event.js').GameEvent} event
-   * @param {import('./cell.js').Cell} cell
-   * @param {import('./piece.js').Piece} originator
-   * @param {import('./item.js').Item} ammo
-   * @param {import('./direction.js').Direction} dir
+   * @param {GameEvent} event
+   * @param {Cell} cell
+   * @param {Piece} originator
+   * @param {Item} ammo
+   * @param {Direction} dir
    */
   shoot(event, cell, originator, ammo, dir) {
     if (!ammo || !dir) return;
@@ -790,9 +790,9 @@ export const game = new Game();
  * Return the item at visual display index `index` in the grouped item list for
  * the given cell. Groups items by name (matching popup display order).
  * Index 0 = first item shown in the popup (pressing '1' or 'p').
- * @param {import('./cell.js').Cell} cell
+ * @param {Cell} cell
  * @param {number} index
- * @returns {import('./item.js').Item|null}
+ * @returns {Item|null}
  */
 function _itemAtDisplayIndex(cell, index) {
   const seen = new Set();

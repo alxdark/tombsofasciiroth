@@ -16,7 +16,7 @@ export class Serializer {
    * registry lookups (the Registry resolves "^"-escaped sub-keys before
    * calling create, exactly as it does today).
    * @param {Array<string|import('./piece.js').Piece>} args
-   * @returns {import('./piece.js').Piece}
+   * @returns {Piece}
    */
   create(_args) {
     throw new Error("Serializer.create() not implemented");
@@ -25,7 +25,7 @@ export class Serializer {
   /**
    * Return the canonical serialized key for this piece, e.g. "Door|Blue|off".
    * The key must be parseable back via create().
-   * @param {import('./piece.js').Piece} piece
+   * @param {Piece} piece
    * @returns {string}
    */
   store(_piece) {
@@ -34,7 +34,7 @@ export class Serializer {
 
   /**
    * Return a representative instance of this type for display in the map editor.
-   * @returns {import('./piece.js').Piece}
+   * @returns {Piece}
    */
   example() {
     throw new Error("Serializer.example() not implemented");
@@ -98,7 +98,7 @@ export class BaseSerializer extends Serializer {
   /**
    * Escape a piece reference for embedding inside another key.
    * Replaces "|" with "^" so the nested key does not break pipe-splitting.
-   * @param {import('./piece.js').Piece} piece
+   * @param {Piece} piece
    * @returns {string}
    */
   esc(piece) {
@@ -111,18 +111,18 @@ export class BaseSerializer extends Serializer {
    * before calling create(), so this helper is provided only for cases where
    * manual resolution is needed outside of create().
    * @param {string} key  escaped key (carets instead of pipes)
-   * @returns {import('./terrain.js').Terrain}
+   * @returns {Terrain}
    */
   unescTerrain(key) {
     return Registry.get(key.replaceAll("^", "|"));
   }
 
-  /** @param {string} key @returns {import('./item.js').Item} */
+  /** @param {string} key @returns {Item} */
   unescItem(key) {
     return Registry.get(key.replaceAll("^", "|"));
   }
 
-  /** @param {string} key @returns {import('./piece.js').Piece} */
+  /** @param {string} key @returns {Piece} */
   unesc(key) {
     return Registry.get(key.replaceAll("^", "|"));
   }

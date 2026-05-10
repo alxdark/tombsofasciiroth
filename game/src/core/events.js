@@ -122,28 +122,28 @@ class Events {
     for (const fn of this._gameResumed) fn();
   }
 
-  /** @param {import('./player.js').Player} player */
+  /** @param {Player} player */
   firePlayerChanged(player) {
     for (const fn of this._playerChanged) fn(player);
   }
 
-  /** @param {import('./player.js').Player} bag */
+  /** @param {Player} bag */
   fireInventoryChanged(bag) {
     for (const fn of this._inventoryChanged) fn(bag);
   }
 
-  /** @param {import('./agent.js').Agent} agent */
+  /** @param {Agent} agent */
   fireFlagsChanged(agent) {
     for (const fn of this._flagsChanged) fn(agent);
   }
 
-  /** @param {import('./cell.js').Cell} cell */
+  /** @param {Cell} cell */
   fireCellChanged(cell) {
     for (const fn of this._cellChanged) fn(cell);
   }
 
   /**
-   * @param {import('./cell.js').Cell} cell
+   * @param {Cell} cell
    * @param {string} message
    */
   fireMessage(cell, message) {
@@ -163,7 +163,7 @@ class Events {
     for (const fn of this._clearCurrentCell) fn();
   }
 
-  /** @param {import('./cell.js').Cell} cell */
+  /** @param {Cell} cell */
   fireClearCell(cell) {
     for (const fn of this._clearCell) fn(cell);
   }

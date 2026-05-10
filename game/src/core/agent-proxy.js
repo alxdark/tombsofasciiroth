@@ -16,7 +16,7 @@ import { NONE } from "./color.js";
  */
 export class AgentProxy extends Agent {
   /**
-   * @param {import('./agent.js').Agent} agent  The agent being wrapped.
+   * @param {Agent} agent  The agent being wrapped.
    * @param {number} flags  Additional flags added by this proxy.
    */
   constructor(agent, flags) {
@@ -26,7 +26,7 @@ export class AgentProxy extends Agent {
       agent?.color ?? NONE,
       agent?.symbol ?? null,
     );
-    /** @type {import('./agent.js').Agent} */
+    /** @type {Agent} */
     this.agent = agent;
     /**
      * Marker used by Cell.setAgent / _clearAgent to detect proxy-wrapped

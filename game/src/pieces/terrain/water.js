@@ -267,7 +267,7 @@ class BubblingLava extends Terrain {
   constructor() {
     super("Bubbling Lava", LAVITIC, BubblingLava.SYMBOLS[0]);
   }
-  /** @param {import('../../core/events.js').GameEvent} event @param {import('../../core/cell.js').Cell} cell @param {number} frame */
+  /** @param {GameEvent} event @param {Cell} cell @param {number} frame */
   onFrame(event, cell, frame) {
     if (frame % 4 !== 0) return;
     const t = ((frame % 36) / 4) | 0; // 0..8
@@ -403,7 +403,7 @@ class Fountain extends Terrain {
   constructor() {
     super("Fountain", Fountain.SYMBOLS[0]);
   }
-  /** @param {import('../../core/events.js').GameEvent} event @param {import('../../core/cell.js').Cell} cell @param {number} frame */
+  /** @param {GameEvent} event @param {Cell} cell @param {number} frame */
   onFrame(event, cell, frame) {
     if (frame % 3 === 0) {
       cell._animTerrainSymbol = Fountain.SYMBOLS[(frame % 15) / 3];
