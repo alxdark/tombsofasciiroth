@@ -226,4 +226,4 @@ Agents and effects are fully ported. The four Ammo\* classes are notable — the
 - [x] MirrorShield
 - [O] OpeningMarker
 - [x] Pylon
-- [O] Raft
+- [x] Raft

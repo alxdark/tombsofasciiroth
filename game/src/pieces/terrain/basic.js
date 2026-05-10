@@ -4,6 +4,7 @@ import { EuclideanShard, FishingPole } from "../../pieces/items/items.js";
 import { TerrainUtils } from "../../core/terrain-utils.js";
 import { events } from "../../core/events.js";
 import { ImmobileAgent } from "../../pieces/agents/creatures.js";
+import { GoldCoin, Rock } from "../../pieces/items/items.js";
 import {
   TRAVERSABLE,
   PENETRABLE,
@@ -523,6 +524,8 @@ class Boards extends Terrain {
 }
 
 /** Rubble — traversable debris; players can walk through */
+// NOTE: This doesn't wrap a terriain so you can't put rubble just anywhere, It would be nice
+// for it to wrap terriain
 class Rubble extends Terrain {
   constructor() {
     super(
@@ -849,15 +852,18 @@ export class WishingWell extends Terrain {
   onEnter(event, player, cell, _dir) {
     event.cancel();
     const sel = player.bag?.getSelected?.() ?? player.bag?.selected;
-    if (sel?.name === "Gold Coin") {
+    if (sel instanceof GoldCoin) {
       player.bag.remove(sel);
-      events.fireMessage(cell, "You toss a coin into the well.");
       if (this._state?.isOn?.()) {
+        events.fireMessage(cell, "You toss a coin into the well.");
         _wishingWellHeal(player, cell, this, this._state);
       } else {
-        events.fireMessage(cell, "Nothing happens.");
+        events.fireMessage(
+          cell,
+          "You toss a coin into the well. Nothing happens.",
+        );
       }
-    } else if (sel?.name === "Rock") {
+    } else if (sel instanceof Rock) {
       events.fireMessage(
         cell,
         "You toss a rock into the well. Calming, isn't it?",

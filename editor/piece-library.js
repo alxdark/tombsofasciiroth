@@ -11,7 +11,7 @@ import {
 
 export class PieceLibrary {
   /**
-   * @param {HTMLElement} el                              — the #piece-library container
+   * @param {HTMLElement} el — the #piece-library container
    * @param {import('./instance-palette.js').InstancePalette} instancePalette
    */
   constructor(el, instancePalette) {

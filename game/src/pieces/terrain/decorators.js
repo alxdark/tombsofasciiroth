@@ -221,8 +221,6 @@ export class DualTerrain extends Terrain {
   })();
 }
 
-// ── Sign ─────────────────────────────────────────────────────────────────────
-
 /**
  * A sign on top of traversable terrain — shows a message when the player
  * steps onto it.
@@ -259,6 +257,41 @@ export class Sign extends Decorator {
     }
     template(_id) {
       return "Sign|{terrain}|{message}";
+    }
+    tag() {
+      return "Room Features";
+    }
+  })();
+}
+
+class Rubble2 extends Decorator {
+  constructor(terrrain) {
+    suer(
+      terrain,
+      "Rubble2",
+      TRAVERSABLE | PENETRABLE,
+      null,
+      Symbol.of(
+        "∴",
+        NEARBLACK,
+        this.terrain.symbool.getBackground(),
+        BARELY_BUILDING_WALL,
+        this.terrain.symbool.getOutsideBackground(),
+      ),
+    );
+  }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([terrain, message]) {
+      return new Rubble2(_rt(terrain));
+    }
+    create(_args) {
+      return new Rubble2(Registry.get("Floor"));
+    }
+    example() {
+      return new Rubble2(Registry.get("Floor"));
+    }
+    store(s) {
+      return `Rubble2|${this.esc(s.terrain)}`;
     }
     tag() {
       return "Room Features";
@@ -959,6 +992,7 @@ export class Timer extends Decorator {
 
 export function registerDecorators() {
   Registry.register("Sign", Sign.SERIALIZER);
+  Registry.register("Rubble2", Rubble2.SERIALIZER);
   Registry.register("DualTerrain", DualTerrain.SERIALIZER);
   Registry.register("Flagger", Flagger.SERIALIZER);
   Registry.register("Unflagger", Unflagger.SERIALIZER);
