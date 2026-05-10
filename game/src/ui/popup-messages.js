@@ -95,7 +95,7 @@ function _showModalPopup(boardEl, popupLayer, text, cellX, cellY) {
  * @param {string} text
  * @param {number} cellX
  * @param {number} cellY
- * @param {{ isItemList?: boolean }} [options]
+ * @param {{isItemList: boolean}} [options]
  * @returns {HTMLElement|null}
  */
 function _showFadePopup(

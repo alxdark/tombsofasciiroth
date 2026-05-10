@@ -286,7 +286,7 @@ export async function showLoadDialog() {
  * Show a yes/no confirmation dialog.
  * @param {string} message
  * @param {function(): void} onConfirm
- * @param {{okOnly?: boolean}} [opts]
+ * @param {{okOnly: boolean}} [opts]
  */
 export function showConfirm(message, onConfirm, opts = {}) {
   const dialog = getDialog("confirm-dialog");
