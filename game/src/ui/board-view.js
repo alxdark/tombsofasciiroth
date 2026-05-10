@@ -17,9 +17,7 @@ export class BoardView {
    */
   constructor(boardEl) {
     this._el = boardEl;
-    /** @type {HTMLElement[]} flat array, index = y * COLUMNS + x */
     this._els = [];
-    /** @type {Board|null} */
     this._board = null;
   }
 

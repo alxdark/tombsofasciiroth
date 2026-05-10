@@ -19,7 +19,6 @@ export const ROWS = 25;
  */
 export class Board {
   constructor() {
-    /** @type {Cell[][]} cells[x][y], x in [0,COLUMNS), y in [0,ROWS) */
     this.cells = Array.from({ length: COLUMNS }, (_, x) =>
       Array.from({ length: ROWS }, (_, y) => new Cell(this, x, y)),
     );

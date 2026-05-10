@@ -14,11 +14,11 @@
  */
 
 /** @typedef {function(): void} VoidFn */
-/** @typedef {function(import('./player.js').Player): void} PlayerFn */
-/** @typedef {function(import('./player.js').Player): void} InventoryFn */
-/** @typedef {function(import('./agent.js').Agent): void} FlagsFn */
-/** @typedef {function(import('./cell.js').Cell): void} CellFn */
-/** @typedef {function(import('./cell.js').Cell, string): void} MessageFn */
+/** @typedef {function(Player): void} PlayerFn */
+/** @typedef {function(Player): void} InventoryFn */
+/** @typedef {function(Agent): void} FlagsFn */
+/** @typedef {function(Cell): void} CellFn */
+/** @typedef {function(Cell, string): void} MessageFn */
 /** @typedef {function(string): void} ModalFn */
 
 class Events {

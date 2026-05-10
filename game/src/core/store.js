@@ -216,7 +216,7 @@ export const store = {
 
   /**
    * Return a list of all saved games, sorted newest-first.
-   * @returns {Promise<{slotName: string, savedAt: number}[]>}
+   * @returns {Promise<Array<{slotName: string, savedAt: number}>>}
    */
   async listSaves() {
     const db = await _openDB();

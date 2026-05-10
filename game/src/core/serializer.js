@@ -15,7 +15,7 @@ export class Serializer {
    * String args are plain values; Piece args are already-resolved nested
    * registry lookups (the Registry resolves "^"-escaped sub-keys before
    * calling create, exactly as it does today).
-   * @param {Array<string|import('./piece.js').Piece>} args
+   * @param {Array<string|Piece>} args
    * @returns {Piece}
    */
   create(_args) {

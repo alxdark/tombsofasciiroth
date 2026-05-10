@@ -26,7 +26,7 @@ export class GameEvent {
     this._kills.push({ cell, agent });
   }
 
-  /** @returns {{ cell: import('./cell.js').Cell, agent: object }[]|null} */
+  /** @returns {Array<{cell: Cell, agent: object}>|null} */
   get kills() {
     return this._kills;
   }
@@ -38,7 +38,7 @@ export class GameEvent {
 
   /**
    * Cancel and queue a message to display to the player.
-   * @param {string|import('./cell.js').Cell} cellOrMessage
+   * @param {string|Cell} cellOrMessage
    * @param {string} [message]
    */
   cancelWithMessage(cellOrMessage, message) {

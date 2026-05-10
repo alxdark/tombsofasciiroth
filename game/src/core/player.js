@@ -189,7 +189,7 @@ export class PlayerBag {
 
   /**
    * Returns the first item matching predicate fn, or null.
-   * @param {function(import('./item.js').Item): boolean} fn
+   * @param {function(Item): boolean} fn
    */
   find(fn) {
     for (const entry of this._entries) {
@@ -401,7 +401,6 @@ export class Player extends Agent {
     this.boardID = boardID ?? "";
     this.startX = startX ?? -1;
     this.startY = startY ?? -1;
-    /** @type {Map<string, string>} boardID → serialized board state */
     this.unsavedMaps = new Map();
     this._damageCountDown = 0;
     this._healCountDown = 0;
