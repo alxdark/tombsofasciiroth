@@ -34,7 +34,7 @@ const _SYMBOLS = (() => {
 /**
  * Serialize a Board to scenario JSON format.
  *
- * @param {import('../src/core/board.js').Board} board
+ * @param {Board} board
  * @returns {object}  Plain object ready for JSON.stringify.
  */
 export function serializeBoardForScenario(board) {

@@ -269,7 +269,7 @@ export class Cell {
   /**
    * Trigger a fire explosion at this cell, spreading to all adjacent cells
    * whose terrain can be entered. Mirrors Java Cell.explosion().
-   * @param {import("./player.js").Player} player
+   * @param {Player} player
    */
   explosion(player) {
     for (const dir of ADJ_DIRECTIONS) {
