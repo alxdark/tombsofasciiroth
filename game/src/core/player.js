@@ -4,6 +4,7 @@ import { GameEvent } from "./event.js";
 import { events } from "./events.js";
 import { GREEN, RED, NONE } from "./color.js";
 import { Symbol } from "./symbol.js";
+import { MirrorShield, Parabullet, Stoneray } from "../pieces/items/items.js";
 import {
   PLAYER,
   NOT_EDITABLE,
@@ -378,8 +379,6 @@ export class PlayerBag {
   }
 }
 
-// ── Player ────────────────────────────────────────────────────────────────────
-
 /**
  * The player character. Extends Agent to participate in the normal
  * piece/cell/board model, but carries extra state (health, inventory,
@@ -414,8 +413,6 @@ export class Player extends Agent {
     this._healCountDown = 0;
   }
 
-  // ── Flags ─────────────────────────────────────────────────────────────────
-
   add(flag) {
     this.flags |= flag;
     events.fireFlagsChanged(this);
@@ -425,8 +422,6 @@ export class Player extends Agent {
     this.flags &= ~flag;
     events.fireFlagsChanged(this);
   }
-
-  // ── Health ────────────────────────────────────────────────────────────────
 
   setHealth(h) {
     this.health = h;
@@ -456,8 +451,6 @@ export class Player extends Agent {
     return this.health;
   }
 
-  // ── Agent interface ───────────────────────────────────────────────────────
-
   canEnter(_direction, _from, _to) {
     return true;
   }
@@ -474,8 +467,8 @@ export class Player extends Agent {
   onHitByItem(event, itemLoc, item, dir) {
     const selected = this.bag.getSelected();
     if (
-      (item.name === "Paralyzer Bullet" || item.name === "Stoning Bullet") &&
-      selected.name === "The Mirror Shield"
+      (item instanceof Parabullet || item instanceof Stoneray) &&
+      selected instanceof MirrorShield
     ) {
       game.shoot(event, itemLoc, this, item, dir.reverse);
     }

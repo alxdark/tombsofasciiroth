@@ -15,7 +15,7 @@ import {
   BUILDING_WALL,
 } from "../../core/color.js";
 import { Symbol } from "../../core/symbol.js";
-import { PLAYER } from "../../core/flags.js";
+import { PLAYER, ORGANIC, FIRE_RESISTANT } from "../../core/flags.js";
 
 // ── Color oscillation (mirrors Util.java#oscillate) ───────────────────────────
 
@@ -70,6 +70,8 @@ export function oscillate(from, to, rate, frame) {
  * Animated fire — 4-frame loop using ω glyph cycling through red/orange/yellow.
  * Deals fire damage to non-fire-resistant agents and converts trees to stumps.
  */
+const FIRE_DAMAGE = 30;
+
 export class Fire extends Effect {
   constructor() {
     super(
@@ -82,9 +84,40 @@ export class Fire extends Effect {
       ],
       NONE,
     );
+    this._tick = 0;
   }
   isAboveAgent() {
     return true;
+  }
+  onTick(event, _board, cell) {
+    const tick = this._tick++;
+    if (tick < 5) {
+      this.frameIndex = tick % this.frames.length;
+      const agent = cell.agent;
+      if (agent && agent.is(ORGANIC) && agent.not(FIRE_RESISTANT)) {
+        if (agent.changeHealth(FIRE_DAMAGE) === 0) {
+          agent.onDie?.(event, cell);
+          cell.removeAgent(agent);
+        }
+      }
+    } else {
+      this.done = true;
+      // Tree → Stump conversion (mirrors Java Fire.onFrame)
+      const agent = cell.agent;
+      if (agent) {
+        const stump = Registry.get("Stump");
+        if (stump && agent.name === "Tree") {
+          cell.removeAgent(agent);
+          cell.setAgent(stump);
+        }
+      }
+      // Bomb chain-explosion
+      const bomb = Registry.get("Bomb");
+      if (bomb && cell.items.includes(bomb)) {
+        cell.removeItem(bomb);
+        cell.explosion(event.player);
+      }
+    }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -335,6 +368,9 @@ export class InFlightItem extends Effect {
     this.item = item;
     this.direction = direction;
     this.originator = originator;
+  }
+  get currentSymbol() {
+    return this.item.getSymbol?.() ?? this.frames[this.frameIndex];
   }
 }
 

@@ -62,6 +62,7 @@ document.addEventListener("keydown", (e) => {
 game.onGameOver = () => {
   showConfirm("You have died. Return to the main menu?", () => returnToMenu(), {
     okOnly: true,
+    preventCancel: true,
   });
 };
 
@@ -83,8 +84,9 @@ async function openMenu() {
       await showHelp();
       // Always loop back to menu after help
     } else {
-      // null — user dismissed the main menu, stop looping
-      break;
+      // null — user dismissed the main menu via Escape.
+      // Only stop looping (return to the game) if there's an active game to go back to.
+      if (wasPlaying) break;
     }
   }
 

@@ -1,8 +1,10 @@
 import { Item } from "../../core/item.js";
 import { Registry } from "../../core/registry.js";
 import { events } from "../../core/events.js";
+import { game } from "../../core/game.js";
+import { ADJ_DIRECTIONS } from "../../core/direction.js";
 import { AgentProxy } from "../../core/agent-proxy.js";
-import { Paralyzed } from "../agents/creatures.js";
+import { Paralyzed, Statue } from "../agents/creatures.js";
 import {
   MELEE_WEAPON,
   RANGED_WEAPON,
@@ -19,9 +21,11 @@ import {
   POISON_RESISTANT,
   POISONED,
   PARALYZED,
+  ORGANIC,
   PARALYSIS_RESISTANT,
   PLAYER,
   STONING_RESISTANT,
+  TURNED_TO_STONE,
 } from "../../core/flags.js";
 import {
   BLACK,
@@ -982,14 +986,27 @@ export class Chalice extends Item {
 
 export class HelmOfTheAsciiroth extends Item {
   constructor() {
-    super("Helm of the Asciiroth", Symbol.of("Ω", WHITE, BLACK));
+    super("Helm of the Asciiroth", Symbol.of("Ω", WHITE, null, BLACK, null));
+    this._stoneray = Registry.get("Stoneray");
+  }
+  randomSeed() {
+    return true;
   }
   onUse(event) {
-    events.fireMessage(
-      event.player?.getCurrentCell?.(),
-      "The helm glows with eldritch power!",
-    );
+    const cell = event.board.getCurrentCell();
+    for (const dir of ADJ_DIRECTIONS) {
+      const e = game.createEvent();
+      game.shoot(e, cell, event.player, this._stoneray, dir);
+    }
+    event.player.changeHealth(10);
     event.cancel();
+  }
+  onFrame(_event, cell, frame) {
+    const outside = cell.board.outside;
+    const bg = cell.terrain?.symbol?.getBackground(outside) ?? null;
+    const nbg = oscillate(bg, GREEN, 10, frame);
+    cell._animItemSymbol = Symbol.of("Ω", WHITE, nbg, BLACK, nbg);
+    cell.board._notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -1455,18 +1472,32 @@ export class PoisonDart extends Item {
   })();
 }
 
-/** Stoneray — fired by Cephalids. Damages on hit. */
+const _STONERAY_SYMBOLS = [
+  Symbol.of("×", LIGHTBLUE, null, BLUE, null),
+  Symbol.of("+", LIGHTBLUE, null, BLUE, null),
+];
+
+/** Stoneray — fired by Cephalids. Turns the target to stone. */
 export class Stoneray extends Item {
   constructor() {
-    super(
-      "Stoning Bullet",
-      AMMUNITION | NOT_EDITABLE,
-      Symbol.of("×", LIGHTBLUE, null, BLUE, null),
-    );
+    super("Stoning Bullet", AMMUNITION | NOT_EDITABLE, _STONERAY_SYMBOLS[0]);
+  }
+  getSymbol() {
+    return _STONERAY_SYMBOLS[Math.random() < 0.5 ? 0 : 1];
   }
   onHit(event, agentLoc, agent) {
-    if (agent.changeHealth(20) === 0) {
-      event.kill(agentLoc, agent);
+    if (agent.is(ORGANIC) && !(agent instanceof AgentProxy)) {
+      if (agent.is(PLAYER)) {
+        const player = event.player;
+        if (
+          player.testResistance(PARALYSIS_RESISTANT) ||
+          player.testResistance(STONING_RESISTANT)
+        ) {
+          return;
+        }
+        player.add(TURNED_TO_STONE);
+      }
+      agentLoc.setAgent(new Statue(agent, NONE));
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -1483,14 +1514,23 @@ export class Stoneray extends Item {
 }
 
 /** Fireball — fired by Thermadon. Deals heavy fire damage. */
+const _FIREBALL_SYMBOLS = [
+  Symbol.of("*", RED),
+  Symbol.of("*", ORANGE),
+  Symbol.of("*", RED),
+  Symbol.of("*", YELLOW),
+];
+
 export class Fireball extends Item {
   constructor() {
-    super("Fireball", AMMUNITION | NOT_EDITABLE, Symbol.of("*", RED));
+    super("Fireball", AMMUNITION | NOT_EDITABLE, _FIREBALL_SYMBOLS[0]);
   }
-  onHit(event, agentLoc, agent) {
-    if (agent.changeHealth(20) === 0) {
-      event.kill(agentLoc, agent);
-    }
+  getSymbol() {
+    return _FIREBALL_SYMBOLS[Math.floor(Math.random() * 4)];
+  }
+  onThrowEnd(event, cell) {
+    event.cancel();
+    cell.explosion(event.player);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {

@@ -302,12 +302,17 @@ export function showConfirm(message, onConfirm, opts = {}) {
     dialog.close();
     onConfirm();
   };
+
+  const onCancel = opts.preventCancel ? (e) => e.preventDefault() : null;
+  if (onCancel) dialog.addEventListener("cancel", onCancel);
+
   yesBtn.addEventListener("click", onYes, { once: true });
   noBtn.addEventListener("click", () => dialog.close(), { once: true });
   dialog.addEventListener(
     "close",
     () => {
       yesBtn.removeEventListener("click", onYes);
+      if (onCancel) dialog.removeEventListener("cancel", onCancel);
     },
     { once: true },
   );

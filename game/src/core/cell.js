@@ -1,7 +1,8 @@
 import { PLAYER, HIDES_ITEMS } from "./flags.js";
+import { ADJ_DIRECTIONS } from "./direction.js";
 import { Registry } from "./registry.js";
 import { events } from "./events.js";
-import { Open } from "../pieces/effects/effects.js";
+import { Open, Fire } from "../pieces/effects/effects.js";
 
 /**
  * A single cell on the board. Holds terrain, one optional agent, a list of
@@ -263,6 +264,21 @@ export class Cell {
     for (const item of [...this.items]) {
       item.onSteppedOn(event, agentLoc, agent);
     }
+  }
+
+  /**
+   * Trigger a fire explosion at this cell, spreading to all adjacent cells
+   * whose terrain can be entered. Mirrors Java Cell.explosion().
+   * @param {import("./player.js").Player} player
+   */
+  explosion(player) {
+    for (const dir of ADJ_DIRECTIONS) {
+      const adj = this.board.getAdjacentCell(this.x, this.y, dir);
+      if (adj && adj.terrain?.canEnter(player, adj, dir)) {
+        adj.addEffect(new Fire());
+      }
+    }
+    this.addEffect(new Fire());
   }
 
   // ── Container helpers ─────────────────────────────────────────────────────

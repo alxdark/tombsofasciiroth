@@ -66,6 +66,7 @@ import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
 import { stateFromString } from "../../core/state.js";
 import {
   directionByName,
+  ADJ_DIRECTIONS,
   NORTH,
   SOUTH,
   EAST,
@@ -887,6 +888,27 @@ export class Tetrite extends AbstractAgent {
   }
   onHit(event, _attackerLoc, agentLoc, agent) {
     agent.changeHealth(DAMAGE.TETRITE);
+  }
+  onDie(_event, cell) {
+    if (this._generation < 2) {
+      this._createTwoMore(cell, new Tetrite(this._generation + 1));
+    }
+  }
+  _createTwoMore(center, child) {
+    const adj = [];
+    for (const dir of ADJ_DIRECTIONS) {
+      const c = center.getAdjacentCell(dir);
+      if (c != null && c.canEnter(center, child, dir, false)) {
+        adj.push(c);
+      }
+    }
+    let count = Math.min(2, adj.length);
+    while (count > 0) {
+      const idx = Math.floor(Math.random() * adj.length);
+      const c = adj.splice(idx, 1)[0];
+      c.setAgent(new Tetrite(child._generation));
+      count--;
+    }
   }
   onFrame(_event, cell, frame) {
     if (frame % 5 === 0) {

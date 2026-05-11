@@ -173,8 +173,10 @@ export class AnimationManager {
           cell.removeAgent(killed);
         }
       }
-      if (this.onProjectileLanded)
-        this.onProjectileLanded(event, nextCell, projectile);
+      // Land the projectile at the cell it was in before hitting the agent.
+      // Mirrors Java InFlightItem: drop(e, cell, item) when event is cancelled
+      // by AbstractAgent.onHitBy, which triggers onThrowEnd (e.g. Grenade).
+      this._landProjectile(event, cell, projectile);
       return;
     }
 
@@ -184,12 +186,18 @@ export class AnimationManager {
 
   /** @private */
   _landProjectile(event, cell, projectile) {
-    // Ammunition disappears on landing (matches Java Game.drop() behaviour);
-    // only non-ammunition thrown items are left on the floor.
-    if (!projectile.item.is(AMMUNITION)) {
-      cell.addItem(projectile.item);
-    } else {
+    if (projectile.item.is(AMMUNITION)) {
+      // Ammunition disappears on landing (matches Java Game.drop() behaviour).
       projectile.item.onThrowEnd?.(event, cell);
+    } else {
+      // Non-ammunition items (e.g. Grenade): call onThrowEnd first; if it
+      // cancels the event (e.g. an explosion), don't place the item on the
+      // floor. Mirrors Java Game.drop() for non-ammo items.
+      const landEvent = new GameEvent(event.player, this._board);
+      projectile.item.onThrowEnd?.(landEvent, cell);
+      if (!landEvent.isCancelled) {
+        cell.addItem(projectile.item);
+      }
     }
     if (this.onProjectileLanded)
       this.onProjectileLanded(event, cell, projectile);

@@ -13,6 +13,7 @@ import {
   RANGED_WEAPON,
   VERTICAL,
   PARALYZED,
+  TURNED_TO_STONE,
 } from "./flags.js";
 import {
   NORTH,
@@ -246,8 +247,8 @@ class Game {
   /** @private */
   async _movePlayer(dir) {
     const { player, board } = this;
-    // Block movement while the player is paralyzed.
-    if (player.is(PARALYZED)) return;
+    // Block movement while the player is paralyzed or turned to stone.
+    if (player.is(PARALYZED) || player.is(TURNED_TO_STONE)) return;
     const fromCell = board.getCurrentCell();
     if (!fromCell) return;
 
@@ -583,7 +584,7 @@ class Game {
   /** @private */
   _fireRanged(dir) {
     const { player, board } = this;
-    if (player.is(PARALYZED)) return;
+    if (player.is(PARALYZED) || player.is(TURNED_TO_STONE)) return;
     const cell = board.getCurrentCell();
     if (!cell) return;
 
