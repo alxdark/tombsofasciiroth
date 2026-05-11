@@ -91,6 +91,14 @@ export class PlayerBag {
     this._createEvent = () => new GameEvent(null, null);
   }
 
+  last() {
+    const item = this._entries[this._entries.length - 1].piece;
+    if (item instanceof EmptyHanded) {
+      return null;
+    }
+    return item;
+  }
+
   /** @param {function(): GameEvent} fn */
   setEventFactory(fn) {
     this._createEvent = fn;

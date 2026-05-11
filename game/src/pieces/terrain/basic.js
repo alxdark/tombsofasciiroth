@@ -1,10 +1,15 @@
 import { Terrain } from "../../core/terrain.js";
 import { Registry } from "../../core/registry.js";
-import { EuclideanShard, FishingPole } from "../../pieces/items/items.js";
+import {
+  EuclideanShard,
+  FishingPole,
+  GoldCoin,
+  Grenade,
+  Rock,
+} from "../../pieces/items/items.js";
 import { TerrainUtils } from "../../core/terrain-utils.js";
 import { events } from "../../core/events.js";
 import { ImmobileAgent } from "../../pieces/agents/creatures.js";
-import { GoldCoin, Rock } from "../../pieces/items/items.js";
 import {
   TRAVERSABLE,
   PENETRABLE,
@@ -817,7 +822,7 @@ export class WishingWell extends Terrain {
     this._state = state;
   }
   onDrop(event, cell, item) {
-    if (!item?.isGrenade) {
+    if (!(item instanceof Grenade)) {
       event.cancelWithMessage(
         cell,
         item?.getDefiniteNoun("{0} falls into the well") ??
@@ -830,7 +835,7 @@ export class WishingWell extends Terrain {
     const sel = player.bag?.getSelected?.() ?? player.bag?.selected;
     if (sel instanceof GoldCoin) {
       player.bag.remove(sel);
-      if (this._state?.isOn?.()) {
+      if (this._state.isOn()) {
         events.fireMessage(cell, "You toss a coin into the well.");
         _wishingWellHeal(player, cell, this, this._state);
       } else {
@@ -940,7 +945,7 @@ export class ForceField extends Terrain {
   constructor(terrain, direction, color, state) {
     const bg = terrain.symbol.getBackground(false);
     const bgOut = terrain.symbol.getBackground(true);
-    const sym = state.isOff?.()
+    const sym = state.isOff()
       ? (terrain.symbol ?? Symbol.of("\u2003", null))
       : direction === NORTH
         ? Symbol.of("|", RED, bg, RED, bgOut)
@@ -951,14 +956,18 @@ export class ForceField extends Terrain {
     this._terrain = terrain;
   }
   onColorEvent(_event, color, cell) {
-    if (color !== this.color) return;
+    if (color !== this.color) {
+      return;
+    }
     TerrainUtils.toggleCellState(cell, this, this._state);
   }
   randomSeed() {
     return true;
   }
   onFrame(_event, cell, frame) {
-    if (!this._state?.isOn?.()) return;
+    if (!this._state.isOn()) {
+      return;
+    }
     const outside = cell.board.outside;
     const bg = this._terrain.symbol.getBackground(outside);
     const char = this._direction === NORTH ? "|" : "\u2014";
@@ -966,13 +975,19 @@ export class ForceField extends Terrain {
     cell.board._notifyCellChange(cell);
   }
   onEnter(_event, player, cell, dir) {
-    if (!this._state?.isOn?.()) return;
+    if (!this._state.isOn()) {
+      return;
+    }
     const bag = player.bag;
-    if (!bag) return;
+    if (!bag) {
+      return;
+    }
     const entries = [...bag.entries].filter(
       (e) => e.piece.name !== EMPTY_HANDED,
     );
-    if (entries.length === 0) return;
+    if (entries.length === 0) {
+      return;
+    }
     const prevCell = cell.getAdjacentCell?.(dir?.reverse);
     for (const entry of entries) {
       const count = entry.count;
@@ -986,7 +1001,9 @@ export class ForceField extends Terrain {
     );
   }
   onFlyOver(event, _cell, _flier) {
-    if (this._state?.isOn?.()) event.cancel();
+    if (this._state.isOn()) {
+      event.cancel();
+    }
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create(args) {
@@ -1178,12 +1195,14 @@ export class BeeHive extends Terrain {
 }
 
 function _annoyHive(cell, color, state) {
-  if (state?.isOn?.()) return;
+  if (state.isOn()) {
+    return;
+  }
   try {
     const bee = Registry.get(`KillerBee|${color.name}`);
-    const adj = cell.getAdjacentCells?.() ?? [];
+    const adj = cell.getAdjacentCells() ?? [];
     for (const c of adj) {
-      if (c?.agent == null) {
+      if (c.agent == null) {
         c.setAgent(bee);
         break;
       }
@@ -1328,15 +1347,21 @@ export class Shooter extends Terrain {
     this._shootState = state;
   }
   onColorEvent(_event, color, cell) {
-    if (color !== this.color) return;
+    if (color !== this.color) {
+      return;
+    }
     TerrainUtils.toggleCellState(cell, this, this._shootState);
   }
   onFlyOver(event, _cell, flier) {
     // Allow only the shooter's own ammo to leave
-    if (flier?.item !== this._shootAmmo) event.cancel();
+    if (flier.item !== this._shootAmmo) {
+      event.cancel();
+    }
   }
   onFrame(event, cell, frame) {
-    if (frame % 5 !== 0 || !this._shootState?.isOn?.()) return;
+    if (frame % 5 !== 0 || !this._shootState.isOn()) {
+      return;
+    }
     const dir =
       this._shootDir === DIR_NONE ? getRandomDirection() : this._shootDir;
     game.shoot(event, cell, this, this._shootAmmo, dir);
@@ -1514,8 +1539,9 @@ function _checkAllEnginesOn(event) {
     if (
       cell.terrain instanceof EuclideanEngine &&
       cell.terrain._engineState.isOn()
-    )
+    ) {
       count++;
+    }
     return false;
   });
   if (count >= 4) {
@@ -1552,7 +1578,7 @@ export class EuclideanTransporter extends Terrain {
   }
   onEnter(event, player, cell, dir) {
     if (this._etState.isOn()) {
-      player.teleport?.(event, dir, this._etBoardID, this._etX, this._etY);
+      player.teleport(event, dir, this._etBoardID, this._etX, this._etY);
     } else {
       events.fireMessage(cell, "You're standing on a complex device");
     }
@@ -1598,17 +1624,21 @@ export class Exchanger extends Terrain {
   }
   onEnter(event, player, cell, dir) {
     event.cancel();
-    if (dir.isDiagonal()) return;
-    const otherCell = cell.getAdjacentCell?.(dir);
-    if (!otherCell) return;
+    if (dir.isDiagonal()) {
+      return;
+    }
+    const otherCell = cell.getAdjacentCell(dir);
+    if (!otherCell) {
+      return;
+    }
     const otherItem = otherCell.topItem ?? null;
-    const sel = player.bag?.getSelected?.() ?? player.bag?.selected;
-    if (sel?.name === "Rock") {
+    const sel = player.bag.getSelected() ?? player.bag.selected;
+    if (sel instanceof Rock) {
       events.fireMessage(cell, "The exchanger does not accept rocks");
     } else if (sel && sel.name !== EMPTY_HANDED && otherItem) {
       otherCell.removeItem(otherItem);
       otherCell.addItem(sel);
-      player.bag?.exchange?.(otherItem);
+      player.bag.exchange(otherItem);
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -1638,10 +1668,14 @@ export class VendingMachine extends Terrain {
   }
   onEnter(event, player, cell, dir) {
     event.cancel();
-    if (dir.isDiagonal()) return;
-    const otherCell = cell.getAdjacentCell?.(dir);
-    if (!otherCell) return;
-    const otherItem = otherCell.bag?.last?.() ?? null;
+    if (dir.isDiagonal()) {
+      return;
+    }
+    const otherCell = cell.getAdjacentCell(dir);
+    if (!otherCell) {
+      return;
+    }
+    const otherItem = otherCell.bag.last() ?? null;
     if (!otherItem) {
       events.fireMessage(cell, "The vending machine is empty");
       return;

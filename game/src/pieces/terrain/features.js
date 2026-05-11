@@ -1,4 +1,4 @@
-import { Crowbar, Crystal, Key } from "../items/items.js";
+import { Crowbar, Crystal, Grenade, Key } from "../items/items.js";
 import { oscillate } from "../effects/effects.js";
 import { AbstractBoulder } from "../../pieces/agents/creatures.js";
 import { Terrain } from "../../core/terrain.js";
@@ -823,7 +823,7 @@ class Pit extends Terrain {
     }
   }
   onDrop(event, cell, item) {
-    if (!item.isGrenade) {
+    if (!(item instanceof Grenade)) {
       event.cancelWithMessage(
         cell,
         item.getDefiniteNoun("{0} falls into the pit"),

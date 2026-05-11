@@ -794,12 +794,12 @@ export class BlueRing extends Item {
     }
   }
   onDrop(event, cell) {
-    if (cell.terrain?.is(AQUATIC)) {
+    if (cell.terrain.is(AQUATIC)) {
       event.cancelWithMessage("You'd drown. Really.");
     }
   }
   onThrow(event, cell) {
-    if (cell.terrain?.is(AQUATIC)) {
+    if (cell.terrain.is(AQUATIC)) {
       event.cancelWithMessage("That would be suicide");
     }
   }
@@ -827,7 +827,7 @@ export class RedRing extends Item {
     event.player.add(FIRE_RESISTANT);
   }
   onDeselect(event, cell) {
-    if (cell.terrain?.is(LAVITIC)) {
+    if (cell.terrain.is(LAVITIC)) {
       event.cancelWithMessage(
         "You're standing in lava. You can't remove the ring.",
       );
@@ -836,12 +836,12 @@ export class RedRing extends Item {
     }
   }
   onDrop(event, cell) {
-    if (cell.terrain?.is(LAVITIC)) {
+    if (cell.terrain.is(LAVITIC)) {
       event.cancelWithMessage("The ring would melt. Don't throw it into lava.");
     }
   }
   onThrow(event, cell) {
-    if (cell.terrain?.is(LAVITIC)) {
+    if (cell.terrain.is(LAVITIC)) {
       event.cancelWithMessage("That would destroy it.");
     }
   }
@@ -1145,7 +1145,6 @@ export class Parabullet extends Item {
 export class FishingPole extends Item {
   constructor() {
     super("Fishing Pole", Symbol.of("ſ", SADDLEBROWN));
-    this.isFishingPole = true;
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -1204,10 +1203,9 @@ export class GlassEye extends Item {
 export class Grenade extends Item {
   constructor() {
     super("Grenade", Symbol.of("σ", OLIVE));
-    this.isGrenade = true;
   }
   onUse(event) {
-    event.cancelWithMessage?.("Just throw a grenade to use it, but stand back");
+    event.cancelWithMessage("Just throw a grenade to use it, but stand back");
   }
   onThrowEnd(event, cell) {
     event.cancel();
@@ -1362,7 +1360,6 @@ export class PurpleMushroom extends Item {
 export class EuclideanShard extends Item {
   constructor(color) {
     super(color.name + " Euclidean Shard", 0, color, Symbol.of("◆", color));
-    this.isEuclideanShard = true;
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([color]) {

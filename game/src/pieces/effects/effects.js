@@ -143,7 +143,7 @@ export class EnergyCloud extends Effect {
     const terrainBg = cell.terrain?.symbol?.getBackground(outside) ?? NONE;
     const cloudBg = this.frames[0].getBackground(outside);
     const newBg = oscillate(terrainBg, cloudBg, 7, this._frame);
-    this._frameSymbol = new Symbol("\u2003", NONE, newBg, NONE, newBg);
+    this._frameSymbol = Symbol.of("\u2003", NONE, newBg);
     const agent = cell.agent;
     if (agent?.is(PLAYER)) {
       event.player.weaken(cell);

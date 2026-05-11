@@ -21,6 +21,7 @@ import {
   NOT_EDITABLE,
   PARALYZED,
   THEFT_RESISTANT,
+  AMMUNITION,
 } from "../../core/flags.js";
 import {
   NONE,
@@ -645,25 +646,65 @@ export class GreatOldOne extends AbstractAgent {
 }
 
 export class Hooloovoo extends AbstractAgent {
-  constructor(color) {
+  constructor() {
     super(
       "Hooloovoo",
       ORGANIC,
-      color,
+      null,
       CTBH.HOOLOOVOO,
       Symbol.of("H", SLATEBLUE, DARKSLATEBLUE),
     );
     this._targeting = new Targeting().attackPlayer(8).moveRandomly();
   }
   onHit(event, _attackerLoc, agentLoc, agent) {
-    agent.changeHealth(DAMAGE.HOOLOOVOO);
+    const player = event.player;
+    if (player.bag.size() > 1) {
+      if (player.testResistance(THEFT_RESISTANT)) {
+        return;
+      }
+      while (player.bag.size() > 1) {
+        const item = player.bag.last();
+        const e = game.createEvent();
+        item.onDeselect(e, e.board?.getCurrentCell() ?? agentLoc);
+        if (e.isCancelled) {
+          continue;
+        }
+        player.bag.remove(item);
+        const cell = event.board.findRandomCell();
+        if (cell) {
+          cell.addItem(item);
+        }
+      }
+      events.fireModalMessage(
+        "The Hooloovoo teleports your stuff all over the place",
+      );
+    } else {
+      agent.changeHealth(DAMAGE.HOOLOOVOO);
+    }
+  }
+  onHitByItem(event, itemLoc, item, dir) {
+    // Ammunition bounces off a Hooloovoo and becomes dangerous to the player
+    if (item.is(AMMUNITION)) {
+      game.shoot(event, itemLoc, this, item, dir.reverse);
+      event.cancel();
+    }
   }
   onFrame(_event, cell, frame) {
     if (frame % 6 === 0) {
       game.agentMove(cell, this, this._targeting);
     }
   }
-  static SERIALIZER = makeColoredSerializer("Hooloovoo", Hooloovoo);
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Hooloovoo");
+    }
+    create(_args) {
+      return new Hooloovoo();
+    }
+    tag() {
+      return "Agents";
+    }
+  })();
 }
 
 export class KillerBee extends AbstractAgent {

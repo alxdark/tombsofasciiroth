@@ -583,6 +583,7 @@ class Game {
   /** @private */
   _fireRanged(dir) {
     const { player, board } = this;
+    if (player.is(PARALYZED)) return;
     const cell = board.getCurrentCell();
     if (!cell) return;
 
