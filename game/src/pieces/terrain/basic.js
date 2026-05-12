@@ -427,7 +427,7 @@ class HighRocks extends Terrain {
 /** ImpassableCliffs — totally impassable rock face */
 class ImpassableCliffs extends Terrain {
   constructor() {
-    super("Impassable Cliffs", Symbol.of("\u0394", BLACK, HIGH_ROCKS));
+    super("Impassable Cliffs", Symbol.of("⛰", BLACK, HIGH_ROCKS));
   }
   onEnter(event, _player, cell, _dir) {
     events.fireMessage(cell, "The rocks are too steep to climb");

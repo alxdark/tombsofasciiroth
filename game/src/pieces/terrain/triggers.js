@@ -38,9 +38,15 @@ export class Trigger extends Decorator {
       const base = `Trigger|${this.esc(t.terrain)}|${t.color.name}`;
       return t.message ? `${base}|${t.message}` : base;
     }
-    example() { return new Trigger(Registry.get("Floor"), STEELBLUE, null); }
-    template(_id) { return "Trigger|{terrain}|{color}|{message?}"; }
-    tag() { return "Utility Terrain"; }
+    example() {
+      return new Trigger(Registry.get("Floor"), STEELBLUE, null);
+    }
+    template(_id) {
+      return "Trigger|{terrain}|{color}|{message?}";
+    }
+    tag() {
+      return "Utility Terrain";
+    }
   })();
 }
 
@@ -73,9 +79,15 @@ export class TriggerIf extends Trigger {
       const base = `TriggerIf|${this.esc(t.terrain)}|${t.test}|${t.color.name}`;
       return t.message ? `${base}|${t.message}` : base;
     }
-    example() { return new TriggerIf(Registry.get("Floor"), "poisoned", STEELBLUE, null); }
-    template(_id) { return "TriggerIf|{terrain}|{testValue}|{color}|{message?}"; }
-    tag() { return "Utility Terrain"; }
+    example() {
+      return new TriggerIf(Registry.get("Floor"), "poisoned", STEELBLUE, null);
+    }
+    template(_id) {
+      return "TriggerIf|{terrain}|{testValue}|{color}|{message?}";
+    }
+    tag() {
+      return "Utility Terrain";
+    }
   })();
 }
 
@@ -108,9 +120,20 @@ export class TriggerIfNot extends Trigger {
       const base = `TriggerIfNot|${this.esc(t.terrain)}|${t.test}|${t.color.name}`;
       return t.message ? `${base}|${t.message}` : base;
     }
-    example() { return new TriggerIfNot(Registry.get("Floor"), "poisoned", STEELBLUE, null); }
-    template(_id) { return "TriggerIfNot|{terrain}|{testValue}|{color}|{message?}"; }
-    tag() { return "Utility Terrain"; }
+    example() {
+      return new TriggerIfNot(
+        Registry.get("Floor"),
+        "poisoned",
+        STEELBLUE,
+        null,
+      );
+    }
+    template(_id) {
+      return "TriggerIfNot|{terrain}|{testValue}|{color}|{message?}";
+    }
+    tag() {
+      return "Utility Terrain";
+    }
   })();
 }
 
@@ -178,9 +201,20 @@ export class TriggerOnceIf extends TriggerOnce {
       const base = `TriggerOnceIf|${this.esc(t.terrain)}|${t.test}|${t.color.name}`;
       return t.message ? `${base}|${t.message}` : base;
     }
-    example() { return new TriggerOnceIf(Registry.get("Floor"), "poisoned", STEELBLUE, null); }
-    template(_id) { return "TriggerOnceIf|{terrain}|{testValue}|{color}|{message?}"; }
-    tag() { return "Utility Terrain"; }
+    example() {
+      return new TriggerOnceIf(
+        Registry.get("Floor"),
+        "poisoned",
+        STEELBLUE,
+        null,
+      );
+    }
+    template(_id) {
+      return "TriggerOnceIf|{terrain}|{testValue}|{color}|{message?}";
+    }
+    tag() {
+      return "Utility Terrain";
+    }
   })();
 }
 
@@ -211,9 +245,20 @@ export class TriggerOnceIfNot extends TriggerOnce {
       const base = `TriggerOnceIfNot|${this.esc(t.terrain)}|${t.test}|${t.color.name}`;
       return t.message ? `${base}|${t.message}` : base;
     }
-    example() { return new TriggerOnceIfNot(Registry.get("Floor"), "poisoned", STEELBLUE, null); }
-    template(_id) { return "TriggerOnceIfNot|{terrain}|{testValue}|{color}|{message?}"; }
-    tag() { return "Utility Terrain"; }
+    example() {
+      return new TriggerOnceIfNot(
+        Registry.get("Floor"),
+        "poisoned",
+        STEELBLUE,
+        null,
+      );
+    }
+    template(_id) {
+      return "TriggerOnceIfNot|{terrain}|{testValue}|{color}|{message?}";
+    }
+    tag() {
+      return "Utility Terrain";
+    }
   })();
 }
 
@@ -244,10 +289,22 @@ export class TriggerOnceOnDrop extends Decorator {
         flagStr,
       );
     }
-    store(t) { return `TriggerOnceOnDrop|${this.esc(t.terrain)}|${t.color.name}|${t.flagStr}`; }
-    example() { return new TriggerOnceOnDrop(Registry.get("Floor"), STEELBLUE, "Gold Coin"); }
-    template(_id) { return "TriggerOnceOnDrop|{terrain}|{color}|{flag}"; }
-    tag() { return "Utility Terrain"; }
+    store(t) {
+      return `TriggerOnceOnDrop|${this.esc(t.terrain)}|${t.color.name}|${t.flagStr}`;
+    }
+    example() {
+      return new TriggerOnceOnDrop(
+        Registry.get("Floor"),
+        STEELBLUE,
+        "Gold Coin",
+      );
+    }
+    template(_id) {
+      return "TriggerOnceOnDrop|{terrain}|{color}|{flag}";
+    }
+    tag() {
+      return "Utility Terrain";
+    }
   })();
 }
 
@@ -276,10 +333,22 @@ export class TriggerOnceOnPickup extends Decorator {
         flagStr,
       );
     }
-    store(t) { return `TriggerOnceOnPickup|${this.esc(t.terrain)}|${t.color.name}|${t.flagStr}`; }
-    example() { return new TriggerOnceOnPickup(Registry.get("Floor"), STEELBLUE, "Gold Coin"); }
-    template(_id) { return "TriggerOnceOnPickup|{terrain}|{color}|{flag}"; }
-    tag() { return "Utility Terrain"; }
+    store(t) {
+      return `TriggerOnceOnPickup|${this.esc(t.terrain)}|${t.color.name}|${t.flagStr}`;
+    }
+    example() {
+      return new TriggerOnceOnPickup(
+        Registry.get("Floor"),
+        STEELBLUE,
+        "Gold Coin",
+      );
+    }
+    template(_id) {
+      return "TriggerOnceOnPickup|{terrain}|{color}|{flag}";
+    }
+    tag() {
+      return "Utility Terrain";
+    }
   })();
 }
 
@@ -314,7 +383,7 @@ function _playerHas(player, test) {
   if (flag !== -1 && player.is(flag)) {
     return true;
   }
-  return player.bag?.find?.((i) => i.name === test) != null;
+  return player.bag.find((i) => i.name === test) != null;
 }
 
 function _itemMatchesFlag(item, flagStr) {
