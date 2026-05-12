@@ -1,4 +1,5 @@
 import { BlueRing } from "../../pieces/items/items.js";
+import { FishPool } from "../../pieces/terrain/basic.js";
 import { Terrain } from "../../core/terrain.js";
 import { Registry } from "../../core/registry.js";
 import { TypeOnlySerializer } from "../../core/serializer.js";
@@ -355,16 +356,13 @@ class Raft extends Terrain {
     const next = cell.getAdjacentCell(dir);
     if (!next) return;
     const t = next.terrain;
-    if (t instanceof Water) {
-      next.setTerrain(this);
-      cell.setTerrain(Registry.get("Water"));
-    } else if (t instanceof Ocean) {
-      next.setTerrain(this);
-      cell.setTerrain(Registry.get("Ocean"));
-    } else if (t instanceof Waterfall) {
+    if (t instanceof Waterfall) {
       event.cancelWithMessage(cell, "The water is too turbulent for a raft");
     } else if (t instanceof ShallowWater || t instanceof Surf) {
       event.cancelWithMessage(cell, "It's too shallow for the raft here.");
+    } else if (t.is(AQUATIC)) {
+      next.setTerrain(this);
+      cell.setTerrain(t);
     }
   }
   onExit(event, _player, cell, dir) {

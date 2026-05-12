@@ -37,7 +37,9 @@ export const TerrainUtils = {
     if (cell.agent == null) {
       const other = this.getTerrainOtherState(terrain, state);
       cell.setTerrain(other);
+      return other;
     }
+    return null;
   },
 
   /**

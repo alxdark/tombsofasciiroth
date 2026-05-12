@@ -841,7 +841,7 @@ export class RedRing extends Item {
   }
   onDrop(event, cell) {
     if (cell.terrain.is(LAVITIC)) {
-      event.cancelWithMessage("The ring would melt. Don't throw it into lava.");
+      event.cancelWithMessage("You would melt instantly.");
     }
   }
   onThrow(event, cell) {

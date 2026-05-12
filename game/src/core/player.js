@@ -89,6 +89,7 @@ export class PlayerBag {
      * Should return a GameEvent for the current turn.
      * @type {function(): GameEvent}
      */
+    // This doesn't get reset by the game when a board is opened from the editor.
     this._createEvent = () => new GameEvent(null, null);
   }
 

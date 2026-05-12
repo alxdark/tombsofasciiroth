@@ -813,7 +813,9 @@ class TrapContainerBase extends Decorator {
     this.cloudType = cloudType;
   }
   onEnterInternal(event, player, cell, _dir) {
-    if (event.isCancelled) return;
+    if (event.isCancelled) {
+      return;
+    }
     // Spawn cloud effect
     const cloudKey = this.cloudType;
     try {

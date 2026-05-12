@@ -15,7 +15,17 @@ import {
   BUILDING_WALL,
 } from "../../core/color.js";
 import { Symbol } from "../../core/symbol.js";
-import { PLAYER, ORGANIC, FIRE_RESISTANT } from "../../core/flags.js";
+import {
+  PLAYER,
+  ORGANIC,
+  FIRE_RESISTANT,
+  POISONED,
+  POISON_RESISTANT,
+  PARALYSIS_RESISTANT,
+  STONING_RESISTANT,
+  THEFT_RESISTANT,
+} from "../../core/flags.js";
+import { events } from "../../core/events.js";
 
 // ── Color oscillation (mirrors Util.java#oscillate) ───────────────────────────
 
@@ -141,6 +151,28 @@ export class Fire extends Effect {
 export class PoisonCloud extends Effect {
   constructor() {
     super("Poison Cloud", [Symbol.of("\u2003", NONE, PURPLE)], NONE);
+    this._frame = 0;
+    this._frameSymbol = this.frames[0];
+  }
+  get currentSymbol() {
+    return this._frameSymbol;
+  }
+  onTick(event, board, cell) {
+    const outside = board.outside;
+    const terrainBg = cell.terrain?.symbol?.getBackground(outside) ?? NONE;
+    const cloudBg = this.frames[0].getBackground(outside);
+    const newBg = oscillate(terrainBg, cloudBg, 5, this._frame);
+    this._frameSymbol = Symbol.of("\u2003", NONE, newBg);
+    const agent = cell.agent;
+    if (agent?.is(PLAYER)) {
+      if (!event.player.testResistance(POISON_RESISTANT)) {
+        event.player.add(POISONED);
+      }
+    }
+    this._frame++;
+    if (this._frame >= 5) {
+      this.done = true;
+    }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -208,6 +240,42 @@ export class EnergyCloud extends Effect {
 export class ResistancesCloud extends Effect {
   constructor() {
     super("Resistances Cloud", [Symbol.of("\u2003", NONE, CORAL)], NONE);
+    this._frame = 0;
+    this._frameSymbol = this.frames[0];
+  }
+  get currentSymbol() {
+    return this._frameSymbol;
+  }
+  onTick(event, board, cell) {
+    const outside = board.outside;
+    const terrainBg = cell.terrain?.symbol?.getBackground(outside) ?? NONE;
+    const cloudBg = this.frames[0].getBackground(outside);
+    const newBg = oscillate(terrainBg, cloudBg, 7, this._frame);
+    this._frameSymbol = Symbol.of("\u2003", NONE, newBg);
+    const agent = cell.agent;
+    if (agent?.is(PLAYER)) {
+      const player = event.player;
+      if (player.is(THEFT_RESISTANT)) {
+        player.remove(THEFT_RESISTANT);
+        events.fireMessage(cell, "Theft resistance is gone.");
+      }
+      if (player.is(POISON_RESISTANT)) {
+        player.remove(POISON_RESISTANT);
+        events.fireMessage(cell, "Poison resistance is gone.");
+      }
+      if (player.is(PARALYSIS_RESISTANT)) {
+        player.remove(PARALYSIS_RESISTANT);
+        events.fireMessage(cell, "Paralysis resistance is gone.");
+      }
+      if (player.is(STONING_RESISTANT)) {
+        player.remove(STONING_RESISTANT);
+        events.fireMessage(cell, "Resistance to stoning gone.");
+      }
+    }
+    this._frame++;
+    if (this._frame >= 7) {
+      this.done = true;
+    }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {

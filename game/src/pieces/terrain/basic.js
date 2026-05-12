@@ -75,6 +75,9 @@ import {
   EAST,
   WEST,
   NORTHEAST,
+  NORTHWEST,
+  SOUTHEAST,
+  SOUTHWEST,
   NONE as DIR_NONE,
 } from "../../core/direction.js";
 import { game } from "../../core/game.js";
@@ -183,7 +186,7 @@ class Forest extends Terrain {
  * background. Has no outside representation (looks the same in both modes).
  */
 class Crevasse extends Terrain {
-  static REVEALED = Symbol.of("\u2248", BLACK, VERYBLACK);
+  static REVEALED = Symbol.of("\u2248", BUILDING_WALL, VERYBLACK);
   static NOT_REVEALED = Symbol.of("\u2003", NONE, BLACK);
 
   constructor() {
@@ -1399,70 +1402,74 @@ export class Shooter extends Terrain {
   })();
 }
 
-/**
- * FishPool — a fishing spot on top of existing terrain.
- * With a FishingPole selected, player catches a Fish.
- */
 export class FishPool extends Terrain {
+  #terrain;
+  #state;
   constructor(terrain, state) {
     const bg = terrain.symbol.getBackground(false);
     const bgOut = terrain.symbol.getBackground(true);
+    const name = state.isOn() ? `${terrain.name} with Fish` : terrain.name;
     super(
-      state.isOn()
-        ? (terrain.name ?? "Water") + " with Fish"
-        : (terrain.name ?? "Water"),
+      name,
       AQUATIC,
-      SURF,
-      state.isOn()
-        ? Symbol.of("α", SURF, bg, SURF, bgOut)
-        : Symbol.of("\u2003", SURF, bg, SURF, bgOut),
+      null,
+      state.isOn() ? Symbol.of("α", SURF, bg, SURF, bgOut) : terrain.symbol,
     );
-    this._poolTerrain = terrain;
-    this._poolState = state;
+    this.#terrain = terrain;
+    this.#state = state;
   }
   onEnter(event, player, cell, _dir) {
     const sel = player.bag.getSelected();
-    if (this._poolState.isOn() && sel instanceof FishingPole) {
+    if (this.#state.isOn() && sel instanceof FishingPole) {
       player.bag.add(Registry.get("Fish"));
       events.fireMessage(cell, "You caught a fish!");
-      TerrainUtils.toggleCellState(cell, this, this._poolState);
+      this.#fishSwims(cell);
+      // TerrainUtils.toggleCellState(cell, this, this.#state);
       event.cancel();
     }
   }
-  onFrame(event, cell, frame) {
-    if (frame % 8 !== 0) {
-      return;
-    }
-    const isOn = this._poolState.isOn();
-    const chanceToChange = isOn ? 40 : 20;
-    if (Math.random() * 100 >= chanceToChange) {
-      return;
-    }
-    if (isOn) {
-      this._turnOff(cell);
-    } else {
-      TerrainUtils.toggleCellState(cell, this, this._poolState);
-    }
-  }
-  _turnOff(cell) {
-    // Find adjacent cells that have the same base terrain (not a FishPool)
+  #fishSwims(cell) {
     const board = cell.board;
     const candidates = [];
-    for (const dir of [NORTH, SOUTH, EAST, WEST]) {
+    for (const dir of [
+      NORTH,
+      SOUTH,
+      EAST,
+      WEST,
+      NORTHEAST,
+      NORTHWEST,
+      SOUTHEAST,
+      SOUTHWEST,
+    ]) {
       const adj = board.getAdjacentCell(cell.x, cell.y, dir);
-      if (adj && adj.terrain === this._poolTerrain) {
+      if (adj && adj.terrain === this.#terrain) {
         candidates.push(adj);
       }
     }
     const target = candidates.length
       ? candidates[Math.floor(Math.random() * candidates.length)]
       : null;
-    // Revert this cell to plain base terrain
-    cell.setTerrain(this._poolTerrain);
     if (target) {
       // Place an OFF fish pool on the target — it will later turn ON randomly
-      const offPool = TerrainUtils.getTerrainOtherState(this, this._poolState);
+      const offPool = TerrainUtils.getTerrainOtherState(this, this.#state);
       target.setTerrain(offPool);
+      // Revert this cell to plain base terrain
+      cell.setTerrain(this.#terrain);
+    }
+  }
+  onFrame(event, cell, frame) {
+    if (frame % 8 !== 0) {
+      return;
+    }
+    const isOn = this.#state.isOn();
+    const chanceToChange = isOn ? 40 : 20;
+    if (Math.random() * 100 >= chanceToChange) {
+      return;
+    }
+    if (isOn) {
+      this.#fishSwims(cell);
+    } else {
+      TerrainUtils.toggleCellState(cell, this, this.#state);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -1470,7 +1477,7 @@ export class FishPool extends Terrain {
       return new FishPool(_rt(args[0]), stateFromString(args[1]) ?? ON);
     }
     store(fp) {
-      return `FishPool|${this.esc(fp._poolTerrain)}|${fp._poolState.name}`;
+      return `FishPool|${this.esc(fp.#terrain)}|${fp.#state.name}`;
     }
     example() {
       return new FishPool(new Floor(), ON);

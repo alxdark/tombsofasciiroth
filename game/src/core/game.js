@@ -535,6 +535,12 @@ class Game {
     }
 
     const event = new GameEvent(player, board);
+    item.onDrop(event, targetCell);
+    if (event.isCancelled) {
+      this._showCancelMessage(event);
+      return;
+    }
+
     targetCell.terrain?.onDrop(event, targetCell, item);
     if (event.isCancelled) {
       // Item vanishes into lava etc. — still remove from bag

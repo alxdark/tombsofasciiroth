@@ -121,6 +121,7 @@ export const editorState = {
           const data = JSON.parse(text);
           this._applyBoardData(data, null, file.name);
         } catch (e) {
+          console.error(e);
           const { showError } = await import("./dialogs.js");
           showError("Failed to load board: " + e.message);
         }

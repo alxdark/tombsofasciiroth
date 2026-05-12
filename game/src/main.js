@@ -1,6 +1,7 @@
 import { registerAllPieces } from "./pieces/registry.js";
 import { BoardView } from "./ui/board-view.js";
 import { game, STATE } from "./core/game.js";
+import { GameEvent } from "./core/event.js";
 import { animation } from "./core/animation.js";
 import { initInput, initMouseInput } from "./core/input.js";
 import { initStatsPanel } from "./ui/stats-panel.js";
@@ -178,6 +179,7 @@ if (_boardParam) {
         testY,
       );
 
+      player.bag.setEventFactory(() => new GameEvent(player, game.board));
       game._setContext(player, board);
       const startCell = board.getCellAt(testX, testY);
       if (startCell) startCell.setAgent(player);

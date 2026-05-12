@@ -134,10 +134,6 @@ function _showFadePopup(
 function _buildItemListText(cell) {
   if (cell.isBagEmpty) return null;
 
-  if (cell.terrain?.is(HIDES_ITEMS)) {
-    return "Some items are hidden here...";
-  }
-
   // Group items by name (matches Java Bag entry list order)
   const groups = [];
   const groupMap = new Map();

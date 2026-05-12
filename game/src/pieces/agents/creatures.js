@@ -24,40 +24,41 @@ import {
   AMMUNITION,
 } from "../../core/flags.js";
 import {
-  NONE,
-  BROWN,
-  DARKGOLDENROD,
-  RED,
-  ORANGE,
-  DARKORANGE,
-  ORCHID,
-  DARKORCHID,
-  SILVER,
-  DARKSLATEBLUE,
-  POWDERBLUE,
-  MIDNIGHTBLUE,
-  GOLD,
-  SLATEBLUE,
-  FIREBRICK,
-  OLIVEDRAB,
-  DARKOLIVEGREEN,
-  DARKGREEN,
-  SEAGREEN,
-  MEDIUMSEAGREEN,
-  DARKSEAGREEN,
-  BLUE,
-  DARKBLUE,
-  WHITE,
   BLACK,
-  SADDLEBROWN,
-  LIGHTSTEELBLUE,
-  VIOLET,
-  MAROON,
-  LESSNEARBLACK,
-  BUILDING_WALL,
+  BLUE,
+  BROWN,
   BUILDING_FLOOR,
-  DARKVIOLET,
+  BUILDING_WALL,
   CYAN,
+  DARKBLUE,
+  DARKGOLDENROD,
+  DARKGREEN,
+  DARKOLIVEGREEN,
+  DARKORANGE,
+  DARKORCHID,
+  DARKSEAGREEN,
+  DARKSLATEBLUE,
+  DARKVIOLET,
+  FIREBRICK,
+  GOLD,
+  LESSNEARBLACK,
+  LIGHTSTEELBLUE,
+  MAROON,
+  MEDIUMSEAGREEN,
+  MIDNIGHTBLUE,
+  NONE,
+  OLIVEDRAB,
+  ORANGE,
+  ORCHID,
+  POWDERBLUE,
+  RED,
+  SADDLEBROWN,
+  SEAGREEN,
+  SILVER,
+  SLATEBLUE,
+  VIOLET,
+  WHITE,
+  YELLOW,
   SALMON as SALMONCOLOR,
   colorByName,
 } from "../../core/color.js";
@@ -158,7 +159,7 @@ export class AbstractAgent extends Agent {
   onDie(event, cell) {
     // Fire this agent's color event on death (mirrors AbstractAgent.onDie)
     if (this.color && this.color !== NONE) {
-      event.board?.fireColorEvent(event, this.color, cell);
+      event.board.fireColorEvent(event, this.color, cell);
     }
   }
 
@@ -169,7 +170,7 @@ export class AbstractAgent extends Agent {
       } else {
         // agentLoc = attacker's cell (Java convention); our cell = agentLoc + dir
         const myCell =
-          agentLoc.board?.getAdjacentCell(agentLoc.x, agentLoc.y, dir) ??
+          agentLoc.board.getAdjacentCell(agentLoc.x, agentLoc.y, dir) ??
           agentLoc;
         game.agentMoveInDirection(event, myCell, this, dir);
       }
@@ -412,6 +413,13 @@ export class Slider extends AbstractAgent {
 }
 
 export class Campfire extends AbstractAgent {
+  static SYMBOLS = [
+    Symbol.of("ω", RED),
+    Symbol.of("ω", ORANGE),
+    Symbol.of("ω", RED),
+    Symbol.of("ω", YELLOW),
+  ];
+
   constructor() {
     super(
       "Campfire",
@@ -424,6 +432,13 @@ export class Campfire extends AbstractAgent {
   changeHealth(_v) {
     return 100;
   }
+  onFrame(_event, cell, frame) {
+    if (frame % 4 === 0) {
+      this.symbol = Campfire.SYMBOLS[Math.floor(frame / 4) % 4];
+      cell.board._notifyCellChange(cell);
+    }
+  }
+
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Campfire");
