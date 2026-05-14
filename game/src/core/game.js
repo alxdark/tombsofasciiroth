@@ -30,6 +30,7 @@ import {
   getDirectionToCell,
   getDistance,
 } from "../pieces/agents/targeting.js";
+import { randomColor } from "./color.js";
 
 export const STATE = {
   MENU: "menu",
@@ -180,6 +181,34 @@ class Game {
     animation.onProjectileLanded = (event, _cell, _projectile) => {
       this._runAgentTurns(event);
     };
+  }
+
+  /**
+   * End the game: flash the background (if hasWon), then call onWon / onGameOver.
+   * Mirrors Java's Game.gameOver(url, hasWon).
+   * @param {string} url  relative URL of the end-game HTML page
+   * @param {boolean} hasWon
+   */
+  gameOver(url, hasWon) {
+    this._transitionTo(hasWon ? STATE.WON : STATE.GAME_OVER);
+    animation.stop();
+    const fullUrl = (this.player?.scenarioURL ?? "") + url;
+    if (!hasWon) {
+      if (this.onGameOver) this.onGameOver(fullUrl);
+      return;
+    }
+    // Flash the background ~20 times at 100 ms, then invoke onWon.
+    let flashes = 0;
+    const body = document.body;
+    const originalBg = body.style.backgroundColor;
+    const timer = setInterval(() => {
+      body.style.backgroundColor = randomColor();
+      if (++flashes >= 20) {
+        clearInterval(timer);
+        body.style.backgroundColor = originalBg;
+        if (this.onWon) this.onWon(fullUrl);
+      }
+    }, 100);
   }
 
   /** @private */

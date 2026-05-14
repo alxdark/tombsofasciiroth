@@ -1166,7 +1166,7 @@ export class Statue extends AgentProxy {
       return `Statue|${this.esc(s.agent)}|${s.color.name}`;
     }
     example() {
-      return new Statue(new Boulder(), NONE);
+      return new Statue(new Triffid(), NONE);
     }
     template(_id) {
       return "Statue|{agent}|{color}";

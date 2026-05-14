@@ -622,13 +622,6 @@ export class Player extends Agent {
    * @returns {boolean}
    */
   matchesFlagOrItem(token) {
-    return (
-      this.bag.getByName(token) != null || this.is(this._flagFromToken(token))
-    );
-  }
-
-  /** @private */
-  _flagFromToken(token) {
-    return getFlag(token) ?? 0;
+    return this.bag.getByName(token) != null || this.is(getFlag(token));
   }
 }

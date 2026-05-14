@@ -22,6 +22,7 @@ import {
 } from "../../core/color.js";
 import { Symbol } from "../../core/symbol.js";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
+import { game } from "../../core/game.js";
 import { stateFromString } from "../../core/state.js";
 import { DOWN } from "../../core/direction.js";
 
@@ -318,28 +319,31 @@ class Rubble extends Decorator {
 
 /** Adds a flag to the player on color event. */
 export class Flagger extends Decorator {
-  constructor(terrain, color, flagStr) {
+  constructor(terrain, color, flag) {
     super(terrain, null, 0, color, null);
-    this.flagStr = flagStr;
+    this.flag = flag;
   }
   onColorEventInternal(event, color, _cell) {
-    if (color === this.color) {
-      const flag = getFlagByLabel(this.flagStr);
-      if (flag && event.player) event.player.flags |= flag;
+    if (color === this.color && event.player) {
+      event.player.add(this.flag);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain, color, flagStr]) {
-      return new Flagger(_rt(terrain), colorByName(color) ?? NONE, flagStr);
+      return new Flagger(
+        _rt(terrain),
+        colorByName(color) ?? NONE,
+        getFlag(flagStr),
+      );
     }
     store(f) {
-      return `Flagger|${this.esc(f.terrain)}|${f.color.name}|${f.flagStr}`;
+      return `Flagger|${this.esc(f.terrain)}|${f.color.name}|${description([f.flag])}`;
     }
     example() {
-      return new Flagger(Registry.get("Floor"), NONE, "poisoned");
+      return new Flagger(Registry.get("Floor"), NONE, "Poisoned");
     }
     template(_id) {
-      return "Flagger|{terrain}|{color}|{item}";
+      return "Flagger|{terrain}|{color}|{flag}";
     }
     tag() {
       return "Utility Terrain";
@@ -349,28 +353,31 @@ export class Flagger extends Decorator {
 
 /** Removes a flag from the player on color event. */
 export class Unflagger extends Decorator {
-  constructor(terrain, color, flagStr) {
+  constructor(terrain, color, flag) {
     super(terrain, null, 0, color, null);
-    this.flagStr = flagStr;
+    this.flag = flag;
   }
   onColorEventInternal(event, color, _cell) {
-    if (color === this.color) {
-      const flag = getFlagByLabel(this.flagStr);
-      if (flag && event.player) event.player.flags &= ~flag;
+    if (color === this.color && event.player) {
+      event.player.remove(this.flag);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain, color, flagStr]) {
-      return new Unflagger(_rt(terrain), colorByName(color) ?? NONE, flagStr);
+      return new Unflagger(
+        _rt(terrain),
+        colorByName(color) ?? NONE,
+        getFlag(flagStr),
+      );
     }
     store(f) {
-      return `Unflagger|${this.esc(f.terrain)}|${f.color.name}|${f.flagStr}`;
+      return `Unflagger|${this.esc(f.terrain)}|${f.color.name}|${description([f.flag])}`;
     }
     example() {
-      return new Unflagger(Registry.get("Floor"), NONE, "poisoned");
+      return new Unflagger(Registry.get("Floor"), NONE, "Poisoned");
     }
     template(_id) {
-      return "Unflagger|{terrain}|{color}|{item}";
+      return "Unflagger|{terrain}|{color}|{flag}";
     }
     tag() {
       return "Utility Terrain";
@@ -385,7 +392,9 @@ export class Messenger extends Decorator {
     this.message = message;
   }
   onColorEventInternal(_event, color, _cell) {
-    if (color === this.color) events.fireModalMessage(this.message);
+    if (color === this.color) {
+      events.fireModalMessage(this.message);
+    }
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain, color, message]) {
@@ -508,8 +517,7 @@ export class WinGame extends Decorator {
   }
   onColorEventInternal(event, color, _cell) {
     if (color === this.color) {
-      events.fireModalMessage(`You win! ${this.url}`);
-      // In a full implementation this would navigate to the win screen.
+      game.gameOver(this.url, true);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -576,9 +584,9 @@ export class AgentDestroyer extends Decorator {
   constructor(terrain, color) {
     super(terrain, null, 0, color, null);
   }
-  onAgentEnterInternal(_event, agent, cell, _dir) {
+  onAgentEnterInternal(_event, agent, cell, dir) {
     if (!this.color || this.color === NONE) {
-      cell.removeAgent(agent);
+      cell.getAdjacentCell(dir.reverse)?.removeAgent(agent);
     }
   }
   onColorEventInternal(event, color, cell) {
@@ -605,18 +613,30 @@ export class AgentDestroyer extends Decorator {
   })();
 }
 
-/** Blocks players from entering unless they have a specific flag or item. */
+/**
+ * A player gate decorates another terrain and tests to see if the player
+ * has a specific flag or item. It will block movement if the player does
+ * not, and optionally show a modal message to the user if he/she is blocked.
+ * (The message is modal to match the behavior of talking to an NPC).
+ * <p>
+ * This can be used in tandom with NPCs to simulate situations where an
+ * agent will not allow the player to pass until a condition is met. It
+ * can probably be used for other things as well.
+ */
 export class PlayerGate extends Decorator {
-  constructor(terrain, flagStr, message) {
+  constructor(terrain, testable, message) {
     super(terrain, null, 0, NONE, null);
-    this.flagStr = flagStr;
+    this.testable = testable;
     this.message = message ?? null;
   }
   onEnterInternal(event, player, cell, _dir) {
-    if (event.isCancelled) return;
-    const hasFlag = checkPlayerHas(player, this.flagStr);
-    if (!hasFlag) {
-      if (this.message) events.fireModalMessage(this.message);
+    if (event.isCancelled) {
+      return;
+    }
+    if (player.matchesFlagOrItem(this.testable)) {
+      if (this.message) {
+        events.fireModalMessage(this.message);
+      }
       event.cancel();
     }
   }
@@ -626,14 +646,14 @@ export class PlayerGate extends Decorator {
     }
     store(pg) {
       return pg.message
-        ? `PlayerGate|${this.esc(pg.terrain)}|${pg.flagStr}|${pg.message}`
-        : `PlayerGate|${this.esc(pg.terrain)}|${pg.flagStr}`;
+        ? `PlayerGate|${this.esc(pg.terrain)}|${pg.flag}|${pg.message}`
+        : `PlayerGate|${this.esc(pg.terrain)}|${pg.flag}`;
     }
     example() {
-      return new PlayerGate(Registry.get("Floor"), "poisoned", null);
+      return new PlayerGate(Registry.get("Floor"), "Poisoned", null);
     }
     template(_id) {
-      return "PlayerGate|{terrain}|{flag}|{message?}";
+      return "PlayerGate|{terrain}|{testable}|{message?}";
     }
     tag() {
       return "Utility Terrain";
@@ -647,13 +667,15 @@ export class AgentGate extends Decorator {
     super(terrain, null, 0, NONE, null);
   }
   canEnter(agent, cell, direction) {
-    if (is(PLAYER, agent.flags))
+    if (is(PLAYER, agent.flags)) {
       return this.terrain.canEnter(agent, cell, direction);
+    }
     return false;
   }
   canExit(agent, cell, direction) {
-    if (is(PLAYER, agent.flags))
+    if (is(PLAYER, agent.flags)) {
       return this.terrain.canExit(agent, cell, direction);
+    }
     return false;
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -1045,18 +1067,6 @@ export function registerDecorators() {
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-
-/** Check if a player has a given flag (by label) or item (by name). */
-function checkPlayerHas(player, flagStr) {
-  if (!player || !flagStr) {
-    return false;
-  }
-  const flag = getFlag(flagStr);
-  if (flag !== -1 && player.is(flag)) {
-    return true;
-  }
-  return player.bag.find((i) => i.name === flagStr) != null;
-}
 
 /** Resolve a terrain arg that may be a plain string key or an already-resolved Piece. */
 function _rt(arg) {

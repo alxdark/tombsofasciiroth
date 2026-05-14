@@ -91,7 +91,7 @@ class NPC extends AbstractAgent {
     } else if (
       this._doneColor &&
       this._doneColor !== NONE &&
-      player?.matchesFlagOrItem?.(this._flag)
+      player.matchesFlagOrItem(this._flag)
     ) {
       board?.fireColorEvent(event, this._doneColor, cell);
     } else if (this._message) {

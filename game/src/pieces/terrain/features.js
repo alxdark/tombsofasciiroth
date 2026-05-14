@@ -1,6 +1,10 @@
 import { Crowbar, Crystal, Grenade, Key } from "../items/items.js";
 import { oscillate } from "../effects/effects.js";
-import { AbstractBoulder } from "../../pieces/agents/creatures.js";
+import {
+  AbstractBoulder,
+  Slider,
+  Pusher,
+} from "../../pieces/agents/creatures.js";
 import { Terrain } from "../../core/terrain.js";
 import { Registry } from "../../core/registry.js";
 import { TerrainUtils } from "../../core/terrain-utils.js";
@@ -30,6 +34,7 @@ import {
   SADDLEBROWN,
   SANDYBROWN,
   STEELBLUE,
+  VIOLET,
   colorByName,
   NONE,
 } from "../../core/color.js";
@@ -42,8 +47,6 @@ import {
   WEST,
   EAST,
 } from "../../core/direction.js";
-
-// ── Door ─────────────────────────────────────────────────────────────────────
 
 /**
  * A door that is either open (ON) or locked (OFF). A matching color key
@@ -131,8 +134,6 @@ export class Door extends Terrain {
     }
   })();
 }
-
-// ── Gate ─────────────────────────────────────────────────────────────────────
 
 /**
  * A gate that agents can open by walking through it straight-on.
@@ -236,8 +237,6 @@ class RustyGate extends Terrain {
   })();
 }
 
-// ── Stairs / Vertical exits ───────────────────────────────────────────────────
-
 class StairsUp extends Terrain {
   constructor() {
     super(
@@ -329,8 +328,6 @@ class CaveEntrance extends Terrain {
   })();
 }
 
-// ── Containers ────────────────────────────────────────────────────────────────
-
 /**
  * Locked chest. Requires a matching color key.
  * item and count may be null (empty chest).
@@ -385,7 +382,7 @@ export class Chest extends Terrain {
         : `Chest|${c.color.name}`;
     }
     example() {
-      return new Chest(null, 1, NONE);
+      return new Chest(null, 1, WHITE);
     }
     template(_id) {
       return "Chest|{item?}|{count?}|{color}";
@@ -530,8 +527,6 @@ export class Urn extends Terrain {
   })();
 }
 
-// ── Switches / Triggers ───────────────────────────────────────────────────────
-
 /**
  * Switch — fires a color event; toggles appearance.
  * Can be triggered by throwing a non-ammunition item at it.
@@ -553,7 +548,7 @@ export class Switch extends Terrain {
   }
   onFlyOver(event, cell, flier) {
     event.cancel();
-    if (!flier.item?.is(AMMUNITION)) {
+    if (!flier.item.is(AMMUNITION)) {
       TerrainUtils.toggleCellState(cell, this, this.state);
       event.board.fireColorEvent(event, this.color, cell);
     }
@@ -566,7 +561,7 @@ export class Switch extends Terrain {
       return `Switch|${s.color.name}|${s.state.name}`;
     }
     example() {
-      return new Switch(NONE, OFF);
+      return new Switch(VIOLET, OFF);
     }
     template(_id) {
       return "Switch|{color}|{state}";
@@ -799,10 +794,13 @@ class Pit extends Terrain {
     );
   }
   canEnter(agent, _cell, _direction) {
-    return agent instanceof AbstractBoulder;
+    return (
+      agent instanceof AbstractBoulder ||
+      agent instanceof Slider ||
+      agent instanceof Pusher
+    );
   }
   onEnter(event, _player, cell, _dir) {
-    console.log(_player);
     event.cancelWithMessage(cell, "You'd fall into the pit");
   }
   onAgentEnter(event, agent, cell, dir) {
@@ -811,7 +809,7 @@ class Pit extends Terrain {
       prevCell?.removeAgent(agent);
       cell.setTerrain(Registry.get("Floor"));
       events.fireMessage(cell, "The pit is filled by the boulder");
-    } else if (agent.isSlider || agent.isPusher) {
+    } else if (agent instanceof Slider || agent instanceof Pusher) {
       const prevCell = cell.getAdjacentCell(dir.reverse);
       prevCell?.removeAgent(agent);
       events.fireMessage(

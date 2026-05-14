@@ -268,39 +268,39 @@ export class TriggerOnceIfNot extends TriggerOnce {
  * Fires once when a specific item (matching flagStr/name) is dropped here.
  */
 export class TriggerOnceOnDrop extends Decorator {
-  constructor(terrain, color, flagStr) {
+  constructor(terrain, color, itemName) {
     super(terrain, null, 0, color, null);
-    this.flagStr = flagStr;
+    this.itemName = itemName;
   }
   onDropInternal(event, cell, item) {
     if (event.isCancelled) {
       return;
     }
-    if (item.name === this.flagStr || _itemMatchesFlag(item, this.flagStr)) {
+    if (item.name === this.itemName) {
       event.board.fireColorEvent(event, this.color, cell);
       TerrainUtils.removeDecorator(event, this);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain, color, flagStr]) {
+    create([terrain, color, itemName]) {
       return new TriggerOnceOnDrop(
         _resolveTerrain(terrain),
         colorByName(color) ?? NONE,
-        flagStr,
+        itemName,
       );
     }
     store(t) {
-      return `TriggerOnceOnDrop|${this.esc(t.terrain)}|${t.color.name}|${t.flagStr}`;
+      return `TriggerOnceOnDrop|${this.esc(t.terrain)}|${t.color.name}|${t.itemName}`;
     }
     example() {
       return new TriggerOnceOnDrop(
         Registry.get("Floor"),
         STEELBLUE,
-        "Gold Coin",
+        "GoldCoin",
       );
     }
     template(_id) {
-      return "TriggerOnceOnDrop|{terrain}|{color}|{flag}";
+      return "TriggerOnceOnDrop|{terrain}|{color}|{itemName}";
     }
     tag() {
       return "Utility Terrain";

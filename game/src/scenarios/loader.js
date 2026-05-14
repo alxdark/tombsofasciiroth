@@ -5,7 +5,10 @@ import { Agent } from "../core/agent.js";
 import { Item } from "../core/item.js";
 import { ROWS, COLUMNS } from "../core/board.js";
 
-const BASE_URL = window.location.href.split("/game/")[0] + "/public/scenarios/";
+const isNode = globalThis?.process?.versions?.node;
+const BASE_URL = isNode
+  ? import.meta.url.split("/game/")[0]
+  : window.location.href.split("/game/")[0];
 
 /**
  * Load a board from a scenario JSON file.
@@ -15,7 +18,7 @@ const BASE_URL = window.location.href.split("/game/")[0] + "/public/scenarios/";
  * @returns {Promise<{board: Board, startX: number, startY: number, startInv: string[]}>}
  */
 export async function loadBoard(boardPath, baseURL = BASE_URL) {
-  const url = `${baseURL}${boardPath}.json`;
+  const url = `${baseURL}/public/scenarios/${boardPath}.json`;
   const response = await fetch(url);
   if (!response.ok) {
     throw new Error(`Failed to load board: ${url} (${response.status})`);

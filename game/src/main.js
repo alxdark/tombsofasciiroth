@@ -67,6 +67,13 @@ game.onGameOver = () => {
   });
 };
 
+game.onWon = (url) => {
+  showConfirm("You have won! Return to the main menu?", () => returnToMenu(), {
+    okOnly: true,
+    preventCancel: true,
+  });
+};
+
 async function openMenu() {
   const wasPlaying = game.state === STATE.PLAYING;
   if (wasPlaying) animation.stop();
