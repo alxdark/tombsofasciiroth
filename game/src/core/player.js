@@ -441,8 +441,12 @@ export class Player extends Agent {
     this.health = Math.max(0, Math.min(MAX_HEALTH, this.health - delta));
     if (this.health < old) {
       this._damageCountDown = 2;
+      const cell = game.board?.getCurrentCell();
+      if (cell) cell.board._notifyCellChange(cell);
     } else if (this.health > old) {
       this._healCountDown = 2;
+      const cell = game.board?.getCurrentCell();
+      if (cell) cell.board._notifyCellChange(cell);
     }
     events.firePlayerChanged(this);
     if (this.health <= 0) {
