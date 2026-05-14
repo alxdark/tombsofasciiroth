@@ -1,4 +1,8 @@
-import { AbstractBoulder } from "../../pieces/agents/creatures.js";
+import {
+  AbstractBoulder,
+  Pusher,
+  Slider,
+} from "../../pieces/agents/creatures.js";
 import { Terrain } from "../../core/terrain.js";
 import { Registry } from "../../core/registry.js";
 import { TerrainUtils } from "../../core/terrain-utils.js";
@@ -792,7 +796,7 @@ export class PitTrap extends Mimic {
       prevCell?.removeAgent(agent);
       cell.setTerrain(Registry.get("Floor"));
       events.fireMessage(cell, "The boulder fills a hidden pit!");
-    } else if (agent.isSlider || agent.isPusher) {
+    } else if (agent instanceof Slider || agent instanceof Pusher) {
       const prevCell = cell.getAdjacentCell(dir.reverse);
       prevCell?.removeAgent(agent);
       cell.setTerrain(this.terrain); // reveal the pit

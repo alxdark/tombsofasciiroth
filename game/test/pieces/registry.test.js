@@ -54,7 +54,6 @@ describe("registerAllPieces()", () => {
     expect(Registry.get("Pillar")).toBeTruthy();
     const slider = Registry.get("Slider|north");
     expect(slider).toBeTruthy();
-    expect(slider.isSlider).toBe(true);
     const boulder = Registry.get("Boulder");
     expect(boulder instanceof AbstractBoulder).toBe(true);
   });

@@ -154,6 +154,11 @@
       "x": 23,
       "y": 11,
       "key": "GoldCoin"
+    },
+    {
+      "x": 26,
+      "y": 11,
+      "key": "Pusher|north|Violet|on"
     }
   ]
 }

@@ -74,8 +74,6 @@ import {
   WEST,
 } from "../../core/direction.js";
 
-// ── Serializer helpers ───────────────────────────────────────────────────────
-
 function makeColoredSerializer(typeId, Cls) {
   return new (class extends BaseSerializer {
     create([color]) {
@@ -95,8 +93,6 @@ function makeColoredSerializer(typeId, Cls) {
     }
   })();
 }
-
-// ── Combat stats (mirrors CombatStats.java) ───────────────────────────────────
 
 const INDESTRUCTIBLE = -500;
 
@@ -135,8 +131,6 @@ const DAMAGE = {
   THERMADON: 20,
   TRIFFID: 20,
 };
-
-// ── AbstractAgent base ────────────────────────────────────────────────────────
 
 /**
  * Base for all game agents. Implements the health-as-hit-chance mechanic:
@@ -191,8 +185,6 @@ export class AbstractAgent extends Agent {
   }
 }
 
-// ── ImmobileAgent base ────────────────────────────────────────────────────────
-
 /** An agent that cannot be moved or destroyed. */
 export class ImmobileAgent extends AbstractAgent {
   constructor(name, flags, symbol) {
@@ -202,8 +194,6 @@ export class ImmobileAgent extends AbstractAgent {
     return 100;
   }
 }
-
-// ── Static / puzzle agents ────────────────────────────────────────────────────
 
 export class AbstractBoulder extends AbstractAgent {
   constructor(name, flags, color, chanceToHit, symbol) {
@@ -297,17 +287,14 @@ export class RollingBoulder extends AbstractBoulder {
 }
 
 export class Pusher extends AbstractAgent {
+  static SYMBOLS = {
+    [NORTH.name]: "▲",
+    [SOUTH.name]: "▼",
+    [EAST.name]: "►",
+    [WEST.name]: "◄",
+  };
   constructor(direction, color, state) {
-    const glyph =
-      direction === NORTH
-        ? "\u25B2"
-        : direction === SOUTH
-          ? "\u25BC"
-          : direction === EAST
-            ? "\u25BA"
-            : direction === WEST
-              ? "\u25C4"
-              : "?";
+    const glyph = Pusher.SYMBOLS[direction.name];
     super(
       "Pusher",
       0,
@@ -315,7 +302,6 @@ export class Pusher extends AbstractAgent {
       INDESTRUCTIBLE,
       Symbol.of(glyph, LIGHTSTEELBLUE, null, MIDNIGHTBLUE, null),
     );
-    this.isPusher = true;
     this._direction = direction;
     this._state = state;
   }
@@ -373,7 +359,6 @@ export class Slider extends AbstractAgent {
       INDESTRUCTIBLE,
       Symbol.of(glyph, VIOLET, null, MAROON, null),
     );
-    this.isSlider = true;
     this._direction = direction;
   }
   changeHealth(_v) {
