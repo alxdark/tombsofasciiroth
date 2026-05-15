@@ -7,9 +7,13 @@ import {
   GRASS,
   LAVA,
   SLATEBLUE,
+  WHITE,
   colorByName,
+  nameByColor,
+  allColors,
   frozenColor,
   burntColor,
+  randomColor,
 } from "../../src/core/color.js";
 
 describe("Color class", () => {
@@ -63,6 +67,11 @@ describe("colorByName", () => {
     expect(colorByName("")).toBeNull();
     expect(colorByName(null)).toBeNull();
   });
+
+  it("resolves multi-word names case-insensitively", () => {
+    expect(colorByName("slate blue")).toBe(SLATEBLUE);
+    expect(colorByName("Slate Blue")).toBe(SLATEBLUE);
+  });
 });
 
 describe("frozenColor", () => {
@@ -72,6 +81,11 @@ describe("frozenColor", () => {
     // avg of 255,0,0 = 85, +150 = 235
     expect(result).toBe("rgb(235,235,235)");
   });
+
+  it("clamps the lightened value to 255", () => {
+    // WHITE is #FFFFFF: avg = floor(765/3)+150 = 255+150, clamped to 255
+    expect(frozenColor(WHITE)).toBe("rgb(255,255,255)");
+  });
 });
 
 describe("burntColor", () => {
@@ -79,5 +93,65 @@ describe("burntColor", () => {
     const result = burntColor(RED);
     // r: 255*0.42=107, g: 0*0.21=0, b: 0*0.06=0
     expect(result).toBe("rgb(107,0,0)");
+  });
+
+  it("applies per-channel factors to all channels", () => {
+    // WHITE is #FFFFFF: r=floor(255*0.42)=107, g=floor(255*0.21)=53, b=floor(255*0.06)=15
+    expect(burntColor(WHITE)).toBe("rgb(107,53,15)");
+  });
+});
+
+describe("nameByColor", () => {
+  it("returns the Color instance for a known hex", () => {
+    expect(nameByColor("#FF0000")).toBe(RED);
+    expect(nameByColor("#0000FF")).toBe(BLUE);
+  });
+
+  it("returns undefined for an unknown hex", () => {
+    expect(nameByColor("#123456")).toBeUndefined();
+  });
+
+  it("returns null for falsy input", () => {
+    expect(nameByColor(null)).toBeNull();
+    expect(nameByColor("")).toBeNull();
+  });
+});
+
+describe("allColors", () => {
+  it("returns a Map", () => {
+    expect(allColors()).toBeInstanceOf(Map);
+  });
+
+  it("contains known color entries by their registered name", () => {
+    const map = allColors();
+    expect(map.get("Red")).toBe(RED);
+    expect(map.get("Blue")).toBe(BLUE);
+    expect(map.get("None")).toBe(NONE);
+  });
+
+  it("returns a defensive copy each call", () => {
+    const map1 = allColors();
+    const map2 = allColors();
+    expect(map1).not.toBe(map2);
+    map1.clear();
+    expect(allColors().size).toBeGreaterThan(0);
+  });
+
+  it("has a large number of colors registered", () => {
+    expect(allColors().size).toBeGreaterThan(100);
+  });
+});
+
+describe("randomColor", () => {
+  it("returns a Color instance", () => {
+    expect(randomColor()).toBeInstanceOf(Color);
+  });
+
+  it("always returns a color that exists in allColors", () => {
+    const map = allColors();
+    for (let i = 0; i < 20; i++) {
+      const color = randomColor();
+      expect(map.has(color.name)).toBe(true);
+    }
   });
 });

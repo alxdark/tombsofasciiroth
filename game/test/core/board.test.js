@@ -11,8 +11,6 @@ import { RED, NONE } from "../../src/core/color.js";
 import { PLAYER, TRAVERSABLE, TRANSIENT } from "../../src/core/flags.js";
 import { NORTH, SOUTH, EAST, UP } from "../../src/core/direction.js";
 
-// ── Minimal concrete subclasses ───────────────────────────────────────────────
-
 const dot = Symbol.of(".", RED);
 const at = Symbol.of("@", RED);
 const star = Symbol.of("*", RED);
