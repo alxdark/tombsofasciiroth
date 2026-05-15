@@ -53,13 +53,13 @@ import {
   POWDERBLUE,
   RED,
   SADDLEBROWN,
+  SALMON,
   SEAGREEN,
   SILVER,
   SLATEBLUE,
   VIOLET,
   WHITE,
   YELLOW,
-  SALMON as SALMONCOLOR,
   colorByName,
 } from "../../core/color.js";
 import { Symbol } from "../../core/symbol.js";
@@ -1222,18 +1222,12 @@ export class Paralyzed extends AgentProxy {
   })();
 }
 
-// I'm leaving this hear because the AI created that and it's not a
-// piece in the original game!
+// I'm leaving this hear because the AI created this and it's not a
+// piece in the original game, nor does it act like a fish!
 /** Salmon — passive organic aquatic creature; lives in water. */
 export class Salmon extends AbstractAgent {
   constructor() {
-    super(
-      "Salmon",
-      ORGANIC | AQUATIC,
-      SALMONCOLOR,
-      0,
-      Symbol.of("α", SALMONCOLOR),
-    );
+    super("Salmon", ORGANIC | AQUATIC, null, 0, Symbol.of("α", SALMON));
   }
   canEnter(_dir, _from, to) {
     return to.terrain.is(AQUATIC);
