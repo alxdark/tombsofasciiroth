@@ -81,7 +81,11 @@ export class Terrain extends Piece {
    * A non-player agent is entering this terrain.
    * Cancel event to prevent the move.
    */
-  onAgentEnter(event, agent, cell, dir) {}
+  onAgentEnter(event, agent, cell, dir) {
+    if (!this.canEnter(agent, cell, dir)) {
+      event.cancel();
+    }
+  }
 
   /**
    * A non-player agent is exiting this terrain.

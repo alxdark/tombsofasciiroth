@@ -87,7 +87,7 @@ const EMPTY_HANDED = "Empty-handed";
 
 // ── Basic / Stateless Terrain ─────────────────────────────────────────────────
 
-class Floor extends Terrain {
+export class Floor extends Terrain {
   constructor() {
     super(
       "Floor",
@@ -262,7 +262,7 @@ class Cloud extends Terrain {
   })();
 }
 
-class ChalkedFloor extends Terrain {
+export class ChalkedFloor extends Terrain {
   constructor() {
     super(
       "Chalked Floor",

@@ -199,7 +199,7 @@ export class Apple extends Item {
     event.player.changeHealth(-5);
     event.player.bag.remove(this);
     events.fireMessage(
-      event.player.getCurrentCell?.(),
+      event.player.getCurrentCell(),
       "You eat the apple. (+5 HP)",
     );
     event.cancel();
@@ -225,7 +225,7 @@ export class Bread extends Item {
     event.player.changeHealth(-10);
     event.player.bag.remove(this);
     events.fireMessage(
-      event.player.getCurrentCell?.(),
+      event.player.getCurrentCell(),
       "You eat the bread. (+10 HP)",
     );
     event.cancel();
@@ -251,7 +251,7 @@ export class Fish extends Item {
     event.player.changeHealth(-25);
     event.player.bag.remove(this);
     events.fireMessage(
-      event.player.getCurrentCell?.(),
+      event.player.getCurrentCell(),
       "You eat the fish. (+25 HP)",
     );
     event.cancel();

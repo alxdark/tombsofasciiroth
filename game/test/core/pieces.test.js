@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { Piece } from "../../src/core/piece.js";
 import { Terrain } from "../../src/core/terrain.js";
 import { Item } from "../../src/core/item.js";
@@ -88,6 +88,20 @@ describe("Terrain", () => {
   it("canExit returns true by default", () => {
     const t = new TestTerrain("Floor", 0, NONE, testSymbol);
     expect(t.canExit(null, null, NORTH)).toBe(true);
+  });
+
+  it("onAgentEnter cancels the event for impassable terrain (Wall)", () => {
+    const t = new TestTerrain("Wall", 0, NONE, testSymbol);
+    const event = { cancel: vi.fn() };
+    t.onAgentEnter(event, { is: () => false }, null, NORTH);
+    expect(event.cancel).toHaveBeenCalled();
+  });
+
+  it("onAgentEnter does not cancel the event for traversable terrain (Floor)", () => {
+    const t = new TestTerrain("Floor", TRAVERSABLE, NONE, testSymbol);
+    const event = { cancel: vi.fn() };
+    t.onAgentEnter(event, { is: () => false }, null, NORTH);
+    expect(event.cancel).not.toHaveBeenCalled();
   });
 
   it("all event callbacks are no-ops by default", () => {

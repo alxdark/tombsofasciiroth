@@ -2,7 +2,6 @@
  * Bitmask flag constants for pieces, terrain, items, and agents.
  * Mirrors Flags.java exactly.
  */
-
 export const PLAYER = 1 << 0;
 export const TRAVERSABLE = 1 << 1;
 /** Thrown items can fly over this terrain. */
