@@ -159,6 +159,11 @@
       "x": 26,
       "y": 11,
       "key": "Pusher|north|Violet|on"
+    },
+    {
+      "x": 32,
+      "y": 17,
+      "key": "Boulder"
     }
   ]
 }

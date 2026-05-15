@@ -706,12 +706,6 @@ class Game {
       return;
     }
 
-    // Check terrain traversability for the agent (mirrors Java onAgentEnter cancel)
-    if (next.terrain && !next.terrain.canEnter(agent, next, dir)) {
-      event.cancel();
-      return;
-    }
-
     next.terrain?.onAgentEnter(event, agent, next, dir);
     if (event.isCancelled) return;
 

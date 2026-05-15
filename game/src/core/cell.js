@@ -1,4 +1,4 @@
-import { PLAYER, HIDES_ITEMS } from "./flags.js";
+import { PLAYER, HIDES_ITEMS, MEAT } from "./flags.js";
 import { ADJ_DIRECTIONS } from "./direction.js";
 import { Registry } from "./registry.js";
 import { events } from "./events.js";
@@ -47,6 +47,8 @@ export class Cell {
      * Used for pathfinding heuristics.
      */
     this.visited = 0;
+    /** Count of MEAT-flagged items on this cell. Mirrors Java's ItemBag.meatCount. */
+    this._meatCount = 0;
   }
 
   /** True if the player is currently standing on this cell. */
@@ -178,6 +180,11 @@ export class Cell {
     return this.items.length === 0;
   }
 
+  /** True if at least one MEAT-flagged item is on the ground here. Mirrors Java's ItemBag.containsMeat(). */
+  containsMeat() {
+    return this._meatCount > 0;
+  }
+
   /** The topmost item, or null. */
   get topItem() {
     return this.items.length > 0 ? this.items[this.items.length - 1] : null;
@@ -190,6 +197,7 @@ export class Cell {
     }
     this._animItemSymbol = null;
     this.items.push(item);
+    if (item.is?.(MEAT)) this._meatCount++;
     this.board._notifyCellChange(this);
   }
 
@@ -203,6 +211,7 @@ export class Cell {
     const i = this.items.lastIndexOf(item);
     if (i !== -1) {
       this.items.splice(i, 1);
+      if (item.is?.(MEAT)) this._meatCount--;
     }
     this.board._notifyCellChange(this);
   }

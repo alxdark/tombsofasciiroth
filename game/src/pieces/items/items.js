@@ -4,7 +4,7 @@ import { events } from "../../core/events.js";
 import { game } from "../../core/game.js";
 import { ADJ_DIRECTIONS } from "../../core/direction.js";
 import { AgentProxy } from "../../core/agent-proxy.js";
-import { Paralyzed, Statue } from "../agents/creatures.js";
+import { Paralyzed, Pusher, Slider, Statue } from "../agents/creatures.js";
 import {
   MELEE_WEAPON,
   RANGED_WEAPON,
@@ -1054,6 +1054,9 @@ export class Bomb extends Item {
   }
   onSteppedOn(event, agentLoc, agent) {
     if (agent.is(PLAYER)) return;
+    if (agent instanceof Slider || agent instanceof Pusher) {
+      agentLoc.removeAgent(agent);
+    }
     agentLoc.removeItem(this);
     agentLoc.explosion?.(event.player);
     events.fireMessage(agentLoc, "The bomb explodes!");

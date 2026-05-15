@@ -9,7 +9,7 @@ import {
   SOUTHWEST,
   WEST,
 } from "../../core/direction.js";
-import { PLAYER } from "../../core/flags.js";
+import { PLAYER, CARNIVORE } from "../../core/flags.js";
 
 /**
  * Targeting — describes how an agent chooses a movement or attack direction.
@@ -101,6 +101,8 @@ function isMoveViable(board, from, agent, targetCell, dir, targeting) {
   const next = board.getAdjacentCell(from.x, from.y, dir);
   if (!next) return false;
 
+  if (from.terrain && !from.terrain.canExit(agent, from, dir)) return false;
+
   const isAttackingPlayer = targeting._attackPlayer && next.agent?.is?.(PLAYER);
   if (!next.canEnter(from, agent, dir, isAttackingPlayer)) return false;
 
@@ -155,7 +157,22 @@ export function findPathToTarget(board, agentCell, agent, targeting) {
   const playerCell = board.getCurrentCell();
   let targetCell = null;
 
-  if ((targeting._attackPlayer || targeting._fleePlayer) && playerCell) {
+  // Carnivores prefer meat over the player — mirrors Java's TargetingVisitor priority.
+  if (targeting._attackPlayer && agent.is(CARNIVORE)) {
+    board.visitRange(agentCell, targeting._range, false, (cell, _dist) => {
+      if (!cell.isBagEmpty && cell.containsMeat()) {
+        targetCell = cell;
+        return false;
+      }
+      return true;
+    });
+  }
+
+  if (
+    targetCell == null &&
+    (targeting._attackPlayer || targeting._fleePlayer) &&
+    playerCell
+  ) {
     const d = getDistance(agentCell, playerCell);
     if (d <= targeting._range) targetCell = playerCell;
   }

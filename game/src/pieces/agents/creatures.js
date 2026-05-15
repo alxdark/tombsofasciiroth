@@ -1222,8 +1222,8 @@ export class Paralyzed extends AgentProxy {
   })();
 }
 
-// ── Salmon ────────────────────────────────────────────────────────────────────
-
+// I'm leaving this hear because the AI created that and it's not a
+// piece in the original game!
 /** Salmon — passive organic aquatic creature; lives in water. */
 export class Salmon extends AbstractAgent {
   constructor() {
