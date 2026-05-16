@@ -476,7 +476,7 @@ export class PyramidWall extends Terrain {
 }
 
 /** Fence — purely cosmetic barrier (PENETRABLE only, no TRAVERSABLE) */
-class Fence extends ImmobileAgent {
+export class Fence extends ImmobileAgent {
   constructor(direction) {
     if (direction != NORTH && direction != EAST && direction != DIR_NONE) {
       throw new Error("Fence direction must be north, east or none.");

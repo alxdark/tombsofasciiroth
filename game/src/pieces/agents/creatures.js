@@ -74,7 +74,7 @@ import {
   WEST,
 } from "../../core/direction.js";
 
-function makeColoredSerializer(typeId, Cls) {
+function colorSerializer(typeId, Cls) {
   return new (class extends BaseSerializer {
     create([color]) {
       return new Cls(colorByName(color) ?? NONE);
@@ -173,11 +173,10 @@ export class AbstractAgent extends Agent {
       !(this instanceof ImmobileAgent)
     ) {
       const myCell =
-        agentLoc.board?.getAdjacentCell(agentLoc.x, agentLoc.y, dir) ??
-        agentLoc;
+        agentLoc.board.getAdjacentCell(agentLoc.x, agentLoc.y, dir) ?? agentLoc;
       game.agentMoveInDirection(event, myCell, this, dir);
       if (event.isCancelled) {
-        event.board?.fireColorEvent?.(event, this.color, agentLoc);
+        event.board.fireColorEvent(event, this.color, agentLoc);
       }
     } else {
       event.cancel();
@@ -371,8 +370,7 @@ export class Slider extends AbstractAgent {
     ) {
       // agentLoc = attacker's cell (Java convention); our cell = agentLoc + dir
       const myCell =
-        agentLoc.board?.getAdjacentCell(agentLoc.x, agentLoc.y, dir) ??
-        agentLoc;
+        agentLoc.board.getAdjacentCell(agentLoc.x, agentLoc.y, dir) ?? agentLoc;
       game.agentMoveInDirection(event, myCell, this, dir);
     } else {
       event.cancel();
@@ -484,7 +482,7 @@ export class Asciiroth extends AbstractAgent {
       game.agentMove(cell, this, this._movTargeting);
     }
   }
-  static SERIALIZER = makeColoredSerializer("Asciiroth", Asciiroth);
+  static SERIALIZER = colorSerializer("Asciiroth", Asciiroth);
 }
 
 export class Cephalid extends AbstractAgent {
@@ -515,7 +513,7 @@ export class Cephalid extends AbstractAgent {
       }
     }
   }
-  static SERIALIZER = makeColoredSerializer("Cephalid", Cephalid);
+  static SERIALIZER = colorSerializer("Cephalid", Cephalid);
 }
 
 export class Corvid extends AbstractAgent {
@@ -537,10 +535,14 @@ export class Corvid extends AbstractAgent {
     const player = event.player;
     const held = player.bag.getSelected();
     if (held !== EMPTY_HANDED) {
-      if (player.testResistance(THEFT_RESISTANT)) return;
+      if (player.testResistance(THEFT_RESISTANT)) {
+        return;
+      }
       const e = game.createEvent();
-      held.onDeselect(e, e.board?.getCurrentCell?.() ?? attackerLoc);
-      if (e.isCancelled) return;
+      held.onDeselect(e, e.board.getCurrentCell() ?? attackerLoc);
+      if (e.isCancelled) {
+        return;
+      }
       player.bag.remove(held);
       events.fireModalMessage(
         `The corvid snatches the ${held.name} from your hands!`,
@@ -618,7 +620,7 @@ export class Farthapod extends AbstractAgent {
       game.agentMove(cell, this, this._targeting);
     }
   }
-  static SERIALIZER = makeColoredSerializer("Farthapod", Farthapod);
+  static SERIALIZER = colorSerializer("Farthapod", Farthapod);
 }
 
 export class GreatOldOne extends AbstractAgent {
@@ -643,7 +645,7 @@ export class GreatOldOne extends AbstractAgent {
       game.agentMove(cell, this, this._targeting);
     }
   }
-  static SERIALIZER = makeColoredSerializer("GreatOldOne", GreatOldOne);
+  static SERIALIZER = colorSerializer("GreatOldOne", GreatOldOne);
 }
 
 export class Hooloovoo extends AbstractAgent {
@@ -666,7 +668,7 @@ export class Hooloovoo extends AbstractAgent {
       while (player.bag.size() > 1) {
         const item = player.bag.last();
         const e = game.createEvent();
-        item.onDeselect(e, e.board?.getCurrentCell() ?? agentLoc);
+        item.onDeselect(e, e.board.getCurrentCell() ?? agentLoc);
         if (e.isCancelled) {
           continue;
         }
@@ -730,7 +732,7 @@ export class KillerBee extends AbstractAgent {
       game.agentMove(cell, this, this._targeting);
     }
   }
-  static SERIALIZER = makeColoredSerializer("KillerBee", KillerBee);
+  static SERIALIZER = colorSerializer("KillerBee", KillerBee);
 }
 
 export class LavaWorm extends AbstractAgent {
@@ -758,7 +760,7 @@ export class LavaWorm extends AbstractAgent {
       game.agentMove(cell, this, this._targeting);
     }
   }
-  static SERIALIZER = makeColoredSerializer("LavaWorm", LavaWorm);
+  static SERIALIZER = colorSerializer("LavaWorm", LavaWorm);
 }
 
 export class LightningLizard extends AbstractAgent {
@@ -778,7 +780,7 @@ export class LightningLizard extends AbstractAgent {
   onFrame(_event, cell, _frame) {
     game.agentMove(cell, this, this._targeting);
   }
-  static SERIALIZER = makeColoredSerializer("LightningLizard", LightningLizard);
+  static SERIALIZER = colorSerializer("LightningLizard", LightningLizard);
 }
 
 export class Optilisk extends AbstractAgent {
@@ -813,7 +815,7 @@ export class Optilisk extends AbstractAgent {
       game.agentMove(cell, this, this._movTargeting);
     }
   }
-  static SERIALIZER = makeColoredSerializer("Optilisk", Optilisk);
+  static SERIALIZER = colorSerializer("Optilisk", Optilisk);
 }
 
 export class Rhindle extends AbstractAgent {
@@ -837,7 +839,7 @@ export class Rhindle extends AbstractAgent {
   onFrame(_event, cell, frame) {
     if (frame % 5 === 0) game.agentMove(cell, this, this._targeting);
   }
-  static SERIALIZER = makeColoredSerializer("Rhindle", Rhindle);
+  static SERIALIZER = colorSerializer("Rhindle", Rhindle);
 }
 
 export class Sleestak extends AbstractAgent {
@@ -866,7 +868,7 @@ export class Sleestak extends AbstractAgent {
       game.agentShoot(cell, this, Registry.get("Arrow"), this._shootTargeting);
     }
   }
-  static SERIALIZER = makeColoredSerializer("Sleestak", Sleestak);
+  static SERIALIZER = colorSerializer("Sleestak", Sleestak);
 }
 
 export class Tetrite extends AbstractAgent {
@@ -965,7 +967,7 @@ export class Thermadon extends AbstractAgent {
       game.agentMove(cell, this, this._movTargeting);
     }
   }
-  static SERIALIZER = makeColoredSerializer("Thermadon", Thermadon);
+  static SERIALIZER = colorSerializer("Thermadon", Thermadon);
 }
 
 export class Triffid extends AbstractAgent {
@@ -989,7 +991,7 @@ export class Triffid extends AbstractAgent {
       );
     }
   }
-  static SERIALIZER = makeColoredSerializer("Triffid", Triffid);
+  static SERIALIZER = colorSerializer("Triffid", Triffid);
 }
 
 export class Tumbleweed extends AbstractAgent {
@@ -1143,7 +1145,7 @@ export class Statue extends AgentProxy {
   static SERIALIZER = new (class extends BaseSerializer {
     create(args) {
       const agent =
-        typeof args[0] === "string" ? _tryGetAgent(args[0]) : args[0];
+        typeof args[0] === "string" ? Registry.get(args[0]) : args[0];
       const color = colorByName(args[1]) ?? NONE;
       return new Statue(agent, color);
     }
@@ -1204,7 +1206,7 @@ export class Paralyzed extends AgentProxy {
   static SERIALIZER = new (class extends BaseSerializer {
     create([agentArg]) {
       const agent =
-        typeof agentArg === "string" ? _tryGetAgent(agentArg) : agentArg;
+        typeof agentArg === "string" ? Registry.get(agentArg) : agentArg;
       return new Paralyzed(agent);
     }
     store(p) {
@@ -1223,7 +1225,7 @@ export class Paralyzed extends AgentProxy {
 }
 
 // I'm leaving this hear because the AI created this and it's not a
-// piece in the original game, nor does it act like a fish!
+// piece in the original game, nor does it act like a fish! Weird & wonderful
 /** Salmon — passive organic aquatic creature; lives in water. */
 export class Salmon extends AbstractAgent {
   constructor() {
@@ -1273,12 +1275,4 @@ export function registerCreatures() {
   Registry.register("Statue", Statue.SERIALIZER);
   Registry.register("Paralyzed", Paralyzed.SERIALIZER);
   Registry.register("Salmon", Salmon.SERIALIZER);
-}
-
-function _tryGetAgent(key) {
-  try {
-    return Registry.get(key);
-  } catch (_) {
-    return null;
-  }
 }
