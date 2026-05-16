@@ -3,118 +3,97 @@
   <head>
     <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
     <title>Guide to Creating Asciiroth Maps</title>
-    <style type="text/css">
-      body,
-      td {
-        background-color: black;
-        color: white;
-        font:
-          9pt Tahoma,
-          sans-serif;
-        margin: 5% 20%;
-      }
-      td {
-        vertical-align: top;
-        padding: 1px 2px;
-      }
-      .playType {
-        width: 100px;
-        font-weight: bold;
-        font-variant: small-caps;
-      }
-      .playExpl {
-      }
-      .playFor {
-        margin: 0.25em;
-        color: #999;
-        font-size: smaller;
-      }
-      .playLink {
-        white-space: nowrap;
-      }
-      .playDep {
-        white-space: nowrap;
-        width: 150px;
-        text-align: right;
-      }
-      a {
-        text-decoration: none;
-        color: steelblue;
-        font-weight: bold;
-      }
-      code {
-        color: lightblue;
-      }
-      h3 {
-        border-bottom: 1px dotted white;
-      }
-    </style>
+    <link rel="stylesheet" href="./site.css" />
   </head>
-
   <body>
-    <!--
-<div class="header">
-<h1>Guide to Creating Asciiroth Maps</h1>
-</div>
--->
+    <section>
+      <h1>Guide to Creating Asciiroth Maps</h1>
 
-    <div class="section" id="guide">
-      <h3>Guide to Creating Asciiroth Maps</h3>
+      <h2>Scenarios</h2>
 
       <p>
-        Although there's a perfectly good map editor and you should use that (it
-        will even allow you to preview and play your maps), this guide will
-        start by describing the game file format, because it provides some
-        context as to what you're doing in the editor.
+        A scenario is created with one or more maps that connect to one another
+        in the four cardinal directions, or up, or down. Once the game starts,
+        the player can move around the maps, saving as they go, until they die,
+        or until they trigger a color event that fires the
+        <code>EndGame</code> piece (both color events and pieces are described
+        below). The <code>EndGame</code> piece can trigger the loss or
+        successful completion of the game.
       </p>
 
       <p>
-        The maps are described in text files using the JavaScript Object
-        Notation language (JSON for short). It's a simple way to mark-up a map,
-        and you don't need to know anything about JavaScript to create a map
-        file. It's best to show an example file right up front, and we can then
-        spend the rest of this guide describing how it works.
+        On start, every scenario initially loads a map named
+        <code>start.json</code> (maps are stored in JSON format). The start map
+        has some additional information for the scenario, not specific to the
+        <code>start.json</code> map:
       </p>
+
+      <ul>
+        <li>
+          <code>scenarioName</code>: the name of the scenario (see the new game
+          dialog);
+        </li>
+        <li>
+          <code>creator</code>: the name of the scenario’s creator (see the new
+          game dialog);
+        </li>
+        <li>
+          <code>description</code>: a description of the scenario (see the new
+          game dialog);
+        </li>
+        <li>
+          <code>startX</code>/<code>startY</code>: where the player is
+          positioned at the start of the game.
+        </li>
+        <li>
+          <code>startInv</code>: an array of item names that should be equipped
+          to the player at the start of the game.
+        </li>
+      </ul>
+
+      <h2>The Map Format</h2>
+
+      <p>Here is an example map:</p>
+
       <pre>
 {
-    north: "test2", 
-    east: "forest-test", 
-    west: "keys", 
-    down: "test3", 
-    outside: false, 
-    startX: 19, 
-    startY: 12, 
-    diagram:[
-        "##########$#######%#####################",
-        "#####%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%#####",
-        "####&amp;%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%#####",
-        "#####%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%#####",
-        "#####%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%'####",
-        "#####################%%%%###############",
-        "#####################%%%%###############",
-        "#####################%(%%###############",
-        "#####################%%%%###############",
-        "######################%#)###############",
-        "####%%%%%%%%%#########*#%###############",
-        "####%%%%%%%%%#########%#+###############",
-        "%%%%%%%%%%%%%%%%,%%%%%%%%%%%%%%%%%%%%%%%",
-        "######%###%#####%%%%%%%%%%%%%###########",
-        "######%###%#%%%-%%%%%%%%%%%%%.%%%#######",
-        "#%%%#%%%##%#%###%%%%%%%%%%%%%###%#######",
-        "#%%%/%%%##%#%#####%#######%#####%0######",
-        "#%%%#%%%##%#%#####%#######%#####%#######",
-        "######1###%#%%%%%%%%%%%%%%%%%%%%%#######",
-        "######2###%#############################",
-        "##########%%%%%%########################",
-        "##########%%%%%%########################",
-        "##########%%%%%%########################",
-        "##########%%%%3%########################",
+    "folder": "example",
+    "outside": false,
+    "north": "test2", 
+    "east": "forest-test", 
+    "west": "keys", 
+    "down": "test3", 
+    "diagram":[
+        "##########$#######.#####################",
+        "#####..............................#####",
+        "####&amp;..............................#####",
+        "#####..............................#####",
+        "#####..............................'####",
+        "#####################....###############",
+        "#####################....###############",
+        "#####################.(..###############",
+        "#####################....###############",
+        "######################.#)###############",
+        "####.........#########*#.###############",
+        "####.........#########.#+###############",
+        "................,.......................",
+        "######.###.#####.............###########",
+        "######.###.#...-.................#######",
+        "#...#...##.#.###.............###.#######",
+        "#.../...##.#.#####.#######.#####.0######",
+        "#...#...##.#.#####.#######.#####.#######",
+        "######1###.#.....................#######",
+        "######2###.#############################",
+        "##########......########################",
+        "##########......########################",
+        "##########......########################",
+        "##########....3.########################",
         "########################################"
     ], 
-    terrain: {
+    "terrain": {
         "#": "Wall", 
         "$": "Shooter|southeast|Black|on", 
-        "%": "Floor", 
+        ".": "Floor", 
         "&amp;": "Shooter|east|Black|on", 
         "'": "Shooter|west|Black|on", 
         "(": "StairsUp", 
@@ -130,179 +109,156 @@
         "2": "ColorRelay|Wall|Orange|Steel Blue", 
         "3": "Crate|Bow"
     }, 
-    pieces: [
-        {x:4, y:10, "key":"Key|Orange"},
-        {x:16, y:13, "key":"Key|Red"},
-        {x:18, y:13, "key":"Boulder"},
-        {x:19, y:13, "key":"Gun"},
-        {x:28, y:13, "key":"Key|Steel Blue"},
-        {x:24, y:14, "key":"Pillar"},
-        {x:15, y:18, "key":"Squeaky"},
-        {x:25, y:18, "key":"Squeaky"},
-        {x:32, y:18, "key":"Squeaky"},
-        {x:15, y:20, "key":"BigHammer"}
+    "pieces": [
+        {"x":4, "y":10, "key":"Key|Orange"},
+        {"x":16, "y":13, "key":"Key|Red"},
+        {"x":18, "y":13, "key":"Boulder"},
+        {"x":19, "y":13, "key":"Gun"},
+        {"x":28, "y":13, "key":"Key|Steel Blue"},
+        {"x":24, "y":14, "key":"Pillar"},
+        {"x":15, "y":18, "key":"Squeaky"},
+        {"x":25, "y":18, "key":"Squeaky"},
+        {"x":32, "y":18, "key":"Squeaky"},
+        {"x":15, "y":20, "key":"BigHammer"}
     ]
-}</pre
+}  
+</pre
       >
 
-      <p>The key thing to note is that a map has several components:</p>
-      <ol>
-        <li>
-          There's some metadata about the map's connection to other maps, where
-          the player should be started on the map for debugging, and whether the
-          color scheme represents an outside or inside terrain;
-        </li>
-        <li>There's a diagram of the map;</li>
-        <li>
-          Each symbol in the diagram is mapped to a "key" that describes the
-          terrain;
-        </li>
-        <li>
-          There's a collection of pieces on the map (both agents and items),
-          described by their X/Y coordinate and a "key".
-        </li>
-      </ol>
-
       <p>
-        The map editor provides a visual means of laying out all the pieces, as
-        well as a dialog for linking the maps and providing the other metadata.
-        But the keys for all the terrain, agents and items are still entered by
-        hand in the map editor, so I'll describe those in more detail.
-      </p>
-
-      <h3>Game Pieces</h3>
-
-      <p>There are three kinds of map pieces:</p>
-
-      <p>
-        <strong>Terrain.</strong> Every cell of the map has one and only one
-        terrain, stuff like walls, floor, or even something like a crate.
-        Terrain governs how the player and other agents can move around, and
-        terrain interacts with agents and items as they are thrown, shot, walk
-        around, etc.
+        As deployed, all the maps of the scenario are stored in one scenario
+        <code>folder</code> (named in the JSON files), or a sub-folder of that
+        folder.
       </p>
 
       <p>
-        Special terrain types are all implemented as a kind of "decoration" or
-        "wrapper" around another terrain. For example, a trigger wraps another
-        terrain, adding a trigger to that terrain's behavior.
+        The <code>outside</code> flag indicates whether the map is underground
+        or not. The color of every piece and terrain can be adjusted to the
+        style of map, similar to the idea of “day” and “night” modes in user
+        interfaces.
       </p>
 
       <p>
-        <strong>Agents.</strong> Agents are defined by the fact that there can
-        only be one agent in a cell at a time. So trees are agents, by this
-        definition. However, most agents move around and try and kill the
-        player.
+        The cardinal directions, as well as up and down, indicate the map to
+        load when the player leaves the map in that direction. If the token is
+        "seaorb" in a scenario with the <code>folder</code> "datum", then the
+        map is located under <code>scenarios/datum/seaorb.json</code>. The
+        current state of the map is saved when the player leaves, and reloaded
+        when the player next enters the map.
       </p>
 
       <p>
-        <strong>Items.</strong> There can be any number of items on any given
-        cell, and the player can pick them up, move them around, throw them, use
-        them, etc.
+        The <code>diagram</code> and the <code>terrain</code> legend that
+        accompanies it provide the layout of all the terrain in the cells of the
+        map. Any ASCII character can key the diagram to the terrain. Initially
+        this was to make it easier to hand-edit the maps, but an editor now
+        exists for this purpose.
       </p>
 
       <p>
-        All three kinds of pieces are describe by a "key" that includes the type
-        of the piece and then some parameters, separated by the pipe symbol. For
-        example, the key <code>ColorTransformer|Orange|Purple</code> describes a
-        terrain type called a Color Transformer... when the player walks across
-        it, any orange items will be transformed into purple items. Another
-        example is <code>Shooter|west|Black|on</code>, a more complicated piece.
-        This describes a piece called a Shooter that shoots west, turns on and
-        off when it receives the black color event, and starts "on" (firing in
-        the case of this piece).
+        Finally, the <code>pieces</code> property describes the starting
+        position of all the agents and items located on the map. Only one agent
+        can be on any given cell, but there can be any number of items (the map
+        editor doesn’t support the stacking of anything in a given cell; this
+        still requires hand-editing the map files).
       </p>
 
       <p>
-        The map editor provides a "template" to help when creating these pieces.
-        The Color Transformer's template looks like
-        <code>ColorTransformer|{color}|{color}</code>. You replace everyting
-        between the braces with a valid value. The shooter's template looks like
-        <code>Shooter|{direction}|{color}|{state}</code>. If the value has a
-        question mark, it is optional, e.g. <code>Squeaky|{color?}</code> allows
-        for valid values either like <code>Squeaky</code> or
+        Both the <code>terrain</code> and <code>pieces</code> are described
+        using a pipe-delimited syntax. For example, the value
+        <code>TriggerOnceOnDrop|Floor|Violet|Gold Coin</code> describes a
+        terrain called <code>TriggerOnceOnDrop</code>—if the player drops a gold
+        coin on this terrain (which looks like a floor), it will fire a “violet”
+        color event (see below).
+      </p>
+
+      <p>
+        Some pieces require embedding other pieces, for example
+        <code>Statue|Triffid^None|None</code> is a statue that looks like a
+        Triffid. It just embeds a complete an entire Triffid piece, wrapping it
+        to create a statue. The Triffid’s pipes are converted to “^” symbols.
+        You cannot embed more than one level deep. You can usually achieve what
+        you want instead through a combination of multiple pieces.
+      </p>
+
+      <p>
+        The map editor provides a “template” to help when creating these pieces.
+        The <code>TriggerOnceOnDrop</code>’s template looks like
+        "TriggerOnceOnDrop|{terrain}|{color}|{itemName}". You replace everyting
+        between the braces with a valid value. If the value has a question mark,
+        it is optional, for example, <code>Squeaky|{color?}</code> allows for
+        valid values either like <code>Squeaky</code> or
         <code>Squeaky|Blue</code>.
       </p>
 
+      <h2>Events</h2>
+
       <p>
-        Finally, you can embed one key in another by escaping the nested key
-        with the caret (^) rather than a pipe. For example,
-        <code>Crate|Key^Blue</code> creates a crate that has a blue key inside
-        it. It is a limitation of the game that you can't nested more than one
-        deep like this. (If you find yourself in this situation... spread out
-        what you're doing on the map and use utility decorators like
-        <code>Flagger</code> or <code>Messenger</code>.)
+        We’ve seen colors are defined for many pieces, which is a confusing
+        aspect of the game design. These colors are not typically setting
+        anything visual about the piece—they are describing the color of the
+        event that the piece either fires or responds to. There are a few pieces
+        that change their color to reflect this color property (for example,
+        doors and their associated keys), but most pieces do not show their
+        color association (which is desirable because this is how the game is
+        scripted). When a color event is fired, all pieces and terrain on a map
+        can respond to that event (it is “scoped” to the current map).
+      </p>
+
+      <p>For an example, take the following two pieces:</p>
+
+      <pre>
+Switch|Purple|off
+Reflector|north|Purple
+</pre
+      >
+
+      <p>
+        When the player moves into a <code>Switch</code>, it turns on and off,
+        and each time it does so, it fires a color event (in this example, a
+        “purple” event). The <code>Reflector</code> rotates clockwise one
+        quarter turn every time it <em>receives</em> a purple color event. Thus
+        the switch on this map can be used by the player to rotate the
+        reflector. They are tied together by the purple color event.
       </p>
 
       <p>
-        There is currently no complete list of game pieces, but they are
-        described in the <a href="api/index.html">API docs</a>, and they are all
-        listed in the Piece Library palette of the map editor. The arguments
-        after the type in the key map directly to the parameters passed to these
-        pieces in their constructors.
+        There is a
+        <a
+          href="https://github.com/alxdark/tombsofasciiroth/blob/main/game/src/core/color.js"
+          >long list of color names</a
+        >
+        that can be used for events. There are many kinds of terrain to chain
+        effects based on this simple event system, allowing you to script
+        anything you would want to script in the game. For details on these
+        “utility” terrains, as well as other pieces in the game, see
+        <a href="../../docs/index.html">the API docs.</a>
       </p>
 
-      <h3>Metadata</h3>
+      <h2>The Map Editor</h2>
 
       <p>
-        A map is linked in four cardinal directions, as well as up and down, to
-        other maps, by six properties: <code>north</code>, <code>south</code>,
-        <code>east</code>, <code>west</code>, <code>up</code> and
-        <code>down</code>. These values are the names of other map files without
-        their ".js" extension. For example, if a map declares
-        <code>north: "cranston"</code>, then the game will look for the file
-        <code>cranston.js</code>. They are optional.
-      </p>
-
-      <p>
-        A scenario is contained entirely in a folder, and consists of one or
-        more maps. The "entry" map must be named <code>start.js</code>. The
-        <code>start.js</code> map and any other map you'd like to preview in the
-        map editor need to have a <code>startX</code> and
-        <code>startY</code> property. These tell the game where to start the
-        player.
+        At this point the map editor should start to make sense. It provides a
+        way to place terrain, agents, and items; there is a metadata dialog to
+        define other information; and there are directional arrows to load an
+        adjacent map while working to connect them together. If your map is
+        saved, you should be able to use the <code>Play</code> button to play
+        that map in isolation while testing it.
       </p>
 
       <p>
-        Finally, there is a boolean property, <code>outside</code>, that
-        indicates whether the color scheme of the map is outside or inside. Be
-        aware that terrain types tend to be for one or the other setting, and
-        don't mix well (e.g. outside terrain tends to be light, and expects the
-        player's symbol will be black).
-      </p>
-
-      <h3>Creating Scenarios</h3>
-
-      <p>
-        All of the maps in a scenario go into a single folder, along with any
-        HTML files you wish to refer to through scrolls. One of these maps, the
-        starting map for the scenario, must be saved as the file
-        <code>start.js</code>. In the map editor, there are a number of fields
-        that are required for a start map that you can edit in the metadata
-        editor:
-      </p>
-
-      <ul>
-        <li>The player's initial starting X/Y position;</li>
-        <li>Any initial inventory you'd like the player to have;</li>
-        <li>The name of the scenario;</li>
-        <li>The creator of the scenario;</li>
-        <li>A brief description of the scenario;</li>
-      </ul>
-
-      <p>
-        In the AIR version of the game, from the new game dialog, you'll see a
-        <code>Load</code> button. Using that, you can select the
-        <u>folder</u> that contains your scenario, and play it from there. The
-        only restriction is that you cannot move the folder or you'll invalidate
-        any saved games using that scenario.
+        There are also brush tools in the upper right-hand corner of the editor.
+        After selecting a piece you can increase the size of the “brush” which
+        which you paint a terrain on the board (selecting a different piece
+        resets this brush to 1 cell). Your cursor’s position is given in x and y
+        so you can set the <code>startX</code> and <code>startY</code> of the
+        board in the metadata dialog.
       </p>
 
       <p>
-        The web version must have the scenario included in the game distribution
-        in order to work... which I'm more than happy to do, just let me know if
-        you've got a scenario to include.
+        Finally, right-clicking on any cell will select the terrain in that
+        cell, so you can work with that terrain type.
       </p>
-    </div>
+    </section>
   </body>
 </html>

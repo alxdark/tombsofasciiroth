@@ -69,7 +69,7 @@
     "G": "Raft",
     "H": "TriggerOnceIfNot|Floor|Rock|None|You do not have a rock (1x)",
     "I": "Fountain",
-    "J": "WinGame|Floor|Silver|http://www.google.com",
+    "J": "EndGame|Floor|Silver|http://www.google.com",
     "K": "TriggerOnceOnDrop|Floor|Violet|Gold Coin",
     "L": "Door|Violet|on",
     "M": "TriggerOnceOnPickup|Floor|Violet|Gold Coin"

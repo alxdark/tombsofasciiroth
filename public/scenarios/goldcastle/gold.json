@@ -39,7 +39,7 @@
     "3": "BeachGrass",
     "&": "Mimic|Door^Gold^off|Wall|None",
     "'": "Pier",
-    "(": "WinGame|Pier|Gold|fortune.html",
+    "(": "EndGame|Pier|Gold|fortune.html",
     ")": "Messenger|Pier|Gold|A great wind, flashing lights, and finally, your fortune:",
     "*": "Altar|west",
     "+": "TriggerOnceOnDrop|Altar^none|Gold|Chalice",

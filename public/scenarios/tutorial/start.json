@@ -33,7 +33,7 @@
     "#": "Wall",
     "$": "Floor",
     "%": "Lava",
-    "&": "WinGame|Wall|Blue|win.html",
+    "&": "EndGame|Wall|Blue|win.html",
     "'": "Messenger|Wall|Lime|You can use the sword against hostile ampersands the same way you used the key, by selecting it and moving into your enemy. It may take a few tries!",
     "(": "BubblingLava",
     ")": "Messenger|Wall|Cyan|The key can be used to the west, where there's a door of the same color.",

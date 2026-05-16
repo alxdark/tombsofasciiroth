@@ -185,7 +185,7 @@ Every factory that converts a raw string arg to a color follows the same pattern
 - [ ] `Equipper`
 - [ ] `Unequipper`
 - [ ] `ColorRelay` — two color args: `color` and `relayTo`, both need updating
-- [ ] `WinGame`
+- [ ] `EndGame`
 - [ ] `PieceCreator`
 - [ ] `AgentDestroyer`
 - [ ] `Mimic`

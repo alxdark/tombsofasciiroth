@@ -3,76 +3,19 @@
   <head>
     <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
     <title>The Tombs of Asciiroth</title>
-    <style>
-      @font-face {
-        font-family: "Grenze Gotisch";
-        font-style: normal;
-        font-weight: 400;
-        src: url(public/site/GrenzeGotisch-VariableFont_wght.ttf)
-          format("truetype");
-      }
-      * {
-        font:
-          15px/1.6 "Times New Roman",
-          "Times",
-          serif;
-        color: white;
-        background-color: black;
-      }
-      div.header,
-      div.footer,
-      div.section {
-        width: 40rem;
-        margin: 1rem auto;
-      }
-      h1,
-      h2,
-      h3 {
-        font-family: "Grenze Gotisch", serif;
-        font-optical-sizing: auto;
-        font-weight: 400;
-        font-style: normal;
-      }
-      h1 {
-        font-size: 200%;
-        margin: 0;
-      }
-      h2 {
-        font-size: 120%;
-        margin: 0;
-      }
-      h3 {
-        font-size: 140%;
-      }
-      a {
-        text-decoration: none;
-        color: steelblue;
-        font-weight: bold;
-      }
-      .news {
-        font-size: larger;
-        color: lime;
-        font-variant: small-caps;
-        font-weight: bold;
-      }
-      .footer {
-        padding-top: 2em;
-      }
-    </style>
+    <link rel="stylesheet" href="public/site/site.css" />
   </head>
 
   <body>
-    <div class="header">
+    <header>
       <h1>The Tombs of the Asciiroth</h1>
       <h2>An on-line puzzle/adventure game</h2>
-    </div>
+    </header>
 
-    <div class="section" id="play">
-      <h3>The Game</h3>
-      <p>Version 0.7.0 released 1 June 2026</p>
-
-      <p class="playLink">
-        Play <a href="game/index.html">The Tombs of the Asciiroth</a>
+    <section>
+      <p>
+        Play <a href="game/index.html">The Tombs of the Asciiroth</a> (v0.7.0,
+        released 6/1/2026)
       </p>
 
       <img
@@ -88,78 +31,49 @@
       />
 
       <p>
-        The Tombs of Asciiroth is a free, open source game you can play right
-        now in your browser. It has arcade, puzzle and exploration-style game
-        play in an extensive world of font-based abstraction (it is similar to
-        Nethack but really, closest to
+        The Tombs of Asciiroth is a browser based game with arcade, puzzle and
+        exploration-style game play, in an extensive world of font-based
+        abstraction (similar to Nethack but really, closest to
         <a href="https://www.dosgamesarchive.com/play/zzt/">ZZT,</a> which you
         can also play on-line).
       </p>
 
       <p>
         Although named after the primary scenario that shipped with the game,
-        there’s a tutorial and another completed scenario, “The Chalice of
-        Goldcastle” (Anna Anthropy).
+        there’s another completed scenario, “The Chalice of Goldcastle” (Anna
+        Anthropy).
       </p>
 
       <p class="playFor">
-        The <a href="public/site/player.html">Player’s Guide</a> talks tactics
-        and introduces many of the things you'll find in the game.
+        There is a <a href="public/site/player.html">Player’s Guide</a> and a
+        tutorial when you start the game.
       </p>
 
       <p>
-        <b class="news">News:</b> This game was written in the late 2000s. It
-        was posted for many years at icculus.org and to the best of my
-        knowledge, only two people ever finished the main scenario: myself, and
-        one other person who wrote to tell me about it. However, Anna Anthropy
-        wrote a <em>better</em> scenario for the game which you can also play!
-        And that was it for many years. Because it was written in Java and
-        converted to JavaScript using GWT, I was no longer able to update it and
-        the code seemed dead. It was just too big a job to re-write the game
-        directly in JavaScript.
+        <em>Asciiroth</em> was written in the late 2000s. It was posted for many
+        years at icculus.org and to the best of my knowledge, only two people
+        ever finished the main scenario: myself after a ten year hiatus (very
+        hard), and one other person who wrote to tell me about it at the time.
+        However, Anna Anthropy wrote a <em>better</em> scenario for the game
+        which you can also play! And that was it for many years. Because it was
+        written in Java and converted to JavaScript using GWT, I was no longer
+        able to update it and the code seemed dead. It was just too big a job to
+        re-write the game directly in JavaScript.
       </p>
 
       <p>
         But then AI happened, and it became feasible to resurrect the code
-        because the AI could do a lot of the grunt work. So here it is again!
+        because the AI could do a lot of the translation work. So here it is
+        again!
       </p>
-    </div>
-
-    <div class="section" id="create">
-      <h3>The Game Editor</h3>
-
-      <p class="playLink">
-        Create with the <a href="editor/index.html">Asciiroth Map Editor</a>
-      </p>
-
-      <img
-        class="screenshot"
-        alt="[Editor Screenshot]"
-        src="public/site/screenshot-editor.png"
-        style="
-          border: 1px solid #333;
-          padding: 3px;
-          width: 396px;
-          height: 323px;
-        "
-      />
 
       <p>
-        Asciiroth has a map editor that can be used to create maps. Read the
-        <a href="public/site/map-guide.html"
-          >Guide to Creating Asciiroth Maps</a
-        >
-        for details, and the <a href="docs/index.html">API documentation</a> for
-        a description of all the available pieces and how they work. If you
-        actually do this (again, only one person besides myself ever created a
-        scenario, or ever completed a scenario), contact me and we’ll add it!
+        In addition there is <a href="editor/index.html">a map editor</a> and a
+        <a href="public/site/map-guide.html">guide to making maps</a> for the
+        game.
       </p>
-    </div>
+    </section>
 
-    <div class="footer">
-      &copy; 2026 <a href="https://alxdark.com">Alx Dark</a> -
-      <a href="mailto:admin@alxdark.com">admin@alxdark.com</a> - All Rights
-      Reserved
-    </div>
+    <footer>&copy; 2026 <a href="https://alxdark.com">Alx Dark</a></footer>
   </body>
 </html>

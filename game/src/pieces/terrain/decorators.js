@@ -515,7 +515,7 @@ export class ColorRelay extends Decorator {
 }
 
 /** Ends the game with a victory screen URL when it receives its color event. */
-export class WinGame extends Decorator {
+export class EndGame extends Decorator {
   constructor(terrain, color, url) {
     super(terrain, null, 0, color, null);
     this.url = url;
@@ -527,16 +527,16 @@ export class WinGame extends Decorator {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain, color, url]) {
-      return new WinGame(_rt(terrain), colorByName(color) ?? NONE, url);
+      return new EndGame(_rt(terrain), colorByName(color) ?? NONE, url);
     }
     store(w) {
-      return `WinGame|${this.esc(w.terrain)}|${w.color.name}|${w.url}`;
+      return `EndGame|${this.esc(w.terrain)}|${w.color.name}|${w.url}`;
     }
     example() {
-      return new WinGame(Registry.get("Floor"), NONE, "win.html");
+      return new EndGame(Registry.get("Floor"), NONE, "win.html");
     }
     template(_id) {
-      return "WinGame|{terrain}|{color}|{url}";
+      return "EndGame|{terrain}|{color}|{url}";
     }
     tag() {
       return "Utility Terrain";
@@ -1054,7 +1054,7 @@ export function registerDecorators() {
   Registry.register("Equipper", Equipper.SERIALIZER);
   Registry.register("Unequipper", Unequipper.SERIALIZER);
   Registry.register("ColorRelay", ColorRelay.SERIALIZER);
-  Registry.register("WinGame", WinGame.SERIALIZER);
+  Registry.register("EndGame", EndGame.SERIALIZER);
   Registry.register("PieceCreator", PieceCreator.SERIALIZER);
   Registry.register("AgentDestroyer", AgentDestroyer.SERIALIZER);
   Registry.register("PlayerGate", PlayerGate.SERIALIZER);

@@ -17,7 +17,7 @@ import {
   Equipper,
   Unequipper,
   ColorRelay,
-  WinGame,
+  EndGame,
   PieceCreator,
   AgentDestroyer,
   PlayerGate,
@@ -976,43 +976,43 @@ describe("ColorRelay", () => {
   });
 });
 
-// ── WinGame ───────────────────────────────────────────────────────────────────
+// ── EndGame ───────────────────────────────────────────────────────────────────
 
-describe("WinGame", () => {
+describe("EndGame", () => {
   it("calls game.gameOver when color matches", () => {
-    const win = new WinGame(new FloorTerrain(), RED, "win.html");
+    const win = new EndGame(new FloorTerrain(), RED, "win.html");
     win.onColorEventInternal(makeEvent(), RED, makeCell());
     expect(game.gameOver).toHaveBeenCalledWith("win.html", true);
   });
 
   it("does nothing when color does not match", () => {
-    const win = new WinGame(new FloorTerrain(), RED, "win.html");
+    const win = new EndGame(new FloorTerrain(), RED, "win.html");
     win.onColorEventInternal(makeEvent(), BLUE, makeCell());
     expect(game.gameOver).not.toHaveBeenCalled();
   });
 
   it("serializer create from registry", () => {
-    const w = Registry.get("WinGame|Floor|Red|win.html");
-    expect(w).toBeInstanceOf(WinGame);
+    const w = Registry.get("EndGame|Floor|Red|win.html");
+    expect(w).toBeInstanceOf(EndGame);
     expect(w.url).toBe("win.html");
   });
 
   it("serializer store roundtrip", () => {
-    const w = Registry.get("WinGame|Floor|Red|win.html");
-    expect(WinGame.SERIALIZER.store(w)).toBe("WinGame|Floor|Red|win.html");
+    const w = Registry.get("EndGame|Floor|Red|win.html");
+    expect(EndGame.SERIALIZER.store(w)).toBe("EndGame|Floor|Red|win.html");
   });
 
   it("serializer example", () => {
-    const ex = WinGame.SERIALIZER.example();
-    expect(ex).toBeInstanceOf(WinGame);
+    const ex = EndGame.SERIALIZER.example();
+    expect(ex).toBeInstanceOf(EndGame);
   });
 
   it("serializer template", () => {
-    expect(WinGame.SERIALIZER.template()).toContain("WinGame");
+    expect(EndGame.SERIALIZER.template()).toContain("EndGame");
   });
 
   it("serializer tag is Utility Terrain", () => {
-    expect(WinGame.SERIALIZER.tag()).toBe("Utility Terrain");
+    expect(EndGame.SERIALIZER.tag()).toBe("Utility Terrain");
   });
 });
 
@@ -2021,8 +2021,8 @@ describe("registerDecorators", () => {
     expect(() => Registry.get("ColorRelay|Floor|Red|Blue")).not.toThrow();
   });
 
-  it("registers WinGame", () => {
-    expect(() => Registry.get("WinGame|Floor|Red|win.html")).not.toThrow();
+  it("registers EndGame", () => {
+    expect(() => Registry.get("EndGame|Floor|Red|win.html")).not.toThrow();
   });
 
   it("registers PlayerGate", () => {

@@ -56,7 +56,7 @@
     "=": "Altar|west",
     ">": "TriggerOnceOnDrop|Altar^none|Salmon|Chalice",
     "?": "Altar|east",
-    "@": "WinGame|Wall|Salmon|win.html",
+    "@": "EndGame|Wall|Salmon|win.html",
     "A": "Door|Maroon|off",
     "B": "Door|Blue|off",
     "C": "Door|Green|off",

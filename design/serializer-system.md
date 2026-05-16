@@ -432,7 +432,7 @@ Adopt the same tags as the Java implementation to keep map-editor categories con
 | `Obstacles`     | Impassable or restrictive terrain: Crevasse, Lava, BubblingLava, Swamp, Mud, Pit, PyramidWall, ImpassableCliffs, Fence                                                                                                                                                   |
 | `Water`         | Aquatic terrain: Water, Ocean, ShallowWater, Surf, Waterfall, Swamp, ShallowSwamp, Raft                                                                                                                                                                                  |
 | `Mechanisms`    | Color-driven or stateful devices: Teleporter, ForceField, Reflector, Shooter, Turnstile, BeeHive, FarthapodNest, EuclideanEngine, EuclideanTransporter, WishingWell, FishPool, VendingMachine, Exchanger, Bridge, Flowers, Throne                                        |
-| `Decorators`    | Terrain wrappers: PitTrap, PoisonTrapContainer, EnergyTrapContainer, ResistancesTrapContainer, AgentGate, AgentDestroyer, ColorRelay, Flagger, Unflagger, Equipper, Unequipper, Messenger, Mimic, PieceCreator, SecretPassage, DualTerrain, PlayerGate, Timer, WinGame   |
+| `Decorators`    | Terrain wrappers: PitTrap, PoisonTrapContainer, EnergyTrapContainer, ResistancesTrapContainer, AgentGate, AgentDestroyer, ColorRelay, Flagger, Unflagger, Equipper, Unequipper, Messenger, Mimic, PieceCreator, SecretPassage, DualTerrain, PlayerGate, Timer, EndGame   |
 | `Triggers`      | Step-triggered pieces: Trigger, TriggerIf, TriggerIfNot, TriggerOnce, TriggerOnceIf, TriggerOnceIfNot, TriggerOnceOnDrop, TriggerOnceOnPickup                                                                                                                            |
 | `Creatures`     | Non-NPC agents: Asciiroth, Cephalid, Corvid, Farthapod, GreatOldOne, Hooloovoo, KillerBee, LavaWorm, LightningLizard, Optilisk, Rhindle, Sleestak, Thermadon, Triffid, Tetrite, Tumbleweed, Boulder, RollingBoulder, Slider, Pusher, Pillar, Campfire, Statue, Paralyzed |
 | `Trees`         | Tree agents: Oak, Elm, Maple, Fir, Spruce, Alder, Willow, Cypress, Hemlock, Cactus, Stump                                                                                                                                                                                |
@@ -870,7 +870,7 @@ Verify at the end of the refactoring that every piece listed here has been updat
 - [ ] Waterfall
 - [ ] Weeds
 - [ ] Willow
-- [ ] WinGame
+- [ ] EndGame
 - [ ] WishingWell
 - [ ] Wizard
 - [ ] WoodPiling

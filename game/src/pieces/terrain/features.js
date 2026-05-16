@@ -790,7 +790,7 @@ class Pit extends Terrain {
     super(
       "Pit",
       PENETRABLE,
-      Symbol.of("U", NEARBLACK, BLACK, BLACK, BUILDING_FLOOR),
+      Symbol.of("O", NEARBLACK, BLACK, BLACK, BUILDING_FLOOR),
     );
   }
   canEnter(agent, _cell, _direction) {

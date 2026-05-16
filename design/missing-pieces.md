@@ -210,7 +210,7 @@ Agents and effects are fully ported. The four Ammo\* classes are notable — the
 - [ ] Weakray
 - [ ] Weeds
 - [ ] Willow
-- [ ] WinGame
+- [ ] EndGame
 - [ ] WishingWell
 - [ ] WoodPiling
 - [ ] Agentray

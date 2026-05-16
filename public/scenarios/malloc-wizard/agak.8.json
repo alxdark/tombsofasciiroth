@@ -41,7 +41,7 @@
     ")": "Floor",
     "*": "AgentGate|Floor",
     "+": "FishPool|Grass|on",
-    ",": "WinGame|Grass|Silver|win.html",
+    ",": "EndGame|Grass|Silver|win.html",
     "-": "Messenger|Grass|White|Go to the Malloc lands in the north. Kill the supreme Malloc wizard who rules over them. Bring his head back to me. To help you in this quest, I am lending you Terminus Est, a sword of great power.",
     ".": "Equipper|Grass|White|TerminusEst",
     "/": "TriggerOnce|Grass|Blue|Malloc archers! Hide!"

@@ -183,12 +183,12 @@ Implemented in `src/pieces/terrain/` grouped by category:
 - `interactive.js`: Altar (multi-cell, detects item drop), Chest, Throne, Fountain
 - `triggers.js`: TriggerOnce, TriggerOnceOnPickup, TriggerOnceOnDrop, TriggerIfNot, TriggerOnceIfNot, Messenger — fire `message` event on activation
 - `gates.js`: Gate (toggled remotely), AgentGate (blocks agents not player), Switch (toggles linked Gate/AgentGate by color)
-- `special.js`: WinGame (fires `game.won`), SecretPassage, TimedDoor, Teleporter, SpawnPoint
+- `special.js`: EndGame (fires `game.won`), SecretPassage, TimedDoor, Teleporter, SpawnPoint
 - `trees.js`: various tree types (impassable, some cuttable with axe)
 
 Each terrain: defines its `Symbol`, registers with Registry under exact Java type name. `index.js` imports all files (side-effect registration).
 
-Tests: Door + Key interaction, Trigger fire, WinGame detection, Gate toggle.
+Tests: Door + Key interaction, Trigger fire, EndGame detection, Gate toggle.
 
 ### Step 10 — Item Types (57 types)
 
