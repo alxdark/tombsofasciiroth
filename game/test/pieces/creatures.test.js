@@ -769,12 +769,12 @@ describe("Corvid", () => {
   });
 
   it("starts with no item by default", () => {
-    expect(new Corvid(NONE)._item).toBeNull();
+    expect(new Corvid(NONE).item).toBeNull();
   });
 
   it("stores an item when provided", () => {
     const item = {};
-    expect(new Corvid(NONE, item)._item).toBe(item);
+    expect(new Corvid(NONE, item).item).toBe(item);
   });
 
   it("has two animation symbols with glyphs ∧ and ∨", () => {
@@ -850,7 +850,16 @@ describe("Corvid", () => {
 
     it("does not steal when deselect event is cancelled", () => {
       const heldItem = { name: "Sword", onDeselect: vi.fn() };
-      const cancelledEvent = { isCancelled: true, board: null };
+      // but is the board ever empty when this happens? It can't be, so I've created
+      // an object here.
+      const cancelledEvent = {
+        isCancelled: true,
+        board: {
+          getCurrentCell: () => {
+            makeCell();
+          },
+        },
+      };
       vi.spyOn(game, "createEvent").mockReturnValue(cancelledEvent);
       const player = {
         bag: { getSelected: () => heldItem, remove: vi.fn() },
@@ -898,20 +907,20 @@ describe("Corvid", () => {
     it("create() returns a Corvid without item", () => {
       const c = Corvid.SERIALIZER.create(["Red", null]);
       expect(c).toBeInstanceOf(Corvid);
-      expect(c._item).toBeNull();
+      expect(c.item).toBeNull();
     });
 
     it("create() fetches item by name from Registry when itemArg is a string", () => {
       const mockItem = { name: "Sword" };
       vi.spyOn(Registry, "get").mockReturnValue(mockItem);
       const c = Corvid.SERIALIZER.create(["Red", "Sword"]);
-      expect(c._item).toBe(mockItem);
+      expect(c.item).toBe(mockItem);
     });
 
     it("create() uses item object directly when itemArg is not a string", () => {
       const item = { name: "Shield" };
       const c = Corvid.SERIALIZER.create(["Red", item]);
-      expect(c._item).toBe(item);
+      expect(c.item).toBe(item);
     });
 
     it("create() falls back to NONE for unknown color", () => {
@@ -1088,7 +1097,14 @@ describe("Hooloovoo", () => {
       vi.spyOn(game, "createEvent").mockImplementation(() => {
         if (firstCreate) {
           firstCreate = false;
-          return { isCancelled: true, board: null };
+          return {
+            isCancelled: true,
+            board: {
+              getCurrentCell: () => {
+                makeCell();
+              },
+            },
+          };
         }
         return makeEvent();
       });

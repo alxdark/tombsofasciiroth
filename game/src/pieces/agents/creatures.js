@@ -527,9 +527,9 @@ export class Corvid extends AbstractAgent {
     .dodgeBullets(60);
   static _running = new Targeting().fleePlayer(12).dodgeBullets(60);
 
-  constructor(color, item = null) {
+  constructor(color, item) {
     super("Corvid", FLIER | ORGANIC, color, CTBH.CORVID, Corvid.SYMBOLS[0]);
-    this._item = item;
+    this.item = item ?? null;
   }
   onHit(event, attackerLoc, _agentLoc, _agent) {
     const player = event.player;
@@ -539,7 +539,7 @@ export class Corvid extends AbstractAgent {
         return;
       }
       const e = game.createEvent();
-      held.onDeselect(e, e.board.getCurrentCell() ?? attackerLoc);
+      held.onDeselect(e, e.board.getCurrentCell());
       if (e.isCancelled) {
         return;
       }
@@ -557,7 +557,9 @@ export class Corvid extends AbstractAgent {
     event.cancel();
   }
   onDie(event, cell) {
-    if (this._item) cell.addItem(this._item);
+    if (this.item) {
+      cell.addItem(this.item);
+    }
     super.onDie(event, cell);
   }
   onFrame(_event, cell, frame) {
@@ -567,7 +569,7 @@ export class Corvid extends AbstractAgent {
       game.agentMove(
         cell,
         this,
-        this._item ? Corvid._running : Corvid._stealing,
+        this.item ? Corvid._running : Corvid._stealing,
       );
     }
   }
@@ -581,8 +583,8 @@ export class Corvid extends AbstractAgent {
       return new Corvid(colorByName(color) ?? NONE, item);
     }
     store(c) {
-      return c._item
-        ? `Corvid|${c.color.name}|${this.esc(c._item)}`
+      return c.item
+        ? `Corvid|${c.color.name}|${this.esc(c.item)}`
         : `Corvid|${c.color.name}`;
     }
     example() {

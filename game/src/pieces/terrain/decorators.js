@@ -1070,6 +1070,8 @@ export function registerDecorators() {
   Registry.register("Cliff", Cliff.SERIALIZER);
   Registry.register("Timer", Timer.SERIALIZER);
 
+  // TODO: There is no AgentCreator anywhere in the game, this is another
+  // hallucinated piece I think. PieceCreator does exist.
   // AgentCreator|{terrain}|{color}|{agentKey}
   // Creates the named agent at this cell on color event.
   Registry.register("AgentCreator", (args) => {
