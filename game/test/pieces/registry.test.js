@@ -2,6 +2,7 @@ import { AbstractBoulder } from "../../src/pieces/agents/creatures.js";
 import { describe, it, expect, beforeAll } from "vitest";
 import { registerAllPieces } from "../../src/pieces/registry.js";
 import { Registry } from "../../src/core/registry.js";
+import { DETECT_HIDDEN } from "../../src/core/flags.js";
 
 describe("registerAllPieces()", () => {
   beforeAll(() => {
@@ -33,6 +34,43 @@ describe("registerAllPieces()", () => {
     expect(Registry.get("SecretPassage")).toBeTruthy();
     expect(Registry.get("PitTrap")).toBeTruthy();
     expect(Registry.get("Sign|Floor|Hello")).toBeTruthy();
+  });
+
+  it("SecretPassage reveals floor symbol when player has DETECT_HIDDEN", () => {
+    const passage = Registry.get("SecretPassage");
+    const floor = Registry.get("Floor");
+    const notifyCalls = [];
+    const cell = {
+      _animTerrainSymbol: null,
+      board: { _notifyCellChange: (c) => notifyCalls.push(c) },
+    };
+    const event = { player: { is: (flag) => flag === DETECT_HIDDEN } };
+    passage.onAdjacentTo(event, cell);
+    expect(cell._animTerrainSymbol).toBe(floor.symbol);
+    expect(notifyCalls).toContain(cell);
+  });
+
+  it("SecretPassage hides symbol when player moves away", () => {
+    const passage = Registry.get("SecretPassage");
+    const notifyCalls = [];
+    const cell = {
+      _animTerrainSymbol: Registry.get("Floor").symbol,
+      board: { _notifyCellChange: (c) => notifyCalls.push(c) },
+    };
+    passage.onNotAdjacentTo({}, cell);
+    expect(cell._animTerrainSymbol).toBeNull();
+    expect(notifyCalls).toContain(cell);
+  });
+
+  it("SecretPassage does not reveal when player lacks DETECT_HIDDEN", () => {
+    const passage = Registry.get("SecretPassage");
+    const cell = {
+      _animTerrainSymbol: null,
+      board: { _notifyCellChange: () => {} },
+    };
+    const event = { player: { is: () => false } };
+    passage.onAdjacentTo(event, cell);
+    expect(cell._animTerrainSymbol).toBeNull();
   });
 
   it("registers triggers", () => {

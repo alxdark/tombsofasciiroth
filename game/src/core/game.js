@@ -345,6 +345,7 @@ class Game {
   /** @private */
   _notifyAdjacent(cell) {
     const event = new GameEvent(this.player, this.board);
+    if (cell.terrain) cell.terrain.onAdjacentTo(event, cell);
     for (const dir of ADJ_DIRECTIONS) {
       const adj = this.board.getAdjacentCell(cell.x, cell.y, dir);
       if (adj?.terrain) {

@@ -718,6 +718,16 @@ export class Mimic extends Decorator {
   getApparentTerrain() {
     return this.appearsAs;
   }
+  onAdjacentToInternal(event, cell) {
+    if (event.player.is(DETECT_HIDDEN)) {
+      cell._animTerrainSymbol = this.terrain.symbol;
+      cell.board._notifyCellChange(cell);
+    }
+  }
+  onNotAdjacentToInternal(_event, cell) {
+    cell._animTerrainSymbol = null;
+    cell.board._notifyCellChange(cell);
+  }
   static SERIALIZER = new (class extends BaseSerializer {
     create([appearsAs, actual, color]) {
       return new Mimic(_rt(appearsAs), _rt(actual), colorByName(color) ?? NONE);
