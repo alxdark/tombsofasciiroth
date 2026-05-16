@@ -424,7 +424,7 @@ export class TerminusEst extends Item {
       ? oscillate(RED, ORANGE, 8, frame)
       : oscillate(DARKRED, DARKORANGE, 8, frame);
     cell._animItemSymbol = Symbol.of(this.symbol.entity, color);
-    cell.board._notifyCellChange(cell);
+    cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -969,7 +969,7 @@ export class Chalice extends Item {
   }
   onFrame(_event, cell, frame) {
     cell._animItemSymbol = Chalice.SYMBOLS[frame % 5];
-    cell.board._notifyCellChange(cell);
+    cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -1006,7 +1006,7 @@ export class HelmOfTheAsciiroth extends Item {
     const bg = cell.terrain?.symbol?.getBackground(outside) ?? null;
     const nbg = oscillate(bg, GREEN, 10, frame);
     cell._animItemSymbol = Symbol.of("Ω", WHITE, nbg, BLACK, nbg);
-    cell.board._notifyCellChange(cell);
+    cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {

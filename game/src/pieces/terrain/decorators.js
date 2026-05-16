@@ -11,6 +11,7 @@ import {
   is,
   not,
   getFlag,
+  description,
   DETECT_HIDDEN,
   PLAYER,
   TRAVERSABLE,
@@ -721,12 +722,12 @@ export class Mimic extends Decorator {
   onAdjacentToInternal(event, cell) {
     if (event.player.is(DETECT_HIDDEN)) {
       cell._animTerrainSymbol = this.terrain.symbol;
-      cell.board._notifyCellChange(cell);
+      cell.board.notifyCellChange(cell);
     }
   }
   onNotAdjacentToInternal(_event, cell) {
     cell._animTerrainSymbol = null;
-    cell.board._notifyCellChange(cell);
+    cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([appearsAs, actual, color]) {
@@ -820,12 +821,12 @@ export class PitTrap extends Mimic {
   onAdjacentTo(event, cell) {
     if (event.player.is(DETECT_HIDDEN)) {
       cell._animTerrainSymbol = Registry.get("Pit").symbol;
-      cell.board._notifyCellChange(cell);
+      cell.board.notifyCellChange(cell);
     }
   }
   onNotAdjacentTo(_event, cell) {
     cell._animTerrainSymbol = null;
-    cell.board._notifyCellChange(cell);
+    cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {

@@ -274,7 +274,7 @@ class BubblingLava extends Terrain {
     const t = ((frame % 36) / 4) | 0; // 0..8
     if (t < 8) {
       cell._animTerrainSymbol = BubblingLava.SYMBOLS[t];
-      cell.board._notifyCellChange(cell);
+      cell.board.notifyCellChange(cell);
     } else {
       // t === 8: flow — find a lava cell adjacent to an adjacent lava cell (two hops)
       const lava = Registry.get("Lava");
@@ -405,7 +405,7 @@ class Fountain extends Terrain {
   onFrame(event, cell, frame) {
     if (frame % 3 === 0) {
       cell._animTerrainSymbol = Fountain.SYMBOLS[(frame % 15) / 3];
-      cell.board._notifyCellChange(cell);
+      cell.board.notifyCellChange(cell);
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {

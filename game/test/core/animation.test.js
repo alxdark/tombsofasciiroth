@@ -89,7 +89,7 @@ function makeBoard(overrides = {}) {
     cells,
     getCurrentCell: vi.fn().mockReturnValue(makeCell()),
     getAdjacentCell: vi.fn().mockReturnValue(null),
-    _notifyCellChange: vi.fn(),
+    notifyCellChange: vi.fn(),
     _animated: [],
     ...overrides,
   };
@@ -346,7 +346,7 @@ describe("AnimationManager._tick()", () => {
     const player = makePlayer();
     mgr.setContext(board, player);
     mgr._tick();
-    expect(board._notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(board.notifyCellChange).toHaveBeenCalledWith(cell);
   });
 
   it("queues InFlightItem effects for advance, not onTick", () => {
@@ -413,7 +413,11 @@ describe("AnimationManager._advanceProjectile()", () => {
     board.getAdjacentCell.mockReturnValue(null);
     const landSpy = vi.spyOn(mgr, "_landProjectile");
     mgr._advanceProjectile(makeEvent(board), cell, projectile);
-    expect(landSpy).toHaveBeenCalledWith(expect.any(GameEvent), cell, projectile);
+    expect(landSpy).toHaveBeenCalledWith(
+      expect.any(GameEvent),
+      cell,
+      projectile,
+    );
   });
 
   it("lands at the current cell when terrain blocks the projectile", () => {
@@ -426,7 +430,11 @@ describe("AnimationManager._advanceProjectile()", () => {
     board.getAdjacentCell.mockReturnValue(nextCell);
     const landSpy = vi.spyOn(mgr, "_landProjectile");
     mgr._advanceProjectile(makeEvent(board), cell, projectile);
-    expect(landSpy).toHaveBeenCalledWith(expect.any(GameEvent), cell, projectile);
+    expect(landSpy).toHaveBeenCalledWith(
+      expect.any(GameEvent),
+      cell,
+      projectile,
+    );
   });
 
   it("keeps flying when nextCell has no terrain and no agent", () => {
@@ -451,7 +459,11 @@ describe("AnimationManager._advanceProjectile()", () => {
     const landSpy = vi.spyOn(mgr, "_landProjectile");
     mgr._advanceProjectile(makeEvent(board), cell, projectile);
     expect(agent.onHitByItem).toHaveBeenCalled();
-    expect(landSpy).toHaveBeenCalledWith(expect.any(GameEvent), cell, projectile);
+    expect(landSpy).toHaveBeenCalledWith(
+      expect.any(GameEvent),
+      cell,
+      projectile,
+    );
   });
 
   it("calls item.onHit when the originator is the player", () => {
@@ -471,7 +483,10 @@ describe("AnimationManager._advanceProjectile()", () => {
     const item = makeItem();
     const projectile = makeProjectile(item, null);
     const cell = makeCell(0, 0);
-    const nextCell = makeCell(1, 0, { terrain: null, agent: makeAgent(PLAYER) });
+    const nextCell = makeCell(1, 0, {
+      terrain: null,
+      agent: makeAgent(PLAYER),
+    });
     board.getAdjacentCell.mockReturnValue(nextCell);
     mgr._advanceProjectile(makeEvent(board), cell, projectile);
     expect(item.onHit).toHaveBeenCalled();
@@ -509,7 +524,11 @@ describe("AnimationManager._advanceProjectile()", () => {
     interceptor.onHitByItem = vi.fn((ev) => ev.kill(deadCell, deadAgent));
     const nextCell = makeCell(1, 0, { terrain: null, agent: interceptor });
     board.getAdjacentCell.mockReturnValue(nextCell);
-    mgr._advanceProjectile(makeEvent(board), makeCell(0, 0), makeProjectile(makeItem()));
+    mgr._advanceProjectile(
+      makeEvent(board),
+      makeCell(0, 0),
+      makeProjectile(makeItem()),
+    );
     expect(deadAgent.onDie).toHaveBeenCalled();
     expect(deadCell.removeAgent).toHaveBeenCalledWith(deadAgent);
   });
@@ -588,4 +607,3 @@ describe("AnimationManager._landProjectile()", () => {
     expect(() => mgr._landProjectile(event, cell, projectile)).not.toThrow();
   });
 });
-

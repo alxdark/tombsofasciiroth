@@ -42,7 +42,7 @@ describe("registerAllPieces()", () => {
     const notifyCalls = [];
     const cell = {
       _animTerrainSymbol: null,
-      board: { _notifyCellChange: (c) => notifyCalls.push(c) },
+      board: { notifyCellChange: (c) => notifyCalls.push(c) },
     };
     const event = { player: { is: (flag) => flag === DETECT_HIDDEN } };
     passage.onAdjacentTo(event, cell);
@@ -55,7 +55,7 @@ describe("registerAllPieces()", () => {
     const notifyCalls = [];
     const cell = {
       _animTerrainSymbol: Registry.get("Floor").symbol,
-      board: { _notifyCellChange: (c) => notifyCalls.push(c) },
+      board: { notifyCellChange: (c) => notifyCalls.push(c) },
     };
     passage.onNotAdjacentTo({}, cell);
     expect(cell._animTerrainSymbol).toBeNull();
@@ -66,7 +66,7 @@ describe("registerAllPieces()", () => {
     const passage = Registry.get("SecretPassage");
     const cell = {
       _animTerrainSymbol: null,
-      board: { _notifyCellChange: () => {} },
+      board: { notifyCellChange: () => {} },
     };
     const event = { player: { is: () => false } };
     passage.onAdjacentTo(event, cell);

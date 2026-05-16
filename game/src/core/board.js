@@ -78,7 +78,7 @@ export class Board {
   }
 
   /** @param {Cell} cell */
-  _notifyCellChange(cell) {
+  notifyCellChange(cell) {
     for (const fn of this._changeListeners) fn(cell);
   }
 

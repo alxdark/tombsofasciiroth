@@ -69,7 +69,7 @@ function makeCell(x = 5, y = 5) {
   const board = {
     fireColorEvent: vi.fn(),
     getAdjacentCell: vi.fn(() => null),
-    _notifyCellChange: vi.fn(),
+    notifyCellChange: vi.fn(),
   };
   return {
     x,
@@ -596,7 +596,7 @@ describe("Campfire", () => {
       const c = new Campfire();
       const cell = makeCell();
       c.onFrame(null, cell, 4);
-      expect(cell.board._notifyCellChange).toHaveBeenCalledWith(cell);
+      expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
     });
 
     it("does not update symbol on non-multiple-of-4 frames", () => {
@@ -605,7 +605,7 @@ describe("Campfire", () => {
       const before = c.symbol;
       c.onFrame(null, cell, 3);
       expect(c.symbol).toBe(before);
-      expect(cell.board._notifyCellChange).not.toHaveBeenCalled();
+      expect(cell.board.notifyCellChange).not.toHaveBeenCalled();
     });
   });
 
@@ -875,7 +875,7 @@ describe("Corvid", () => {
       const c = new Corvid(NONE);
       const cell = makeCell();
       c.onFrame(null, cell, 2);
-      expect(cell.board._notifyCellChange).toHaveBeenCalledWith(cell);
+      expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
     });
 
     it("moves every 3 frames", () => {

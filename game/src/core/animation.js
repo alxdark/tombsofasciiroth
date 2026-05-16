@@ -102,7 +102,7 @@ export class AnimationManager {
             if (effect.isExpired) {
               cell.removeEffect(effect);
             } else {
-              board._notifyCellChange(cell);
+              board.notifyCellChange(cell);
             }
           }
         }

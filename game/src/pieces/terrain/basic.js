@@ -197,11 +197,11 @@ class Crevasse extends Terrain {
   }
   onAdjacentTo(_event, cell) {
     cell._animTerrainSymbol = Crevasse.REVEALED;
-    cell.board._notifyCellChange(cell);
+    cell.board.notifyCellChange(cell);
   }
   onNotAdjacentTo(_event, cell) {
     cell._animTerrainSymbol = null;
-    cell.board._notifyCellChange(cell);
+    cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -918,7 +918,7 @@ export class Teleporter extends Terrain {
   }
   onFrame(event, cell, frame) {
     this.symbol = Teleporter.SYMBOLS[frame % 4];
-    cell.board._notifyCellChange(cell);
+    cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([boardID, x, y]) {
@@ -975,7 +975,7 @@ export class ForceField extends Terrain {
     const bg = this._terrain.symbol.getBackground(outside);
     const char = this._direction === NORTH ? "|" : "\u2014";
     this.symbol = Symbol.of(char, ForceField.COLORS[frame % 4], bg);
-    cell.board._notifyCellChange(cell);
+    cell.board.notifyCellChange(cell);
   }
   onEnter(_event, player, cell, dir) {
     if (!this._state.isOn()) {

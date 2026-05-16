@@ -756,12 +756,12 @@ export class Bookshelf extends Terrain {
     if (this.item != null && event.player.is(DETECT_HIDDEN)) {
       // Re-render with marked symbol via cell change notification
       this.symbol = Bookshelf.MARKED_SYM;
-      cell.board._notifyCellChange(cell);
+      cell.board.notifyCellChange(cell);
     }
   }
   onNotAdjacentTo(_event, cell) {
     this.symbol = Bookshelf.UNMARKED_SYM;
-    cell.board._notifyCellChange(cell);
+    cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create(args) {
@@ -894,7 +894,7 @@ export class Pylon extends Terrain {
       const nfg = oscillate(this.color, null, 15, frame);
       const nbg = oscillate(bg, this.color, 15, frame);
       cell._animTerrainSymbol = Symbol.of("Δ", nfg, nbg, nfg, nbg);
-      cell.board._notifyCellChange(cell);
+      cell.board.notifyCellChange(cell);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {

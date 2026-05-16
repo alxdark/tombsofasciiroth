@@ -77,7 +77,7 @@ function makeBoard(overrides = {}) {
     fireColorEvent: vi.fn(),
     getAdjacentCell: vi.fn(() => null),
     getCurrentCell: vi.fn(() => null),
-    _notifyCellChange: vi.fn(),
+    notifyCellChange: vi.fn(),
     visit: vi.fn(),
     outside: false,
     ...overrides,
@@ -306,7 +306,7 @@ describe("Crevasse", () => {
     cell._animTerrainSymbol = null;
     crevasse.onAdjacentTo({}, cell);
     expect(cell._animTerrainSymbol).not.toBeNull();
-    expect(cell.board._notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
   });
 
   it("onNotAdjacentTo hides the cell", () => {
@@ -314,7 +314,7 @@ describe("Crevasse", () => {
     cell._animTerrainSymbol = "something";
     crevasse.onNotAdjacentTo({}, cell);
     expect(cell._animTerrainSymbol).toBeNull();
-    expect(cell.board._notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
   });
 
   it("has ETHEREAL and PENETRABLE flags", () => {
@@ -801,7 +801,7 @@ describe("Teleporter", () => {
     const t = new Teleporter("b", 0, 0);
     const sym0 = t.symbol;
     t.onFrame(makeEvent(), cell, 0);
-    expect(cell.board._notifyCellChange).toHaveBeenCalled();
+    expect(cell.board.notifyCellChange).toHaveBeenCalled();
     t.onFrame(makeEvent(), cell, 1);
     t.onFrame(makeEvent(), cell, 2);
     t.onFrame(makeEvent(), cell, 3);
@@ -841,13 +841,13 @@ describe("ForceField", () => {
   it("onFrame OFF does nothing", () => {
     const cell = makeCell();
     ffOff.onFrame(makeEvent(), cell, 0);
-    expect(cell.board._notifyCellChange).not.toHaveBeenCalled();
+    expect(cell.board.notifyCellChange).not.toHaveBeenCalled();
   });
 
   it("onFrame ON updates symbol and notifies", () => {
     const cell = makeCell();
     ffOn.onFrame(makeEvent(), cell, 0);
-    expect(cell.board._notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
   });
 
   it("onEnter OFF returns without acting", () => {

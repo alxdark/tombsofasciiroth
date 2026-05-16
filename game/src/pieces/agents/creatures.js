@@ -418,7 +418,7 @@ export class Campfire extends AbstractAgent {
   onFrame(_event, cell, frame) {
     if (frame % 4 === 0) {
       this.symbol = Campfire.SYMBOLS[Math.floor(frame / 4) % 4];
-      cell.board._notifyCellChange(cell);
+      cell.board.notifyCellChange(cell);
     }
   }
 
@@ -564,7 +564,7 @@ export class Corvid extends AbstractAgent {
   }
   onFrame(_event, cell, frame) {
     this.symbol = Corvid.SYMBOLS[frame % 2];
-    cell.board._notifyCellChange(cell);
+    cell.board.notifyCellChange(cell);
     if (frame % 3 === 0) {
       game.agentMove(
         cell,
