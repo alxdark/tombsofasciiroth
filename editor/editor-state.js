@@ -181,12 +181,26 @@ export const editorState = {
 
   /** Download the board as a JSON file. */
   async saveBoard() {
-    await this._download(this._fileName ?? "board.json");
+    await this._download(
+      this._fileName ?? this._generatedFileName() ?? "board.json",
+    );
   },
 
-  /** Download the board under a new filename (same as saveBoard with this API). */
+  /** Download the board under a new filename, defaulting to the generated name if set. */
   async saveBoardAs() {
-    await this._download(this._fileName ?? "board.json");
+    await this._download(
+      this._generatedFileName() ?? this._fileName ?? "board.json",
+    );
+  },
+
+  /**
+   * Returns the generated board name from the toolbar span as a .json filename,
+   * or null if no name has been generated.
+   * @private
+   */
+  _generatedFileName() {
+    const name = document.getElementById("generated-name")?.textContent?.trim();
+    return name ? `${name}.json` : null;
   },
 
   /** @private — triggers a browser download of the serialized board. */
