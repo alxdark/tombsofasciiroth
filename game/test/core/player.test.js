@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import {
   Player,
   PlayerBag,
@@ -7,13 +7,29 @@ import {
 } from "../../src/core/player.js";
 import { Item } from "../../src/core/item.js";
 import { Symbol } from "../../src/core/symbol.js";
-import { RED, NONE } from "../../src/core/color.js";
-import { WEAK, POISONED, PLAYER } from "../../src/core/flags.js";
+import { RED, GREEN, NONE } from "../../src/core/color.js";
+import {
+  WEAK,
+  POISONED,
+  PLAYER,
+  WEAPON,
+  FIRE_RESISTANT,
+} from "../../src/core/flags.js";
 import { events } from "../../src/core/events.js";
 
 const dot = Symbol.of(".", RED);
 
 class TestItem extends Item {}
+class TestAmmo extends Item {}
+class TestWeapon extends Item {
+  constructor(ammoRef) {
+    super("TestWeapon", WEAPON, NONE, dot);
+    this._ammoRef = ammoRef;
+  }
+  getAmmoType() {
+    return this._ammoRef;
+  }
+}
 
 beforeEach(() => {
   events.reset();
@@ -108,6 +124,163 @@ describe("PlayerBag", () => {
     bag.moveSelectedDown(); // a moves after b
     expect(bag.entries[1].piece).toBe(b);
     expect(bag.entries[2].piece).toBe(a);
+  });
+
+  it("last() returns null when bag only contains EMPTY_HANDED", () => {
+    expect(bag.last()).toBeNull();
+  });
+
+  it("last() returns the last item when items are present", () => {
+    const rock = new TestItem("Rock", 0, NONE, dot);
+    bag.add(rock);
+    expect(bag.last()).toBe(rock);
+  });
+
+  it("setEventFactory() replaces the event creator", () => {
+    const fakeEvent = { isCancelled: false };
+    bag.setEventFactory(() => fakeEvent);
+    expect(bag._createEvent()).toBe(fakeEvent);
+  });
+
+  it("isSelected() returns true for the selected entry and false for others", () => {
+    const rock = new TestItem("Rock", 0, NONE, dot);
+    bag.add(rock);
+    expect(bag.isSelected(bag.entries[0])).toBe(true);
+    expect(bag.isSelected(bag.entries[1])).toBe(false);
+  });
+
+  it("selectFirstWeapon() selects the first WEAPON-flagged item", () => {
+    const sword = new TestItem("Sword", WEAPON, NONE, dot);
+    bag.add(sword);
+    bag.selectFirstWeapon();
+    expect(bag.getSelected()).toBe(sword);
+  });
+
+  it("selectFirstWeapon() is a no-op when no weapons are present", () => {
+    const rock = new TestItem("Rock", 0, NONE, dot);
+    bag.add(rock);
+    bag.selectFirstWeapon();
+    expect(bag.getSelected()).toBe(EMPTY_HANDED);
+  });
+
+  it("addAt() inserts a new item at the specified index", () => {
+    const rock = new TestItem("Rock", 0, NONE, dot);
+    const sword = new TestItem("Sword", 0, NONE, dot);
+    bag.add(rock);
+    bag.addAt(1, sword);
+    expect(bag.entries[1].piece).toBe(sword);
+    expect(bag.entries[2].piece).toBe(rock);
+  });
+
+  it("addAt() increments count for an already-present item", () => {
+    const rock = new TestItem("Rock", 0, NONE, dot);
+    bag.add(rock);
+    bag.addAt(1, rock);
+    expect(bag.getCount(rock)).toBe(2);
+    expect(bag.size()).toBe(2);
+  });
+
+  it("addAt() increments selectedIndex when inserted before current selection", () => {
+    const rock = new TestItem("Rock", 0, NONE, dot);
+    bag.add(rock);
+    bag.select(1); // select rock at index 1
+    const sword = new TestItem("Sword", 0, NONE, dot);
+    bag.addAt(1, sword); // insert before rock
+    expect(bag.getSelected()).toBe(rock);
+    expect(bag._selectedIndex).toBe(2);
+  });
+
+  it("find() returns first item matching predicate", () => {
+    const rock = new TestItem("Rock", 0, NONE, dot);
+    const sword = new TestItem("Sword", 0, NONE, dot);
+    bag.add(rock);
+    bag.add(sword);
+    expect(bag.find((i) => i.name === "Sword")).toBe(sword);
+  });
+
+  it("find() returns null when no item matches predicate", () => {
+    expect(bag.find((i) => i.name === "NonExistent")).toBeNull();
+  });
+
+  it("moveSelectedUp() is a no-op when EMPTY_HANDED is selected", () => {
+    bag.moveSelectedUp();
+    expect(bag.getSelected()).toBe(EMPTY_HANDED);
+    expect(bag.size()).toBe(1);
+  });
+
+  it("moveSelectedUp() moves the selected item earlier in the list", () => {
+    const a = new TestItem("A", 0, NONE, dot);
+    const b = new TestItem("B", 0, NONE, dot);
+    bag.add(a);
+    bag.add(b);
+    bag.select(2); // select b
+    bag.moveSelectedUp(); // b moves before a
+    expect(bag.entries[1].piece).toBe(b);
+    expect(bag.entries[2].piece).toBe(a);
+  });
+
+  it("exchange() returns null when EMPTY_HANDED is selected", () => {
+    const rock = new TestItem("Rock", 0, NONE, dot);
+    expect(bag.exchange(rock)).toBeNull();
+  });
+
+  it("exchange() swaps the selected item for a new one and returns the old item", () => {
+    const rock = new TestItem("Rock", 0, NONE, dot);
+    const sword = new TestItem("Sword", 0, NONE, dot);
+    bag.add(rock);
+    bag.select(1);
+    const old = bag.exchange(sword);
+    expect(old).toBe(rock);
+    expect(bag.getSelected()).toBe(sword);
+    expect(bag.contains(rock)).toBe(false);
+  });
+
+  it("setInitialSelection() clamps index to valid range", () => {
+    const rock = new TestItem("Rock", 0, NONE, dot);
+    bag.add(rock);
+    bag.setInitialSelection(99);
+    expect(bag._selectedIndex).toBe(1);
+    bag.setInitialSelection(-5);
+    expect(bag._selectedIndex).toBe(0);
+  });
+
+  it("remove() calls selectUp() when the selected item is the last copy", () => {
+    const rock = new TestItem("Rock", 0, NONE, dot);
+    bag.add(rock);
+    bag.select(1);
+    bag.remove(rock);
+    expect(bag.getSelected()).toBe(EMPTY_HANDED);
+  });
+
+  it("add() combines ammo into weapon when weapon is added after ammo", () => {
+    const ammo = new TestAmmo("Ammo", 0, NONE, dot);
+    const weapon = new TestWeapon(ammo);
+    bag.add(ammo);
+    bag.add(ammo); // 2 ammo
+    bag.add(weapon); // weapon absorbs the 2 ammo
+    expect(bag.contains(ammo)).toBe(false);
+    const weaponEntry = bag.entries.find((e) => e.piece === weapon);
+    expect(weaponEntry.ammo).toBe(2);
+  });
+
+  it("add() combines ammo into weapon when ammo is added after weapon", () => {
+    const ammo = new TestAmmo("Ammo", 0, NONE, dot);
+    const weapon = new TestWeapon(ammo);
+    bag.add(weapon);
+    bag.add(ammo); // ammo combines into weapon
+    expect(bag.contains(ammo)).toBe(false);
+    const weaponEntry = bag.entries.find((e) => e.piece === weapon);
+    expect(weaponEntry.ammo).toBe(1);
+  });
+
+  it("remove() splits ammo back out when the last weapon copy is removed", () => {
+    const ammo = new TestAmmo("Ammo", 0, NONE, dot);
+    const weapon = new TestWeapon(ammo);
+    bag.add(weapon);
+    bag.add(ammo); // ammo combines into weapon
+    bag.remove(weapon); // should split ammo back out
+    expect(bag.contains(ammo)).toBe(true);
+    expect(bag.contains(weapon)).toBe(false);
   });
 });
 
@@ -208,5 +381,254 @@ describe("Player", () => {
     player.bag.add(sword);
     expect(player.matchesFlagOrItem("Sword")).toBe(true);
     expect(player.matchesFlagOrItem("Shield")).toBe(false);
+  });
+
+  it("symbol.getBackground() returns null when no flash is active", () => {
+    expect(player.symbol.getBackground(false)).toBeNull();
+  });
+
+  it("symbol.getBackground() returns RED during damage flash", () => {
+    player.changeHealth(10);
+    expect(player.symbol.getBackground(false)).toBe(RED);
+  });
+
+  it("symbol.getBackground() returns GREEN during heal flash", () => {
+    player.setHealth(100);
+    player.changeHealth(-50);
+    expect(player.symbol.getBackground(false)).toBe(GREEN);
+  });
+
+  it("onHit() delegates to the selected item's onHit (no crash)", () => {
+    const event = { isCancelled: false };
+    player.onHit(event, null, null);
+    expect(event.isCancelled).toBe(false);
+  });
+
+  it("onHitBy() cancels the event", () => {
+    const event = {
+      isCancelled: false,
+      cancel() {
+        this.isCancelled = true;
+      },
+    };
+    player.onHitBy(event, null, null, null);
+    expect(event.isCancelled).toBe(true);
+  });
+
+  it("onHitByItem() is a no-op for non-projectile items", () => {
+    const rock = new TestItem("Rock", 0, NONE, dot);
+    player.onHitByItem({}, null, rock, null);
+  });
+
+  it("teleport() cancels event and returns early when board is null", () => {
+    const event = {
+      isCancelled: false,
+      cancel() {
+        this.isCancelled = true;
+      },
+      board: null,
+    };
+    player.teleport(event, "north", "board2", 5, 5);
+    expect(event.isCancelled).toBe(true);
+  });
+
+  it("teleport() removes agent from cell and queues fade when board is present", () => {
+    const removeAgent = vi.fn();
+    const addEffect = vi.fn();
+    const currentCell = { x: 2, y: 3, removeAgent };
+    const adjCell = { addEffect };
+    const mockBoard = {
+      getCurrentCell: () => currentCell,
+      getAdjacentCell: () => adjCell,
+    };
+    const event = {
+      isCancelled: false,
+      cancel() {
+        this.isCancelled = true;
+      },
+      board: mockBoard,
+    };
+    player.teleport(event, "north", "board2", 5, 5);
+    expect(event.isCancelled).toBe(true);
+    expect(removeAgent).toHaveBeenCalledWith(player);
+    expect(addEffect).toHaveBeenCalled();
+  });
+
+  it("onFrame() decrements damageCountDown and notifies cell when it expires", () => {
+    const notifyCellChange = vi.fn();
+    const cell = { board: { notifyCellChange } };
+    player.changeHealth(10); // sets _damageCountDown = 2
+    player.onFrame(cell);
+    expect(player._damageCountDown).toBe(1);
+    player.onFrame(cell);
+    expect(player._damageCountDown).toBe(0);
+    expect(notifyCellChange).toHaveBeenCalledWith(cell);
+  });
+
+  it("onFrame() decrements healCountDown and notifies cell when it expires", () => {
+    const notifyCellChange = vi.fn();
+    const cell = { board: { notifyCellChange } };
+    player.setHealth(100);
+    player.changeHealth(-50); // sets _healCountDown = 2
+    player.onFrame(cell);
+    player.onFrame(cell);
+    expect(player._healCountDown).toBe(0);
+    expect(notifyCellChange).toHaveBeenCalledWith(cell);
+  });
+
+  it("testResistance() returns false when the player lacks the resistance", () => {
+    expect(player.testResistance(FIRE_RESISTANT)).toBe(false);
+  });
+
+  it("testResistance() returns true when the player has the resistance", () => {
+    player.add(FIRE_RESISTANT);
+    const origRandom = Math.random;
+    Math.random = () => 0.5; // above 0.15, no removal
+    expect(player.testResistance(FIRE_RESISTANT)).toBe(true);
+    expect(player.is(FIRE_RESISTANT)).toBe(true);
+    Math.random = origRandom;
+  });
+
+  it("testResistance() removes resistance when random roll is below 0.15", () => {
+    player.add(FIRE_RESISTANT);
+    const origRandom = Math.random;
+    Math.random = () => 0.1; // below 0.15, triggers removal
+    player.testResistance(FIRE_RESISTANT);
+    expect(player.is(FIRE_RESISTANT)).toBe(false);
+    Math.random = origRandom;
+  });
+
+  it("curePoison() cancels event when player is not poisoned", () => {
+    const event = {
+      isCancelled: false,
+      cancelWithMessage(m) {
+        this.isCancelled = true;
+      },
+    };
+    const antidote = new TestItem("Antidote", 0, NONE, dot);
+    player.curePoison(event, antidote);
+    expect(event.isCancelled).toBe(true);
+  });
+
+  it("curePoison() removes POISONED and fires modal when player is poisoned", () => {
+    let modal = null;
+    events.onModalMessage((m) => (modal = m));
+    player.add(POISONED);
+    const antidote = new TestItem("Antidote", 0, NONE, dot);
+    player.bag.add(antidote);
+    const event = { isCancelled: false, cancelWithMessage() {} };
+    player.curePoison(event, antidote);
+    expect(player.is(POISONED)).toBe(false);
+    expect(modal).toBeTruthy();
+  });
+
+  it("heal() cancels when player is poisoned", () => {
+    player.add(POISONED);
+    const event = {
+      isCancelled: false,
+      cancelWithMessage() {
+        this.isCancelled = true;
+      },
+    };
+    const herb = new TestItem("Herb", 0, NONE, dot);
+    const board = { getCurrentCell: () => ({}) };
+    player.heal(event, herb, 50, board);
+    expect(event.isCancelled).toBe(true);
+  });
+
+  it("heal() cancels when player is already at max health", () => {
+    const event = {
+      isCancelled: false,
+      cancelWithMessage() {
+        this.isCancelled = true;
+      },
+    };
+    const herb = new TestItem("Herb", 0, NONE, dot);
+    const board = { getCurrentCell: () => ({}) };
+    player.heal(event, herb, 50, board);
+    expect(event.isCancelled).toBe(true);
+  });
+
+  it("heal() restores health and removes healer item when below max", () => {
+    player.setHealth(100);
+    const herb = new TestItem("Herb", 0, NONE, dot);
+    player.bag.add(herb);
+    const event = { isCancelled: false, cancelWithMessage() {} };
+    const board = { getCurrentCell: () => ({}) };
+    player.heal(event, herb, 50, board);
+    expect(player.health).toBe(150);
+    expect(player.bag.contains(herb)).toBe(false);
+    expect(event.isCancelled).toBe(false);
+  });
+
+  it("enforceWeakness() returns false when player is not weak", () => {
+    const event = { isCancelled: false, cancelWithMessage() {} };
+    const rock = new TestItem("Rock", 0, NONE, dot);
+    expect(player.enforceWeakness(event, {}, rock)).toBe(false);
+  });
+
+  it("enforceWeakness() returns false when bag has only EMPTY_HANDED", () => {
+    player.add(WEAK);
+    const event = { isCancelled: false, cancelWithMessage() {} };
+    const rock = new TestItem("Rock", 0, NONE, dot);
+    expect(player.enforceWeakness(event, {}, rock)).toBe(false);
+  });
+
+  it("enforceWeakness() swaps items when player is weak with items in bag", () => {
+    const rock = new TestItem("Rock", 0, NONE, dot);
+    player.bag.add(rock);
+    player.bag.select(1); // select rock
+    player.add(WEAK);
+    const sword = new TestItem("Sword", 0, NONE, dot);
+    const droppedItems = [];
+    const loc = {
+      removeItem() {},
+      addItem(i) {
+        droppedItems.push(i);
+      },
+    };
+    const event = {
+      isCancelled: false,
+      cancelWithMessage() {
+        this.isCancelled = true;
+      },
+    };
+    const result = player.enforceWeakness(event, loc, sword);
+    expect(result).toBe(true);
+    expect(event.isCancelled).toBe(true);
+    expect(droppedItems).toContain(rock);
+  });
+
+  it("weaken() adds WEAK flag and drops non-selected items to cell", () => {
+    const rock = new TestItem("Rock", 0, NONE, dot);
+    const sword = new TestItem("Sword", 0, NONE, dot);
+    player.bag.add(rock);
+    player.bag.add(sword);
+    player.bag.select(1); // keep rock
+    const droppedItems = [];
+    const cell = {
+      addItem(i) {
+        droppedItems.push(i);
+      },
+    };
+    player.weaken(cell);
+    expect(player.is(WEAK)).toBe(true);
+    expect(droppedItems).toContain(sword);
+    expect(player.bag.contains(sword)).toBe(false);
+  });
+
+  it("weaken() is a no-op when player is already weak", () => {
+    player.add(WEAK);
+    const sword = new TestItem("Sword", 0, NONE, dot);
+    player.bag.add(sword);
+    const droppedItems = [];
+    const cell = {
+      addItem(i) {
+        droppedItems.push(i);
+      },
+    };
+    player.weaken(cell);
+    expect(player.bag.contains(sword)).toBe(true);
+    expect(droppedItems).toHaveLength(0);
   });
 });

@@ -23,6 +23,7 @@ import {
 import {
   BARELY_BUILDING_WALL,
   BLACK,
+  BLUE,
   BUILDING_FLOOR,
   BUILDING_WALL,
   BURLYWOOD,
@@ -1503,6 +1504,23 @@ export class EuclideanEngine extends Terrain {
       Symbol.of("◊", color, null, color, BUILDING_FLOOR),
     );
     this._engineState = state;
+    if (state.isOn()) {
+      // can’t be static because the engine has a specific color
+      this._symbols = [
+        Symbol.of("◊", color, null, color, BUILDING_FLOOR),
+        Symbol.of("◆", color, null, color, BUILDING_FLOOR),
+        Symbol.of("◊", BLACK, color, BUILDING_FLOOR, color),
+      ];
+    }
+  }
+  randomSeed() {
+    return true;
+  }
+  onFrame(_event, cell, frame) {
+    if (this._engineState.isOn()) {
+      this.symbol = this._symbols[frame % 3];
+      cell.board.notifyCellChange(cell);
+    }
   }
   onEnter(event, player, cell, _dir) {
     event.cancel();
@@ -1510,12 +1528,22 @@ export class EuclideanEngine extends Terrain {
       return;
     }
     const sel = player.bag.getSelected();
-    if (sel instanceof EuclideanShard && sel.color === this.color) {
-      player.bag.remove(sel);
-      TerrainUtils.toggleCellState(cell, this, this._engineState);
-      _checkAllEnginesOn(event);
+    if (sel instanceof EuclideanShard) {
+      if (sel.color === this.color) {
+        player.bag.remove(sel);
+        TerrainUtils.toggleCellState(cell, this, this._engineState);
+        _checkAllEnginesOn(event);
+      } else {
+        events.fireMessage(
+          cell,
+          "The shard is not the right color for this engine",
+        );
+      }
     } else if (sel && sel.name !== EMPTY_HANDED) {
-      events.fireMessage(cell, `The ${sel.name} doesn't seem to help`);
+      events.fireMessage(
+        cell,
+        `It isn't working, and the ${sel.name} doesn't seem to help`,
+      );
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -1572,11 +1600,17 @@ function _checkAllEnginesOn(event) {
  * EuclideanTransporter — teleports to another board when ON.
  */
 export class EuclideanTransporter extends Terrain {
+  static SYMBOLS = [
+    Symbol.of("Θ", RED, null, RED, BUILDING_FLOOR),
+    Symbol.of("O", BLUE, null, BLUE, BUILDING_FLOOR),
+    Symbol.of("Θ", RED, null, RED, BUILDING_FLOOR),
+    Symbol.of("O", BLUE, null, BLUE, BUILDING_FLOOR),
+  ];
   constructor(boardID, x, y, state) {
     super(
       "Euclidean Transporter",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of("Θ", RED, null, RED, BUILDING_FLOOR),
+      EuclideanTransporter.SYMBOLS[0],
     );
     this._etBoardID = boardID;
     this._etX = x;
@@ -1593,6 +1627,15 @@ export class EuclideanTransporter extends Terrain {
   onAgentEnter(event, _agent, _cell, _dir) {
     if (this._etState.isOn()) {
       event.cancel();
+    }
+  }
+  randomSeed() {
+    return true;
+  }
+  onFrame(_event, cell, frame) {
+    if (this._etState.isOn() && frame % 3 === 0) {
+      this.symbol = EuclideanTransporter.SYMBOLS[frame % 4];
+      cell.board.notifyCellChange(cell);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {

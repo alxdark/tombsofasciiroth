@@ -40,7 +40,7 @@ const DAMAGE = {
  * In friendly mode they wander; in hostile mode they attack.
  * Quest NPCs can assign and complete quests by firing color events.
  */
-class NPC extends AbstractAgent {
+export class NPC extends AbstractAgent {
   constructor(
     name,
     state,
@@ -152,7 +152,7 @@ function makeNpcSerializer(typeId, Cls, tag = "People") {
 
 // ── Commoner ──────────────────────────────────────────────────────────────────
 
-class Commoner extends NPC {
+export class Commoner extends NPC {
   constructor(state, color, message, questColor, doneColor, inQuestMsg, flag) {
     super(
       "Commoner",
@@ -174,7 +174,7 @@ class Commoner extends NPC {
 
 // ── Noble ─────────────────────────────────────────────────────────────────────
 
-class Noble extends NPC {
+export class Noble extends NPC {
   constructor(state, color, message, questColor, doneColor, inQuestMsg, flag) {
     super(
       "Noble",
@@ -196,7 +196,7 @@ class Noble extends NPC {
 
 // ── Archer ────────────────────────────────────────────────────────────────────
 
-class Archer extends NPC {
+export class Archer extends NPC {
   constructor(state, color, message, questColor, doneColor, inQuestMsg, flag) {
     super(
       "Archer",
@@ -218,7 +218,7 @@ class Archer extends NPC {
 
 // ── Rifleman ──────────────────────────────────────────────────────────────────
 
-class Rifleman extends NPC {
+export class Rifleman extends NPC {
   constructor(state, color, message, questColor, doneColor, inQuestMsg, flag) {
     super(
       "Rifleman",
@@ -240,7 +240,7 @@ class Rifleman extends NPC {
 
 // ── Wizard ────────────────────────────────────────────────────────────────────
 
-class Wizard extends NPC {
+export class Wizard extends NPC {
   constructor(state, color, message, questColor, doneColor, inQuestMsg, flag) {
     super(
       "Wizard",
@@ -262,7 +262,7 @@ class Wizard extends NPC {
 
 // ── Malloc variants (hostile faction) ────────────────────────────────────────
 
-class MallocCommoner extends NPC {
+export class MallocCommoner extends NPC {
   constructor(state, color, message, questColor, doneColor, inQuestMsg, flag) {
     super(
       "Malloc Grunt",
@@ -286,7 +286,7 @@ class MallocCommoner extends NPC {
   );
 }
 
-class MallocNoble extends NPC {
+export class MallocNoble extends NPC {
   constructor(state, color, message, questColor, doneColor, inQuestMsg, flag) {
     super(
       "Malloc Lord",
@@ -306,7 +306,7 @@ class MallocNoble extends NPC {
   static SERIALIZER = makeNpcSerializer("MallocNoble", MallocNoble, "Mallocs");
 }
 
-class MallocArcher extends NPC {
+export class MallocArcher extends NPC {
   constructor(state, color, message, questColor, doneColor, inQuestMsg, flag) {
     super(
       "Malloc Archer",
@@ -330,7 +330,7 @@ class MallocArcher extends NPC {
   );
 }
 
-class MallocRifleman extends NPC {
+export class MallocRifleman extends NPC {
   constructor(state, color, message, questColor, doneColor, inQuestMsg, flag) {
     super(
       "Malloc Carbiner",
@@ -354,7 +354,7 @@ class MallocRifleman extends NPC {
   );
 }
 
-class MallocWizard extends NPC {
+export class MallocWizard extends NPC {
   constructor(state, color, message, questColor, doneColor, inQuestMsg, flag) {
     super(
       "Malloc Shaman",

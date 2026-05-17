@@ -1589,7 +1589,7 @@ describe("EuclideanEngine", () => {
     engineOff.onEnter(event, player, makeCell(), NORTH);
     expect(messageSpy).toHaveBeenCalledWith(
       expect.anything(),
-      expect.stringContaining("doesn't seem to help"),
+      expect.stringContaining("not the right color"),
     );
   });
 
@@ -1656,6 +1656,32 @@ describe("EuclideanEngine", () => {
       expect.anything(),
       expect.stringContaining("Euclidean Transporter"),
     );
+  });
+
+  it("randomSeed returns true", () => {
+    expect(engineOff.randomSeed()).toBe(true);
+    expect(engineOn.randomSeed()).toBe(true);
+  });
+
+  it("onFrame when OFF does nothing", () => {
+    const notifySpy = vi.fn();
+    const cell = makeCell({ board: { notifyCellChange: notifySpy } });
+    const originalSymbol = engineOff.symbol;
+    engineOff.onFrame(makeEvent(), cell, 0);
+    expect(engineOff.symbol).toBe(originalSymbol);
+    expect(notifySpy).not.toHaveBeenCalled();
+  });
+
+  it("onFrame when ON cycles symbols and notifies", () => {
+    const notifySpy = vi.fn();
+    const cell = makeCell({ board: { notifyCellChange: notifySpy } });
+    engineOn.onFrame(makeEvent(), cell, 0);
+    expect(notifySpy).toHaveBeenCalledWith(cell);
+    const sym0 = engineOn.symbol;
+    engineOn.onFrame(makeEvent(), cell, 1);
+    expect(engineOn.symbol).not.toBe(sym0);
+    engineOn.onFrame(makeEvent(), cell, 3);
+    expect(engineOn.symbol).toStrictEqual(sym0);
   });
 
   it("serializer roundtrips", () => {
