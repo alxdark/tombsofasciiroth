@@ -188,8 +188,8 @@ class Noble extends NPC {
       flag,
       CTBH.NOBLE,
       DAMAGE.NOBLE,
-      "\u00C4",
-    ); // Ä
+      "Ä",
+    );
   }
   static SERIALIZER = makeNpcSerializer("Noble", Noble);
 }
@@ -210,8 +210,8 @@ class Archer extends NPC {
       flag,
       CTBH.ARCHER,
       DAMAGE.ARCHER,
-      "\u00C5",
-    ); // Å
+      "Å",
+    );
   }
   static SERIALIZER = makeNpcSerializer("Archer", Archer);
 }
@@ -232,8 +232,8 @@ class Rifleman extends NPC {
       flag,
       CTBH.RIFLEMAN,
       DAMAGE.RIFLEMAN,
-      "\u00C2",
-    ); // Â
+      "Â",
+    );
   }
   static SERIALIZER = makeNpcSerializer("Rifleman", Rifleman);
 }
@@ -254,8 +254,8 @@ class Wizard extends NPC {
       flag,
       CTBH.WIZARD,
       DAMAGE.WIZARD,
-      "\u00C3",
-    ); // Ã
+      "Ã",
+    );
   }
   static SERIALIZER = makeNpcSerializer("Wizard", Wizard);
 }
@@ -300,8 +300,8 @@ class MallocNoble extends NPC {
       flag,
       CTBH.NOBLE,
       DAMAGE.NOBLE,
-      "\u00D6",
-    ); // Ö
+      "Ö",
+    );
   }
   static SERIALIZER = makeNpcSerializer("MallocNoble", MallocNoble, "Mallocs");
 }
@@ -320,8 +320,8 @@ class MallocArcher extends NPC {
       flag,
       CTBH.ARCHER,
       DAMAGE.ARCHER,
-      "\u00D3",
-    ); // Ó
+      "Ó",
+    );
   }
   static SERIALIZER = makeNpcSerializer(
     "MallocArcher",
@@ -344,8 +344,8 @@ class MallocRifleman extends NPC {
       flag,
       CTBH.RIFLEMAN,
       DAMAGE.RIFLEMAN,
-      "\u00D4",
-    ); // Ô
+      "Ô",
+    );
   }
   static SERIALIZER = makeNpcSerializer(
     "MallocRifleman",
@@ -368,8 +368,8 @@ class MallocWizard extends NPC {
       flag,
       CTBH.WIZARD,
       DAMAGE.WIZARD,
-      "\u00D5",
-    ); // Õ
+      "Õ",
+    );
   }
   static SERIALIZER = makeNpcSerializer(
     "MallocWizard",
