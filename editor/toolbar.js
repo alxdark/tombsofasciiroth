@@ -12,6 +12,7 @@ import {
   DOWN,
 } from "../game/src/core/direction.js";
 import { nameGenerator } from "./name-generator.js";
+import { openDocs } from "./piece-library.js";
 
 export class Toolbar {
   /**
@@ -64,6 +65,13 @@ export class Toolbar {
 
     // ── Test play ─────────────────────────────────────────────────────────
     el.appendChild(this._btn("▶ Play", () => editorState.testPlay()));
+
+    this._sep();
+
+    // ── Help (API docs) ───────────────────────────────────────────────────
+    el.appendChild(
+      this._btn("Ⓗ Help", () => openDocs("Documentation", "/docs/")),
+    );
 
     this._sep();
 

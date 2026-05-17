@@ -322,12 +322,33 @@ class Rubble extends Decorator {
 
 // ── Simple color-event decorators ─────────────────────────────────────────────
 
-/** Adds a flag to the player on color event. */
+/**
+ * Sets a flag on the player when a matching color event is received.
+ *
+ * Typical use: mark the player as having completed a task or entered a
+ * region — e.g. set the "poisoned" flag when the player steps on a
+ * trap that fires a color event.
+ *
+ * @extends Decorator
+ */
 export class Flagger extends Decorator {
+  /**
+   * @param {Terrain} terrain - The underlying terrain this decorator wraps.
+   * @param {Color}   color   - The color event that triggers the flag change.
+   * @param {number}  flag    - Bitmask flag to add to the player.
+   */
   constructor(terrain, color, flag) {
     super(terrain, null, 0, color, null);
     this.flag = flag;
   }
+  /**
+   * Adds {@link Flagger#flag} to the player when the received color matches
+   * {@link Flagger#color}. Skips silently when there is no player in the event.
+   *
+   * @param {GameEvent} event
+   * @param {Color}     color
+   * @param {Cell}      _cell - Unused.
+   */
   onColorEventInternal(event, color, _cell) {
     if (color === this.color && event.player) {
       event.player.add(this.flag);
@@ -356,12 +377,34 @@ export class Flagger extends Decorator {
   })();
 }
 
-/** Removes a flag from the player on color event. */
+/**
+ * Clears a flag from the player when a matching color event is received.
+ *
+ * Typical use: cure a status effect or reset a condition — e.g. remove
+ * the "poisoned" flag when the player drinks from a fountain that fires
+ * a color event.
+ *
+ * @extends Decorator
+ */
 export class Unflagger extends Decorator {
+  /**
+   * @param {Terrain} terrain - The underlying terrain this decorator wraps.
+   * @param {Color}   color   - The color event that triggers the flag change.
+   * @param {number}  flag    - Bitmask flag to remove from the player.
+   */
   constructor(terrain, color, flag) {
     super(terrain, null, 0, color, null);
     this.flag = flag;
   }
+  /**
+   * Removes {@link Unflagger#flag} from the player when the received color
+   * matches {@link Unflagger#color}. Skips silently when there is no player
+   * in the event.
+   *
+   * @param {GameEvent} event
+   * @param {Color}     color
+   * @param {Cell}      _cell - Unused.
+   */
   onColorEventInternal(event, color, _cell) {
     if (color === this.color && event.player) {
       event.player.remove(this.flag);
@@ -390,12 +433,34 @@ export class Unflagger extends Decorator {
   })();
 }
 
-/** Shows a modal message on color event. */
+/**
+ * Displays a modal message to the player when a matching color event is
+ * received.
+ *
+ * Typical use: deliver narrative text or instructions at a scripted moment
+ * — e.g. show a warning when the player triggers a trap, or present lore
+ * when a lever is pulled elsewhere on the board.
+ *
+ * @extends Decorator
+ */
 export class Messenger extends Decorator {
+  /**
+   * @param {Terrain} terrain - The underlying terrain this decorator wraps.
+   * @param {Color}   color   - The color event that triggers the message.
+   * @param {string}  message - The text shown in the modal dialog.
+   */
   constructor(terrain, color, message) {
     super(terrain, null, 0, color, null);
     this.message = message;
   }
+  /**
+   * Shows the modal message when the received color matches
+   * {@link Messenger#color}.
+   *
+   * @param {GameEvent} _event - Unused.
+   * @param {Color}     color
+   * @param {Cell}      _cell  - Unused.
+   */
   onColorEventInternal(_event, color, _cell) {
     if (color === this.color) {
       events.fireModalMessage(this.message);
@@ -420,12 +485,35 @@ export class Messenger extends Decorator {
   })();
 }
 
-/** Adds an item to the player's bag on color event. */
+/**
+ * Adds a specific item to the player's bag when a matching color event is
+ * received.
+ *
+ * Typical use: grant the player an item as a reward or story beat — e.g.
+ * place a Key in the player's bag when a puzzle is solved elsewhere on the
+ * board.
+ *
+ * @extends Decorator
+ */
 export class Equipper extends Decorator {
+  /**
+   * @param {Terrain} terrain - The underlying terrain this decorator wraps.
+   * @param {Color}   color   - The color event that triggers the item grant.
+   * @param {Item}    item    - The item instance to add to the player's bag.
+   */
   constructor(terrain, color, item) {
     super(terrain, null, 0, color, null);
     this.item = item;
   }
+  /**
+   * Adds {@link Equipper#item} to the player's bag when the received color
+   * matches {@link Equipper#color}. Skips silently when there is no player
+   * in the event.
+   *
+   * @param {GameEvent} event
+   * @param {Color}     color
+   * @param {Cell}      _cell - Unused.
+   */
   onColorEventInternal(event, color, _cell) {
     if (color === this.color && event.player) event.player.bag.add(this.item);
   }
@@ -448,12 +536,35 @@ export class Equipper extends Decorator {
   })();
 }
 
-/** Removes an item from the player's bag on color event. */
+/**
+ * Removes a specific item from the player's bag when a matching color event
+ * is received.
+ *
+ * Typical use: consume a required item as part of a puzzle or trade — e.g.
+ * take the Chalice from the player when it is delivered to an altar that
+ * fires a color event.
+ *
+ * @extends Decorator
+ */
 export class Unequipper extends Decorator {
+  /**
+   * @param {Terrain} terrain - The underlying terrain this decorator wraps.
+   * @param {Color}   color   - The color event that triggers the item removal.
+   * @param {Item}    item    - The item instance to remove from the player's bag.
+   */
   constructor(terrain, color, item) {
     super(terrain, null, 0, color, null);
     this.item = item;
   }
+  /**
+   * Removes {@link Unequipper#item} from the player's bag when the received
+   * color matches {@link Unequipper#color}. Skips silently when there is no
+   * player in the event.
+   *
+   * @param {GameEvent} event
+   * @param {Color}     color
+   * @param {Cell}      _cell - Unused.
+   */
   onColorEventInternal(event, color, _cell) {
     if (color === this.color && event.player)
       event.player.bag.remove(this.item);
@@ -481,12 +592,34 @@ export class Unequipper extends Decorator {
   })();
 }
 
-/** Fires a different color event when it receives its own color event (multiplexing). */
+/**
+ * Re-broadcasts a different color event when it receives its own color event,
+ * acting as a color-channel multiplexer.
+ *
+ * Typical use: fan out one signal to multiple independent listeners on
+ * different color channels, or chain together sequences of color-triggered
+ * effects without wiring every cell to the same color.
+ *
+ * @extends Decorator
+ */
 export class ColorRelay extends Decorator {
+  /**
+   * @param {Terrain} terrain - The underlying terrain this decorator wraps.
+   * @param {Color}   color   - The incoming color event that triggers the relay.
+   * @param {Color}   relayTo - The outgoing color event broadcast to the board.
+   */
   constructor(terrain, color, relayTo) {
     super(terrain, null, 0, color, null);
     this.relayTo = relayTo;
   }
+  /**
+   * Fires {@link ColorRelay#relayTo} on the board when the received color
+   * matches {@link ColorRelay#color}.
+   *
+   * @param {GameEvent} event
+   * @param {Color}     color
+   * @param {Cell}      cell
+   */
   onColorEventInternal(event, color, cell) {
     if (color === this.color)
       event.board.fireColorEvent(event, this.relayTo, cell);
@@ -514,12 +647,34 @@ export class ColorRelay extends Decorator {
   })();
 }
 
-/** Ends the game with a victory screen URL when it receives its color event. */
+/**
+ * Ends the game with a victory screen when a matching color event is received.
+ *
+ * Typical use: trigger the win condition — e.g. place this on the final
+ * objective cell and fire its color event when the player delivers the last
+ * required item or solves the final puzzle.
+ *
+ * @extends Decorator
+ */
 export class EndGame extends Decorator {
+  /**
+   * @param {Terrain} terrain - The underlying terrain this decorator wraps.
+   * @param {Color}   color   - The color event that triggers the game-over screen.
+   * @param {string}  url     - URL of the victory page passed to
+   *                            {@link game.gameOver}.
+   */
   constructor(terrain, color, url) {
     super(terrain, null, 0, color, null);
     this.url = url;
   }
+  /**
+   * Calls {@link game.gameOver} with the victory URL when the received color
+   * matches {@link EndGame#color}.
+   *
+   * @param {GameEvent} event  - Unused.
+   * @param {Color}     color
+   * @param {Cell}      _cell  - Unused.
+   */
   onColorEventInternal(event, color, _cell) {
     if (color === this.color) {
       game.gameOver(this.url, true);
@@ -544,13 +699,39 @@ export class EndGame extends Decorator {
   })();
 }
 
-/** Creates a piece (item or agent) at the decorator cell or origin on color event. */
+/**
+ * Places an item or spawns an agent on the board when a matching color event
+ * is received. The piece is placed either at this decorator's cell or at the
+ * origin cell of the triggering event, depending on {@link PieceCreator#atOrigin}.
+ *
+ * Typical use: spawn a reward or enemy at a fixed location when a puzzle is
+ * solved elsewhere — e.g. place a Key on a pedestal or summon a guardian
+ * when the player pulls a lever on the other side of the board.
+ *
+ * @extends Decorator
+ */
 export class PieceCreator extends Decorator {
+  /**
+   * @param {Terrain}      terrain  - The underlying terrain this decorator wraps.
+   * @param {Color}        color    - The color event that triggers piece placement.
+   * @param {Item|Agent}   piece    - The item or agent instance to place.
+   * @param {boolean}      atOrigin - When true, place at the event's origin cell
+   *                                  instead of this cell.
+   */
   constructor(terrain, color, piece, atOrigin) {
     super(terrain, null, 0, color, null);
     this.piece = piece;
     this.atOrigin = atOrigin;
   }
+  /**
+   * Places {@link PieceCreator#piece} on the target cell when the received
+   * color matches {@link PieceCreator#color}. Items are added unconditionally;
+   * agents are only placed if the target cell has no existing agent.
+   *
+   * @param {GameEvent} event
+   * @param {Color}     color
+   * @param {Cell}      cell
+   */
   onColorEventInternal(event, color, cell) {
     if (color !== this.color) return;
     // Place item or agent at this cell (or origin cell if atOrigin=true)
@@ -584,16 +765,53 @@ export class PieceCreator extends Decorator {
   })();
 }
 
-/** Destroys any agent that enters, or destroys agents on color event. */
+/**
+ * Destroys agents that interact with this cell, operating in one of two modes
+ * depending on whether a color is configured.
+ *
+ * - **Passive mode** (color is {@link NONE}): destroys any non-player agent
+ *   the moment it steps onto this cell, removing it from the cell it entered
+ *   from.
+ * - **Active mode** (color is set): destroys the agent currently on this cell
+ *   when a matching color event is received.
+ *
+ * Typical use: create invisible kill-zones for agents, or trigger a boss
+ * defeat remotely via a color event.
+ *
+ * @extends Decorator
+ */
 export class AgentDestroyer extends Decorator {
+  /**
+   * @param {Terrain} terrain - The underlying terrain this decorator wraps.
+   * @param {Color}   color   - The color event that triggers agent removal in
+   *                            active mode. Pass {@link NONE} for passive mode.
+   */
   constructor(terrain, color) {
     super(terrain, null, 0, color, null);
   }
+  /**
+   * In passive mode (color is {@link NONE}), removes the agent from the cell
+   * it entered from as soon as it steps onto this cell.
+   *
+   * @param {GameEvent} _event - Unused.
+   * @param {Agent}     agent
+   * @param {Cell}      cell
+   * @param {Direction} dir
+   */
   onAgentEnterInternal(_event, agent, cell, dir) {
     if (!this.color || this.color === NONE) {
       cell.getAdjacentCell(dir.reverse)?.removeAgent(agent);
     }
   }
+  /**
+   * In active mode, removes the agent on this cell when the received color
+   * matches {@link AgentDestroyer#color}. Skips silently when the cell has
+   * no agent.
+   *
+   * @param {GameEvent} event  - Unused.
+   * @param {Color}     color
+   * @param {Cell}      cell
+   */
   onColorEventInternal(event, color, cell) {
     if (color === this.color && cell.agent) {
       cell.removeAgent(cell.agent);
@@ -619,21 +837,40 @@ export class AgentDestroyer extends Decorator {
 }
 
 /**
- * A player gate decorates another terrain and tests to see if the player
- * has a specific flag or item. It will block movement if the player does
- * not, and optionally show a modal message to the user if he/she is blocked.
- * (The message is modal to match the behavior of talking to an NPC).
- * <p>
- * This can be used in tandom with NPCs to simulate situations where an
- * agent will not allow the player to pass until a condition is met. It
- * can probably be used for other things as well.
+ * Blocks the player from entering this cell unless they possess a specific
+ * flag or item. An optional modal message is shown when movement is blocked,
+ * matching the conversational feel of an NPC gate.
+ *
+ * Typical use: pair with an NPC to simulate a guard who refuses to let the
+ * player pass until a condition is met — e.g. require the player to carry
+ * a Pass before crossing a checkpoint.
+ *
+ * @extends Decorator
  */
 export class PlayerGate extends Decorator {
+  /**
+   * @param {Terrain}     terrain  - The underlying terrain this decorator wraps.
+   * @param {string}      testable - Flag name or item name the player must
+   *                                 possess to pass.
+   * @param {string|null} message  - Optional modal message shown when the
+   *                                 player is blocked.
+   */
   constructor(terrain, testable, message) {
     super(terrain, null, 0, NONE, null);
     this.testable = testable;
     this.message = message ?? null;
   }
+  /**
+   * Cancels the movement event if the player does not satisfy
+   * {@link PlayerGate#testable}, optionally showing a modal message first.
+   * Skips silently when the event is already cancelled.
+   *
+   * @override
+   * @param {GameEvent} event
+   * @param {Player}    player
+   * @param {Cell}      cell
+   * @param {Direction} _dir - Unused.
+   */
   onEnterInternal(event, player, cell, _dir) {
     if (event.isCancelled) {
       return;
@@ -666,17 +903,49 @@ export class PlayerGate extends Decorator {
   })();
 }
 
-/** Blocks all non-player agents from entering or exiting. */
+/**
+ * Restricts cell traversal to the player only — all non-player agents are
+ * prevented from both entering and exiting.
+ *
+ * Typical use: confine enemies to a region or corridor without affecting
+ * player movement — e.g. line the border of an arena so its inhabitants
+ * cannot wander out.
+ *
+ * @extends Decorator
+ */
 export class AgentGate extends Decorator {
+  /**
+   * @param {Terrain} terrain - The underlying terrain this decorator wraps.
+   */
   constructor(terrain) {
     super(terrain, null, 0, NONE, null);
   }
+  /**
+   * Allows entry only for the player; delegates to the wrapped terrain for
+   * the player, and returns false for all other agents.
+   *
+   * @override
+   * @param {Agent}     agent
+   * @param {Cell}      cell
+   * @param {Direction} direction
+   * @returns {boolean}
+   */
   canEnter(agent, cell, direction) {
     if (is(PLAYER, agent.flags)) {
       return this.terrain.canEnter(agent, cell, direction);
     }
     return false;
   }
+  /**
+   * Allows exit only for the player; delegates to the wrapped terrain for
+   * the player, and returns false for all other agents.
+   *
+   * @override
+   * @param {Agent}     agent
+   * @param {Cell}      cell
+   * @param {Direction} direction
+   * @returns {boolean}
+   */
   canExit(agent, cell, direction) {
     if (is(PLAYER, agent.flags)) {
       return this.terrain.canExit(agent, cell, direction);
@@ -702,29 +971,57 @@ export class AgentGate extends Decorator {
   })();
 }
 
-/** Mimic — appears as one terrain but behaves as another. */
+/**
+ * Displays the symbol of one terrain while behaving like another, creating
+ * a hidden terrain effect. When a player with the {@link DETECT_HIDDEN} flag
+ * is adjacent, the cell briefly reveals the actual terrain's symbol.
+ *
+ * Typical use: disguise a dangerous or traversable cell as something else
+ * — subclasses {@link SecretPassage} and {@link PitTrap} are the canonical
+ * examples.
+ *
+ * @extends Decorator
+ */
 export class Mimic extends Decorator {
   /**
-   * @param {Terrain} appearsAs - visual terrain
-   * @param {Terrain} actual    - behavioral terrain
-   * @param {string} color  - trigger color
+   * @param {Terrain} appearsAs - The terrain whose symbol is shown to the player.
+   * @param {Terrain} actual    - The terrain that governs behavior and traversal.
+   * @param {Color}   color     - Color used by the underlying {@link Decorator}.
    */
   constructor(appearsAs, actual, color) {
     super(actual, null, 0, color, appearsAs.symbol);
     this.appearsAs = appearsAs;
   }
+  /** Returns the behavioral terrain (the one being wrapped). */
   getProxiedTerrain() {
     return this.terrain;
   }
+  /** Returns the visual terrain (the one whose symbol is displayed). */
   getApparentTerrain() {
     return this.appearsAs;
   }
+  /**
+   * When the player enters an adjacent cell and has {@link DETECT_HIDDEN},
+   * swaps the cell's animation symbol to reveal the actual terrain.
+   *
+   * @override
+   * @param {GameEvent} event
+   * @param {Cell}      cell
+   */
   onAdjacentToInternal(event, cell) {
     if (event.player.is(DETECT_HIDDEN)) {
       cell._animTerrainSymbol = this.terrain.symbol;
       cell.board.notifyCellChange(cell);
     }
   }
+  /**
+   * When the player leaves the adjacent position, restores the cell's
+   * animation symbol so the disguise is shown again.
+   *
+   * @override
+   * @param {GameEvent} _event - Unused.
+   * @param {Cell}      cell
+   */
   onNotAdjacentToInternal(_event, cell) {
     cell._animTerrainSymbol = null;
     cell.board.notifyCellChange(cell);
@@ -771,10 +1068,20 @@ export class SecretPassage extends Mimic {
   })();
 }
 
-/** PitTrap — looks like Floor but drops the player into a Pit. */
+/**
+ * Looks like {@link Floor} but drops the player into a {@link Pit} when
+ * stepped on. Boulders fill the pit instead of falling; {@link Slider} and
+ * {@link Pusher} agents fall through and are removed. Regular agents walk
+ * over hidden pits unaffected.
+ *
+ * Players with {@link DETECT_HIDDEN} see the pit symbol while standing
+ * adjacent, then the disguise is restored when they move away.
+ *
+ * @extends Mimic
+ */
 export class PitTrap extends Mimic {
-  constructor(floor, pit) {
-    super(floor, pit, NONE);
+  constructor() {
+    super(Registry.get("Floor"), Registry.get("Pit"), NONE);
   }
   // PitTrap looks and behaves like Floor for entry purposes. canEnter must
   // return true so the JS movement loop lets the player (and boulders) onto
@@ -833,7 +1140,7 @@ export class PitTrap extends Mimic {
       super("PitTrap");
     }
     create(_args) {
-      return new PitTrap(Registry.get("Floor"), Registry.get("Pit"));
+      return new PitTrap();
     }
     tag() {
       return "Room Features";
@@ -864,7 +1171,12 @@ class TrapContainerBase extends Decorator {
   }
 }
 
-/** Energy trap container */
+/**
+ * Releases an {@link EnergyCloud} effect onto the cell when the player
+ * enters, simulating a trap hidden inside a container.
+ *
+ * @extends TrapContainerBase
+ */
 export class EnergyTrapContainer extends TrapContainerBase {
   constructor(terrain) {
     super(terrain, "EnergyCloud");
@@ -887,7 +1199,12 @@ export class EnergyTrapContainer extends TrapContainerBase {
     }
   })();
 }
-/** Poison trap container */
+/**
+ * Releases a {@link PoisonCloud} effect onto the cell when the player
+ * enters, simulating a trap hidden inside a container.
+ *
+ * @extends TrapContainerBase
+ */
 export class PoisonTrapContainer extends TrapContainerBase {
   constructor(terrain) {
     super(terrain, "PoisonCloud");
@@ -910,7 +1227,12 @@ export class PoisonTrapContainer extends TrapContainerBase {
     }
   })();
 }
-/** Resistances trap container */
+/**
+ * Releases a {@link ResistancesCloud} effect onto the cell when the player
+ * enters, simulating a trap hidden inside a container.
+ *
+ * @extends TrapContainerBase
+ */
 export class ResistancesTrapContainer extends TrapContainerBase {
   constructor(terrain) {
     super(terrain, "ResistancesCloud");
@@ -1004,18 +1326,39 @@ export class Cliff extends Decorator {
 // ── Timer ─────────────────────────────────────────────────────────────────────
 
 /**
- * Timer — decorator that fires a color event every N frames.
- * The color event is broadcast to the board.
+ * Fires a color event on the board at a fixed interval, acting as a
+ * clock signal for other color-event-driven decorators.
+ *
+ * Typical use: drive periodic effects such as toggling a {@link DualTerrain}
+ * or pulsing a {@link ColorRelay} — e.g. open and close a gate every
+ * 20 frames, or spawn an agent at regular intervals.
+ *
+ * @extends Decorator
  */
 export class Timer extends Decorator {
+  /**
+   * @param {Terrain} terrain - The underlying terrain this decorator wraps.
+   * @param {Color}   color   - The color event broadcast on each tick.
+   * @param {number}  frames  - Interval in animation frames between firings.
+   *                            Values ≤ 0 are clamped to 1.
+   */
   constructor(terrain, color, frames) {
     super(terrain, null, 0, color, null);
     this._frames = frames > 0 ? frames : 1;
   }
+  /** Returns a new {@link Timer} wrapping the given terrain, preserving color and interval. */
   proxy(terrain) {
     return new Timer(terrain, this.color, this._frames);
   }
-  // onFrame is called by the AnimationManager each tick
+  /**
+   * Called by the {@link AnimationManager} on each animation tick. Fires
+   * the color event on the board whenever the frame counter is a positive
+   * multiple of {@link Timer#_frames}.
+   *
+   * @param {CanvasRenderingContext2D} _ctx  - Unused.
+   * @param {Cell}                    cell
+   * @param {number}                  frame - Current animation frame counter.
+   */
   onFrame(_ctx, cell, frame) {
     if (frame > 0 && frame % this._frames === 0) {
       cell.board.fireColorEvent(null, this.color, cell);

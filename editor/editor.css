@@ -98,7 +98,7 @@ body {
   white-space: nowrap;
   overflow: hidden;
   position: relative;
-  outline: .5px dotted #333;
+  outline: 0.5px dotted #333;
 }
 
 /* Yellow corner mark for TerrainProxy (Decorator) cells */
@@ -228,6 +228,79 @@ body {
 .library-entry-name {
   font-size: 0.75rem;
   color: var(--fg);
+}
+
+.library-entry-help {
+  margin-left: auto;
+  font-size: 0.7rem;
+  color: var(--accent);
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 0.1s;
+  flex-shrink: 0;
+}
+
+.library-entry:hover .library-entry-help {
+  opacity: 1;
+}
+
+.library-entry-help:hover {
+  color: var(--fg);
+}
+
+/* ── Docs dialog ────────────────────────────────────────────────────────────── */
+#docs-dialog {
+  width: 75vw;
+  height: 75vh;
+  padding: 0;
+  border: 1px solid var(--panel-border);
+  background: var(--panel-bg);
+  color: var(--fg);
+  border-radius: 4px;
+}
+
+#docs-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+#docs-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+#docs-dialog-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid var(--panel-border);
+  flex-shrink: 0;
+}
+
+#docs-dialog-title {
+  font-size: 0.8rem;
+  color: var(--fg);
+  font-family: var(--font);
+}
+
+#docs-dialog-close {
+  background: none;
+  border: none;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
+  padding: 0 0.2rem;
+}
+
+#docs-dialog-close:hover {
+  color: var(--fg);
+}
+
+#docs-dialog-frame {
+  flex: 1;
+  width: 100%;
+  border: none;
 }
 
 /* ── Instance palette ───────────────────────────────────────────────────────── */

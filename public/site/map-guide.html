@@ -17,15 +17,15 @@
         the player can move around the maps, saving as they go, until they die,
         or until they trigger a color event that fires the
         <code>EndGame</code> piece (both color events and pieces are described
-        below). The <code>EndGame</code> piece can trigger the loss or
-        successful completion of the game.
+        below). The <code>EndGame</code> piece triggers the win or loss of the
+        game.
       </p>
 
       <p>
         On start, every scenario initially loads a map named
         <code>start.json</code> (maps are stored in JSON format). The start map
-        has some additional information for the scenario, not specific to the
-        <code>start.json</code> map:
+        has metadata for the scenario as a whole that doesn’t need to be
+        duplicated on other maps:
       </p>
 
       <ul>
@@ -47,13 +47,13 @@
         </li>
         <li>
           <code>startInv</code>: an array of item names that should be equipped
-          to the player at the start of the game.
+          to the player at the start of the game (if any).
         </li>
       </ul>
 
       <h2>The Map Format</h2>
 
-      <p>Here is an example map:</p>
+      <p>Here is the JSON of an example map:</p>
 
       <pre>
 {
@@ -127,8 +127,8 @@
 
       <p>
         As deployed, all the maps of the scenario are stored in one scenario
-        <code>folder</code> (named in the JSON files), or a sub-folder of that
-        folder.
+        <code>folder</code>, or a sub-folder of that folder (for example,
+        <code>myScenario/theDungeon2</code>).
       </p>
 
       <p>
@@ -142,9 +142,9 @@
         The cardinal directions, as well as up and down, indicate the map to
         load when the player leaves the map in that direction. If the token is
         "seaorb" in a scenario with the <code>folder</code> "datum", then the
-        map is located under <code>scenarios/datum/seaorb.json</code>. The
+        map loaded would be <code>scenarios/datum/seaorb.json</code>. The
         current state of the map is saved when the player leaves, and reloaded
-        when the player next enters the map.
+        when the player re-enters the map.
       </p>
 
       <p>
@@ -175,10 +175,11 @@
       <p>
         Some pieces require embedding other pieces, for example
         <code>Statue|Triffid^None|None</code> is a statue that looks like a
-        Triffid. It just embeds a complete an entire Triffid piece, wrapping it
-        to create a statue. The Triffid’s pipes are converted to “^” symbols.
-        You cannot embed more than one level deep. You can usually achieve what
-        you want instead through a combination of multiple pieces.
+        Triffid. It embeds a completely defined Triffid piece, wrapping it to
+        create a statue. The Triffid’s pipes are converted to “^” symbols. You
+        cannot embed more than one level deep. Instead you can usually achieve
+        what you want through a combination of multiple utility terrains that
+        script the game.
       </p>
 
       <p>
@@ -186,23 +187,24 @@
         The <code>TriggerOnceOnDrop</code>’s template looks like
         "TriggerOnceOnDrop|{terrain}|{color}|{itemName}". You replace everyting
         between the braces with a valid value. If the value has a question mark,
-        it is optional, for example, <code>Squeaky|{color?}</code> allows for
-        valid values either like <code>Squeaky</code> or
-        <code>Squeaky|Blue</code>.
+        it is optional, for example, <code>Squeaky|{color?}</code> can be
+        defined as <code>Squeaky</code> or <code>Squeaky|Blue</code>.
       </p>
 
       <h2>Events</h2>
 
       <p>
-        We’ve seen colors are defined for many pieces, which is a confusing
-        aspect of the game design. These colors are not typically setting
-        anything visual about the piece—they are describing the color of the
-        event that the piece either fires or responds to. There are a few pieces
-        that change their color to reflect this color property (for example,
-        doors and their associated keys), but most pieces do not show their
-        color association (which is desirable because this is how the game is
-        scripted). When a color event is fired, all pieces and terrain on a map
-        can respond to that event (it is “scoped” to the current map).
+        We’ve seen colors are defined for many pieces (including no color, or
+        <code>None</code>), which is a confusing aspect of the game’s design.
+        These colors are not typically setting anything visual about the
+        piece—they are describing the color of the event that the piece either
+        fires or responds to. There are a few pieces that change their color to
+        reflect this color property (for example, doors and their associated
+        keys), but most pieces do not show their color association (which is
+        desirable because this is how the game is scripted, and players don’t
+        see these mechanics occurring, only their resulting effects). When a
+        color event is fired, all pieces and terrain on a map can respond to
+        that event (events are always “scoped” to the current map as a whole).
       </p>
 
       <p>For an example, take the following two pieces:</p>
@@ -232,18 +234,20 @@ Reflector|north|Purple
         effects based on this simple event system, allowing you to script
         anything you would want to script in the game. For details on these
         “utility” terrains, as well as other pieces in the game, see
-        <a href="../../docs/index.html">the API docs.</a>
+        <a href="../../docs/index.html">the API docs</a> (every piece in the
+        editor has an Ⓗ link to the API documentation for that piece).
       </p>
 
       <h2>The Map Editor</h2>
 
       <p>
-        At this point the map editor should start to make sense. It provides a
-        way to place terrain, agents, and items; there is a metadata dialog to
-        define other information; and there are directional arrows to load an
-        adjacent map while working to connect them together. If your map is
-        saved, you should be able to use the <code>Play</code> button to play
-        that map in isolation while testing it.
+        At this point
+        <a href="../../editor/index.html">the map editor</a> should start to
+        make sense. It provides a way to place terrain, agents, and items; there
+        is a metadata dialog to define other information; and there are
+        directional arrows to load an adjacent map while working to connect them
+        together. If your map is saved, you should be able to use the
+        <code>Play</code> button to play that map in isolation while testing it.
       </p>
 
       <p>

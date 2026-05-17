@@ -395,6 +395,9 @@ export class Slider extends AbstractAgent {
   })();
 }
 
+/**
+ * A campfire. It blocks movement but projectiles can be thrown across it.
+ */
 export class Campfire extends AbstractAgent {
   static SYMBOLS = [
     Symbol.of("ω", RED),
