@@ -196,12 +196,7 @@ export class Apple extends Item {
     super("Apple", Symbol.of("õ", RED));
   }
   onUse(event) {
-    event.player.changeHealth(-5);
-    event.player.bag.remove(this);
-    events.fireMessage(
-      event.player.getCurrentCell(),
-      "You eat the apple. (+5 HP)",
-    );
+    event.player.heal(event, this, 5, event.board);
     event.cancel();
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -222,12 +217,7 @@ export class Bread extends Item {
     super("Bread", Symbol.of("∞", TAN));
   }
   onUse(event) {
-    event.player.changeHealth(-10);
-    event.player.bag.remove(this);
-    events.fireMessage(
-      event.player.getCurrentCell(),
-      "You eat the bread. (+10 HP)",
-    );
+    event.player.heal(event, this, 10, event.board);
     event.cancel();
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -248,12 +238,7 @@ export class Fish extends Item {
     super("Fish", MEAT, Symbol.of("α", DARKKHAKI));
   }
   onUse(event) {
-    event.player.changeHealth(-25);
-    event.player.bag.remove(this);
-    events.fireMessage(
-      event.player.getCurrentCell(),
-      "You eat the fish. (+25 HP)",
-    );
+    event.player.heal(event, this, 25, event.board);
     event.cancel();
   }
   onSteppedOn(event, agentLoc, agent) {
@@ -280,12 +265,7 @@ export class Kiwi extends Item {
     super("Kiwi", Symbol.of("°", LIMEGREEN));
   }
   onUse(event) {
-    event.player.changeHealth(-5);
-    event.player.bag.remove(this);
-    events.fireMessage(
-      event.player.getCurrentCell(),
-      "You eat the kiwi. (+5 HP)",
-    );
+    event.player.heal(event, this, 5, event.board);
     event.cancel();
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -306,12 +286,7 @@ export class Mushroom extends Item {
     super("Mushroom", Symbol.of("♠", WHEAT));
   }
   onUse(event) {
-    event.player.changeHealth(-2);
-    event.player.bag.remove(this);
-    events.fireMessage(
-      event.player.getCurrentCell?.(),
-      "You eat the mushroom. (+2 HP)",
-    );
+    event.player.heal(event, this, 2, event.board);
     event.cancel();
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -332,12 +307,7 @@ export class Healer extends Item {
     super("Healer", Symbol.of("♥", RED));
   }
   onUse(event) {
-    event.player.changeHealth(-50);
-    event.player.bag.remove(this);
-    events.fireMessage(
-      event.player.getCurrentCell?.(),
-      "You use the healer. (+50 HP)",
-    );
+    event.player.heal(event, this, 50, event.board);
     event.cancel();
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {

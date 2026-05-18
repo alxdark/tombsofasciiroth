@@ -1039,13 +1039,15 @@ describe("Reflector rotation via Registry", () => {
     expect(next._reflectorDir?.name).toBe("north");
   });
 
-  it("rotation fails silently when reflector is not in registry reverse map", () => {
-    // Directly-constructed reflector is not in Registry, so serialize returns undefined
+  it("directly-constructed reflector rotates via SERIALIZER fallback", () => {
+    // Directly-constructed reflectors are not in _reverse, but Registry.serialize
+    // falls back to piece.constructor.SERIALIZER.store(), so rotation still works.
     const r = new Reflector(EAST, NONE);
     const cell = makeCell({ setTerrain: vi.fn() });
     r.onEnter(makeEvent(), null, cell, NORTH);
-    // catch swallowed the error; setTerrain was NOT called
-    expect(cell.setTerrain).not.toHaveBeenCalled();
+    expect(cell.setTerrain).toHaveBeenCalled();
+    const next = cell.setTerrain.mock.calls[0][0];
+    expect(next._reflectorDir?.name).toBe("southeast");
   });
 
   it("rotation with null _reflectorDir defaults to east in curName", () => {

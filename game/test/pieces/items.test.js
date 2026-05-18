@@ -181,6 +181,7 @@ function makePlayer(opts = {}) {
     testResistance: vi.fn(() => false),
     cureWeakness: vi.fn(),
     curePoison: vi.fn(),
+    heal: vi.fn(),
     ...(opts.extra ?? {}),
   };
 }
@@ -320,14 +321,13 @@ describe("Crystal", () => {
 // ── Food items ────────────────────────────────────────────────────────────────
 
 describe("Apple", () => {
-  it("onUse heals 5 HP and removes item from bag", () => {
+  it("onUse delegates to player.heal and cancels event", () => {
     const apple = new Apple();
-    const bag = makeBag();
-    const player = makePlayer({ bag });
-    const event = makeEvent({ player });
+    const player = makePlayer();
+    const board = makeBoard();
+    const event = makeEvent({ player, board });
     apple.onUse(event);
-    expect(player.changeHealth).toHaveBeenCalledWith(-5);
-    expect(bag.remove).toHaveBeenCalledWith(apple);
+    expect(player.heal).toHaveBeenCalledWith(event, apple, 5, board);
     expect(event.cancel).toHaveBeenCalled();
   });
 
@@ -337,14 +337,13 @@ describe("Apple", () => {
 });
 
 describe("Bread", () => {
-  it("onUse heals 10 HP and removes item from bag", () => {
+  it("onUse delegates to player.heal and cancels event", () => {
     const bread = new Bread();
-    const bag = makeBag();
-    const player = makePlayer({ bag });
-    const event = makeEvent({ player });
+    const player = makePlayer();
+    const board = makeBoard();
+    const event = makeEvent({ player, board });
     bread.onUse(event);
-    expect(player.changeHealth).toHaveBeenCalledWith(-10);
-    expect(bag.remove).toHaveBeenCalledWith(bread);
+    expect(player.heal).toHaveBeenCalledWith(event, bread, 10, board);
     expect(event.cancel).toHaveBeenCalled();
   });
 
@@ -354,14 +353,13 @@ describe("Bread", () => {
 });
 
 describe("Fish", () => {
-  it("onUse heals 25 HP and removes item from bag", () => {
+  it("onUse delegates to player.heal and cancels event", () => {
     const fish = new Fish();
-    const bag = makeBag();
-    const player = makePlayer({ bag });
-    const event = makeEvent({ player });
+    const player = makePlayer();
+    const board = makeBoard();
+    const event = makeEvent({ player, board });
     fish.onUse(event);
-    expect(player.changeHealth).toHaveBeenCalledWith(-25);
-    expect(bag.remove).toHaveBeenCalledWith(fish);
+    expect(player.heal).toHaveBeenCalledWith(event, fish, 25, board);
     expect(event.cancel).toHaveBeenCalled();
   });
 
@@ -387,14 +385,13 @@ describe("Fish", () => {
 });
 
 describe("Kiwi", () => {
-  it("onUse heals 5 HP and removes item from bag", () => {
+  it("onUse delegates to player.heal and cancels event", () => {
     const kiwi = new Kiwi();
-    const bag = makeBag();
-    const player = makePlayer({ bag });
-    const event = makeEvent({ player });
+    const player = makePlayer();
+    const board = makeBoard();
+    const event = makeEvent({ player, board });
     kiwi.onUse(event);
-    expect(player.changeHealth).toHaveBeenCalledWith(-5);
-    expect(bag.remove).toHaveBeenCalledWith(kiwi);
+    expect(player.heal).toHaveBeenCalledWith(event, kiwi, 5, board);
     expect(event.cancel).toHaveBeenCalled();
   });
 
@@ -404,14 +401,13 @@ describe("Kiwi", () => {
 });
 
 describe("Mushroom", () => {
-  it("onUse heals 2 HP and removes item from bag", () => {
+  it("onUse delegates to player.heal and cancels event", () => {
     const mushroom = new Mushroom();
-    const bag = makeBag();
-    const player = makePlayer({ bag });
-    const event = makeEvent({ player });
+    const player = makePlayer();
+    const board = makeBoard();
+    const event = makeEvent({ player, board });
     mushroom.onUse(event);
-    expect(player.changeHealth).toHaveBeenCalledWith(-2);
-    expect(bag.remove).toHaveBeenCalledWith(mushroom);
+    expect(player.heal).toHaveBeenCalledWith(event, mushroom, 2, board);
     expect(event.cancel).toHaveBeenCalled();
   });
 
@@ -421,15 +417,24 @@ describe("Mushroom", () => {
 });
 
 describe("Healer", () => {
-  it("onUse heals 50 HP and removes item from bag", () => {
+  it("onUse delegates to player.heal and cancels event", () => {
     const healer = new Healer();
     const bag = makeBag();
     const player = makePlayer({ bag });
-    const event = makeEvent({ player });
+    const board = makeBoard();
+    const event = makeEvent({ player, board });
     healer.onUse(event);
-    expect(player.changeHealth).toHaveBeenCalledWith(-50);
-    expect(bag.remove).toHaveBeenCalledWith(healer);
+    expect(player.heal).toHaveBeenCalledWith(event, healer, 50, board);
     expect(event.cancel).toHaveBeenCalled();
+  });
+
+  it("onUse when poisoned: heal is still delegated (player.heal blocks it)", () => {
+    const healer = new Healer();
+    const player = makePlayer({ flags: POISONED });
+    const board = makeBoard();
+    const event = makeEvent({ player, board });
+    healer.onUse(event);
+    expect(player.heal).toHaveBeenCalledWith(event, healer, 50, board);
   });
 
   it("serializer: registry round-trip", () => {

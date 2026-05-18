@@ -215,6 +215,11 @@
       "key": "HelmOfTheAsciiroth"
     },
     {
+      "x": 1,
+      "y": 21,
+      "key": "Tumbleweed|east"
+    },
+    {
       "x": 11,
       "y": 22,
       "key": "Bomb"

@@ -63,16 +63,19 @@ export const Registry = {
   },
 
   /**
-   * Return the serialized key for a piece created via Registry.get().
-   * Throws if the piece was not created through the registry.
+   * Return the serialized key for a piece.
+   * Prefers the cached reverse-lookup for pieces created via Registry.get().
+   * Falls back to piece.constructor.SERIALIZER.store() for pieces that were
+   * constructed directly (e.g. Statue wrappers applied at runtime).
    * @param {Piece} piece
    * @returns {string}
    */
   serialize(piece) {
     const key = _reverse.get(piece);
-    if (key === undefined)
-      throw new Error("Piece was not created via Registry");
-    return key;
+    if (key !== undefined) return key;
+    const serializer = piece?.constructor?.SERIALIZER;
+    if (!serializer) throw new Error("Piece was not created via Registry");
+    return serializer.store(piece);
   },
 
   /**
