@@ -102,14 +102,6 @@ function makePlayer() {
 // ── Constructor ───────────────────────────────────────────────────────────────
 
 describe("AnimationManager constructor", () => {
-  it("initialises _board to null", () => {
-    expect(new AnimationManager()._board).toBeNull();
-  });
-
-  it("initialises _player to null", () => {
-    expect(new AnimationManager()._player).toBeNull();
-  });
-
   it("initialises _running to false", () => {
     expect(new AnimationManager()._running).toBe(false);
   });
@@ -130,18 +122,28 @@ describe("AnimationManager constructor", () => {
 // ── setContext() ──────────────────────────────────────────────────────────────
 
 describe("AnimationManager.setContext()", () => {
-  it("stores the board reference", () => {
+  it("stores the board reference (tick reaches player.onFrame)", () => {
     const mgr = new AnimationManager();
-    const board = makeBoard();
-    mgr.setContext(board, makePlayer());
-    expect(mgr._board).toBe(board);
+    const playerCell = makeCell(5, 5);
+    const board = makeBoard({
+      getCurrentCell: vi.fn().mockReturnValue(playerCell),
+    });
+    const player = makePlayer();
+    mgr.setContext(board, player);
+    mgr._tick();
+    expect(player.onFrame).toHaveBeenCalled();
   });
 
-  it("stores the player reference", () => {
+  it("stores the player reference (tick reaches player.onFrame)", () => {
     const mgr = new AnimationManager();
+    const playerCell = makeCell(5, 5);
+    const board = makeBoard({
+      getCurrentCell: vi.fn().mockReturnValue(playerCell),
+    });
     const player = makePlayer();
-    mgr.setContext(makeBoard(), player);
-    expect(mgr._player).toBe(player);
+    mgr.setContext(board, player);
+    mgr._tick();
+    expect(player.onFrame).toHaveBeenCalledWith(playerCell);
   });
 });
 
@@ -268,18 +270,8 @@ describe("AnimationManager._loop()", () => {
 // ── _tick() ───────────────────────────────────────────────────────────────────
 
 describe("AnimationManager._tick()", () => {
-  it("returns early when _board is null", () => {
-    const mgr = new AnimationManager();
-    mgr._player = makePlayer();
-    // _board is null — should not throw
-    expect(() => mgr._tick()).not.toThrow();
-  });
-
-  it("returns early when _player is null", () => {
-    const mgr = new AnimationManager();
-    mgr._board = makeBoard();
-    // _player is null — should not throw
-    expect(() => mgr._tick()).not.toThrow();
+  it("returns early without context set (does not throw)", () => {
+    expect(() => new AnimationManager()._tick()).not.toThrow();
   });
 
   it("calls player.onFrame with the current cell", () => {

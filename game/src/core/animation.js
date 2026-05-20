@@ -23,11 +23,12 @@ const FRAME_MS = 1000 / TARGET_FPS;
  * the game loop starts via setContext().
  */
 export class AnimationManager {
+  /** @type {Board|null} */
+  #board = null;
+  /** @type {Player|null} */
+  #player = null;
+
   constructor() {
-    /** @type {Board|null} */
-    this._board = null;
-    /** @type {Player|null} */
-    this._player = null;
     this._running = false;
     this._rafId = null;
     this._lastTime = 0;
@@ -41,8 +42,8 @@ export class AnimationManager {
    * @param {Player} player
    */
   setContext(board, player) {
-    this._board = board;
-    this._player = player;
+    this.#board = board;
+    this.#player = player;
   }
 
   start() {
@@ -73,8 +74,8 @@ export class AnimationManager {
 
   /** @private */
   _tick() {
-    const board = this._board;
-    const player = this._player;
+    const board = this.#board;
+    const player = this.#player;
     if (!board || !player) return;
 
     const event = new GameEvent(player, board);
@@ -130,7 +131,7 @@ export class AnimationManager {
    * @private
    */
   _advanceProjectile(event, cell, projectile) {
-    const board = this._board;
+    const board = this.#board;
     const dir = projectile.direction;
     const nextCell = board.getAdjacentCell(cell.x, cell.y, dir);
 
@@ -198,7 +199,7 @@ export class AnimationManager {
       // Non-ammunition items (e.g. Grenade): call onThrowEnd first; if it
       // cancels the event (e.g. an explosion), don't place the item on the
       // floor. Mirrors Java Game.drop() for non-ammo items.
-      const landEvent = new GameEvent(event.player, this._board);
+      const landEvent = new GameEvent(event.player, this.#board);
       projectile.item.onThrowEnd?.(landEvent, cell);
       if (!landEvent.isCancelled) {
         cell.addItem(projectile.item);
