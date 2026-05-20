@@ -16,6 +16,7 @@ import {
   showLoadDialog,
   showHelp,
   showConfirm,
+  showWinDialog,
 } from "./ui/dialogs.js";
 import { buildBoard } from "./scenarios/loader.js";
 import { Player } from "./core/player.js";
@@ -68,10 +69,7 @@ game.onGameOver = () => {
 };
 
 game.onWon = (url) => {
-  showConfirm("You have won! Return to the main menu?", () => returnToMenu(), {
-    okOnly: true,
-    preventCancel: true,
-  });
+  showWinDialog(url, () => returnToMenu());
 };
 
 async function openMenu() {

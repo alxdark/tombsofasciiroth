@@ -840,7 +840,6 @@ export class WishingWell extends Terrain {
     if (sel instanceof GoldCoin) {
       player.bag.remove(sel);
       if (this._state.isOn()) {
-        events.fireMessage(cell, "You toss a coin into the well.");
         _wishingWellHeal(player, cell, this, this._state);
       } else {
         events.fireMessage(

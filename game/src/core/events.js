@@ -51,6 +51,8 @@ class Events {
     this._handleModalMessage = [];
     /** @type {function(number, number): void[]} */
     this._fallThrough = [];
+    /** @type {function(string, string): void[]} */
+    this._scrollPage = [];
   }
 
   // ── Registration ──────────────────────────────────────────────────────────
@@ -86,6 +88,10 @@ class Events {
   /** @param {ModalFn} fn */
   onModalMessage(fn) {
     this._modalMessage.push(fn);
+  }
+  /** @param {function(string, string): void} fn */
+  onScrollPage(fn) {
+    this._scrollPage.push(fn);
   }
   /** @param {CellFn} fn */
   onClearCell(fn) {
@@ -153,6 +159,14 @@ class Events {
   /** @param {string} message */
   fireModalMessage(message) {
     for (const fn of this._modalMessage) fn(message);
+  }
+
+  /**
+   * @param {string} url   full URL to the HTML page
+   * @param {string} title display title for the dialog header
+   */
+  fireScrollPage(url, title) {
+    for (const fn of this._scrollPage) fn(url, title);
   }
 
   fireHandleInventoryMessaging() {

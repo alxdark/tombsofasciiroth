@@ -848,7 +848,8 @@ export class Scroll extends Item {
   }
   onUse(event) {
     if (this.url) {
-      events.fireModalMessage(`[Scroll: ${this._scrollName}] See: ${this.url}`);
+      const fullUrl = (event.player.scenarioURL ?? "") + this.url;
+      events.fireScrollPage(fullUrl, this._scrollName);
     } else {
       events.fireMessage(
         event.player.getCurrentCell?.(),

@@ -545,6 +545,24 @@ describe("AnimationManager._advanceProjectile()", () => {
     expect(landSpy).not.toHaveBeenCalled();
     expect(nextCell.addEffect).toHaveBeenCalledWith(projectile);
   });
+
+  it("still calls item.onHit on a PENETRABLE agent when player is originator (e.g. LavaWorm)", () => {
+    const { mgr, board } = setup();
+    const item = makeItem();
+    const originator = makeAgent(PLAYER);
+    const projectile = makeProjectile(item, originator);
+    const cell = makeCell(0, 0);
+    const agent = makeAgent(PENETRABLE); // LAVITIC includes PENETRABLE
+    const nextCell = makeCell(1, 0, { terrain: null, agent });
+    board.getAdjacentCell.mockReturnValue(nextCell);
+    mgr._advanceProjectile(makeEvent(board), cell, projectile);
+    expect(agent.onHitByItem).toHaveBeenCalled();
+    expect(item.onHit).toHaveBeenCalledWith(
+      expect.any(GameEvent),
+      nextCell,
+      agent,
+    );
+  });
 });
 
 // ── _landProjectile() ─────────────────────────────────────────────────────────

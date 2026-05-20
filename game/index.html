@@ -474,6 +474,19 @@
         background: #fff;
         color: #000;
       }
+
+      /* Scroll dialog */
+      #scroll-dialog {
+        min-width: 480px;
+        max-width: 680px;
+      }
+      #scroll-dialog iframe {
+        width: 100%;
+        height: 360px;
+        border: none;
+        background: #fff;
+        color: #000;
+      }
     </style>
   </head>
   <body>
@@ -662,6 +675,21 @@
       </div>
       <div class="dialog-footer">
         <button class="dialog-btn primary" data-close>Return to Menu</button>
+      </div>
+    </dialog>
+
+    <!-- Scroll Dialog -->
+    <dialog id="scroll-dialog" aria-modal="true">
+      <div class="dialog-header" id="scroll-dialog-title">Scroll</div>
+      <div class="dialog-body">
+        <iframe
+          id="scroll-frame"
+          src="about:blank"
+          title="Scroll content"
+        ></iframe>
+      </div>
+      <div class="dialog-footer">
+        <button class="dialog-btn primary" data-close>Close</button>
       </div>
     </dialog>
 

@@ -320,6 +320,28 @@ export function showConfirm(message, onConfirm, opts = {}) {
   dialog.showModal();
 }
 
+// ── Scroll dialog ─────────────────────────────────────────────────────────────
+
+/**
+ * Show a scroll's HTML page in a simple modal dialog.
+ * @param {string} url    full URL of the HTML page to display
+ * @param {string} title  scroll name shown in the dialog header
+ */
+export function showScrollDialog(url, title) {
+  const dialog = getDialog("scroll-dialog");
+  const titleEl = document.getElementById("scroll-dialog-title");
+  const frame = document.getElementById("scroll-frame");
+  if (titleEl) titleEl.textContent = title ?? "Scroll";
+  if (frame) frame.src = url;
+
+  wireCloseButtons(dialog);
+  closeOnBackdrop(dialog);
+  return new Promise((resolve) => {
+    dialog.addEventListener("close", () => resolve(), { once: true });
+    dialog.showModal();
+  });
+}
+
 // ── Win dialog ────────────────────────────────────────────────────────────────
 
 /**
@@ -382,6 +404,10 @@ export function initDialogs(onWinClose) {
       showWinDialog(msg, onWinClose);
     }
     // All other modal messages are handled as positional popups in popup-messages.js
+  });
+
+  events.onScrollPage((url, title) => {
+    showScrollDialog(url, title);
   });
 
   // Close dialogs on ESC is handled natively by <dialog>

@@ -1,0 +1,9 @@
+html {
+  background-color: black;
+  color: white;
+}
+a,
+a:visited {
+  color: skyblue;
+  text-decoration: none;
+}

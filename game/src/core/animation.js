@@ -151,9 +151,12 @@ export class AnimationManager {
       return;
     }
 
-    // Check if agent in next cell intercepts the projectile
-    // PENETRABLE agents (e.g. Fence) do not stop projectiles
-    if (nextCell.agent && !nextCell.agent.is(PENETRABLE_FLAG)) {
+    // Handle agent in next cell.
+    // Mirrors Java AbstractAgent.onHitBy(item): the event is only cancelled when
+    // not(PENETRABLE), so PENETRABLE agents (e.g. Campfire, LavaWorm via LAVITIC)
+    // still receive the hit callbacks but allow the projectile to keep flying.
+    // Non-PENETRABLE agents stop the projectile.
+    if (nextCell.agent) {
       const agent = nextCell.agent;
       agent.onHitByItem(event, nextCell, projectile.item, dir);
       // Call item.onHit when a player-originated projectile hits an agent,
@@ -173,11 +176,13 @@ export class AnimationManager {
           cell.removeAgent(killed);
         }
       }
-      // Land the projectile at the cell it was in before hitting the agent.
+      // Land the projectile only if the agent is not penetrable.
       // Mirrors Java InFlightItem: drop(e, cell, item) when event is cancelled
       // by AbstractAgent.onHitBy, which triggers onThrowEnd (e.g. Grenade).
-      this._landProjectile(event, cell, projectile);
-      return;
+      if (!agent.is(PENETRABLE_FLAG)) {
+        this._landProjectile(event, cell, projectile);
+        return;
+      }
     }
 
     // Keep flying

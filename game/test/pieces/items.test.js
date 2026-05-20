@@ -1036,13 +1036,13 @@ describe("Scroll", () => {
     expect(result).toContain("scroll");
   });
 
-  it("onUse with url fires modal message", () => {
-    const scroll = new Scroll("The Map", "map.html");
-    const spy = vi.spyOn(events, "fireModalMessage");
-    const player = makePlayer();
+  it("onUse with url fires scroll page with full URL", () => {
+    const scroll = new Scroll("The Map", "texts/map.html");
+    const spy = vi.spyOn(events, "fireScrollPage");
+    const player = makePlayer({ extra: { scenarioURL: "scenarios/toa/" } });
     const event = makeEvent({ player });
     scroll.onUse(event);
-    expect(spy).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalledWith("scenarios/toa/texts/map.html", "The Map");
     expect(event.cancel).toHaveBeenCalled();
   });
 
