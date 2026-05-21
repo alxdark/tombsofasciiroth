@@ -26,7 +26,7 @@ import { Registry } from "../../src/core/registry.js";
 import { events } from "../../src/core/events.js";
 import { TerrainUtils } from "../../src/core/terrain-utils.js";
 import { game } from "../../src/core/game.js";
-import { NONE, RED, BLUE, GOLD, OCEAN } from "../../src/core/color.js";
+import { NONE, RED, BLUE, GOLD } from "../../src/core/color.js";
 import {
   TRAVERSABLE,
   PENETRABLE,
@@ -184,7 +184,7 @@ describe("registerBasicTerrain", () => {
 
   it("registers parameterized types", () => {
     expect(() => Registry.get("PyramidWall|Red")).not.toThrow();
-    expect(() => Registry.get("Bridge|Ocean")).not.toThrow();
+    expect(() => Registry.get("Bridge|Floor")).not.toThrow();
     expect(() => Registry.get("Flowers|Red")).not.toThrow();
     expect(() => Registry.get("Fence|north")).not.toThrow();
     expect(() => Registry.get("Fence|east")).not.toThrow();
@@ -478,7 +478,7 @@ describe("Fence", () => {
 describe("Bridge", () => {
   let bridge;
   beforeEach(() => {
-    bridge = Registry.get("Bridge|Ocean");
+    bridge = Registry.get("Bridge|Floor");
   });
 
   it("canEnter cardinal directions", () => {
@@ -519,7 +519,7 @@ describe("Bridge", () => {
   });
 
   it("serializer roundtrips", () => {
-    expect(Registry.serialize(bridge)).toBe("Bridge|Ocean");
+    expect(Registry.serialize(bridge)).toBe("Bridge|Floor");
   });
 
   it("serializer tag is Outside Terrain", () => {
@@ -1976,8 +1976,8 @@ describe("Serializer store() methods", () => {
   });
 
   it("Bridge.SERIALIZER.store returns correct key", () => {
-    const b = Registry.get("Bridge|Ocean");
-    expect(Bridge.SERIALIZER.store(b)).toBe("Bridge|Ocean");
+    const b = Registry.get("Bridge|Floor");
+    expect(Bridge.SERIALIZER.store(b)).toBe("Bridge|Floor");
   });
 
   it("Flowers.SERIALIZER.store returns correct key", () => {
@@ -2072,9 +2072,10 @@ describe("Serializer create() fallback branches", () => {
     expect(pw.color).toBe(NONE);
   });
 
-  it("Bridge.SERIALIZER.create with unknown color defaults to OCEAN", () => {
-    const b = Bridge.SERIALIZER.create(["XxUnknownXx"]);
-    expect(b._terrainBg).toBe(OCEAN);
+  it("Bridge.SERIALIZER.create with known terrain stores _terrain", () => {
+    const b = Bridge.SERIALIZER.create(["Floor"]);
+    expect(b._terrain).not.toBeNull();
+    expect(b._terrain.name).toBe("Floor");
   });
 
   it("Flowers.SERIALIZER.create with unknown color defaults to NONE", () => {

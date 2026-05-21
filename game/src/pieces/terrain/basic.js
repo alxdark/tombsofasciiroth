@@ -537,14 +537,19 @@ class Boards extends Terrain {
  * The background mirrors the terrain below it (water, lava, etc.).
  */
 export class Bridge extends Terrain {
-  /** @param {string} terrainBg  background color of underlying terrain */
-  constructor(terrainBg) {
+  constructor(terrain) {
     super(
       "Bridge",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of("\u2261", DARK_PIER, terrainBg),
+      Symbol.of(
+        "䷀",
+        DARK_PIER,
+        terrain.symbol.getBackground(false),
+        PIER,
+        terrain.symbol.getBackground(true),
+      ),
     );
-    this._terrainBg = terrainBg;
+    this._terrain = terrain;
   }
   canEnter(_agent, _cell, direction) {
     return !direction.isDiagonal() && !direction.isVertical();
@@ -559,17 +564,17 @@ export class Bridge extends Terrain {
     if (dir.isDiagonal() || dir.isVertical()) event.cancel();
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([color]) {
-      return new Bridge(colorByName(color) ?? OCEAN);
+    create(args) {
+      return new Bridge(_rt(args[0]));
     }
     store(b) {
-      return `Bridge|${b._terrainBg.name}`;
+      return `Bridge|${this.esc(b._terrain)}`;
     }
     example() {
-      return new Bridge(OCEAN);
+      return new Bridge(new Floor());
     }
     template(_id) {
-      return "Bridge|{color}";
+      return "Bridge|{terrain}";
     }
     tag() {
       return "Outside Terrain";
