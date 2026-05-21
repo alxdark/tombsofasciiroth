@@ -1909,43 +1909,6 @@ describe("Paralyzed", () => {
   });
 });
 
-// ── Salmon ────────────────────────────────────────────────────────────────────
-
-describe("Salmon", () => {
-  it("has name 'Salmon', ORGANIC and AQUATIC flags, null color, and α glyph", () => {
-    const s = new Salmon();
-    expect(s.name).toBe("Salmon");
-    expect(s.is(ORGANIC)).toBe(true);
-    expect(s.is(AQUATIC)).toBe(true);
-    expect(s.color).toBeNull();
-    expect(s.symbol.entity).toBe("\u03b1");
-  });
-
-  it("canEnter returns true for AQUATIC terrain", () => {
-    const aquaticTerrain = { is: (flag) => flag === AQUATIC };
-    expect(new Salmon().canEnter(NORTH, {}, { terrain: aquaticTerrain })).toBe(
-      true,
-    );
-  });
-
-  it("canEnter returns false for non-AQUATIC terrain", () => {
-    const dryTerrain = { is: () => false };
-    expect(new Salmon().canEnter(NORTH, {}, { terrain: dryTerrain })).toBe(
-      false,
-    );
-  });
-
-  describe("SERIALIZER", () => {
-    it('tag() returns "Agents"', () => {
-      expect(Salmon.SERIALIZER.tag()).toBe("Agents");
-    });
-
-    it("create() returns a Salmon", () => {
-      expect(Salmon.SERIALIZER.create([])).toBeInstanceOf(Salmon);
-    });
-  });
-});
-
 // ── registerCreatures ─────────────────────────────────────────────────────────
 
 describe("registerCreatures", () => {

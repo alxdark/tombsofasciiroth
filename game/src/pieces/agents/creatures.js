@@ -629,6 +629,11 @@ export class Farthapod extends AbstractAgent {
 }
 
 export class GreatOldOne extends AbstractAgent {
+  static SYMBOLS = [
+    Symbol.of("Ⲝ", WHITE, null, BLACK, null),
+    Symbol.of("ξ", WHITE, null, BLACK, null),
+    Symbol.of("Ⲍ", WHITE, null, BLACK, null),
+  ];
   constructor(color) {
     super(
       "Great Old One",
@@ -649,6 +654,8 @@ export class GreatOldOne extends AbstractAgent {
     if (frame % 5 === 0) {
       game.agentMove(cell, this, this._targeting);
     }
+    this.symbol = GreatOldOne.SYMBOLS[frame % 3];
+    cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = colorSerializer("GreatOldOne", GreatOldOne);
 }
@@ -1229,29 +1236,6 @@ export class Paralyzed extends AgentProxy {
   })();
 }
 
-// I'm leaving this hear because the AI created this and it's not a
-// piece in the original game, nor does it act like a fish! Weird & wonderful
-/** Salmon — passive organic aquatic creature; lives in water. */
-export class Salmon extends AbstractAgent {
-  constructor() {
-    super("Salmon", ORGANIC | AQUATIC, null, 0, Symbol.of("α", SALMON));
-  }
-  canEnter(_dir, _from, to) {
-    return to.terrain.is(AQUATIC);
-  }
-  static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() {
-      super("Salmon");
-    }
-    create(_args) {
-      return new Salmon();
-    }
-    tag() {
-      return "Agents";
-    }
-  })();
-}
-
 // ── Registry ──────────────────────────────────────────────────────────────────
 
 export function registerCreatures() {
@@ -1279,5 +1263,4 @@ export function registerCreatures() {
   Registry.register("Tumbleweed", Tumbleweed.SERIALIZER);
   Registry.register("Statue", Statue.SERIALIZER);
   Registry.register("Paralyzed", Paralyzed.SERIALIZER);
-  Registry.register("Salmon", Salmon.SERIALIZER);
 }

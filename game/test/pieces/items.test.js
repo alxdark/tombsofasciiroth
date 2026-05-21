@@ -39,6 +39,7 @@ import {
   Bullet,
   Parabullet,
   FishingPole,
+  Salmon,
   GlassEye,
   Grenade,
   Gun,
@@ -381,6 +382,38 @@ describe("Fish", () => {
 
   it("serializer: registry round-trip", () => {
     expect(Registry.get("Fish")).toBeInstanceOf(Fish);
+  });
+});
+
+describe("Salmon", () => {
+  it("onUse delegates to player.heal and cancels event", () => {
+    const salmon = new Salmon();
+    const player = makePlayer();
+    const board = makeBoard();
+    const event = makeEvent({ player, board });
+    salmon.onUse(event);
+    expect(player.heal).toHaveBeenCalledWith(event, salmon, 35, board);
+    expect(event.cancel).toHaveBeenCalled();
+  });
+
+  it("onSteppedOn: carnivore agent eats salmon", () => {
+    const salmon = new Salmon();
+    const agentLoc = makeCell();
+    const agent = { is: vi.fn((f) => !!(f & CARNIVORE)) };
+    salmon.onSteppedOn(makeEvent(), agentLoc, agent);
+    expect(agentLoc.removeItem).toHaveBeenCalledWith(salmon);
+  });
+
+  it("onSteppedOn: non-carnivore agent does not eat salmon", () => {
+    const salmon = new Salmon();
+    const agentLoc = makeCell();
+    const agent = { is: vi.fn(() => false) };
+    salmon.onSteppedOn(makeEvent(), agentLoc, agent);
+    expect(agentLoc.removeItem).not.toHaveBeenCalled();
+  });
+
+  it("serializer: registry round-trip", () => {
+    expect(Registry.get("Salmon")).toBeInstanceOf(Salmon);
   });
 });
 

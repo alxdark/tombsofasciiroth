@@ -58,6 +58,7 @@ import {
   PURPLE,
   RED,
   SADDLEBROWN,
+  SALMON,
   SILVER,
   STEELBLUE,
   TAN,
@@ -253,6 +254,36 @@ export class Fish extends Item {
     }
     create(_args) {
       return new Fish();
+    }
+    tag() {
+      return "Mundane Items";
+    }
+  })();
+}
+
+// I'm leaving this hear because the AI created this and it's not a
+// piece in the original game, nor does it act like a fish! Weird & wonderful
+/** Salmon — passive organic aquatic creature; lives in water. */
+export class Salmon extends Item {
+  constructor() {
+    super("Salmon", MEAT, Symbol.of("α", SALMON));
+  }
+  onUse(event) {
+    event.player.heal(event, this, 35, event.board);
+    event.cancel();
+  }
+  onSteppedOn(event, agentLoc, agent) {
+    // Carnivore agents eat fish on the ground (just removes it, no damage)
+    if (agent.is?.(1 << 12 /* CARNIVORE */)) {
+      agentLoc.removeItem(this);
+    }
+  }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Salmon");
+    }
+    create(_args) {
+      return new Salmon();
     }
     tag() {
       return "Mundane Items";
@@ -1528,6 +1559,7 @@ export function registerItems() {
   Registry.register("Apple", Apple.SERIALIZER);
   Registry.register("Bread", Bread.SERIALIZER);
   Registry.register("Fish", Fish.SERIALIZER);
+  Registry.register("Salmon", Salmon.SERIALIZER);
   Registry.register("Kiwi", Kiwi.SERIALIZER);
   Registry.register("Mushroom", Mushroom.SERIALIZER);
   Registry.register("Healer", Healer.SERIALIZER);
