@@ -12,4 +12,5 @@ https://symbl.cc/en/unicode-table/
 ❧ plant 2
 ⨁ ⨂ rotating disc
 ░
+䷀
 ᨏ ᨒ mountains?
