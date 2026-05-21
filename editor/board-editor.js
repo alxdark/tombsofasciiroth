@@ -44,7 +44,7 @@ export class BoardEditor extends BoardView {
   // ── BoardView override ────────────────────────────────────────────────────
 
   /**
-   * Override to toggle has-decorator class for Decorator (TerrainProxy) cells.
+   * Override to toggle has-decorator and is-start-pos classes.
    * @param {import('../src/core/cell.js').Cell} cell
    */
   _updateCell(cell) {
@@ -52,6 +52,11 @@ export class BoardEditor extends BoardView {
     const span = this._els[cell.y * COLUMNS + cell.x];
     if (span) {
       span.classList.toggle("has-decorator", cell.terrain instanceof Decorator);
+      const isStart =
+        !!this._board &&
+        cell.x === this._board.startX &&
+        cell.y === this._board.startY;
+      span.classList.toggle("is-start-pos", isStart);
     }
   }
 
@@ -142,6 +147,19 @@ export class BoardEditor extends BoardView {
       this._paint(cell, true);
     });
 
+    // Ctrl+click opens the Cell Inspector popup (mirrors Java CellEditor).
+    // On macOS, Ctrl+click fires contextmenu rather than click, so we handle
+    // it there. On other platforms the click handler catches it as a fallback.
+    boardEl.addEventListener("click", (e) => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      const cell = this._cellFromEvent(e);
+      if (!cell || !this._instancePalette) return;
+      import("./cell-inspector.js").then(({ openCellInspector }) => {
+        openCellInspector(cell, this._instancePalette);
+      });
+    });
+
     boardEl.addEventListener("mousemove", (e) => {
       const cell = this._cellFromEvent(e);
       if (!cell) return;
@@ -166,8 +184,18 @@ export class BoardEditor extends BoardView {
       e.preventDefault();
       const cell = this._cellFromEvent(e);
       if (!cell || !this._instancePalette) return;
-      const terrain = cell.terrain;
-      if (terrain) this._instancePalette.selectPiece(terrain);
+
+      // On macOS, Ctrl+click fires contextmenu. Use that to open the inspector.
+      if (e.ctrlKey) {
+        import("./cell-inspector.js").then(({ openCellInspector }) => {
+          openCellInspector(cell, this._instancePalette);
+        });
+        return;
+      }
+
+      // Plain right-click: eyedropper — select terrain only
+      const piece = cell.terrain;
+      if (piece) this._instancePalette.selectPiece(piece);
     });
   }
 

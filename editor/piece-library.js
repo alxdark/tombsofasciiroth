@@ -48,17 +48,34 @@ export class PieceLibrary {
   constructor(el, instancePalette) {
     this._el = el;
     this._instancePalette = instancePalette;
+    /** @type {Array<{row: HTMLElement, typeId: string}>} */
+    this._entries = [];
     this._render();
   }
 
   /** @private */
   _render() {
     this._el.innerHTML = "";
+    this._entries = [];
 
     const h2 = document.createElement("h2");
     h2.textContent = "Piece Library";
     this._el.appendChild(h2);
 
+    // ── Search input ────────────────────────────────────────────────────────
+    const searchInput = document.createElement("input");
+    searchInput.type = "search";
+    searchInput.id = "piece-library-search";
+    searchInput.placeholder = "Filter…";
+    searchInput.autocomplete = "off";
+    searchInput.spellcheck = false;
+    this._el.appendChild(searchInput);
+
+    searchInput.addEventListener("input", () => {
+      this._filter(searchInput.value.trim().toLowerCase());
+    });
+
+    // ── Groups ───────────────────────────────────────────────────────────────
     // tag → Map<typeId, template>
     const byTag = Registry.getSerializersByTag();
 
@@ -68,15 +85,15 @@ export class PieceLibrary {
     for (const tag of tags) {
       const typeMap = byTag.get(tag);
 
+      // Sort typeIds alphabetically before creating the summary count
+      const typeIds = [...typeMap.keys()].sort();
+
       const details = document.createElement("details");
       details.className = "library-group";
 
       const summary = document.createElement("summary");
-      summary.textContent = tag;
+      summary.textContent = `${tag} (${typeIds.length})`;
       details.appendChild(summary);
-
-      // Sort typeIds alphabetically
-      const typeIds = [...typeMap.keys()].sort();
 
       for (const typeId of typeIds) {
         const template = typeMap.get(typeId);
@@ -128,9 +145,52 @@ export class PieceLibrary {
         });
 
         details.appendChild(row);
+        this._entries.push({ row, typeId, details });
       }
 
       this._el.appendChild(details);
+    }
+  }
+
+  /**
+   * Filter library entries by query string.
+   * When filtering, all groups are expanded and non-matching entries hidden.
+   * When query is cleared, all groups return to their natural open/closed state.
+   * @param {string} query  lowercase search string
+   * @private
+   */
+  _filter(query) {
+    const groups = this._el.querySelectorAll("details.library-group");
+
+    if (!query) {
+      // Restore natural display state
+      for (const { row } of this._entries) {
+        row.style.display = "";
+      }
+      for (const group of groups) {
+        group.removeAttribute("open");
+        group.style.display = "";
+      }
+      return;
+    }
+
+    // Expand all groups and show only matching entries
+    const visibleGroups = new Set();
+    for (const { row, typeId, details } of this._entries) {
+      const matches = typeId.toLowerCase().includes(query);
+      row.style.display = matches ? "" : "none";
+      if (matches) {
+        visibleGroups.add(details);
+      }
+    }
+
+    for (const group of groups) {
+      if (visibleGroups.has(group)) {
+        group.setAttribute("open", "");
+        group.style.display = "";
+      } else {
+        group.style.display = "none";
+      }
     }
   }
 }

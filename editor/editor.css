@@ -79,6 +79,10 @@ body {
   text-overflow: ellipsis;
 }
 
+#file-path.file-path--dirty {
+  color: #f88;
+}
+
 /* ── Board (same as game) ───────────────────────────────────────────────────── */
 #board {
   display: grid;
@@ -110,8 +114,20 @@ body {
   width: 0;
   height: 0;
   border-style: solid;
-  border-width: 0 4px 4px 0;
+  border-width: 0 6px 6px 0;
   border-color: transparent #cc0 transparent transparent;
+  pointer-events: none;
+}
+
+/* Green corner mark for the player start position */
+.cell.is-start-pos::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  background: linear-gradient(to top right, #4f4 50%, transparent 50%);
   pointer-events: none;
 }
 
@@ -173,6 +189,23 @@ body {
   margin-bottom: 0.3rem;
 }
 
+#piece-library-search {
+  width: 100%;
+  background: #0d0d0d;
+  border: 1px solid #444;
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 0.75rem;
+  padding: 0.15rem 0.3rem;
+  margin-bottom: 0.4rem;
+  box-sizing: border-box;
+}
+
+#piece-library-search:focus {
+  outline: none;
+  border-color: #666;
+}
+
 .library-group {
   margin-bottom: 0.2rem;
 }
@@ -221,7 +254,7 @@ body {
   width: 0;
   height: 0;
   border-style: solid;
-  border-width: 0 4px 4px 0;
+  border-width: 0 6px 6px 0;
   border-color: transparent #cc0 transparent transparent;
 }
 
@@ -354,7 +387,7 @@ body {
   width: 0;
   height: 0;
   border-style: solid;
-  border-width: 0 4px 4px 0;
+  border-width: 0 6px 6px 0;
   border-color: transparent #cc0 transparent transparent;
 }
 
@@ -443,9 +476,11 @@ body {
 }
 
 #dirty-indicator {
-  color: #c44;
-  font-size: 1rem;
+  color: #f44;
+  font-size: 1.1rem;
+  font-weight: bold;
   margin-left: 0.3rem;
+  text-shadow: 0 0 6px #f44;
 }
 
 /* ── Dialogs ────────────────────────────────────────────────────────────────── */
@@ -570,4 +605,78 @@ dialog input[type="radio"] {
 .dialog-error-msg {
   margin-bottom: 0.6rem;
   line-height: 1.5;
+}
+
+/* ── Cell Inspector dialog ──────────────────────────────────────────────────── */
+#cell-inspector-dialog {
+  min-width: 360px;
+  max-width: 480px;
+}
+
+#ci-pieces {
+  margin-bottom: 0.6rem;
+}
+
+.ci-empty {
+  color: var(--accent);
+  font-size: 0.8rem;
+  margin-bottom: 0.4rem;
+}
+
+.ci-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.ci-row:last-child {
+  border-bottom: none;
+}
+
+.ci-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.ci-label {
+  font-size: 0.65rem;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.ci-key {
+  font-family: var(--font);
+  font-size: 0.75rem;
+  color: var(--fg);
+  word-break: break-all;
+}
+
+.ci-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  flex-shrink: 0;
+}
+
+.ci-actions button {
+  background: none;
+  border: 1px solid var(--accent);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 0.72rem;
+  padding: 0.1rem 0.3rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ci-actions button:hover {
+  border-color: #fff;
+  color: #fff;
 }

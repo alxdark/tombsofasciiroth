@@ -114,6 +114,41 @@ export function showPrompt(message, onOk) {
   _promptDialog.querySelector("#pr-input").focus();
 }
 
+// ── Confirm dialog ────────────────────────────────────────────────────────────
+
+let _confirmDialog = null;
+
+/**
+ * Show a confirm dialog with Cancel and OK buttons.
+ * @param {string} message
+ * @param {() => void} onOk — user confirmed
+ */
+export function showConfirm(message, onOk) {
+  if (!_confirmDialog) {
+    _confirmDialog = document.createElement("dialog");
+    _confirmDialog.innerHTML = `
+      <p class="dialog-error-msg" id="cf-message"></p>
+      <div class="dialog-buttons">
+        <button id="cf-cancel">Cancel</button>
+        <button id="cf-ok">OK</button>
+      </div>
+    `;
+    document.body.appendChild(_confirmDialog);
+  }
+
+  _confirmDialog.querySelector("#cf-message").textContent = message;
+
+  _replace(_confirmDialog, "#cf-ok", () => {
+    _confirmDialog.close();
+    onOk();
+  });
+  _replace(_confirmDialog, "#cf-cancel", () => {
+    _confirmDialog.close();
+  });
+
+  _confirmDialog.showModal();
+}
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 /**

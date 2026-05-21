@@ -174,10 +174,8 @@ function _applyToBoard() {
 
   editorState.setDirty(true);
 
-  // Re-render if outside flag changed (affects symbol colors)
-  if (wasOutside !== nowOutside) {
-    editorState.boardEditor.rerender();
-  }
+  // Re-render to reflect any changes (outside flag, start position, etc.)
+  editorState.boardEditor.rerender();
 }
 
 /** Open the metadata dialog, pre-populated with the current board state. */

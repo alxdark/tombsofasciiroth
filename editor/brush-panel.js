@@ -50,7 +50,7 @@ export class BrushPanel {
     const row = document.createElement("div");
     row.className = "brush-size-row";
 
-    for (const size of [1, 2, 5, 10]) {
+    for (const size of [1, 2, 5, 10, 20]) {
       const id = `brush-size-${size}`;
 
       const radio = document.createElement("input");

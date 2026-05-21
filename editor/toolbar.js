@@ -81,6 +81,10 @@ export class Toolbar {
         const name = nameGenerator.getName();
         const span = document.getElementById("generated-name");
         if (span) span.textContent = name;
+        // Pre-populate the board's scenario name if it hasn't been set yet
+        if (editorState.board && !editorState.board.scenarioName) {
+          editorState.board.scenarioName = name;
+        }
       }),
     );
     const nameSpan = document.createElement("span");

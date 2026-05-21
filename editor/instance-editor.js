@@ -220,10 +220,15 @@ export class InstanceEditor {
 
   /** @private */
   _onRemove() {
-    if (this.piece) this._boardEditor.removePiece(this.piece);
-    this._palette.remove(this);
-    import("./editor-state.js").then(({ editorState }) =>
-      editorState.setDirty(true),
-    );
+    const label = this._template.split("|")[0];
+    import("./dialogs.js").then(({ showConfirm }) => {
+      showConfirm(`Remove all instances of "${label}" from the board?`, () => {
+        if (this.piece) this._boardEditor.removePiece(this.piece);
+        this._palette.remove(this);
+        import("./editor-state.js").then(({ editorState }) =>
+          editorState.setDirty(true),
+        );
+      });
+    });
   }
 }

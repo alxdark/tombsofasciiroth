@@ -70,6 +70,8 @@ export const editorState = {
     this.isDirty = dirty;
     const el = document.getElementById("dirty-indicator");
     if (el) el.style.visibility = dirty ? "visible" : "hidden";
+    const fp = document.getElementById("file-path");
+    if (fp) fp.classList.toggle("file-path--dirty", dirty);
   },
 
   // ── File path display ─────────────────────────────────────────────────────
@@ -224,6 +226,13 @@ export const editorState = {
    * server-accessible path).
    */
   async testPlay() {
+    if (this.board.startX < 0 || this.board.startY < 0) {
+      const { showError } = await import("./dialogs.js");
+      showError(
+        "Start position not set. Open Board Metadata and set Start X and Start Y before playing.",
+      );
+      return;
+    }
     const data = serializeBoardForScenario(this.board);
     const json = JSON.stringify(data);
     const blob = new Blob([json], { type: "application/json" });

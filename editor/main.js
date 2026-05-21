@@ -42,3 +42,39 @@ if (_boardParam) {
   // Start with a blank board (Floor for indoor, Ocean for outdoor).
   editorState.newBoard();
 }
+
+// ── Keyboard shortcuts ────────────────────────────────────────────────────────
+const BRUSH_SIZES = [1, 2, 5, 10, 20];
+
+document.addEventListener("keydown", (e) => {
+  // Skip shortcuts when focus is in a text field
+  const tag = document.activeElement?.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA") return;
+
+  if (e.ctrlKey && e.key === "s") {
+    e.preventDefault();
+    editorState.saveBoard();
+    return;
+  }
+
+  // [ and ] cycle brush size
+  if (e.key === "[" || e.key === "]") {
+    e.preventDefault();
+    const currentSize = brushPanel.getBrushSize();
+    const idx = BRUSH_SIZES.indexOf(currentSize);
+    let nextIdx;
+    if (e.key === "[") {
+      nextIdx = Math.max(0, idx - 1);
+    } else {
+      nextIdx = Math.min(BRUSH_SIZES.length - 1, idx + 1);
+    }
+    const nextSize = BRUSH_SIZES[nextIdx];
+    const radio = document.querySelector(
+      `input[name="brush-size"][value="${nextSize}"]`,
+    );
+    if (radio) {
+      radio.checked = true;
+      radio.dispatchEvent(new Event("change"));
+    }
+  }
+});
