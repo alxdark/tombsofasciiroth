@@ -216,6 +216,26 @@ class Game {
     this.state = newState;
   }
 
+  /** @private */
+  _showLoadingOverlay() {
+    if (this.boardView && typeof document !== "undefined") {
+      const el = document.getElementById("loading-overlay");
+      if (el) {
+        el.classList.add("visible");
+      }
+    }
+  }
+
+  /** @private */
+  _hideLoadingOverlay() {
+    if (typeof document !== "undefined") {
+      const el = document.getElementById("loading-overlay");
+      if (el) {
+        el.classList.remove("visible");
+      }
+    }
+  }
+
   /**
    * Handle a player action.
    * @param {string} action
@@ -400,8 +420,13 @@ class Game {
       newBoard = new Board();
       deserializeBoard(JSON.parse(savedJSON), newBoard);
     } else {
-      const result = await loadBoard(adjacentPath);
-      newBoard = result.board;
+      this._showLoadingOverlay();
+      try {
+        const result = await loadBoard(adjacentPath);
+        newBoard = result.board;
+      } finally {
+        this._hideLoadingOverlay();
+      }
     }
 
     // Determine entry position
@@ -476,8 +501,13 @@ class Game {
       newBoard = new Board();
       deserializeBoard(JSON.parse(savedJSON), newBoard);
     } else {
-      const result = await loadBoard(fullBoardID);
-      newBoard = result.board;
+      this._showLoadingOverlay();
+      try {
+        const result = await loadBoard(fullBoardID);
+        newBoard = result.board;
+      } finally {
+        this._hideLoadingOverlay();
+      }
     }
 
     player.boardID = fullBoardID;
