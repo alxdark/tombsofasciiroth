@@ -93,6 +93,15 @@ export class Terrain extends Piece {
   onAgentExit(event, agent, cell, dir) {}
 
   /**
+   * An in-flight item is leaving this terrain (about to enter the next cell).
+   * Override to destroy or absorb the item as it leaves (e.g., Waterfall).
+   * @param {GameEvent} event
+   * @param {Cell} cell
+   * @param {InFlightItem} flier
+   */
+  onFlyOut(event, _cell, _flier) {}
+
+  /**
    * An in-flight item is passing over this terrain.
    * Cancel event to make the item land here instead of continuing.
    * @param {GameEvent} event

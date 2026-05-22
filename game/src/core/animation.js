@@ -134,7 +134,16 @@ export class AnimationManager {
     const dir = projectile.direction;
     const nextCell = board.getAdjacentCell(cell.x, cell.y, dir);
 
+    // Call onFlyOut before removing the projectile from the cell
+    cell.terrain?.onFlyOut(event, cell, projectile);
     cell.removeEffect(projectile);
+    if (event.isCancelled) {
+      // TODO: Note that this doesn't display a message if the event was cancelled
+      // with cancelWithMessage, and that because game._showCancelMessage has to be
+      // called, but there's no reference to game here short of importing it. This
+      // would be the whole purpose of using an event in the first place...
+      return;
+    }
 
     if (!nextCell) {
       // Off-board — item lands here
@@ -202,7 +211,11 @@ export class AnimationManager {
       const landEvent = new GameEvent(event.player, this.#board);
       projectile.item.onThrowEnd?.(landEvent, cell);
       if (!landEvent.isCancelled) {
-        cell.addItem(projectile.item);
+        // Call terrain onDrop before adding the item
+        cell.terrain?.onDrop?.(landEvent, cell, projectile.item);
+        if (!landEvent.isCancelled) {
+          cell.addItem(projectile.item);
+        }
       }
     }
     if (this.onProjectileLanded)

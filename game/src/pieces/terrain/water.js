@@ -33,6 +33,9 @@ class Water extends Terrain {
   constructor() {
     super("Water", AQUATIC, Symbol.of("\u2003", null, OCEAN));
   }
+  onDrop(event, cell, item) {
+    event.cancelWithMessage(cell, "It falls into the water.");
+  }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Water");
@@ -55,6 +58,9 @@ class Water extends Terrain {
 class Ocean extends Terrain {
   constructor() {
     super("Ocean", AQUATIC, Symbol.of("\u2003", null, OCEAN));
+  }
+  onDrop(event, cell, item) {
+    event.cancelWithMessage(cell, "It falls into the water.");
   }
   onEnter(event, player, cell, _dir) {
     if (
@@ -324,7 +330,13 @@ class BubblingLava extends Terrain {
  */
 class Waterfall extends Terrain {
   constructor() {
-    super("Waterfall", Symbol.of("≈", SURF, OCEAN));
+    super("Waterfall", AQUATIC, Symbol.of("≈", SURF, OCEAN));
+  }
+  onDrop(event, cell, _item) {
+    event.cancelWithMessage(cell, "It falls into the water.");
+  }
+  onFlyOut(event, cell, _flier) {
+    event.cancelWithMessage(cell, "It falls into the water.");
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
