@@ -45,7 +45,10 @@ export class BoardView {
 
   /** (Re)build the grid of span elements. */
   _buildDom() {
-    this._el.textContent = ""; // clear previous content
+    // Remove only .cell spans — preserves other children such as #loading-overlay
+    for (const el of Array.from(this._el.querySelectorAll(".cell"))) {
+      el.remove();
+    }
     this._els = new Array(COLUMNS * ROWS);
 
     const frag = document.createDocumentFragment();
