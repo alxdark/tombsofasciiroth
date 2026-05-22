@@ -300,6 +300,15 @@ class Game {
 
     // Melee: walk into a non-player agent
     if (toCell.agent && !toCell.agent.is(PLAYER_FLAG)) {
+      // Let target terrain respond before the melee attack (mirrors Java move()).
+      // This ensures terrain like ForceField can strip the player's inventory
+      // even when they are pushing a boulder into it.
+      const enterEvent = new GameEvent(player, board);
+      toCell.terrain?.onEnter(enterEvent, player, toCell, dir);
+      if (enterEvent.isCancelled) {
+        this._showCancelMessage(enterEvent);
+        return;
+      }
       const meleeEvent = this._meleeAttack(fromCell, toCell, dir);
       // If the agent was pushed out (cell now empty) and the event wasn't
       // cancelled, move the player into the vacated cell (mirrors Java move()).

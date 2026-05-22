@@ -945,6 +945,56 @@ describe("_movePlayer", () => {
     expect(fromCell.moveAgentTo).toHaveBeenCalledWith(toCell, player);
   });
 
+  it("calls toCell terrain onEnter before melee when toCell has an agent", async () => {
+    const player = makePlayer();
+    const enemy = { is: vi.fn(() => false), onHitBy: vi.fn() };
+    const onEnterSpy = vi.fn();
+    const toCell = makeCell({
+      agent: enemy,
+      terrain: {
+        onEnter: onEnterSpy,
+        onAdjacentTo: vi.fn(),
+        onNotAdjacentTo: vi.fn(),
+      },
+    });
+    const fromCell = makeCell({ agent: player });
+    game.player = player;
+    game.board = makeBoard({
+      getCurrentCell: vi.fn(() => fromCell),
+      getAdjacentCell: vi.fn(() => toCell),
+    });
+    await game._movePlayer(NORTH);
+    expect(onEnterSpy).toHaveBeenCalledWith(
+      expect.anything(),
+      player,
+      toCell,
+      NORTH,
+    );
+    expect(player.onHit).toHaveBeenCalled();
+  });
+
+  it("stops melee when toCell terrain onEnter cancels", async () => {
+    const player = makePlayer();
+    const enemy = { is: vi.fn(() => false), onHitBy: vi.fn() };
+    const toCell = makeCell({
+      agent: enemy,
+      terrain: {
+        onEnter: vi.fn((ev) => ev.cancel()),
+        onAdjacentTo: vi.fn(),
+        onNotAdjacentTo: vi.fn(),
+      },
+    });
+    const fromCell = makeCell({ agent: player });
+    game.player = player;
+    game.board = makeBoard({
+      getCurrentCell: vi.fn(() => fromCell),
+      getAdjacentCell: vi.fn(() => toCell),
+    });
+    await game._movePlayer(NORTH);
+    expect(player.onHit).not.toHaveBeenCalled();
+    expect(fromCell.moveAgentTo).not.toHaveBeenCalled();
+  });
+
   it("stops when enter terrain cancels", async () => {
     const toCell = makeCell({
       terrain: { onEnter: vi.fn((ev) => ev.cancel()) },

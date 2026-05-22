@@ -20,8 +20,8 @@
     "!!#!!!!#!!!!#!!!!!!!!!#!!!!#!!!!#!!!!#!!",
     "!!#!!!!#!!!!#!!!#!#!!!#!!!!#!!!!#!!!!#!!",
     "!##K!!###!!###!!L#M!!###!!###!!###!!##N!",
-    "!###O############P#################Q##R!",
-    "!###!!###!!###!!S#T!!###!!###!!###!!###!",
+    "!###O############P############Q####R##S!",
+    "!###!!###!!###!!T#U!!###!!###!!###!!###!",
     "!!#!!!!#!!!!#!!!#!#!!!!!!!!!!!!!!!!!!!!!",
     "!!#!!!!#!!!!#!!!!!!!!!!!!!!!!!!!!!!!!!!!",
     "!###!!###!!###!!!!!!!!!!!!!!!!!!!!!!!!!!",
@@ -76,10 +76,11 @@
     "N": "TriggerOnceOnDrop|Floor|Violet|Gold Coin",
     "O": "Turnstile|west|forest",
     "P": "EuclideanTransporter|temp|29|29|off",
-    "Q": "Door|Violet|on",
-    "R": "TriggerOnceOnPickup|Floor|Violet|Gold Coin",
-    "S": "EuclideanEngine|Teal|off",
-    "T": "EuclideanEngine|Maroon|off"
+    "Q": "ForceField|Floor|north|beige|on",
+    "R": "Door|Violet|on",
+    "S": "TriggerOnceOnPickup|Floor|Violet|Gold Coin",
+    "T": "EuclideanEngine|Teal|off",
+    "U": "EuclideanEngine|Maroon|off"
   },
   "pieces": [
     {
