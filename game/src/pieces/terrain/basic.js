@@ -1271,6 +1271,8 @@ export class FarthapodNest extends Terrain {
  * A color event reverses the direction.
  */
 export class Turnstile extends Terrain {
+  #coloredSymbol;
+  #direction;
   constructor(direction, color) {
     const entity = direction === WEST ? "«" : "»";
     super(
@@ -1279,13 +1281,35 @@ export class Turnstile extends Terrain {
       color,
       Symbol.of(entity, WHITE, BLACK, BLACK, BUILDING_FLOOR),
     );
-    this._turnDir = direction;
+    this.#direction = direction;
+    this.#coloredSymbol = Symbol.of(entity, color, null, color, BUILDING_FLOOR);
+  }
+  randomSeed() {
+    return true;
+  }
+  get direction() {
+    return this.#direction;
+  }
+  onFrame(_event, cell, frame) {
+    if (frame % 30 === 0) {
+      this.symbol = Symbol.of(
+        this.#direction === WEST ? "«" : "»",
+        WHITE,
+        BLACK,
+        BLACK,
+        BUILDING_FLOOR,
+      );
+      cell.board.notifyCellChange(cell);
+    } else if (frame % 15 === 0) {
+      this.symbol = this.#coloredSymbol;
+      cell.board.notifyCellChange(cell);
+    }
   }
   canEnter(_agent, _cell, dir) {
-    return dir === this._turnDir || dir.name === this._turnDir.name;
+    return dir === this.#direction;
   }
   canExit(_agent, _cell, dir) {
-    return dir === this._turnDir || dir.name === this._turnDir.name;
+    return dir === this.#direction;
   }
   onEnter(event, _player, _cell, dir) {
     if (!this.canEnter(null, null, dir)) {
@@ -1314,7 +1338,7 @@ export class Turnstile extends Terrain {
   }
   onColorEvent(_event, color, cell) {
     if (color === this.color) {
-      const newDirName = this._turnDir === EAST ? "west" : "east";
+      const newDirName = this.#direction === EAST ? "west" : "east";
       cell.setTerrain(
         Registry.get(`Turnstile|${newDirName}|${this.color.name}`),
       );
@@ -1325,7 +1349,7 @@ export class Turnstile extends Terrain {
       return new Turnstile(directionByName(dir), colorByName(color) ?? NONE);
     }
     store(t) {
-      return `Turnstile|${t._turnDir?.name ?? t._turnDir}|${t.color.name}`;
+      return `Turnstile|${t.#direction?.name ?? t.#direction}|${t.color.name}`;
     }
     example() {
       return new Turnstile(EAST, NONE);
@@ -1781,48 +1805,48 @@ function _rt(arg) {
 // ── Registry ──────────────────────────────────────────────────────────────────
 
 export function registerBasicTerrain() {
-  Registry.register("Crevasse", Crevasse.SERIALIZER);
-  Registry.register("Floor", Floor.SERIALIZER);
-  Registry.register("Wall", Wall.SERIALIZER);
-  Registry.register("Dirt", Dirt.SERIALIZER);
-  Registry.register("Field", Field.SERIALIZER);
-  Registry.register("Forest", Forest.SERIALIZER);
-  Registry.register("Sky", Sky.SERIALIZER);
-  Registry.register("Cloud", Cloud.SERIALIZER);
-  Registry.register("ChalkedFloor", ChalkedFloor.SERIALIZER);
-  Registry.register("TrashPile", TrashPile.SERIALIZER);
-  Registry.register("Haystack", Haystack.SERIALIZER);
-  Registry.register("Pier", Pier.SERIALIZER);
-  Registry.register("WoodPiling", WoodPiling.SERIALIZER);
-  Registry.register("Sand", Sand.SERIALIZER);
-  Registry.register("LowRocks", LowRocks.SERIALIZER);
-  Registry.register("HighRocks", HighRocks.SERIALIZER);
-  Registry.register("ImpassableCliffs", ImpassableCliffs.SERIALIZER);
-  Registry.register("PyramidWall", PyramidWall.SERIALIZER);
-  Registry.register("Fence", Fence.SERIALIZER);
+  Registry.register("BeachGrass", BeachGrass.SERIALIZER);
+  Registry.register("BeeHive", BeeHive.SERIALIZER);
   Registry.register("Boards", Boards.SERIALIZER);
   Registry.register("Bridge", Bridge.SERIALIZER);
-  Registry.register("Flowers", Flowers.SERIALIZER);
-  Registry.register("Grass", Grass.SERIALIZER);
-  Registry.register("TallGrass", TallGrass.SERIALIZER);
   Registry.register("BunchGrass", BunchGrass.SERIALIZER);
-  Registry.register("BeachGrass", BeachGrass.SERIALIZER);
-  Registry.register("SwampGrass", SwampGrass.SERIALIZER);
-  Registry.register("Scrub", Scrub.SERIALIZER);
-  Registry.register("Weeds", Weeds.SERIALIZER);
   Registry.register("Bushes", Bushes.SERIALIZER);
-  Registry.register("Throne", Throne.SERIALIZER);
-  Registry.register("WishingWell", WishingWell.SERIALIZER);
-  Registry.register("Teleporter", Teleporter.SERIALIZER);
-  Registry.register("ForceField", ForceField.SERIALIZER);
-  Registry.register("Reflector", Reflector.SERIALIZER);
-  Registry.register("BeeHive", BeeHive.SERIALIZER);
-  Registry.register("FarthapodNest", FarthapodNest.SERIALIZER);
-  Registry.register("Turnstile", Turnstile.SERIALIZER);
-  Registry.register("Shooter", Shooter.SERIALIZER);
-  Registry.register("FishPool", FishPool.SERIALIZER);
+  Registry.register("ChalkedFloor", ChalkedFloor.SERIALIZER);
+  Registry.register("Cloud", Cloud.SERIALIZER);
+  Registry.register("Crevasse", Crevasse.SERIALIZER);
+  Registry.register("Dirt", Dirt.SERIALIZER);
   Registry.register("EuclideanEngine", EuclideanEngine.SERIALIZER);
   Registry.register("EuclideanTransporter", EuclideanTransporter.SERIALIZER);
   Registry.register("Exchanger", Exchanger.SERIALIZER);
+  Registry.register("FarthapodNest", FarthapodNest.SERIALIZER);
+  Registry.register("Fence", Fence.SERIALIZER);
+  Registry.register("Field", Field.SERIALIZER);
+  Registry.register("FishPool", FishPool.SERIALIZER);
+  Registry.register("Floor", Floor.SERIALIZER);
+  Registry.register("Flowers", Flowers.SERIALIZER);
+  Registry.register("ForceField", ForceField.SERIALIZER);
+  Registry.register("Forest", Forest.SERIALIZER);
+  Registry.register("Grass", Grass.SERIALIZER);
+  Registry.register("Haystack", Haystack.SERIALIZER);
+  Registry.register("HighRocks", HighRocks.SERIALIZER);
+  Registry.register("ImpassableCliffs", ImpassableCliffs.SERIALIZER);
+  Registry.register("LowRocks", LowRocks.SERIALIZER);
+  Registry.register("Pier", Pier.SERIALIZER);
+  Registry.register("PyramidWall", PyramidWall.SERIALIZER);
+  Registry.register("Reflector", Reflector.SERIALIZER);
+  Registry.register("Sand", Sand.SERIALIZER);
+  Registry.register("Scrub", Scrub.SERIALIZER);
+  Registry.register("Shooter", Shooter.SERIALIZER);
+  Registry.register("Sky", Sky.SERIALIZER);
+  Registry.register("SwampGrass", SwampGrass.SERIALIZER);
+  Registry.register("TallGrass", TallGrass.SERIALIZER);
+  Registry.register("Teleporter", Teleporter.SERIALIZER);
+  Registry.register("Throne", Throne.SERIALIZER);
+  Registry.register("TrashPile", TrashPile.SERIALIZER);
+  Registry.register("Turnstile", Turnstile.SERIALIZER);
   Registry.register("VendingMachine", VendingMachine.SERIALIZER);
+  Registry.register("Wall", Wall.SERIALIZER);
+  Registry.register("Weeds", Weeds.SERIALIZER);
+  Registry.register("WishingWell", WishingWell.SERIALIZER);
+  Registry.register("WoodPiling", WoodPiling.SERIALIZER);
 }

@@ -7,8 +7,8 @@ import { NONE } from "../../src/core/color.js";
 import { EAST } from "../../src/core/direction.js";
 import { PLAYER, AMMUNITION, PENETRABLE } from "../../src/core/flags.js";
 
-// ~10 fps → 100 ms per frame (matches FRAME_MS inside animation.js)
-const FRAME_MS = 1000 / 10;
+// ~12.5 fps → 80 ms per frame (matches FRAME_MS inside animation.js)
+const FRAME_MS = 80;
 
 // ── Global browser-API stubs ──────────────────────────────────────────────────
 

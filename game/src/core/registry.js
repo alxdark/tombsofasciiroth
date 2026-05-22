@@ -99,7 +99,7 @@ export const Registry = {
       let ex;
       try {
         ex = ser.example();
-      } catch {
+      } catch (e) {
         continue; // legacy shim with no example
       }
       if (ex?.is?.(NOT_EDITABLE)) continue;
@@ -107,7 +107,7 @@ export const Registry = {
       let tag;
       try {
         tag = ser.tag();
-      } catch {
+      } catch (e) {
         continue;
       }
       if (!result.has(tag)) result.set(tag, new Map());

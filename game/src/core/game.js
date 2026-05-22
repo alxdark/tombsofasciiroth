@@ -24,7 +24,7 @@ import {
   DOWN,
   ADJ_DIRECTIONS,
 } from "./direction.js";
-import { InFlightItem } from "../pieces/effects/effects.js";
+import { InFlightItem, Hit } from "../pieces/effects/effects.js";
 import {
   findPathToTarget,
   getDirectionToCell,
@@ -664,6 +664,7 @@ class Game {
       for (const { cell, agent } of event.kills) {
         agent.onDie(event, cell);
         cell.removeAgent(agent);
+        cell.addEffect(new Hit(agent));
       }
     }
 

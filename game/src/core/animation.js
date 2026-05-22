@@ -1,5 +1,5 @@
 import { GameEvent } from "./event.js";
-import { InFlightItem } from "../pieces/effects/effects.js";
+import { InFlightItem, Hit } from "../pieces/effects/effects.js";
 import { ROWS, COLUMNS } from "./board.js";
 import {
   PLAYER as PLAYER_FLAG,
@@ -7,11 +7,10 @@ import {
   PENETRABLE as PENETRABLE_FLAG,
 } from "./flags.js";
 
-const TARGET_FPS = 10;
-const FRAME_MS = 1000 / TARGET_FPS;
+const FRAME_MS = 80; // ~12.5 fps, matching Java's 80 ms period
 
 /**
- * AnimationManager — drives all visual effects at ~6 fps using rAF.
+ * AnimationManager — drives all visual effects at ~12.5 fps using rAF.
  *
  * Each tick:
  *   1. Calls onTick() on every active effect
@@ -175,6 +174,7 @@ export class AnimationManager {
         for (const { cell, agent: killed } of event.kills) {
           killed.onDie?.(event, cell);
           cell.removeAgent(killed);
+          cell.addEffect(new Hit(killed));
         }
       }
       // Land the projectile only if the agent is not penetrable.

@@ -1299,20 +1299,49 @@ describe("Turnstile", () => {
     turnE.onColorEvent(makeEvent(), NONE, cell);
     expect(cell.setTerrain).toHaveBeenCalled();
     const next = cell.setTerrain.mock.calls[0][0];
-    expect(next._turnDir?.name).toBe("west");
+    expect(next.direction.name).toBe("west");
   });
 
   it("onColorEvent matching color reverses direction (west→east)", () => {
     const cell = makeCell({ setTerrain: vi.fn() });
     turnW.onColorEvent(makeEvent(), NONE, cell);
     const next = cell.setTerrain.mock.calls[0][0];
-    expect(next._turnDir?.name).toBe("east");
+    expect(next.direction.name).toBe("east");
   });
 
   it("onColorEvent non-matching color does nothing", () => {
     const cell = makeCell();
     turnE.onColorEvent(makeEvent(), RED, cell);
     expect(cell.setTerrain).not.toHaveBeenCalled();
+  });
+
+  it("randomSeed returns true", () => {
+    expect(turnE.randomSeed()).toBe(true);
+  });
+
+  it("onFrame at multiple of 30 switches to white symbol", () => {
+    const cell = makeCell();
+    const originalSymbol = turnE.symbol;
+    turnE.onFrame(null, cell, 30);
+    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(turnE.symbol).not.toBe(originalSymbol);
+    expect(turnE.symbol.entity).toBe("»");
+  });
+
+  it("onFrame at multiple of 15 (not 30) switches to colored symbol", () => {
+    const turn = Registry.get("Turnstile|west|Red");
+    const cell = makeCell();
+    turn.onFrame(null, cell, 15);
+    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(turn.symbol.entity).toBe("«");
+  });
+
+  it("onFrame at non-multiple of 15 does nothing", () => {
+    const cell = makeCell();
+    const originalSymbol = turnE.symbol;
+    turnE.onFrame(null, cell, 7);
+    expect(cell.board.notifyCellChange).not.toHaveBeenCalled();
+    expect(turnE.symbol).toBe(originalSymbol);
   });
 
   it("serializer roundtrips", () => {

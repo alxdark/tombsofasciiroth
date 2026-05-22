@@ -1,8 +1,4 @@
-import {
-  AbstractBoulder,
-  Pusher,
-  Slider,
-} from "../../pieces/agents/creatures.js";
+import { AbstractBoulder, Pusher, Slider } from "../../pieces/agents/creatures.js";
 import { Terrain } from "../../core/terrain.js";
 import { Registry } from "../../core/registry.js";
 import { TerrainUtils } from "../../core/terrain-utils.js";
@@ -1413,19 +1409,8 @@ export function registerDecorators() {
   );
   Registry.register("Cliff", Cliff.SERIALIZER);
   Registry.register("Timer", Timer.SERIALIZER);
-
-  // TODO: There is no AgentCreator anywhere in the game, this is another
-  // hallucinated piece I think. PieceCreator does exist.
-  // AgentCreator|{terrain}|{color}|{agentKey}
-  // Creates the named agent at this cell on color event.
-  Registry.register("AgentCreator", (args) => {
-    const terrain = _rt(args[0]);
-    const color = colorByName(args[1]) ?? NONE;
-    const agent = typeof args[2] === "string" ? _tryGetPiece(args[2]) : args[2];
-    return new PieceCreator(terrain, color, agent, false);
-  });
 }
-
+  
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 /** Resolve a terrain arg that may be a plain string key or an already-resolved Piece. */

@@ -108,6 +108,7 @@ export class Fire extends Effect {
         if (agent.changeHealth(FIRE_DAMAGE) === 0) {
           agent.onDie?.(event, cell);
           cell.removeAgent(agent);
+          cell.addEffect(new Hit(agent));
         }
       }
     } else {
@@ -294,14 +295,17 @@ export class ResistancesCloud extends Effect {
 
 /**
  * A single-frame hit indicator — shows an agent's glyph with a red background.
- * Created dynamically when an agent takes damage.
+ * Created dynamically when an agent dies.
  */
 export class Hit extends Effect {
-  constructor(agentSymbol) {
-    const entity = agentSymbol?.getEntity?.() ?? "x";
+  constructor(agent) {
+    const entity = agent?.symbol?.entity ?? "x";
     super("Hit", [Symbol.of(entity, BLACK, RED)], NONE);
   }
-  onTick(event, board, cell) {
+  isAboveAgent() {
+    return true;
+  }
+  onTick(_event, _board, _cell) {
     this.done = true;
   }
 }

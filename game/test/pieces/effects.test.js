@@ -79,6 +79,7 @@ function makeCell(overrides = {}) {
     removeItem: vi.fn(),
     setAgent: vi.fn(),
     removeAgent: vi.fn(),
+    addEffect: vi.fn(),
     explosion: vi.fn(),
     ...overrides,
     board,
@@ -660,9 +661,9 @@ describe("ResistancesCloud", () => {
 // ── Hit ───────────────────────────────────────────────────────────────────────
 
 describe("Hit", () => {
-  it("creates with agent symbol entity via getEntity()", () => {
-    const sym = { getEntity: () => "@" };
-    const hit = new Hit(sym);
+  it("creates with agent symbol entity", () => {
+    const agent = { symbol: { entity: "@" } };
+    const hit = new Hit(agent);
     expect(hit.name).toBe("Hit");
     expect(hit.frames[0].entity).toBe("@");
   });
@@ -678,7 +679,7 @@ describe("Hit", () => {
   });
 
   it("onTick sets done = true immediately", () => {
-    const hit = new Hit(Symbol.of("@", RED));
+    const hit = new Hit({ symbol: { entity: "@" } });
     const board = makeBoard();
     const cell = makeCell();
     const event = makeEvent();

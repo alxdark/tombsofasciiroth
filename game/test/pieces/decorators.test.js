@@ -2053,26 +2053,6 @@ describe("registerDecorators", () => {
     expect(() => Registry.get("Timer|Floor|Red|10")).not.toThrow();
   });
 
-  it("registers AgentCreator as PieceCreator alias", () => {
-    expect(() => Registry.get("AgentCreator|Floor|Red|Boulder")).not.toThrow();
-  });
-
-  it("AgentCreator with unknown piece key returns null piece", () => {
-    const pc = Registry.get("AgentCreator|Floor|Red|UnknownXYZ");
-    expect(pc).toBeInstanceOf(PieceCreator);
-    expect(pc.piece).toBeNull();
-  });
-
-  it("AgentCreator with pre-resolved piece arg (non-string) hits :arg branch", () => {
-    // Using ^-encoded nested piece so Registry resolves it to a Piece before
-    // calling the AgentCreator factory, hitting the `: args[2]` branch.
-    const pc = Registry.get(
-      "AgentCreator|Floor|Red|Equipper^Floor^None^Boulder",
-    );
-    expect(pc).toBeInstanceOf(PieceCreator);
-    expect(pc.piece).not.toBeNull();
-  });
-
   it("DualTerrain with pre-resolved terrain arg hits _rt() :arg branch", () => {
     // Using ^-encoded nested piece so Registry resolves terrain1 to a Piece
     // before calling create(), hitting the _rt() `: arg` (non-string) branch.
