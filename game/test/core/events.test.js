@@ -45,14 +45,6 @@ describe("events bus", () => {
     expect(received).toBe(agent);
   });
 
-  it("fireCellChanged passes cell to listeners", () => {
-    const cell = { x: 3, y: 7 };
-    let received = null;
-    events.onCellChanged((c) => (received = c));
-    events.fireCellChanged(cell);
-    expect(received).toBe(cell);
-  });
-
   it("fireMessage passes cell and message to listeners", () => {
     const cell = { x: 1, y: 2 };
     let receivedCell = null;
@@ -99,7 +91,6 @@ describe("events bus", () => {
   it("no listeners registered does not throw", () => {
     expect(() => events.fireGamePaused()).not.toThrow();
     expect(() => events.firePlayerChanged(null)).not.toThrow();
-    expect(() => events.fireCellChanged(null)).not.toThrow();
     expect(() => events.fireMessage(null, "test")).not.toThrow();
   });
 });

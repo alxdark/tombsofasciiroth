@@ -1,0 +1,2 @@
+- Be concise. No preamble.
+- Prefer diffs over full files.

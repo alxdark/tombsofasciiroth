@@ -184,7 +184,7 @@ if (_boardParam) {
         testY,
       );
 
-      player.bag.setEventFactory(() => new GameEvent(player, game.board));
+      player.bag.setEventFactory(() => new GameEvent(player, game.board, game));
       game._setContext(player, board);
       const startCell = board.getCellAt(testX, testY);
       if (startCell) startCell.setAgent(player);

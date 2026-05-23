@@ -435,11 +435,13 @@ describe("Player", () => {
   it("teleport() removes agent from cell and queues fade when board is present", () => {
     const removeAgent = vi.fn();
     const addEffect = vi.fn();
+    const notifyCellChange = vi.fn();
     const currentCell = { x: 2, y: 3, removeAgent };
     const adjCell = { addEffect };
     const mockBoard = {
       getCurrentCell: () => currentCell,
       getAdjacentCell: () => adjCell,
+      notifyCellChange,
     };
     const event = {
       isCancelled: false,
@@ -452,6 +454,8 @@ describe("Player", () => {
     expect(event.isCancelled).toBe(true);
     expect(removeAgent).toHaveBeenCalledWith(player);
     expect(addEffect).toHaveBeenCalled();
+    expect(notifyCellChange).toHaveBeenCalledWith(currentCell);
+    expect(notifyCellChange).toHaveBeenCalledWith(adjCell);
   });
 
   it("onFrame() decrements damageCountDown and notifies cell when it expires", () => {

@@ -114,9 +114,6 @@ describe("AnimationManager constructor", () => {
     expect(new AnimationManager()._lastTime).toBe(0);
   });
 
-  it("initialises onProjectileLanded to null", () => {
-    expect(new AnimationManager().onProjectileLanded).toBeNull();
-  });
 });
 
 // ── setContext() ──────────────────────────────────────────────────────────────
@@ -598,18 +595,18 @@ describe("AnimationManager._landProjectile()", () => {
     expect(cell.addItem).not.toHaveBeenCalled();
   });
 
-  it("fires the onProjectileLanded callback when set", () => {
-    const { mgr, event } = setup();
-    const cb = vi.fn();
-    mgr.onProjectileLanded = cb;
+  it("calls _runAgentTurns on event.game after landing", () => {
+    const { mgr, board } = setup();
+    const mockGame = { _runAgentTurns: vi.fn() };
+    const event = new GameEvent(makePlayer(), board, mockGame);
     const item = makeItem(AMMUNITION);
     const projectile = makeProjectile(item);
     const cell = makeCell();
     mgr._landProjectile(event, cell, projectile);
-    expect(cb).toHaveBeenCalledWith(event, cell, projectile);
+    expect(mockGame._runAgentTurns).toHaveBeenCalledWith(event);
   });
 
-  it("does not throw when onProjectileLanded is null", () => {
+  it("does not throw when event.game is null", () => {
     const { mgr, event } = setup();
     const item = makeItem(AMMUNITION);
     const projectile = makeProjectile(item);

@@ -26,23 +26,25 @@ export class AnimationManager {
   #board = null;
   /** @type {Player|null} */
   #player = null;
+  /** @type {Game|null} */
+  #game = null;
 
   constructor() {
     this._running = false;
     this._rafId = null;
     this._lastTime = 0;
-    /** Called by game.js after each tick that moves an InFlightItem. */
-    this.onProjectileLanded = null;
   }
 
   /**
    * Inject game context. Called by the Game controller before start().
    * @param {Board} board
    * @param {Player} player
+   * @param {Game} game
    */
-  setContext(board, player) {
+  setContext(board, player, game) {
     this.#board = board;
     this.#player = player;
+    this.#game = game;
   }
 
   start() {
@@ -77,7 +79,7 @@ export class AnimationManager {
     const player = this.#player;
     if (!board || !player) return;
 
-    const event = new GameEvent(player, board);
+    const event = new GameEvent(player, board, this.#game);
 
     // Advance player flash counters
     const playerCell = board.getCurrentCell();
@@ -138,10 +140,7 @@ export class AnimationManager {
     cell.terrain?.onFlyOut(event, cell, projectile);
     cell.removeEffect(projectile);
     if (event.isCancelled) {
-      // TODO: Note that this doesn't display a message if the event was cancelled
-      // with cancelWithMessage, and that because game._showCancelMessage has to be
-      // called, but there's no reference to game here short of importing it. This
-      // would be the whole purpose of using an event in the first place...
+      event.game._showCancelMessage(event);
       return;
     }
 
@@ -152,7 +151,7 @@ export class AnimationManager {
     }
 
     // Check if terrain blocks the projectile
-    const flyEvent = new GameEvent(event.player, board);
+    const flyEvent = new GameEvent(event.player, board, this.#game);
     nextCell.terrain?.onFlyOver(flyEvent, nextCell, projectile);
 
     if (flyEvent.isCancelled) {
@@ -208,18 +207,20 @@ export class AnimationManager {
       // Non-ammunition items (e.g. Grenade): call onThrowEnd first; if it
       // cancels the event (e.g. an explosion), don't place the item on the
       // floor. Mirrors Java Game.drop() for non-ammo items.
-      const landEvent = new GameEvent(event.player, this.#board);
-      projectile.item.onThrowEnd?.(landEvent, cell);
+      const landEvent = new GameEvent(event.player, this.#board, this.#game);
+      projectile.item.onThrowEnd(landEvent, cell);
       if (!landEvent.isCancelled) {
         // Call terrain onDrop before adding the item
-        cell.terrain?.onDrop?.(landEvent, cell, projectile.item);
+        cell.terrain?.onDrop(landEvent, cell, projectile.item);
+        if (landEvent.isCancelled) {
+          this.#game._showCancelMessage(landEvent);
+        }
         if (!landEvent.isCancelled) {
           cell.addItem(projectile.item);
         }
       }
     }
-    if (this.onProjectileLanded)
-      this.onProjectileLanded(event, cell, projectile);
+    event.game?._runAgentTurns(event);
   }
 }
 

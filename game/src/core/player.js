@@ -90,7 +90,7 @@ export class PlayerBag {
      * @type {function(): GameEvent}
      */
     // This doesn't get reset by the game when a board is opened from the editor.
-    this._createEvent = () => new GameEvent(null, null);
+    this._createEvent = () => new GameEvent(null, null, null);
   }
 
   last() {
@@ -495,8 +495,8 @@ export class Player extends Agent {
       currentCell;
     const fade = new Fade(this.symbol, () => game.teleportTo(boardID, x, y));
     adjCell.addEffect(fade);
-    events.fireCellChanged(currentCell);
-    events.fireCellChanged(adjCell);
+    event.board.notifyCellChange(currentCell);
+    event.board.notifyCellChange(adjCell);
   }
 
   // ── Animation frame ───────────────────────────────────────────────────────

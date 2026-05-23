@@ -4,10 +4,11 @@
  * read game state and fire messages without needing to import Game.
  */
 export class GameEvent {
-  /** @param {Player} player @param {Board} board */
-  constructor(player, board) {
+  /** @param {Player} player @param {Board} board @param {Game} game */
+  constructor(player, board, game = null) {
     this.player = player;
     this.board = board;
+    this.game = game;
     this._cancelled = false;
     this._cancelMessage = null;
     this._cancelCell = null;

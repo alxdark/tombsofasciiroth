@@ -81,7 +81,7 @@ class Game {
     const { board, startX, startY, startInv } = await loadBoard(boardPath);
 
     const player = new Player("Player", scenarioURL, boardPath, startX, startY);
-    player.bag.setEventFactory(() => new GameEvent(player, this.board));
+    player.bag.setEventFactory(() => new GameEvent(player, this.board, this));
 
     // Grant starting inventory
     for (const key of startInv) {
@@ -119,7 +119,7 @@ class Game {
       pd.startX ?? 0,
       pd.startY ?? 0,
     );
-    player.bag.setEventFactory(() => new GameEvent(player, this.board));
+    player.bag.setEventFactory(() => new GameEvent(player, this.board, this));
 
     // Restore unsaved maps
     player.unsavedMaps = new Map(pd.unsavedMaps ?? []);
@@ -170,17 +170,13 @@ class Game {
   _setContext(player, board) {
     this.player = player;
     this.board = board;
-    animation.setContext(board, player);
+    animation.setContext(board, player, this);
     // why are we doing this?
     if (this.boardView) {
       this.boardView.detach();
       this.boardView.attach(board);
     }
     animation.start();
-
-    animation.onProjectileLanded = (event, _cell, _projectile) => {
-      this._runAgentTurns(event);
-    };
   }
 
   /**
@@ -301,7 +297,7 @@ class Game {
     const fromCell = board.getCurrentCell();
     if (!fromCell) return;
 
-    const event = new GameEvent(player, board);
+    const event = new GameEvent(player, board, this);
 
     // Ask current terrain if we may leave
     fromCell.terrain?.onExit(event, player, fromCell, dir);
@@ -323,7 +319,7 @@ class Game {
       // Let target terrain respond before the melee attack (mirrors Java move()).
       // This ensures terrain like ForceField can strip the player's inventory
       // even when they are pushing a boulder into it.
-      const enterEvent = new GameEvent(player, board);
+      const enterEvent = new GameEvent(player, board, this);
       toCell.terrain?.onEnter(enterEvent, player, toCell, dir);
       if (enterEvent.isCancelled) {
         this._showCancelMessage(enterEvent);
@@ -345,7 +341,7 @@ class Game {
     }
 
     // Let target terrain respond (open door, bounce message, etc.)
-    const enterEvent = new GameEvent(player, board);
+    const enterEvent = new GameEvent(player, board, this);
     toCell.terrain?.onEnter(enterEvent, player, toCell, dir);
     if (enterEvent.isCancelled) {
       this._showCancelMessage(enterEvent);
@@ -362,18 +358,18 @@ class Game {
     fromCell.moveAgentTo(toCell, player);
 
     // Notify stepped-on items
-    const stepEvent = new GameEvent(player, board);
+    const stepEvent = new GameEvent(player, board, this);
     toCell.onSteppedOn(stepEvent, fromCell, player);
 
     // Notify adjacent terrain
     this._notifyAdjacent(toCell);
 
-    this._runAgentTurns(new GameEvent(player, board));
+    this._runAgentTurns(new GameEvent(player, board, this));
   }
 
   /** @private */
   _notifyAdjacent(cell) {
-    const event = new GameEvent(this.player, this.board);
+    const event = new GameEvent(this.player, this.board, this);
     if (cell.terrain) cell.terrain.onAdjacentTo(event, cell);
     for (const dir of ADJ_DIRECTIONS) {
       const adj = this.board.getAdjacentCell(cell.x, cell.y, dir);
@@ -385,7 +381,7 @@ class Game {
 
   /** @private */
   _notifyNotAdjacent(cell) {
-    const event = new GameEvent(this.player, this.board);
+    const event = new GameEvent(this.player, this.board, this);
     if (cell.terrain) cell.terrain.onNotAdjacentTo(event, cell);
     for (const dir of ADJ_DIRECTIONS) {
       const adj = this.board.getAdjacentCell(cell.x, cell.y, dir);
@@ -541,7 +537,7 @@ class Game {
       if (!adjPath) continue;
 
       // Check if terrain allows exit in this direction
-      const testEvent = new GameEvent(player, board);
+      const testEvent = new GameEvent(player, board, this);
       cell.terrain.onExit(testEvent, player, cell, dir);
       if (!testEvent.isCancelled) {
         await this._navigateBoard(dir, cell);
@@ -569,7 +565,7 @@ class Game {
     const item = _itemAtDisplayIndex(cell, index);
     if (!item) return;
 
-    const event = new GameEvent(player, board);
+    const event = new GameEvent(player, board, this);
 
     // Let terrain react (e.g., deny pickup on lava)
     cell.terrain?.onPickup(event, cell, player, item);
@@ -603,7 +599,7 @@ class Game {
       if (adj && adj.terrain?.is?.(TRAVERSABLE)) targetCell = adj;
     }
 
-    const event = new GameEvent(player, board);
+    const event = new GameEvent(player, board, this);
     item.onDrop(event, targetCell);
     if (event.isCancelled) {
       this._showCancelMessage(event);
@@ -632,7 +628,7 @@ class Game {
     const item = player.bag.getSelected();
     if (!item || item.name === "Empty-handed") return;
 
-    const event = new GameEvent(player, board);
+    const event = new GameEvent(player, board, this);
     item.onUse(event, cell, player);
     if (event.isCancelled) {
       this._showCancelMessage(event);
@@ -669,7 +665,7 @@ class Game {
       return;
     }
 
-    const event = new GameEvent(player, board);
+    const event = new GameEvent(player, board, this);
     const ammoItem = weapon.onFire(event);
     if (event.isCancelled) {
       this._showCancelMessage(event);
@@ -689,7 +685,7 @@ class Game {
   /** @private */
   _meleeAttack(attackerCell, targetCell, dir) {
     const { player, board } = this;
-    const event = new GameEvent(player, board);
+    const event = new GameEvent(player, board, this);
     const target = targetCell.agent;
 
     // Player hits target
@@ -720,7 +716,7 @@ class Game {
    * Called by agent onFrame handlers.
    */
   createEvent() {
-    return new GameEvent(this.player, this.board);
+    return new GameEvent(this.player, this.board, this);
   }
 
   agentMove(cell, agent, targeting) {
@@ -808,7 +804,7 @@ class Game {
   _runAgentTurns(event) {
     if (!this.board || !this.player) return;
     const board = this.board;
-    const baseEvent = event ?? new GameEvent(this.player, board);
+    const baseEvent = event ?? new GameEvent(this.player, board, this);
 
     // Collect all non-player agents
     const agentCells = [];
@@ -821,7 +817,7 @@ class Game {
     for (const cell of agentCells) {
       const agent = cell.agent;
       if (!agent) continue;
-      const agentEvent = new GameEvent(this.player, board);
+      const agentEvent = new GameEvent(this.player, board, this);
       agent.onTurn(agentEvent, board, cell);
     }
   }

@@ -143,11 +143,6 @@ class Events {
     for (const fn of this._flagsChanged) fn(agent);
   }
 
-  /** @param {Cell} cell */
-  fireCellChanged(cell) {
-    for (const fn of this._cellChanged) fn(cell);
-  }
-
   /**
    * @param {Cell} cell
    * @param {string} message
