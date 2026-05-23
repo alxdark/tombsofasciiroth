@@ -49,13 +49,12 @@ export function initPopupMessages() {
 
 /**
  * Show a modal (blocking) positional popup. Freezes the game until ESC/Enter.
+ * Positioning mirrors Java's CellMessageModalPanel.center(): starts right of cell,
+ * then clamps to viewport bounds.
  */
 function _showModalPopup(boardEl, popupLayer, text, cellX, cellY) {
   const cellEl = boardEl.children[cellY * COLUMNS + cellX];
   if (!cellEl) return;
-
-  const cellRect = cellEl.getBoundingClientRect();
-  const layerRect = popupLayer.getBoundingClientRect();
 
   const popup = document.createElement("div");
   popup.className = "cell-popup-modal";
@@ -66,10 +65,38 @@ function _showModalPopup(boardEl, popupLayer, text, cellX, cellY) {
   hint.textContent = "ESC/ENTER to continue…";
   popup.appendChild(hint);
 
-  popup.style.left = `${cellRect.right - layerRect.left}px`;
-  popup.style.top = `${cellRect.top - layerRect.top + cellRect.height / 2}px`;
-
+  // Measure before positioning
+  popup.style.visibility = "hidden";
+  popup.style.left = "0";
+  popup.style.top = "0";
   popupLayer.appendChild(popup);
+
+  const cellRect = cellEl.getBoundingClientRect();
+  const layerRect = popupLayer.getBoundingClientRect();
+  const popupRect = popup.getBoundingClientRect();
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+
+  let left = cellRect.right + 6;
+  let top = cellRect.top;
+
+  // If too far left, move to left:5 and shift above the cell
+  if (left < 5) {
+    left = 5;
+    top -= popupRect.height;
+  }
+  // If extends past right edge, shift left
+  if (left + popupRect.width > vw) {
+    left -= (left + popupRect.width - vw + 5);
+  }
+  // If extends past bottom, shift up
+  if (top + popupRect.height > vh) {
+    top -= (top + popupRect.height - vh + 5);
+  }
+
+  popup.style.left = `${left - layerRect.left}px`;
+  popup.style.top = `${top - layerRect.top}px`;
+  popup.style.visibility = "";
 
   // Freeze the game while the popup is shown
   const prevState = game.state;
@@ -88,7 +115,10 @@ function _showModalPopup(boardEl, popupLayer, text, cellX, cellY) {
 }
 
 /**
- * Show a fade-out popup anchored to the right of a cell.
+ * Show a fade-out popup anchored near a cell.
+ * Uses an 8-position strategy (matching Java's MessageManager) to find the
+ * first position that stays in the viewport, avoids other popups, and avoids
+ * the player's adjacent cells.
  * Returns the popup element so callers can remove it early if needed.
  * @param {HTMLElement} boardEl
  * @param {HTMLElement} popupLayer
@@ -109,19 +139,130 @@ function _showFadePopup(
   const cellEl = boardEl.children[cellY * COLUMNS + cellX];
   if (!cellEl) return null;
 
-  const cellRect = cellEl.getBoundingClientRect();
-  const layerRect = popupLayer.getBoundingClientRect();
-
   const popup = document.createElement("div");
   popup.className = "cell-popup";
   if (isItemList) popup.dataset.itemList = "true";
   popup.innerHTML = text;
-  popup.style.left = `${cellRect.right - layerRect.left}px`;
-  popup.style.top = `${cellRect.bottom - layerRect.top + cellRect.height}px`;
 
+  // Append hidden so we can measure its rendered size
+  popup.style.visibility = "hidden";
+  popup.style.left = "0";
+  popup.style.top = "0";
   popupLayer.appendChild(popup);
+
+  _positionPopup(popup, cellEl, popupLayer, boardEl, cellX, cellY);
+  popup.style.visibility = "";
+
   setTimeout(() => popup.remove(), POPUP_DURATION_MS);
   return popup;
+}
+
+/**
+ * Position a popup using the 8-position strategy from Java's MessageManager.
+ * Tries positions in the same order as Java, picks the first valid one.
+ */
+function _positionPopup(popup, cellEl, popupLayer, boardEl, cellX, cellY) {
+  const cellRect = cellEl.getBoundingClientRect();
+  const layerRect = popupLayer.getBoundingClientRect();
+  const popupRect = popup.getBoundingClientRect();
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+
+  const cL = cellRect.left;
+  const cT = cellRect.top;
+  const cR = cellRect.right;
+  const cB = cellRect.bottom;
+  const pH = popupRect.height;
+  const pW = popupRect.width;
+
+  // 8 positions in the same priority order as Java's POSITIONS array
+  const candidates = [
+    { left: cR + 6,        top: cT },                       // RightDown
+    { left: cR + 6,        top: cB - pH + 3 },              // RightUp
+    { left: cL - pW - 1,   top: cT },                       // LeftDown
+    { left: cL - pW - 1,   top: cB - pH + 3 },              // LeftUp
+    { left: cL + 3,        top: cB + 7 },                   // BelowRight
+    { left: cL - pW - 3,   top: cB + 7 },                   // BelowLeft
+    { left: cL - pW - 3,   top: cT - pH - 3 },              // AboveLeft
+    { left: cL,            top: cT - pH - 3 },              // AboveRight
+  ];
+
+  // Existing popup rects for overlap checking
+  const peerRects = [...popupLayer.querySelectorAll(".cell-popup, .cell-popup-modal")]
+    .filter((el) => el !== popup)
+    .map((el) => el.getBoundingClientRect());
+
+  // Player-adjacent cell rects (only checked when message is not from player's cell)
+  const playerCell = game.board?.getCurrentCell();
+  const adjacentRects =
+    playerCell && (cellX !== playerCell.x || cellY !== playerCell.y)
+      ? _getPlayerAdjacentRects(boardEl, playerCell.x, playerCell.y)
+      : [];
+
+  let chosenLeft = candidates[0].left;
+  let chosenTop = candidates[0].top;
+  let found = false;
+
+  for (const { left, top } of candidates) {
+    const right = left + pW;
+    const bottom = top + pH;
+
+    // Viewport bounds (mirrors Java: left > 5, bottom < window height)
+    if (left < 5 || right > vw || top < 0 || bottom > vh) continue;
+
+    const r = { left, top, right, bottom };
+
+    // No overlap with peer popups
+    if (peerRects.some((p) => _rectsOverlap(r, p))) continue;
+
+    // No overlap with player's adjacent cells
+    if (adjacentRects.some((a) => _rectsOverlap(r, a))) continue;
+
+    chosenLeft = left;
+    chosenTop = top;
+    found = true;
+    break;
+  }
+
+  // Fallback: use last candidate; hide any peer popups that overlap us
+  if (!found) {
+    const last = candidates[candidates.length - 1];
+    chosenLeft = last.left;
+    chosenTop = last.top;
+    const r = { left: chosenLeft, top: chosenTop, right: chosenLeft + pW, bottom: chosenTop + pH };
+    for (const el of popupLayer.querySelectorAll(".cell-popup, .cell-popup-modal")) {
+      if (el !== popup && _rectsOverlap(r, el.getBoundingClientRect())) {
+        el.remove();
+      }
+    }
+  }
+
+  popup.style.left = `${chosenLeft - layerRect.left}px`;
+  popup.style.top = `${chosenTop - layerRect.top}px`;
+}
+
+/** AABB overlap test — mirrors Java's CellMessagePanel.overlaps(). */
+function _rectsOverlap(a, b) {
+  return !(a.bottom < b.top || a.top > b.bottom || a.right < b.left || a.left > b.right);
+}
+
+/**
+ * Returns viewport DOMRects for the 8 cells adjacent to the player.
+ * Mirrors Java's current.getAdjacentCells(null) check in positionDoesNotOverlap().
+ */
+function _getPlayerAdjacentRects(boardEl, px, py) {
+  const rects = [];
+  for (let dx = -1; dx <= 1; dx++) {
+    for (let dy = -1; dy <= 1; dy++) {
+      if (dx === 0 && dy === 0) continue;
+      const ax = px + dx;
+      const ay = py + dy;
+      if (ax < 0 || ay < 0) continue;
+      const el = boardEl.children[ay * COLUMNS + ax];
+      if (el) rects.push(el.getBoundingClientRect());
+    }
+  }
+  return rects;
 }
 
 /**

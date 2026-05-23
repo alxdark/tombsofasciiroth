@@ -162,3 +162,7 @@ The map editor is a separate Vite entry point at `editor/index.html`. It uses th
 - Open and Smash show one animation frame per tick (Java shows each symbol for 5 ticks). Not worth changing — the difference is barely perceptible.
 
 - InFlightItem movement is handled explicitly by `AnimationManager._advanceProjectile` rather than via its own `onFrame` as in Java. This means InFlightItem has no `onFrame` and is not registered in the proxy list.
+
+- URNs in Java when you walk into them show a message, "The urn is too large", in JavaScript they break open
+
+- Pop-ups are placed better in the Java implementation than in the JS version
