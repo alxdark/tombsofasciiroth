@@ -1,5 +1,5 @@
-import { Crowbar, Crystal, Grenade, Key } from "../items/items.js";
-import { oscillate } from "../effects/effects.js";
+import { Arrow, Bullet, Crowbar, Crystal, Grenade, Key } from "../items/items.js";
+import { oscillate, Smash } from "../effects/effects.js";
 import {
   AbstractBoulder,
   Slider,
@@ -15,6 +15,7 @@ import {
   VERTICAL,
   DETECT_HIDDEN,
   AMMUNITION,
+  MELEE_WEAPON,
 } from "../../core/flags.js";
 import {
   WHITE,
@@ -489,31 +490,50 @@ export class Crate extends Terrain {
 }
 
 /**
- * Urn — smashable container. Item inside; breakable by any attack.
- * item may be null.
+ * Urn — smashable container. Requires a melee weapon to smash; projectiles
+ * (arrows, bullets) also smash it. Matches Java Urn behavior.
  */
 export class Urn extends Terrain {
+  #item;
   constructor(item) {
     super(
       "Urn",
       Symbol.of("u", DARKGOLDENROD, BLACK, DARKGOLDENROD, BUILDING_FLOOR),
     );
-    this.item = item;
+    this.#item = item;
+  }
+  get item() {
+    return this.#item;
   }
   onEnter(event, player, cell, _dir) {
-    cell.openContainer("urn", this.item, 1, "EmptyChest", player);
+    const sel = player.bag.getSelected?.() ?? player.bag.selected;
+    if (sel?.is(MELEE_WEAPON)) {
+      events.fireMessage(cell, "You smash open the urn");
+      this.#smashUrn(cell);
+    } else {
+      events.fireMessage(cell, "The urn is too large");
+    }
     event.cancel();
   }
-  onFlyOver(event, cell, _flier) {
-    cell.openContainer("urn", this.item, 1, "EmptyChest", null);
-    event.cancel();
+  onFlyOver(event, cell, flier) {
+    if (flier.item instanceof Arrow || flier.item instanceof Bullet) {
+      event.cancel();
+      this.#smashUrn(cell);
+    }
+  }
+  #smashUrn(cell) {
+    if (this.#item !== null) {
+      cell.addItem(this.#item);
+    }
+    cell.addEffect(new Smash());
+    cell.setTerrain(Registry.get("Rubble|Floor"));
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create(args) {
       return new Urn(args.length > 0 ? _ri(args[0]) : null);
     }
     store(u) {
-      return u.item ? `Urn|${this.esc(u.item)}` : "Urn";
+      return u.#item ? `Urn|${this.esc(u.#item)}` : "Urn";
     }
     example() {
       return new Urn(null);

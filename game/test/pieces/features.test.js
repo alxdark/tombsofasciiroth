@@ -1,55 +1,61 @@
 import { describe, it, expect, vi, beforeEach, beforeAll } from "vitest";
 import {
-  Door,
-  Gate,
-  Chest,
-  Crate,
-  Urn,
-  Switch,
-  KeySwitch,
-  PressurePlate,
   Altar,
   Bookshelf,
+  Chest,
+  Crate,
+  Door,
+  Gate,
+  KeySwitch,
+  PressurePlate,
   Pylon,
   registerFeaturesTerrain,
+  Switch,
+  Urn,
 } from "../../src/pieces/terrain/features.js";
 import { registerBasicTerrain } from "../../src/pieces/terrain/basic.js";
+import { registerDecorators } from "../../src/pieces/terrain/decorators.js";
 import { Registry } from "../../src/core/registry.js";
 import { events } from "../../src/core/events.js";
 import { TerrainUtils } from "../../src/core/terrain-utils.js";
 import {
+  BLUE,
   NONE,
   RED,
-  BLUE,
-  WHITE,
-  VIOLET,
   STEELBLUE,
+  VIOLET,
+  WHITE,
 } from "../../src/core/color.js";
 import {
-  TRAVERSABLE,
-  PENETRABLE,
-  VERTICAL,
   AMMUNITION,
   DETECT_HIDDEN,
+  MELEE_WEAPON,
+  PENETRABLE,
+  TRAVERSABLE,
+  VERTICAL,
 } from "../../src/core/flags.js";
 import {
-  NORTH,
-  SOUTH,
-  EAST,
-  WEST,
-  NORTHEAST,
-  UP,
   DOWN,
+  EAST,
   NONE as DIR_NONE,
+  NORTH,
+  NORTHEAST,
+  SOUTH,
+  UP,
+  WEST,
 } from "../../src/core/direction.js";
 import { ON, OFF } from "../../src/core/state.js";
 import {
-  Key,
+  Arrow,
+  Bullet,
   Crowbar,
   Crystal,
   Grenade,
+  Key,
   registerItems,
+  Rock,
 } from "../../src/pieces/items/items.js";
+import { Smash } from "../../src/pieces/effects/effects.js";
 import {
   AbstractBoulder,
   Boulder,
@@ -61,6 +67,7 @@ import {
 
 beforeAll(() => {
   registerBasicTerrain();
+  registerDecorators();
   registerFeaturesTerrain();
   registerItems();
 });
@@ -97,6 +104,7 @@ function makeCell(overrides = {}) {
     terrain: null,
     isBagEmpty: true,
     addItem: vi.fn(),
+    addEffect: vi.fn(),
     removeItem: vi.fn(),
     setTerrain: vi.fn(),
     setAgent: vi.fn(),
@@ -1059,52 +1067,75 @@ describe("Urn", () => {
   });
 
   describe("onEnter", () => {
-    it("opens container and cancels", () => {
+    it("shows 'too large' and cancels when no melee weapon selected", () => {
       const urn = new Urn(null);
-      const player = makePlayer();
       const cell = makeCell();
       const event = makeEvent();
-      urn.onEnter(event, player, cell, NORTH);
-      expect(cell.openContainer).toHaveBeenCalledWith(
-        "urn",
-        null,
-        1,
-        "EmptyChest",
-        player,
+      vi.spyOn(events, "fireMessage");
+      urn.onEnter(event, makePlayer(), cell, NORTH);
+      expect(events.fireMessage).toHaveBeenCalledWith(
+        cell,
+        "The urn is too large",
       );
+      expect(cell.addEffect).not.toHaveBeenCalled();
       expect(event.cancel).toHaveBeenCalled();
     });
 
-    it("passes item to openContainer", () => {
+    it("smashes urn with melee weapon and cancels", () => {
+      const urn = new Urn(null);
+      const cell = makeCell();
+      const event = makeEvent();
+      const sword = { is: vi.fn(() => true) };
+      const player = makePlayer({ bag: makeBag(sword) });
+      vi.spyOn(events, "fireMessage");
+      urn.onEnter(event, player, cell, NORTH);
+      expect(events.fireMessage).toHaveBeenCalledWith(
+        cell,
+        "You smash open the urn",
+      );
+      expect(cell.addEffect).toHaveBeenCalledWith(expect.any(Smash));
+      expect(cell.setTerrain).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
+    });
+
+    it("drops item into cell when smashing an urn with item", () => {
       const key = new Key(RED);
       const urn = new Urn(key);
       const cell = makeCell();
       const event = makeEvent();
-      urn.onEnter(event, makePlayer(), cell, NORTH);
-      expect(cell.openContainer).toHaveBeenCalledWith(
-        "urn",
-        key,
-        1,
-        "EmptyChest",
-        expect.anything(),
-      );
+      const sword = { is: vi.fn(() => true) };
+      const player = makePlayer({ bag: makeBag(sword) });
+      urn.onEnter(event, player, cell, NORTH);
+      expect(cell.addItem).toHaveBeenCalledWith(key);
     });
   });
 
   describe("onFlyOver", () => {
-    it("opens container and cancels (null player)", () => {
+    it("smashes and cancels when hit by an Arrow", () => {
       const urn = new Urn(null);
       const cell = makeCell();
       const event = makeEvent();
-      urn.onFlyOver(event, cell, {});
-      expect(cell.openContainer).toHaveBeenCalledWith(
-        "urn",
-        null,
-        1,
-        "EmptyChest",
-        null,
-      );
+      urn.onFlyOver(event, cell, { item: new Arrow() });
+      expect(cell.addEffect).toHaveBeenCalledWith(expect.any(Smash));
       expect(event.cancel).toHaveBeenCalled();
+    });
+
+    it("smashes and cancels when hit by a Bullet", () => {
+      const urn = new Urn(null);
+      const cell = makeCell();
+      const event = makeEvent();
+      urn.onFlyOver(event, cell, { item: new Bullet() });
+      expect(cell.addEffect).toHaveBeenCalledWith(expect.any(Smash));
+      expect(event.cancel).toHaveBeenCalled();
+    });
+
+    it("does not smash when hit by other projectiles (acts as PENETRABLE)", () => {
+      const urn = new Urn(null);
+      const cell = makeCell();
+      const event = makeEvent();
+      urn.onFlyOver(event, cell, { item: new Rock() });
+      expect(cell.addEffect).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
     });
   });
 
