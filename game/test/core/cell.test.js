@@ -576,12 +576,13 @@ describe("Cell", () => {
       const item = new TestItem("Key", 0, NONE, dot);
       cell.openContainer("chest", item, 2, "EmptyChest", new PlayerAgent());
 
-      // Open has 3 frames; the callback fires when prev === frames.length - 1 (i.e. frame 2).
+      // Open has 3 frames (0,1,2); callback fires when frame >= frames.length (frame 3).
       const effect = cell.effects[0];
-      const fakeEvent = { player: new PlayerAgent() };
-      effect.onTick(fakeEvent, board, cell); // frame 0 → 1
-      effect.onTick(fakeEvent, board, cell); // frame 1 → 2
-      effect.onTick(fakeEvent, board, cell); // frame 2 → 0, callback fires
+      const fakeEvent = {};
+      effect.onFrame(fakeEvent, cell, 0);
+      effect.onFrame(fakeEvent, cell, 1);
+      effect.onFrame(fakeEvent, cell, 2);
+      effect.onFrame(fakeEvent, cell, 3); // callback fires, effect removes itself
 
       expect(cell.items.length).toBe(2);
       expect(cell.items[0]).toBe(item);

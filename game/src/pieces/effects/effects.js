@@ -94,15 +94,13 @@ export class Fire extends Effect {
       ],
       NONE,
     );
-    this._tick = 0;
   }
   isAboveAgent() {
     return true;
   }
-  onTick(event, _board, cell) {
-    const tick = this._tick++;
-    if (tick < 5) {
-      this.frameIndex = tick % this.frames.length;
+  onFrame(event, cell, frame) {
+    if (frame < 5) {
+      this.frameIndex = frame % this.frames.length;
       const agent = cell.agent;
       if (agent && agent.is(ORGANIC) && agent.not(FIRE_RESISTANT)) {
         if (agent.changeHealth(FIRE_DAMAGE) === 0) {
@@ -111,8 +109,9 @@ export class Fire extends Effect {
           cell.addEffect(new Hit(agent));
         }
       }
+      cell.board.notifyCellChange(cell);
     } else {
-      this.done = true;
+      cell.removeEffect(this);
       // Tree → Stump conversion (mirrors Java Fire.onFrame)
       const agent = cell.agent;
       if (agent) {
@@ -152,17 +151,16 @@ export class Fire extends Effect {
 export class PoisonCloud extends Effect {
   constructor() {
     super("Poison Cloud", [Symbol.of("\u2003", NONE, PURPLE)], NONE);
-    this._frame = 0;
     this._frameSymbol = this.frames[0];
   }
   get currentSymbol() {
     return this._frameSymbol;
   }
-  onTick(event, board, cell) {
-    const outside = board.outside;
+  onFrame(event, cell, frame) {
+    const outside = cell.board.outside;
     const terrainBg = cell.terrain?.symbol?.getBackground(outside) ?? NONE;
     const cloudBg = this.frames[0].getBackground(outside);
-    const newBg = oscillate(terrainBg, cloudBg, 5, this._frame);
+    const newBg = oscillate(terrainBg, cloudBg, 5, frame);
     this._frameSymbol = Symbol.of("\u2003", NONE, newBg);
     const agent = cell.agent;
     if (agent?.is(PLAYER)) {
@@ -170,9 +168,10 @@ export class PoisonCloud extends Effect {
         event.player.add(POISONED);
       }
     }
-    this._frame++;
-    if (this._frame >= 5) {
-      this.done = true;
+    if (frame >= 5) {
+      cell.removeEffect(this);
+    } else {
+      cell.board.notifyCellChange(cell);
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -198,25 +197,25 @@ export class PoisonCloud extends Effect {
 export class EnergyCloud extends Effect {
   constructor() {
     super("Energy Cloud", [Symbol.of("\u2003", NONE, YELLOWGREEN)], NONE);
-    this._frame = 0;
     this._frameSymbol = this.frames[0];
   }
   get currentSymbol() {
     return this._frameSymbol;
   }
-  onTick(event, board, cell) {
-    const outside = board.outside;
+  onFrame(event, cell, frame) {
+    const outside = cell.board.outside;
     const terrainBg = cell.terrain?.symbol?.getBackground(outside) ?? NONE;
     const cloudBg = this.frames[0].getBackground(outside);
-    const newBg = oscillate(terrainBg, cloudBg, 7, this._frame);
+    const newBg = oscillate(terrainBg, cloudBg, 7, frame);
     this._frameSymbol = Symbol.of("\u2003", NONE, newBg);
     const agent = cell.agent;
     if (agent?.is(PLAYER)) {
       event.player.weaken(cell);
     }
-    this._frame++;
-    if (this._frame >= 7) {
-      this.done = true;
+    if (frame >= 7) {
+      cell.removeEffect(this);
+    } else {
+      cell.board.notifyCellChange(cell);
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -241,17 +240,16 @@ export class EnergyCloud extends Effect {
 export class ResistancesCloud extends Effect {
   constructor() {
     super("Resistances Cloud", [Symbol.of("\u2003", NONE, CORAL)], NONE);
-    this._frame = 0;
     this._frameSymbol = this.frames[0];
   }
   get currentSymbol() {
     return this._frameSymbol;
   }
-  onTick(event, board, cell) {
-    const outside = board.outside;
+  onFrame(event, cell, frame) {
+    const outside = cell.board.outside;
     const terrainBg = cell.terrain?.symbol?.getBackground(outside) ?? NONE;
     const cloudBg = this.frames[0].getBackground(outside);
-    const newBg = oscillate(terrainBg, cloudBg, 7, this._frame);
+    const newBg = oscillate(terrainBg, cloudBg, 7, frame);
     this._frameSymbol = Symbol.of("\u2003", NONE, newBg);
     const agent = cell.agent;
     if (agent?.is(PLAYER)) {
@@ -273,9 +271,10 @@ export class ResistancesCloud extends Effect {
         events.fireMessage(cell, "Resistance to stoning gone.");
       }
     }
-    this._frame++;
-    if (this._frame >= 7) {
-      this.done = true;
+    if (frame >= 7) {
+      cell.removeEffect(this);
+    } else {
+      cell.board.notifyCellChange(cell);
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -305,8 +304,12 @@ export class Hit extends Effect {
   isAboveAgent() {
     return true;
   }
-  onTick(_event, _board, _cell) {
-    this.done = true;
+  onFrame(_event, cell, frame) {
+    if (frame === 0) {
+      cell.board.notifyCellChange(cell);
+    } else {
+      cell.removeEffect(this);
+    }
   }
 }
 
@@ -328,16 +331,15 @@ export class Open extends Effect {
       NONE,
     );
     this._onComplete = onComplete ?? null;
-    this._cycled = false;
   }
-  onTick(event, board, cell) {
-    const prev = this.frameIndex;
-    super.onTick(event, board, cell);
-    // Mark done after we've wrapped back past the last frame
-    if (prev === this.frames.length - 1) {
+  onFrame(_event, cell, frame) {
+    if (frame >= this.frames.length) {
       if (this._onComplete) this._onComplete();
-      this.done = true;
+      cell.removeEffect(this);
+      return;
     }
+    this.frameIndex = frame;
+    cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -371,9 +373,13 @@ export class Smash extends Effect {
       NONE,
     );
   }
-  onTick(event, board, cell) {
-    super.onTick(event, board, cell);
-    if (this.frameIndex === 0) this.done = true;
+  onFrame(_event, cell, frame) {
+    if (frame >= this.frames.length) {
+      cell.removeEffect(this);
+      return;
+    }
+    this.frameIndex = frame;
+    cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -412,15 +418,17 @@ export class Fade extends Effect {
   isAboveAgent() {
     return true;
   }
-  onTick(event, board, cell) {
-    super.onTick(event, board, cell);
-    if (this.frameIndex === 0) {
-      this.done = true;
+  onFrame(_event, cell, frame) {
+    if (frame >= this.frames.length) {
+      cell.removeEffect(this);
       // Defer so the callback runs after the current animation tick completes.
       // This mirrors Java's loadingTimer pattern: the board swap never happens
       // mid-tick, so the old board's animation loop finishes cleanly first.
       if (this._onComplete) setTimeout(this._onComplete, 0);
+      return;
     }
+    this.frameIndex = frame;
+    cell.board.notifyCellChange(cell);
   }
 }
 

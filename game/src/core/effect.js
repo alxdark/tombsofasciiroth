@@ -8,8 +8,13 @@ import { TRANSIENT } from "./flags.js";
  * thrown items, projectiles, fire, clouds, etc. Unlike terrain/items/agents,
  * effects are NOT immutable — they maintain frame state as they animate.
  *
- * An effect has an array of animation frames (Symbols). The AnimationManager
- * calls onTick() each frame to advance the effect.
+ * Effects implement `onFrame(event, cell, frame)` and are registered with the
+ * board's AnimationProxy list when added to a cell (mirrors Java's EffectBag
+ * registering Animated effects via board.addAnimated). Each effect gets its
+ * own proxy with a frame counter starting at 0 (randomSeed = false).
+ *
+ * Effects self-remove by calling cell.removeEffect(this) inside onFrame when
+ * their animation is complete, matching Java's cell.getEffects().remove(this).
  */
 export class Effect extends Piece {
   /**
@@ -25,6 +30,14 @@ export class Effect extends Piece {
     this.frames = frames;
     this.frameIndex = 0;
     this.done = false;
+  }
+
+  /**
+   * Effects always start at frame 0 (not a random seed). Mirrors Java where
+   * all effects return randomSeed() = false.
+   */
+  randomSeed() {
+    return false;
   }
 
   /** Current animation frame symbol. */
@@ -44,16 +57,5 @@ export class Effect extends Piece {
    */
   isAboveAgent() {
     return false;
-  }
-
-  /**
-   * Advance the effect by one tick. Called by AnimationManager each animation frame.
-   * Override in subclasses to implement movement, spreading, damage, etc.
-   * @param {GameEvent} event
-   * @param {Board} board
-   * @param {Cell} cell
-   */
-  onTick(event, board, cell) {
-    this.frameIndex = (this.frameIndex + 1) % this.frames.length;
   }
 }

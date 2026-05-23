@@ -4,7 +4,7 @@
 
 This is a JavaScript port of a Java roguelike puzzle game. The original Java source is in `java/asciiroth/` and serves as the reference implementation. It is important to keep the JS port’s implementation in line with the Java implementation because the Java version has been extensively tested and is well-known to the human programmers on this project. The JS port lives in `game/src/` and is a faithful translation that mirrors Java class names, method signatures, and behavioral semantics as exactly as possible.
 
-The game is real-time (not turn-based): monsters move on their own, animations run at ~12.5 fps. It is ESM-only, no build step for the game code itself. Vite is used only for the dev server and editor bundling.
+The game is real-time (not turn-based): monsters move on their own, animations run at ~12.5 fps. It is ESM-only, no build step for the game code itself. Vite is used only for the dev server and tests.
 
 ## Commands
 
@@ -156,3 +156,9 @@ export class FishPool extends Terrain {
 ## Editor
 
 The map editor is a separate Vite entry point at `editor/index.html`. It uses the same piece registry and serialization system as the game. The editor serializes boards back to JSON scenario files.
+
+## Discrepancies
+
+- Open and Smash show one animation frame per tick (Java shows each symbol for 5 ticks). Not worth changing — the difference is barely perceptible.
+
+- InFlightItem movement is handled explicitly by `AnimationManager._advanceProjectile` rather than via its own `onFrame` as in Java. This means InFlightItem has no `onFrame` and is not registered in the proxy list.

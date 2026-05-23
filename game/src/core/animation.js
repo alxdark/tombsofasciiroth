@@ -85,28 +85,17 @@ export class AnimationManager {
     const playerCell = board.getCurrentCell();
     player.onFrame(playerCell);
 
-    // Collect projectiles and regular effects separately (snapshot prevents
-    // projectiles moving East/South being double-advanced in the same tick)
+    // Collect InFlightItem projectiles. Regular effects are now animated via
+    // the AnimationProxy list (registered in cell.addEffect / removeEffect),
+    // mirroring Java's EffectBag registering Animated effects with the board.
+    // Snapshot not needed: we only read cell.effects here, not modify it.
     const projectiles = [];
     for (let y = 0; y < ROWS; y++) {
       for (let x = 0; x < COLUMNS; x++) {
         const cell = board.cells[x][y];
         if (cell.hasNoEffects) continue;
-
-        for (const effect of [...cell.effects]) {
-          if (effect instanceof InFlightItem) {
-            projectiles.push({ cell, effect });
-          } else {
-            effect.onTick(event, board, cell);
-            // Notify the renderer that this cell's appearance may have changed
-            // (mirrors Java's fireRerender called from within onFrame).
-            // removeEffect also notifies, but intermediate frames need it too.
-            if (effect.isExpired) {
-              cell.removeEffect(effect);
-            } else {
-              board.notifyCellChange(cell);
-            }
-          }
+        for (const effect of cell.effects) {
+          if (effect instanceof InFlightItem) projectiles.push({ cell, effect });
         }
       }
     }
@@ -116,9 +105,9 @@ export class AnimationManager {
       this._advanceProjectile(event, cell, effect);
     }
 
-    // Dispatch onFrame to animated agents and terrain via AnimationProxy list.
-    // Walking backwards mirrors Java: animations can remove themselves (e.g.
-    // an agent dies mid-tick) without corrupting the forward iteration.
+    // Dispatch onFrame to all animated pieces (terrain, agents, items, effects)
+    // via AnimationProxy list. Walking backwards mirrors Java: animations can
+    // remove themselves mid-tick without corrupting the forward iteration.
     const animated = board._animated;
     for (let i = animated.length - 1; i >= 0; i--) {
       animated[i].tick(event, board);

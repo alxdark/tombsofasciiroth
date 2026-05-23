@@ -297,47 +297,6 @@ describe("AnimationManager._tick()", () => {
     expect(cellSpy.removeEffect).not.toHaveBeenCalled();
   });
 
-  it("calls onTick for non-InFlightItem effects", () => {
-    const mgr = new AnimationManager();
-    const effect = {
-      onTick: vi.fn(),
-      isExpired: false,
-    };
-    const cell = makeCell(2, 3, {
-      hasNoEffects: false,
-      effects: [effect],
-    });
-    const board = makeBoard();
-    board.cells[2][3] = cell;
-    const player = makePlayer();
-    mgr.setContext(board, player);
-    mgr._tick();
-    expect(effect.onTick).toHaveBeenCalledOnce();
-  });
-
-  it("removes expired effects from the cell", () => {
-    const mgr = new AnimationManager();
-    const effect = { onTick: vi.fn(), isExpired: true };
-    const cell = makeCell(1, 0, { hasNoEffects: false, effects: [effect] });
-    const board = makeBoard();
-    board.cells[1][0] = cell;
-    mgr.setContext(board, makePlayer());
-    mgr._tick();
-    expect(cell.removeEffect).toHaveBeenCalledWith(effect);
-  });
-
-  it("notifies cell change for non-expired effects", () => {
-    const mgr = new AnimationManager();
-    const effect = { onTick: vi.fn(), isExpired: false };
-    const cell = makeCell(0, 1, { hasNoEffects: false, effects: [effect] });
-    const board = makeBoard();
-    board.cells[0][1] = cell;
-    const player = makePlayer();
-    mgr.setContext(board, player);
-    mgr._tick();
-    expect(board.notifyCellChange).toHaveBeenCalledWith(cell);
-  });
-
   it("queues InFlightItem effects for advance, not onTick", () => {
     const mgr = new AnimationManager();
     const projectile = makeProjectile(makeItem());

@@ -58,6 +58,8 @@ function makeBoard(overrides = {}) {
     getAdjacentCell: vi.fn(() => null),
     getCurrentCell: vi.fn(() => null),
     notifyCellChange: vi.fn(),
+    addAnimated: vi.fn(),
+    removeAnimated: vi.fn(),
     outside: false,
     ...overrides,
   };
@@ -80,6 +82,7 @@ function makeCell(overrides = {}) {
     setAgent: vi.fn(),
     removeAgent: vi.fn(),
     addEffect: vi.fn(),
+    removeEffect: vi.fn(),
     explosion: vi.fn(),
     ...overrides,
     board,
@@ -178,84 +181,81 @@ describe("Fire", () => {
     expect(new Fire().frameIndex).toBe(0);
   });
 
-  it("tick 0-4: advances frameIndex cycling through frames", () => {
+  it("randomSeed returns false", () => {
+    expect(new Fire().randomSeed()).toBe(false);
+  });
+
+  it("frame 0: advances frameIndex cycling through frames", () => {
     const fire = new Fire();
-    const board = makeBoard();
     const cell = makeCell();
     const event = makeEvent();
 
-    fire.onTick(event, board, cell);
-    expect(fire.frameIndex).toBe(0); // tick=0: frameIndex = 0 % 4
-    fire.onTick(event, board, cell);
-    expect(fire.frameIndex).toBe(1); // tick=1: frameIndex = 1 % 4
+    fire.onFrame(event, cell, 0);
+    expect(fire.frameIndex).toBe(0); // 0 % 4
+    fire.onFrame(event, cell, 1);
+    expect(fire.frameIndex).toBe(1); // 1 % 4
   });
 
-  it("tick 0-4: damages organic non-fire-resistant agent", () => {
+  it("frame 0-4: damages organic non-fire-resistant agent", () => {
     const fire = new Fire();
-    const board = makeBoard();
     const agent = makeAgent(ORGANIC);
     const cell = makeCell({ agent });
     const event = makeEvent();
 
-    fire.onTick(event, board, cell);
+    fire.onFrame(event, cell, 0);
     expect(agent.changeHealth).toHaveBeenCalledWith(30);
   });
 
-  it("tick 0-4: kills agent when changeHealth returns 0", () => {
+  it("frame 0-4: kills agent when changeHealth returns 0", () => {
     const fire = new Fire();
-    const board = makeBoard();
     const agent = makeAgent(ORGANIC, { changeHealth: vi.fn(() => 0) });
     const cell = makeCell({ agent });
     const event = makeEvent();
 
-    fire.onTick(event, board, cell);
+    fire.onFrame(event, cell, 0);
     expect(agent.onDie).toHaveBeenCalledWith(event, cell);
     expect(cell.removeAgent).toHaveBeenCalledWith(agent);
   });
 
-  it("tick 0-4: does NOT damage fire-resistant agent", () => {
+  it("frame 0-4: does NOT damage fire-resistant agent", () => {
     const fire = new Fire();
-    const board = makeBoard();
     const agent = makeAgent(ORGANIC | FIRE_RESISTANT);
     const cell = makeCell({ agent });
     const event = makeEvent();
 
-    fire.onTick(event, board, cell);
+    fire.onFrame(event, cell, 0);
     expect(agent.changeHealth).not.toHaveBeenCalled();
   });
 
-  it("tick 0-4: does NOT damage non-organic agent", () => {
+  it("frame 0-4: does NOT damage non-organic agent", () => {
     const fire = new Fire();
-    const board = makeBoard();
     const agent = makeAgent(0); // no flags
     const cell = makeCell({ agent });
     const event = makeEvent();
 
-    fire.onTick(event, board, cell);
+    fire.onFrame(event, cell, 0);
     expect(agent.changeHealth).not.toHaveBeenCalled();
   });
 
-  it("tick 0-4: does nothing when cell has no agent", () => {
+  it("frame 0-4: does nothing when cell has no agent", () => {
     const fire = new Fire();
-    const board = makeBoard();
     const cell = makeCell({ agent: null });
     const event = makeEvent();
     // Should not throw
-    expect(() => fire.onTick(event, board, cell)).not.toThrow();
+    expect(() => fire.onFrame(event, cell, 0)).not.toThrow();
   });
 
-  it("tick >= 5: sets done = true", () => {
+  it("frame 5: calls cell.removeEffect(this)", () => {
     vi.spyOn(Registry, "get").mockReturnValue(null);
     const fire = new Fire();
-    const board = makeBoard();
     const cell = makeCell({ agent: null, items: [] });
     const event = makeEvent();
 
-    for (let i = 0; i < 6; i++) fire.onTick(event, board, cell);
-    expect(fire.done).toBe(true);
+    fire.onFrame(event, cell, 5);
+    expect(cell.removeEffect).toHaveBeenCalledWith(fire);
   });
 
-  it("tick >= 5: converts Tree agent to Stump if registered", () => {
+  it("frame 5: converts Tree agent to Stump if registered", () => {
     const stump = { name: "Stump" };
     vi.spyOn(Registry, "get").mockImplementation((key) => {
       if (key === "Stump") return stump;
@@ -264,17 +264,16 @@ describe("Fire", () => {
     });
 
     const fire = new Fire();
-    const board = makeBoard();
     const agent = makeAgent(0, { name: "Tree" });
     const cell = makeCell({ agent });
     const event = makeEvent();
 
-    for (let i = 0; i < 6; i++) fire.onTick(event, board, cell);
+    fire.onFrame(event, cell, 5);
     expect(cell.removeAgent).toHaveBeenCalledWith(agent);
     expect(cell.setAgent).toHaveBeenCalledWith(stump);
   });
 
-  it("tick >= 5: does not convert non-Tree agent", () => {
+  it("frame 5: does not convert non-Tree agent", () => {
     const stump = { name: "Stump" };
     vi.spyOn(Registry, "get").mockImplementation((key) => {
       if (key === "Stump") return stump;
@@ -283,17 +282,16 @@ describe("Fire", () => {
     });
 
     const fire = new Fire();
-    const board = makeBoard();
     const agent = makeAgent(0, { name: "Rock" });
     const cell = makeCell({ agent });
     const event = makeEvent();
 
-    for (let i = 0; i < 6; i++) fire.onTick(event, board, cell);
+    fire.onFrame(event, cell, 5);
     expect(cell.removeAgent).not.toHaveBeenCalled();
     expect(cell.setAgent).not.toHaveBeenCalled();
   });
 
-  it("tick >= 5: chain-explodes bomb in cell items", () => {
+  it("frame 5: chain-explodes bomb in cell items", () => {
     const bomb = { name: "Bomb" };
     vi.spyOn(Registry, "get").mockImplementation((key) => {
       if (key === "Bomb") return bomb;
@@ -303,15 +301,14 @@ describe("Fire", () => {
     const player = makePlayer();
     const event = makeEvent({ player });
     const fire = new Fire();
-    const board = makeBoard();
     const cell = makeCell({ agent: null, items: [bomb] });
 
-    for (let i = 0; i < 6; i++) fire.onTick(event, board, cell);
+    fire.onFrame(event, cell, 5);
     expect(cell.removeItem).toHaveBeenCalledWith(bomb);
     expect(cell.explosion).toHaveBeenCalledWith(player);
   });
 
-  it("tick >= 5: no explosion if bomb not in items", () => {
+  it("frame 5: no explosion if bomb not in items", () => {
     const bomb = { name: "Bomb" };
     vi.spyOn(Registry, "get").mockImplementation((key) => {
       if (key === "Bomb") return bomb;
@@ -320,10 +317,9 @@ describe("Fire", () => {
     });
     const event = makeEvent();
     const fire = new Fire();
-    const board = makeBoard();
     const cell = makeCell({ agent: null, items: [] });
 
-    for (let i = 0; i < 6; i++) fire.onTick(event, board, cell);
+    fire.onFrame(event, cell, 5);
     expect(cell.explosion).not.toHaveBeenCalled();
   });
 
@@ -349,9 +345,12 @@ describe("PoisonCloud", () => {
     expect(pc.currentSymbol).toBeDefined();
   });
 
+  it("randomSeed returns false", () => {
+    expect(new PoisonCloud().randomSeed()).toBe(false);
+  });
+
   it("does NOT add POISONED when agent is player and has POISON_RESISTANT", () => {
     const pc = new PoisonCloud();
-    const board = makeBoard();
     const player = makePlayer(POISON_RESISTANT, {
       testResistance: vi.fn(() => true),
     });
@@ -359,53 +358,58 @@ describe("PoisonCloud", () => {
     const cell = makeCell({ agent });
     const event = makeEvent({ player });
 
-    pc.onTick(event, board, cell);
+    pc.onFrame(event, cell, 0);
     expect(player.add).not.toHaveBeenCalled();
   });
 
   it("adds POISONED when player is not resistant", () => {
     const pc = new PoisonCloud();
-    const board = makeBoard();
     const player = makePlayer(0, { testResistance: vi.fn(() => false) });
     const agent = makeAgent(PLAYER);
     const cell = makeCell({ agent });
     const event = makeEvent({ player });
 
-    pc.onTick(event, board, cell);
+    pc.onFrame(event, cell, 0);
     expect(player.add).toHaveBeenCalledWith(POISONED);
   });
 
   it("does not affect non-player agent", () => {
     const pc = new PoisonCloud();
-    const board = makeBoard();
     const agent = makeAgent(ORGANIC); // not PLAYER
     const cell = makeCell({ agent });
     const player = makePlayer();
     const event = makeEvent({ player });
 
-    pc.onTick(event, board, cell);
+    pc.onFrame(event, cell, 0);
     expect(player.add).not.toHaveBeenCalled();
   });
 
-  it("becomes done after 5 ticks", () => {
+  it("calls cell.removeEffect at frame 5", () => {
     const pc = new PoisonCloud();
-    const board = makeBoard();
     const cell = makeCell({ agent: null });
     const event = makeEvent();
 
-    for (let i = 0; i < 5; i++) pc.onTick(event, board, cell);
-    expect(pc.done).toBe(true);
+    pc.onFrame(event, cell, 5);
+    expect(cell.removeEffect).toHaveBeenCalledWith(pc);
   });
 
-  it("updates frameSymbol on tick (oscillated background)", () => {
+  it("does not remove at frames 0-4", () => {
     const pc = new PoisonCloud();
-    const board = makeBoard();
     const cell = makeCell({ agent: null });
     const event = makeEvent();
 
-    const initial = pc.currentSymbol;
-    pc.onTick(event, board, cell);
-    // The frame symbol is re-created each tick
+    for (let f = 0; f < 5; f++) {
+      pc.onFrame(event, cell, f);
+    }
+    expect(cell.removeEffect).not.toHaveBeenCalled();
+  });
+
+  it("updates frameSymbol on frame (oscillated background)", () => {
+    const pc = new PoisonCloud();
+    const cell = makeCell({ agent: null });
+    const event = makeEvent();
+
+    pc.onFrame(event, cell, 0);
     expect(pc.currentSymbol).toBeDefined();
   });
 
@@ -420,17 +424,16 @@ describe("PoisonCloud", () => {
     });
     const event = makeEvent();
 
-    pc.onTick(event, board, cell);
+    pc.onFrame(event, cell, 0);
     expect(terrainSymbol.getBackground).toHaveBeenCalledWith(true);
   });
 
   it("falls back to NONE when terrain is null", () => {
     const pc = new PoisonCloud();
-    const board = makeBoard();
     const cell = makeCell({ agent: null, terrain: null });
     const event = makeEvent();
 
-    expect(() => pc.onTick(event, board, cell)).not.toThrow();
+    expect(() => pc.onFrame(event, cell, 0)).not.toThrow();
   });
 
   it("SERIALIZER creates a new PoisonCloud", () => {
@@ -449,47 +452,58 @@ describe("EnergyCloud", () => {
     expect(new EnergyCloud().currentSymbol).toBeDefined();
   });
 
-  it("calls weaken on player agent each tick", () => {
+  it("randomSeed returns false", () => {
+    expect(new EnergyCloud().randomSeed()).toBe(false);
+  });
+
+  it("calls weaken on player agent each frame", () => {
     const ec = new EnergyCloud();
-    const board = makeBoard();
     const player = makePlayer();
     const agent = makeAgent(PLAYER);
     const cell = makeCell({ agent });
     const event = makeEvent({ player });
 
-    ec.onTick(event, board, cell);
+    ec.onFrame(event, cell, 0);
     expect(player.weaken).toHaveBeenCalledWith(cell);
   });
 
   it("does not weaken non-player agent", () => {
     const ec = new EnergyCloud();
-    const board = makeBoard();
     const agent = makeAgent(ORGANIC);
     const cell = makeCell({ agent });
     const player = makePlayer();
     const event = makeEvent({ player });
 
-    ec.onTick(event, board, cell);
+    ec.onFrame(event, cell, 0);
     expect(player.weaken).not.toHaveBeenCalled();
   });
 
-  it("becomes done after 7 ticks", () => {
+  it("calls cell.removeEffect at frame 7", () => {
     const ec = new EnergyCloud();
-    const board = makeBoard();
     const cell = makeCell({ agent: null });
     const event = makeEvent();
 
-    for (let i = 0; i < 7; i++) ec.onTick(event, board, cell);
-    expect(ec.done).toBe(true);
+    ec.onFrame(event, cell, 7);
+    expect(cell.removeEffect).toHaveBeenCalledWith(ec);
+  });
+
+  it("does not remove at frames 0-6", () => {
+    const ec = new EnergyCloud();
+    const cell = makeCell({ agent: null });
+    const event = makeEvent();
+
+    for (let f = 0; f < 7; f++) {
+      ec.onFrame(event, cell, f);
+    }
+    expect(cell.removeEffect).not.toHaveBeenCalled();
   });
 
   it("falls back to NONE when terrain is null", () => {
     const ec = new EnergyCloud();
-    const board = makeBoard();
     const cell = makeCell({ agent: null, terrain: null });
     const event = makeEvent();
 
-    expect(() => ec.onTick(event, board, cell)).not.toThrow();
+    expect(() => ec.onFrame(event, cell, 0)).not.toThrow();
   });
 
   it("SERIALIZER creates a new EnergyCloud", () => {
@@ -508,16 +522,19 @@ describe("ResistancesCloud", () => {
     expect(new ResistancesCloud().currentSymbol).toBeDefined();
   });
 
+  it("randomSeed returns false", () => {
+    expect(new ResistancesCloud().randomSeed()).toBe(false);
+  });
+
   it("removes THEFT_RESISTANT and fires message", () => {
     const rc = new ResistancesCloud();
-    const board = makeBoard();
     const player = makePlayer(THEFT_RESISTANT);
     const agent = makeAgent(PLAYER);
     const cell = makeCell({ agent });
     const event = makeEvent({ player });
 
     vi.spyOn(events, "fireMessage").mockReturnValue(undefined);
-    rc.onTick(event, board, cell);
+    rc.onFrame(event, cell, 0);
 
     expect(player.remove).toHaveBeenCalledWith(THEFT_RESISTANT);
     expect(events.fireMessage).toHaveBeenCalledWith(
@@ -528,14 +545,13 @@ describe("ResistancesCloud", () => {
 
   it("removes POISON_RESISTANT and fires message", () => {
     const rc = new ResistancesCloud();
-    const board = makeBoard();
     const player = makePlayer(POISON_RESISTANT);
     const agent = makeAgent(PLAYER);
     const cell = makeCell({ agent });
     const event = makeEvent({ player });
 
     vi.spyOn(events, "fireMessage").mockReturnValue(undefined);
-    rc.onTick(event, board, cell);
+    rc.onFrame(event, cell, 0);
 
     expect(player.remove).toHaveBeenCalledWith(POISON_RESISTANT);
     expect(events.fireMessage).toHaveBeenCalledWith(
@@ -546,14 +562,13 @@ describe("ResistancesCloud", () => {
 
   it("removes PARALYSIS_RESISTANT and fires message", () => {
     const rc = new ResistancesCloud();
-    const board = makeBoard();
     const player = makePlayer(PARALYSIS_RESISTANT);
     const agent = makeAgent(PLAYER);
     const cell = makeCell({ agent });
     const event = makeEvent({ player });
 
     vi.spyOn(events, "fireMessage").mockReturnValue(undefined);
-    rc.onTick(event, board, cell);
+    rc.onFrame(event, cell, 0);
 
     expect(player.remove).toHaveBeenCalledWith(PARALYSIS_RESISTANT);
     expect(events.fireMessage).toHaveBeenCalledWith(
@@ -564,14 +579,13 @@ describe("ResistancesCloud", () => {
 
   it("removes STONING_RESISTANT and fires message", () => {
     const rc = new ResistancesCloud();
-    const board = makeBoard();
     const player = makePlayer(STONING_RESISTANT);
     const agent = makeAgent(PLAYER);
     const cell = makeCell({ agent });
     const event = makeEvent({ player });
 
     vi.spyOn(events, "fireMessage").mockReturnValue(undefined);
-    rc.onTick(event, board, cell);
+    rc.onFrame(event, cell, 0);
 
     expect(player.remove).toHaveBeenCalledWith(STONING_RESISTANT);
     expect(events.fireMessage).toHaveBeenCalledWith(
@@ -582,7 +596,6 @@ describe("ResistancesCloud", () => {
 
   it("removes all resistances when player has all four", () => {
     const rc = new ResistancesCloud();
-    const board = makeBoard();
     const player = makePlayer(
       THEFT_RESISTANT |
         POISON_RESISTANT |
@@ -594,21 +607,20 @@ describe("ResistancesCloud", () => {
     const event = makeEvent({ player });
 
     vi.spyOn(events, "fireMessage").mockReturnValue(undefined);
-    rc.onTick(event, board, cell);
+    rc.onFrame(event, cell, 0);
 
     expect(player.remove).toHaveBeenCalledTimes(4);
   });
 
   it("does nothing when player has no resistances", () => {
     const rc = new ResistancesCloud();
-    const board = makeBoard();
     const player = makePlayer(0); // no flags
     const agent = makeAgent(PLAYER);
     const cell = makeCell({ agent });
     const event = makeEvent({ player });
 
     vi.spyOn(events, "fireMessage").mockReturnValue(undefined);
-    rc.onTick(event, board, cell);
+    rc.onFrame(event, cell, 0);
 
     expect(player.remove).not.toHaveBeenCalled();
     expect(events.fireMessage).not.toHaveBeenCalled();
@@ -616,35 +628,43 @@ describe("ResistancesCloud", () => {
 
   it("does not affect non-player agent", () => {
     const rc = new ResistancesCloud();
-    const board = makeBoard();
     const agent = makeAgent(ORGANIC);
     const cell = makeCell({ agent });
     const player = makePlayer(THEFT_RESISTANT);
     const event = makeEvent({ player });
 
     vi.spyOn(events, "fireMessage").mockReturnValue(undefined);
-    rc.onTick(event, board, cell);
+    rc.onFrame(event, cell, 0);
 
     expect(player.remove).not.toHaveBeenCalled();
   });
 
-  it("becomes done after 7 ticks", () => {
+  it("calls cell.removeEffect at frame 7", () => {
     const rc = new ResistancesCloud();
-    const board = makeBoard();
     const cell = makeCell({ agent: null });
     const event = makeEvent();
 
-    for (let i = 0; i < 7; i++) rc.onTick(event, board, cell);
-    expect(rc.done).toBe(true);
+    rc.onFrame(event, cell, 7);
+    expect(cell.removeEffect).toHaveBeenCalledWith(rc);
+  });
+
+  it("does not remove at frames 0-6", () => {
+    const rc = new ResistancesCloud();
+    const cell = makeCell({ agent: null });
+    const event = makeEvent();
+
+    for (let f = 0; f < 7; f++) {
+      rc.onFrame(event, cell, f);
+    }
+    expect(cell.removeEffect).not.toHaveBeenCalled();
   });
 
   it("falls back to NONE when terrain is null", () => {
     const rc = new ResistancesCloud();
-    const board = makeBoard();
     const cell = makeCell({ agent: null, terrain: null });
     const event = makeEvent();
 
-    expect(() => rc.onTick(event, board, cell)).not.toThrow();
+    expect(() => rc.onFrame(event, cell, 0)).not.toThrow();
   });
 
   it("SERIALIZER creates a new ResistancesCloud", () => {
@@ -678,14 +698,27 @@ describe("Hit", () => {
     expect(hit.frames[0].entity).toBe("x");
   });
 
-  it("onTick sets done = true immediately", () => {
+  it("randomSeed returns false", () => {
+    expect(new Hit({ symbol: { entity: "@" } }).randomSeed()).toBe(false);
+  });
+
+  it("frame 0: notifies cell (effect stays visible)", () => {
     const hit = new Hit({ symbol: { entity: "@" } });
-    const board = makeBoard();
     const cell = makeCell();
     const event = makeEvent();
 
-    hit.onTick(event, board, cell);
-    expect(hit.done).toBe(true);
+    hit.onFrame(event, cell, 0);
+    expect(cell.removeEffect).not.toHaveBeenCalled();
+    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+  });
+
+  it("frame 1: calls cell.removeEffect", () => {
+    const hit = new Hit({ symbol: { entity: "@" } });
+    const cell = makeCell();
+    const event = makeEvent();
+
+    hit.onFrame(event, cell, 1);
+    expect(cell.removeEffect).toHaveBeenCalledWith(hit);
   });
 });
 
@@ -696,43 +729,54 @@ describe("Open", () => {
     expect(new Open().frames.length).toBe(3);
   });
 
-  it("becomes done after 3 ticks (cycling through all frames)", () => {
-    const open = new Open();
-    const board = makeBoard();
-    const cell = makeCell();
-    const event = makeEvent();
-
-    open.onTick(event, board, cell); // frame 1
-    open.onTick(event, board, cell); // frame 2 (last frame index)
-    expect(open.done).toBe(false);
-    open.onTick(event, board, cell); // wraps back → done
-    expect(open.done).toBe(true);
+  it("randomSeed returns false", () => {
+    expect(new Open().randomSeed()).toBe(false);
   });
 
-  it("calls onComplete callback when done", () => {
+  it("advances frameIndex on each frame", () => {
+    const open = new Open();
+    const cell = makeCell();
+
+    open.onFrame(null, cell, 0);
+    expect(open.frameIndex).toBe(0);
+    open.onFrame(null, cell, 1);
+    expect(open.frameIndex).toBe(1);
+    open.onFrame(null, cell, 2);
+    expect(open.frameIndex).toBe(2);
+  });
+
+  it("removes itself when frame >= frames.length", () => {
+    const open = new Open();
+    const cell = makeCell();
+
+    open.onFrame(null, cell, 3);
+    expect(cell.removeEffect).toHaveBeenCalledWith(open);
+  });
+
+  it("calls onComplete callback when frame >= frames.length", () => {
     const onComplete = vi.fn();
     const open = new Open(onComplete);
-    const board = makeBoard();
     const cell = makeCell();
-    const event = makeEvent();
 
-    open.onTick(event, board, cell);
-    open.onTick(event, board, cell);
-    open.onTick(event, board, cell);
+    open.onFrame(null, cell, 3);
     expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not remove before frame >= frames.length", () => {
+    const open = new Open();
+    const cell = makeCell();
+
+    open.onFrame(null, cell, 0);
+    open.onFrame(null, cell, 1);
+    open.onFrame(null, cell, 2);
+    expect(cell.removeEffect).not.toHaveBeenCalled();
   });
 
   it("works with no onComplete callback", () => {
     const open = new Open();
-    const board = makeBoard();
     const cell = makeCell();
-    const event = makeEvent();
 
-    expect(() => {
-      open.onTick(event, board, cell);
-      open.onTick(event, board, cell);
-      open.onTick(event, board, cell);
-    }).not.toThrow();
+    expect(() => open.onFrame(null, cell, 3)).not.toThrow();
   });
 
   it("SERIALIZER creates a new Open", () => {
@@ -751,18 +795,36 @@ describe("Smash", () => {
     expect(new Smash().frames.length).toBe(5);
   });
 
-  it("becomes done after 5 ticks (frameIndex wraps to 0)", () => {
-    const smash = new Smash();
-    const board = makeBoard();
-    const cell = makeCell();
-    const event = makeEvent();
+  it("randomSeed returns false", () => {
+    expect(new Smash().randomSeed()).toBe(false);
+  });
 
-    for (let i = 0; i < 4; i++) {
-      smash.onTick(event, board, cell);
-      expect(smash.done).toBe(false);
+  it("advances frameIndex on each frame", () => {
+    const smash = new Smash();
+    const cell = makeCell();
+
+    for (let f = 0; f < 5; f++) {
+      smash.onFrame(null, cell, f);
+      expect(smash.frameIndex).toBe(f);
     }
-    smash.onTick(event, board, cell);
-    expect(smash.done).toBe(true);
+  });
+
+  it("removes itself when frame >= frames.length", () => {
+    const smash = new Smash();
+    const cell = makeCell();
+
+    smash.onFrame(null, cell, 5);
+    expect(cell.removeEffect).toHaveBeenCalledWith(smash);
+  });
+
+  it("does not remove before frame >= frames.length", () => {
+    const smash = new Smash();
+    const cell = makeCell();
+
+    for (let f = 0; f < 5; f++) {
+      smash.onFrame(null, cell, f);
+    }
+    expect(cell.removeEffect).not.toHaveBeenCalled();
   });
 
   it("SERIALIZER creates a new Smash", () => {
@@ -795,30 +857,37 @@ describe("Fade", () => {
     expect(fade.frames[0].entity).toBe("x");
   });
 
-  it("becomes done after 3 ticks", () => {
-    const fade = new Fade(Symbol.of("@", WHITE));
-    const board = makeBoard();
-    const cell = makeCell();
-    const event = makeEvent();
-
-    fade.onTick(event, board, cell);
-    fade.onTick(event, board, cell);
-    expect(fade.done).toBe(false);
-    fade.onTick(event, board, cell);
-    expect(fade.done).toBe(true);
+  it("randomSeed returns false", () => {
+    expect(new Fade(Symbol.of("@", WHITE)).randomSeed()).toBe(false);
   });
 
-  it("calls onComplete via setTimeout when done", () => {
+  it("advances frameIndex on each frame", () => {
+    const fade = new Fade(Symbol.of("@", WHITE));
+    const cell = makeCell();
+
+    fade.onFrame(null, cell, 0);
+    expect(fade.frameIndex).toBe(0);
+    fade.onFrame(null, cell, 1);
+    expect(fade.frameIndex).toBe(1);
+    fade.onFrame(null, cell, 2);
+    expect(fade.frameIndex).toBe(2);
+  });
+
+  it("removes itself when frame >= frames.length", () => {
+    const fade = new Fade(Symbol.of("@", WHITE));
+    const cell = makeCell();
+
+    fade.onFrame(null, cell, 3);
+    expect(cell.removeEffect).toHaveBeenCalledWith(fade);
+  });
+
+  it("calls onComplete via setTimeout when frame >= frames.length", () => {
     vi.useFakeTimers();
     const onComplete = vi.fn();
     const fade = new Fade(Symbol.of("@", WHITE), onComplete);
-    const board = makeBoard();
     const cell = makeCell();
-    const event = makeEvent();
 
-    fade.onTick(event, board, cell);
-    fade.onTick(event, board, cell);
-    fade.onTick(event, board, cell);
+    fade.onFrame(null, cell, 3);
 
     expect(onComplete).not.toHaveBeenCalled(); // deferred
     vi.runAllTimers();
@@ -828,15 +897,9 @@ describe("Fade", () => {
 
   it("works with no onComplete", () => {
     const fade = new Fade(Symbol.of("@", WHITE));
-    const board = makeBoard();
     const cell = makeCell();
-    const event = makeEvent();
 
-    expect(() => {
-      fade.onTick(event, board, cell);
-      fade.onTick(event, board, cell);
-      fade.onTick(event, board, cell);
-    }).not.toThrow();
+    expect(() => fade.onFrame(null, cell, 3)).not.toThrow();
   });
 });
 
@@ -875,6 +938,12 @@ describe("InFlightItem", () => {
     const item = { name: "Arrow", symbol: sym }; // no getSymbol
     const flight = new InFlightItem(item, NORTH, null);
     expect(flight.currentSymbol).toBe(sym);
+  });
+
+  it("has no onFrame method (handled by _advanceProjectile, not proxy list)", () => {
+    const item = makeItem();
+    const flight = new InFlightItem(item, NORTH, null);
+    expect(flight.onFrame).toBeUndefined();
   });
 });
 

@@ -175,17 +175,9 @@ describe("Effect", () => {
     expect(e.currentSymbol).toBe(frame1);
   });
 
-  it("onTick advances the frame", () => {
+  it("randomSeed returns false (effects always start at frame 0)", () => {
     const e = new Effect("Spark", [frame1, frame2], NONE);
-    e.onTick(null, null, null);
-    expect(e.currentSymbol).toBe(frame2);
-  });
-
-  it("frame wraps around", () => {
-    const e = new Effect("Spark", [frame1, frame2], NONE);
-    e.onTick(null, null, null);
-    e.onTick(null, null, null);
-    expect(e.currentSymbol).toBe(frame1);
+    expect(e.randomSeed()).toBe(false);
   });
 
   it("isAboveAgent returns false by default", () => {

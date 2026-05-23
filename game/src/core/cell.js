@@ -230,12 +230,14 @@ export class Cell {
 
   /** @param {Effect} effect */
   addEffect(effect) {
+    if (effect.onFrame) this.board.addAnimated(this.x, this.y, effect);
     this.effects.push(effect);
     this.board.notifyCellChange(this);
   }
 
   /** @param {Effect} effect */
   removeEffect(effect) {
+    if (effect.onFrame) this.board.removeAnimated(this.x, this.y, effect);
     const i = this.effects.indexOf(effect);
     if (i !== -1) {
       this.effects.splice(i, 1);
