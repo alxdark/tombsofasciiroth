@@ -71,6 +71,8 @@ function makeCell(x = 0, y = 0, overrides = {}) {
     terrain: null,
     addEffect: vi.fn(),
     removeEffect: vi.fn(),
+    addProjectile: vi.fn(),
+    removeProjectile: vi.fn(),
     addItem: vi.fn(),
     removeAgent: vi.fn(),
     ...overrides,
@@ -91,6 +93,7 @@ function makeBoard(overrides = {}) {
     getAdjacentCell: vi.fn().mockReturnValue(null),
     notifyCellChange: vi.fn(),
     _animated: [],
+    _projectiles: [],
     ...overrides,
   };
 }
@@ -113,7 +116,6 @@ describe("AnimationManager constructor", () => {
   it("initialises _lastTime to 0", () => {
     expect(new AnimationManager()._lastTime).toBe(0);
   });
-
 });
 
 // ── setContext() ──────────────────────────────────────────────────────────────
@@ -294,7 +296,7 @@ describe("AnimationManager._tick()", () => {
     mgr.setContext(board, player);
     mgr._tick();
     // If the cell was skipped, removeEffect is never called
-    expect(cellSpy.removeEffect).not.toHaveBeenCalled();
+    expect(cellSpy.removeProjectile).not.toHaveBeenCalled();
   });
 
   it("queues InFlightItem effects for advance, not onTick", () => {
@@ -306,6 +308,7 @@ describe("AnimationManager._tick()", () => {
       effects: [projectile],
     });
     const board = makeBoard();
+    board._projectiles = [{ x: 3, y: 3, piece: projectile }];
     board.cells[3][3] = cell;
     const player = makePlayer();
     mgr.setContext(board, player);

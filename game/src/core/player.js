@@ -66,13 +66,11 @@ class PlayerSymbol extends Sym {
   /** @param {Player} player */
   constructor(player) {
     super(
-      constructor(
-        "@",
-        playerColor(false, player.health),
-        playerBg(player),
-        playerColor(true, player.health),
-        playerBg(player),
-      ),
+      "@",
+      playerColor(false, player.health),
+      playerBg(player),
+      playerColor(true, player.health),
+      playerBg(player),
     );
     this._player = player;
     this.entity = "@";

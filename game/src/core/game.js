@@ -49,6 +49,7 @@ class Game {
     /** @type {BoardView|null} */
     this.boardView = null;
     this.state = STATE.MENU;
+    this._agentCells = [];
 
     /** Fired when the game transitions to GAME_OVER. */
     this.onGameOver = null;
@@ -807,14 +808,14 @@ class Game {
     const baseEvent = event ?? new GameEvent(this.player, board, this);
 
     // Collect all non-player agents
-    const agentCells = [];
+    this._agentCells.length = 0;
     board.visit((cell) => {
       if (cell.agent && !cell.agent.is(PLAYER_FLAG)) {
-        agentCells.push(cell);
+        this._agentCells.push(cell);
       }
     });
 
-    for (const cell of agentCells) {
+    for (const cell of this._agentCells) {
       const agent = cell.agent;
       if (!agent) continue;
       const agentEvent = new GameEvent(this.player, board, this);

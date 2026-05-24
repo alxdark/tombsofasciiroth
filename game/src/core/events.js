@@ -214,6 +214,7 @@ class Events {
     this._handleInventoryMessaging = [];
     this._handleModalMessage = [];
     this._fallThrough = [];
+    this._scrollPage = [];
   }
 }
 

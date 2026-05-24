@@ -33,6 +33,7 @@ export class AnimationManager {
     this._running = false;
     this._rafId = null;
     this._lastTime = 0;
+    this._loop = this._loop.bind(this);
   }
 
   /**
@@ -51,7 +52,7 @@ export class AnimationManager {
     if (this._running) return;
     this._running = true;
     this._lastTime = performance.now();
-    this._rafId = requestAnimationFrame(this._loop.bind(this));
+    this._rafId = requestAnimationFrame(this._loop);
   }
 
   stop() {
@@ -65,7 +66,7 @@ export class AnimationManager {
   /** @private */
   _loop(now) {
     if (!this._running) return;
-    this._rafId = requestAnimationFrame(this._loop.bind(this));
+    this._rafId = requestAnimationFrame(this._loop);
 
     if (now - this._lastTime < FRAME_MS) return;
     this._lastTime = now;
@@ -85,24 +86,11 @@ export class AnimationManager {
     const playerCell = board.getCurrentCell();
     player.onFrame(playerCell);
 
-    // Collect InFlightItem projectiles. Regular effects are now animated via
-    // the AnimationProxy list (registered in cell.addEffect / removeEffect),
-    // mirroring Java's EffectBag registering Animated effects with the board.
-    // Snapshot not needed: we only read cell.effects here, not modify it.
-    const projectiles = [];
-    for (let y = 0; y < ROWS; y++) {
-      for (let x = 0; x < COLUMNS; x++) {
-        const cell = board.cells[x][y];
-        if (cell.hasNoEffects) continue;
-        for (const effect of cell.effects) {
-          if (effect instanceof InFlightItem) projectiles.push({ cell, effect });
-        }
-      }
-    }
-
-    // Advance each projectile exactly once
-    for (const { cell, effect } of projectiles) {
-      this._advanceProjectile(event, cell, effect);
+    const projectiles = board._projectiles;
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+      let { x, y, piece } = projectiles[i];
+      let cell = board.cells[x][y];
+      this._advanceProjectile(event, cell, piece);
     }
 
     // Dispatch onFrame to all animated pieces (terrain, agents, items, effects)

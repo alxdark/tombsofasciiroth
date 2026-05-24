@@ -2,7 +2,7 @@ import { PLAYER, HIDES_ITEMS, MEAT } from "./flags.js";
 import { ADJ_DIRECTIONS } from "./direction.js";
 import { Registry } from "./registry.js";
 import { events } from "./events.js";
-import { Open, Fire } from "../pieces/effects/effects.js";
+import { Open, Fire, InFlightItem } from "../pieces/effects/effects.js";
 
 /**
  * A single cell on the board. Holds terrain, one optional agent, a list of
@@ -230,14 +230,22 @@ export class Cell {
 
   /** @param {Effect} effect */
   addEffect(effect) {
-    if (effect.onFrame) this.board.addAnimated(this.x, this.y, effect);
+    if (effect instanceof InFlightItem) {
+      this.board.addProjective(this.x, this.y, effect);
+    } else if (effect.onFrame) {
+      this.board.addAnimated(this.x, this.y, effect);
+    }
     this.effects.push(effect);
     this.board.notifyCellChange(this);
   }
 
   /** @param {Effect} effect */
   removeEffect(effect) {
-    if (effect.onFrame) this.board.removeAnimated(this.x, this.y, effect);
+    if (effect instanceof InFlightItem) {
+      this.board.removeProjectile(this.x, this.y, effect);
+    } else if (effect.onFrame) {
+      this.board.removeAnimated(this.x, this.y, effect);
+    }
     const i = this.effects.indexOf(effect);
     if (i !== -1) {
       this.effects.splice(i, 1);
@@ -256,12 +264,13 @@ export class Cell {
    * @returns {boolean}
    */
   canEnter(agentLoc, agent, dir, targetPlayer = false) {
-    if (!agent.canEnter(dir, agentLoc, this)) return false;
-    if (this.agent !== null && !(this.agent.is(PLAYER) && targetPlayer))
+    if (!agent.canEnter(dir, agentLoc, this)) {
       return false;
-    if (this.terrain && !this.terrain.canEnter(agent, this, dir)) return false;
-    if (!this.terrain) return false;
-    return true;
+    }
+    if (this.agent !== null && !(this.agent.is(PLAYER) && targetPlayer)) {
+      return false;
+    }
+    return !!this.terrain && this.terrain.canEnter(agent, this, dir);
   }
 
   /**

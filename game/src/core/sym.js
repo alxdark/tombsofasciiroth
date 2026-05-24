@@ -6,10 +6,6 @@ function assertString(value) {
 }
 
 function assertColor(value) {
-  console.assert(value instanceof Color, `not a color: ${value}`);
-}
-
-function assertNullableColor(value) {
   console.assert(
     value === null || value instanceof Color,
     `not null or a color: ${value}`,
@@ -34,7 +30,7 @@ export class Sym {
       return new Sym(entity, color, null, color, null);
     } else if (arguments.length === 3) {
       assertString(entity);
-      assertNullableColor(color);
+      assertColor(color);
       assertColor(bg);
       return new Sym(entity, color, bg, color, bg, entity);
     } else {
