@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { AnimationManager } from "../../src/core/animation.js";
 import { GameEvent } from "../../src/core/event.js";
 import { InFlightItem } from "../../src/pieces/effects/effects.js";
-import { Symbol } from "../../src/core/symbol.js";
+import { Sym } from "../../src/core/sym.js";
 import { NONE } from "../../src/core/color.js";
 import { EAST } from "../../src/core/direction.js";
 import { PLAYER, AMMUNITION, PENETRABLE } from "../../src/core/flags.js";
@@ -33,7 +33,7 @@ afterEach(() => {
 
 // ── Minimal helpers ───────────────────────────────────────────────────────────
 
-const testSym = Symbol.of("*", NONE);
+const testSym = Sym.of("*", NONE);
 
 /** Stub item whose is() checks a flags bitmask. */
 function makeItem(flags = 0) {

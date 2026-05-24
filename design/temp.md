@@ -6,22 +6,6 @@ Here are the issues I found, grouped by severity.
 
 Design Issues
 
-1. Piece constructor: arguments.length overloading is fragile
-
-game/src/core/piece.js:16-47
-
-Three overloads are distinguished by arguments.length, which re-purposes argument positions silently:
-
-- 4 args: name, flags, color, symbol
-- 3 args: name, flags, symbol — color slot holds a Symbol, then this.symbol = color
-- 2 args: name, symbol — flags slot holds a Symbol
-
-If a caller passes the wrong number of arguments, there's no error — just a piece with garbage fields. Symbol.of() in symbol.js:14-22 has the identical anti-pattern. The fix is either named options objects or distinct static factory methods: Symbol.withColor(entity, color), Symbol.withColorAndBg(...), etc.
-
-User respopnse: I wish to keep this design because it is easier for me to work with, but your point is correct. To compensate I would like to do more testing of argument types and throw errors in cases where the argument combinations are not correct. e.g. Symbol.of("A", BLUE) can verify that, when there are two arguments, argument # is a string and argument #2 is an instanceof Color, and throw an error if not.
-
----
-
 2. PlayerSymbol doesn't extend Symbol
 
 game/src/core/player.js:50-72

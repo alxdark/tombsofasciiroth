@@ -39,7 +39,7 @@ import {
   colorByName,
   NONE,
 } from "../../core/color.js";
-import { Symbol } from "../../core/symbol.js";
+import { Sym } from "../../core/sym.js";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
 import { ON, OFF, stateFromString } from "../../core/state.js";
 import {
@@ -56,8 +56,8 @@ import {
 export class Door extends Terrain {
   constructor(color, state) {
     const sym = state.isOn()
-      ? Symbol.of("·", color, null, color, BUILDING_FLOOR)
-      : Symbol.of("·", WHITE, color, BUILDING_FLOOR, color);
+      ? Sym.of("·", color, null, color, BUILDING_FLOOR)
+      : Sym.of("·", WHITE, color, BUILDING_FLOOR, color);
     super(color.name + " Door", 0, color, sym);
     this.state = state;
   }
@@ -143,9 +143,9 @@ export class Door extends Terrain {
 export class Gate extends Terrain {
   constructor(state) {
     const sym = state.isOff()
-      ? Symbol.of("#", WHITE, null, BLACK, BUILDING_FLOOR)
+      ? Sym.of("#", WHITE, null, BLACK, BUILDING_FLOOR)
       : state.isOn()
-        ? Symbol.of("#", NEARBLACK, null, BUILDING_WALL, BUILDING_FLOOR)
+        ? Sym.of("#", NEARBLACK, null, BUILDING_WALL, BUILDING_FLOOR)
         : null;
     super("Gate", TRAVERSABLE | PENETRABLE, sym);
     this.state = state;
@@ -214,7 +214,7 @@ class RustyGate extends Terrain {
       "Rusty Gate",
       PENETRABLE,
       null,
-      Symbol.of("#", SANDYBROWN, null, SADDLEBROWN, BUILDING_FLOOR),
+      Sym.of("#", SANDYBROWN, null, SADDLEBROWN, BUILDING_FLOOR),
     );
   }
   onEnter(event, _player, cell, _dir) {
@@ -243,7 +243,7 @@ class StairsUp extends Terrain {
     super(
       "Stairs Up",
       TRAVERSABLE | PENETRABLE | VERTICAL,
-      Symbol.of("<", WHITE, null, BLACK, BUILDING_FLOOR),
+      Sym.of("<", WHITE, null, BLACK, BUILDING_FLOOR),
     );
   }
   onEnter(event, _player, cell, _dir) {
@@ -270,7 +270,7 @@ class StairsDown extends Terrain {
     super(
       "Stairs Down",
       TRAVERSABLE | PENETRABLE | VERTICAL,
-      Symbol.of(">", WHITE, null, BLACK, BUILDING_FLOOR),
+      Sym.of(">", WHITE, null, BLACK, BUILDING_FLOOR),
     );
   }
   onEnter(event, _player, cell, _dir) {
@@ -297,7 +297,7 @@ class CaveEntrance extends Terrain {
     super(
       "Cave Entrance",
       TRAVERSABLE | PENETRABLE | VERTICAL,
-      Symbol.of("∩", WHITE, NONE, NEARBLACK, LOW_ROCKS),
+      Sym.of("∩", WHITE, NONE, NEARBLACK, LOW_ROCKS),
     );
   }
   onEnter(event, _player, cell, _dir) {
@@ -339,7 +339,7 @@ export class Chest extends Terrain {
       `${color.name} Chest`,
       PENETRABLE,
       color,
-      Symbol.of("⊠", color, null, color, BUILDING_FLOOR),
+      Sym.of("⊠", color, null, color, BUILDING_FLOOR),
     );
     this.item = item;
     this.count = count ?? 1;
@@ -403,7 +403,7 @@ class Boards extends Terrain {
     super(
       "Board-Strewn Floor",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of("≠", NEARBLACK, null, BARELY_BUILDING_WALL, BUILDING_FLOOR),
+      Sym.of("≠", NEARBLACK, null, BARELY_BUILDING_WALL, BUILDING_FLOOR),
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -425,7 +425,7 @@ class EmptyChest extends Terrain {
     super(
       "Empty Chest",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of("⊔", NEARBLACK, null, BARELY_BUILDING_WALL, BUILDING_FLOOR),
+      Sym.of("⊔", NEARBLACK, null, BARELY_BUILDING_WALL, BUILDING_FLOOR),
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -450,7 +450,7 @@ export class Crate extends Terrain {
     super(
       "Crate",
       PENETRABLE,
-      Symbol.of("⊠", WHITE, null, NEARBLACK, BUILDING_FLOOR),
+      Sym.of("⊠", WHITE, null, NEARBLACK, BUILDING_FLOOR),
     );
     this.item = item;
     this.count = count ?? 1;
@@ -498,7 +498,7 @@ export class Urn extends Terrain {
   constructor(item) {
     super(
       "Urn",
-      Symbol.of("u", DARKGOLDENROD, BLACK, DARKGOLDENROD, BUILDING_FLOOR),
+      Sym.of("u", DARKGOLDENROD, BLACK, DARKGOLDENROD, BUILDING_FLOOR),
     );
     this.#item = item;
   }
@@ -554,7 +554,7 @@ export class Urn extends Terrain {
 export class Switch extends Terrain {
   constructor(color, state) {
     const entity = state.isOn() ? "!" : "\u00A1"; // ¡
-    super(color.name + " Switch", 0, color, Symbol.of(entity, BLACK, color));
+    super(color.name + " Switch", 0, color, Sym.of(entity, BLACK, color));
     this.state = state;
   }
   onEnter(event, _player, cell, dir) {
@@ -602,7 +602,7 @@ export class KeySwitch extends Terrain {
       color.name + " Key Switch",
       0,
       color,
-      Symbol.of(entity, BLACK, color),
+      Sym.of(entity, BLACK, color),
     );
     this.state = state;
   }
@@ -649,7 +649,7 @@ export class PressurePlate extends Terrain {
       "Pressure Plate",
       TRAVERSABLE | PENETRABLE,
       color,
-      Symbol.of("Ξ", NEARBLACK, BLACK, BARELY_BUILDING_WALL, BUILDING_FLOOR),
+      Sym.of("Ξ", NEARBLACK, BLACK, BARELY_BUILDING_WALL, BUILDING_FLOOR),
     );
     this._pressColor = color;
   }
@@ -708,7 +708,7 @@ export class Altar extends Terrain {
     super(
       "Altar",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of(entity, fg, DARKSLATEGRAY),
+      Sym.of(entity, fg, DARKSLATEGRAY),
     );
     this._direction = direction;
   }
@@ -736,14 +736,14 @@ export class Altar extends Terrain {
  * item may be null (empty shelf).
  */
 export class Bookshelf extends Terrain {
-  static UNMARKED_SYM = Symbol.of(
+  static UNMARKED_SYM = Sym.of(
     "≣",
     BURLYWOOD,
     BLACK,
     BURNTWOOD,
     BUILDING_FLOOR,
   );
-  static MARKED_SYM = Symbol.of(
+  static MARKED_SYM = Sym.of(
     "≡",
     LIMEGREEN,
     BLACK,
@@ -810,7 +810,7 @@ class Pit extends Terrain {
     super(
       "Pit",
       PENETRABLE,
-      Symbol.of("O", NEARBLACK, BLACK, BLACK, BUILDING_FLOOR),
+      Sym.of("O", NEARBLACK, BLACK, BLACK, BUILDING_FLOOR),
     );
   }
   canEnter(agent, _cell, _direction) {
@@ -875,7 +875,7 @@ export class Pylon extends Terrain {
       color.name + " Pylon",
       0,
       color,
-      Symbol.of("Δ", color, null, color, BUILDING_FLOOR),
+      Sym.of("Δ", color, null, color, BUILDING_FLOOR),
     );
     this.state = state;
     this._boardID = boardID;
@@ -913,7 +913,7 @@ export class Pylon extends Terrain {
       const bg = cell.terrain.symbol.getBackground(outside);
       const nfg = oscillate(this.color, null, 15, frame);
       const nbg = oscillate(bg, this.color, 15, frame);
-      cell._animTerrainSymbol = Symbol.of("Δ", nfg, nbg, nfg, nbg);
+      cell._animTerrainSymbol = Sym.of("Δ", nfg, nbg, nfg, nbg);
       cell.board.notifyCellChange(cell);
     }
   }

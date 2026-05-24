@@ -10,7 +10,7 @@ import {
   WHITE,
   colorByName,
 } from "../../core/color.js";
-import { Symbol } from "../../core/symbol.js";
+import { Sym } from "../../core/sym.js";
 import { BaseSerializer } from "../../core/serializer.js";
 import { stateFromString } from "../../core/state.js";
 import { AbstractAgent } from "./creatures.js";
@@ -56,10 +56,10 @@ export class NPC extends AbstractAgent {
     glyph,
   ) {
     const sym = state.isOn()
-      ? Symbol.of(glyph, PALEVIOLETRED)
+      ? Sym.of(glyph, PALEVIOLETRED)
       : questColor != null && questColor !== NONE && doneColor == null
-        ? Symbol.of(glyph, LIGHTBLUE, null, BLUE, null)
-        : Symbol.of(glyph, WHITE, null, BLACK, null);
+        ? Sym.of(glyph, LIGHTBLUE, null, BLUE, null)
+        : Sym.of(glyph, WHITE, null, BLACK, null);
     super(name, flags, color, chanceToHit, sym);
     this._state = state;
     this._message = message;

@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from "vitest";
 import { Agent } from "../../src/core/agent.js";
-import { Symbol } from "../../src/core/symbol.js";
+import { Sym } from "../../src/core/sym.js";
 import { RED } from "../../src/core/color.js";
 
-const testSymbol = Symbol.of("@", RED);
+const testSymbol = Sym.of("@", RED);
 
 // Plain Agent subclass that overrides nothing — exercises all base defaults.
 class BareAgent extends Agent {

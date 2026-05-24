@@ -21,7 +21,7 @@ import {
   NEARBLACK,
   BARELY_BUILDING_WALL,
 } from "../../core/color.js";
-import { Symbol } from "../../core/symbol.js";
+import { Sym } from "../../core/sym.js";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
 import { game } from "../../core/game.js";
 import { stateFromString } from "../../core/state.js";
@@ -45,7 +45,7 @@ export class Decorator extends Terrain {
    * @param {string} name        - override name, or null to inherit from terrain
    * @param {number} flags       - flag mask (use 0 to inherit from terrain)
    * @param {string} color       - color (use null to inherit from terrain)
-   * @param {Symbol} symbol  - symbol (use null to inherit)
+   * @param {Sym} symbol  - symbol (use null to inherit)
    */
   constructor(terrain, name, flags, color, symbol) {
     super(name ?? terrain.name, flags, color ?? NONE, symbol ?? terrain.symbol);
@@ -249,7 +249,7 @@ export class Sign extends Decorator {
       "Sign",
       terrain.flags,
       NONE,
-      Symbol.of(
+      Sym.of(
         "⌂",
         WHITE,
         terrain.symbol.getBackground(false),
@@ -288,7 +288,7 @@ class Rubble extends Decorator {
       "Rubble",
       TRAVERSABLE | PENETRABLE,
       null,
-      Symbol.of(
+      Sym.of(
         "∴",
         BARELY_BUILDING_WALL,
         terrain.symbol.getBackground(false),

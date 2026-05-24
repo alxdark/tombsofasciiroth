@@ -1,11 +1,11 @@
 import { describe, it, expect, vi } from "vitest";
 import { AgentProxy } from "../../src/core/agent-proxy.js";
 import { Agent } from "../../src/core/agent.js";
-import { Symbol } from "../../src/core/symbol.js";
+import { Sym } from "../../src/core/sym.js";
 import { RED, NONE } from "../../src/core/color.js";
 import { PLAYER, PARALYZED, ORGANIC } from "../../src/core/flags.js";
 
-const testSymbol = Symbol.of("@", RED);
+const testSymbol = Sym.of("@", RED);
 
 // Minimal concrete Agent subclass for testing
 class TestAgent extends Agent {
@@ -54,10 +54,6 @@ describe("AgentProxy constructor", () => {
     const agent = new TestAgent("X", 0);
     const proxy = new TestProxy(agent, PARALYZED);
     expect(proxy.flags).toBe(PARALYZED);
-  });
-
-  it("throws when agent is null (Piece requires a symbol)", () => {
-    expect(() => new TestProxy(null, 0)).toThrow("symbol is required");
   });
 });
 

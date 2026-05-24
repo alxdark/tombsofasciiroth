@@ -62,7 +62,7 @@ import {
   YELLOW,
   colorByName,
 } from "../../core/color.js";
-import { Symbol } from "../../core/symbol.js";
+import { Sym } from "../../core/sym.js";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
 import { stateFromString } from "../../core/state.js";
 import {
@@ -207,7 +207,7 @@ export class Boulder extends AbstractBoulder {
       PUSHABLE,
       NONE,
       INDESTRUCTIBLE,
-      Symbol.of("O", DARKGOLDENROD),
+      Sym.of("O", DARKGOLDENROD),
     );
   }
   changeHealth(_v) {
@@ -228,7 +228,7 @@ export class Boulder extends AbstractBoulder {
 
 export class RollingBoulder extends AbstractBoulder {
   constructor(direction, color, state) {
-    super("Rolling Boulder", 0, color, INDESTRUCTIBLE, Symbol.of("O", BROWN));
+    super("Rolling Boulder", 0, color, INDESTRUCTIBLE, Sym.of("O", BROWN));
     this._direction = direction;
     this._state = state;
   }
@@ -299,7 +299,7 @@ export class Pusher extends AbstractAgent {
       0,
       color,
       INDESTRUCTIBLE,
-      Symbol.of(glyph, LIGHTSTEELBLUE, null, MIDNIGHTBLUE, null),
+      Sym.of(glyph, LIGHTSTEELBLUE, null, MIDNIGHTBLUE, null),
     );
     this._direction = direction;
     this._state = state;
@@ -356,7 +356,7 @@ export class Slider extends AbstractAgent {
       PUSHABLE,
       NONE,
       INDESTRUCTIBLE,
-      Symbol.of(glyph, VIOLET, null, MAROON, null),
+      Sym.of(glyph, VIOLET, null, MAROON, null),
     );
     this._direction = direction;
   }
@@ -400,10 +400,10 @@ export class Slider extends AbstractAgent {
  */
 export class Campfire extends AbstractAgent {
   static SYMBOLS = [
-    Symbol.of("ω", RED),
-    Symbol.of("ω", ORANGE),
-    Symbol.of("ω", RED),
-    Symbol.of("ω", YELLOW),
+    Sym.of("ω", RED),
+    Sym.of("ω", ORANGE),
+    Sym.of("ω", RED),
+    Sym.of("ω", YELLOW),
   ];
 
   constructor() {
@@ -412,7 +412,7 @@ export class Campfire extends AbstractAgent {
       PENETRABLE | ETHEREAL,
       NONE,
       INDESTRUCTIBLE,
-      Symbol.of("ω", RED),
+      Sym.of("ω", RED),
     );
   }
   changeHealth(_v) {
@@ -443,7 +443,7 @@ export class Pillar extends ImmobileAgent {
     super(
       "Pillar",
       0,
-      Symbol.of("¶", LESSNEARBLACK, null, BUILDING_WALL, BUILDING_FLOOR),
+      Sym.of("¶", LESSNEARBLACK, null, BUILDING_WALL, BUILDING_FLOOR),
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -463,7 +463,7 @@ export class Pillar extends ImmobileAgent {
 
 export class Asciiroth extends AbstractAgent {
   constructor(color) {
-    super("Asciiroth", 0, color, CTBH.ASCIIROTH, Symbol.of("א", CYAN));
+    super("Asciiroth", 0, color, CTBH.ASCIIROTH, Sym.of("א", CYAN));
     this._movTargeting = new Targeting()
       .attackPlayer(25)
       .keepDistance(6)
@@ -495,7 +495,7 @@ export class Cephalid extends AbstractAgent {
       ORGANIC,
       color,
       CTBH.CEPHALID,
-      Symbol.of("€", ORCHID, null, DARKORCHID, null),
+      Sym.of("€", ORCHID, null, DARKORCHID, null),
     );
     this._movTargeting = new Targeting()
       .attackPlayer(14)
@@ -521,8 +521,8 @@ export class Cephalid extends AbstractAgent {
 
 export class Corvid extends AbstractAgent {
   static SYMBOLS = [
-    Symbol.of("∧", POWDERBLUE, null, MIDNIGHTBLUE, null),
-    Symbol.of("∨", POWDERBLUE, null, MIDNIGHTBLUE, null),
+    Sym.of("∧", POWDERBLUE, null, MIDNIGHTBLUE, null),
+    Sym.of("∨", POWDERBLUE, null, MIDNIGHTBLUE, null),
   ];
   static _stealing = new Targeting()
     .attackPlayer(12)
@@ -609,7 +609,7 @@ export class Farthapod extends AbstractAgent {
       CARNIVORE | ORGANIC,
       color,
       CTBH.FARTHAPOD,
-      Symbol.of("¤", SILVER, null, DARKSLATEBLUE, null),
+      Sym.of("¤", SILVER, null, DARKSLATEBLUE, null),
     );
     this._targeting = new Targeting()
       .dodgeBullets(90)
@@ -630,9 +630,9 @@ export class Farthapod extends AbstractAgent {
 
 export class GreatOldOne extends AbstractAgent {
   static SYMBOLS = [
-    Symbol.of("Ⲝ", WHITE, null, BLACK, null),
-    Symbol.of("ξ", WHITE, null, BLACK, null),
-    Symbol.of("Ⲍ", WHITE, null, BLACK, null),
+    Sym.of("Ⲝ", WHITE, null, BLACK, null),
+    Sym.of("ξ", WHITE, null, BLACK, null),
+    Sym.of("Ⲍ", WHITE, null, BLACK, null),
   ];
   constructor(color) {
     super(
@@ -640,7 +640,7 @@ export class GreatOldOne extends AbstractAgent {
       0,
       color,
       INDESTRUCTIBLE,
-      Symbol.of("ξ", WHITE, null, BLACK, null),
+      Sym.of("ξ", WHITE, null, BLACK, null),
     );
     this._targeting = new Targeting()
       .attackPlayer(12)
@@ -667,7 +667,7 @@ export class Hooloovoo extends AbstractAgent {
       ORGANIC,
       null,
       CTBH.HOOLOOVOO,
-      Symbol.of("H", SLATEBLUE, DARKSLATEBLUE),
+      Sym.of("H", SLATEBLUE, DARKSLATEBLUE),
     );
     this._targeting = new Targeting().attackPlayer(8).moveRandomly();
   }
@@ -729,7 +729,7 @@ export class KillerBee extends AbstractAgent {
       FLIER | ORGANIC,
       color,
       CTBH.KILLER_BEE,
-      Symbol.of("a", GOLD),
+      Sym.of("a", GOLD),
     );
     this._targeting = new Targeting().attackPlayer(7).moveRandomly();
   }
@@ -754,7 +754,7 @@ export class LavaWorm extends AbstractAgent {
       LAVITIC | CARNIVORE | FIRE_RESISTANT,
       color,
       CTBH.LAVA_WORM,
-      Symbol.of("z", RED),
+      Sym.of("z", RED),
     );
     this._targeting = new Targeting()
       .attackPlayer(8)
@@ -782,7 +782,7 @@ export class LightningLizard extends AbstractAgent {
       CARNIVORE | ORGANIC,
       color,
       CTBH.LIGHTNING_LIZARD,
-      Symbol.of("£", ORANGE, null, DARKORANGE, null),
+      Sym.of("£", ORANGE, null, DARKORANGE, null),
     );
     this._targeting = new Targeting().attackPlayer(12).dodgeBullets(90);
   }
@@ -802,7 +802,7 @@ export class Optilisk extends AbstractAgent {
       0,
       color,
       CTBH.OPTILISK,
-      Symbol.of("e", BLUE, null, DARKBLUE, null),
+      Sym.of("e", BLUE, null, DARKBLUE, null),
     );
     this._movTargeting = new Targeting()
       .attackPlayer(14)
@@ -837,7 +837,7 @@ export class Rhindle extends AbstractAgent {
       CARNIVORE | ORGANIC | FIRE_RESISTANT,
       color,
       CTBH.RHINDLE,
-      Symbol.of("&", WHITE, null, BLACK, null),
+      Sym.of("&", WHITE, null, BLACK, null),
     );
     this._targeting = new Targeting()
       .dodgeBullets(90)
@@ -861,7 +861,7 @@ export class Sleestak extends AbstractAgent {
       CARNIVORE | ORGANIC,
       color,
       CTBH.SLEESTAK,
-      Symbol.of("S", OLIVEDRAB, null, DARKOLIVEGREEN, null),
+      Sym.of("S", OLIVEDRAB, null, DARKOLIVEGREEN, null),
     );
     this._movTargeting = new Targeting()
       .dodgeBullets(90)
@@ -892,7 +892,7 @@ export class Tetrite extends AbstractAgent {
       CARNIVORE | ORGANIC,
       NONE,
       CTBH.TETRITE,
-      Symbol.of("∂", color),
+      Sym.of("∂", color),
     );
     this._generation = g;
     this._targeting = new Targeting()
@@ -955,7 +955,7 @@ export class Thermadon extends AbstractAgent {
       CARNIVORE | ORGANIC | FIRE_RESISTANT,
       color,
       CTBH.THERMADON,
-      Symbol.of("Ð", FIREBRICK),
+      Sym.of("Ð", FIREBRICK),
     );
     this._movTargeting = new Targeting()
       .dodgeBullets(90)
@@ -984,7 +984,7 @@ export class Thermadon extends AbstractAgent {
 
 export class Triffid extends AbstractAgent {
   constructor(color) {
-    super("A Triffid", ORGANIC, color, CTBH.TRIFFID, Symbol.of("¥", DARKGREEN));
+    super("A Triffid", ORGANIC, color, CTBH.TRIFFID, Sym.of("¥", DARKGREEN));
     this._movTargeting = new Targeting().attackPlayer(20).moveRandomly();
     this._dartTargeting = new Targeting().attackPlayer(10);
   }
@@ -1013,7 +1013,7 @@ export class Tumbleweed extends AbstractAgent {
       ORGANIC,
       NONE,
       INDESTRUCTIBLE,
-      Symbol.of("*", SADDLEBROWN),
+      Sym.of("*", SADDLEBROWN),
     );
     if (!direction) {
       throw new Error("Tumbleweed needs a direction");
@@ -1130,7 +1130,7 @@ export class Statue extends AgentProxy {
     super(agent, 0);
     this.name = `${agent.name} Statue`;
     this.color = color;
-    this.symbol = Symbol.of(
+    this.symbol = Sym.of(
       agent.symbol.entity ?? "\u2503",
       LESSNEARBLACK,
       null,
@@ -1193,7 +1193,7 @@ export class Paralyzed extends AgentProxy {
     super(agent, NOT_EDITABLE);
     // Paralyzed symbol: same glyph and color, DARKVIOLET background
     const sym = agent.symbol;
-    this.symbol = Symbol.of(
+    this.symbol = Sym.of(
       sym.entity,
       sym.color,
       DARKVIOLET,

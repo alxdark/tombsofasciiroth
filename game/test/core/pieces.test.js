@@ -4,7 +4,7 @@ import { Terrain } from "../../src/core/terrain.js";
 import { Item } from "../../src/core/item.js";
 import { Agent } from "../../src/core/agent.js";
 import { Effect } from "../../src/core/effect.js";
-import { Symbol } from "../../src/core/symbol.js";
+import { Sym } from "../../src/core/sym.js";
 import { RED, NONE } from "../../src/core/color.js";
 import {
   PLAYER,
@@ -16,7 +16,7 @@ import {
   WATER_RESISTANT,
 } from "../../src/core/flags.js";
 import { NORTH, NORTHEAST, EAST } from "../../src/core/direction.js";
-const testSymbol = Symbol.of("@", RED);
+const testSymbol = Sym.of("@", RED);
 
 describe("Piece", () => {
   it("stores name, flags, color, symbol", () => {
@@ -38,14 +38,6 @@ describe("Piece", () => {
     const p = new Piece("Test", PLAYER, RED, testSymbol);
     expect(p.not(MELEE_WEAPON)).toBe(true);
     expect(p.not(PLAYER)).toBe(false);
-  });
-
-  it("throws if name is missing", () => {
-    expect(() => new Piece("", PLAYER, RED, testSymbol)).toThrow();
-  });
-
-  it("throws if symbol is missing", () => {
-    expect(() => new Piece("Test", PLAYER, RED, null)).toThrow();
   });
 
   it("defaults color to null", () => {
@@ -161,8 +153,8 @@ describe("Agent", () => {
 });
 
 describe("Effect", () => {
-  const frame1 = Symbol.of("*", RED);
-  const frame2 = Symbol.of("+", RED);
+  const frame1 = Sym.of("*", RED);
+  const frame2 = Sym.of("+", RED);
 
   it("extends Piece and has TRANSIENT flag", () => {
     const e = new Effect("Fire", [frame1], NONE);

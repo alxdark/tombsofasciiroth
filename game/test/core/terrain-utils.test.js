@@ -14,12 +14,12 @@ import {
   UP,
 } from "../../src/core/direction.js";
 import { TRAVERSABLE } from "../../src/core/flags.js";
-import { Symbol } from "../../src/core/symbol.js";
+import { Sym } from "../../src/core/sym.js";
 import { RED, NONE } from "../../src/core/color.js";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-const sym = Symbol.of(".", RED);
+const sym = Sym.of(".", RED);
 
 class TestTerrain extends Terrain {}
 

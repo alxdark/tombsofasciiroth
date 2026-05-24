@@ -3,7 +3,7 @@ import { Item } from "./item.js";
 import { GameEvent } from "./event.js";
 import { events } from "./events.js";
 import { GREEN, RED, NONE } from "./color.js";
-import { Symbol } from "./symbol.js";
+import { Sym } from "./sym.js";
 import { MirrorShield, Parabullet, Stoneray } from "../pieces/items/items.js";
 import {
   PLAYER,
@@ -24,7 +24,7 @@ export const MAX_HEALTH = 255;
 
 class EmptyHanded extends Item {
   constructor() {
-    super("Empty-handed", 0, NONE, Symbol.of(" ", NONE));
+    super("Empty-handed", 0, NONE, Sym.of(" ", NONE));
   }
 }
 
@@ -401,7 +401,7 @@ export class Player extends Agent {
   constructor(name, scenarioURL, boardID, startX, startY) {
     // Pass a placeholder symbol to satisfy Piece's validation, then replace
     // it with the live PlayerSymbol that closes over this player instance.
-    super(name, NOT_EDITABLE | ORGANIC | PLAYER, NONE, Symbol.of("@", NONE));
+    super(name, NOT_EDITABLE | ORGANIC | PLAYER, NONE, Sym.of("@", NONE));
     this.symbol = new PlayerSymbol(this);
     this.health = MAX_HEALTH;
     this.bag = new PlayerBag();

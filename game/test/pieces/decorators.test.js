@@ -54,7 +54,7 @@ import {
   Slider,
 } from "../../src/pieces/agents/creatures.js";
 import { Terrain } from "../../src/core/terrain.js";
-import { Symbol } from "../../src/core/symbol.js";
+import { Sym } from "../../src/core/sym.js";
 import { registerCreatures } from "../../src/pieces/agents/creatures.js";
 
 // ── One-time setup ────────────────────────────────────────────────────────────
@@ -148,12 +148,12 @@ function makePlayer(opts = {}) {
 // Minimal concrete Terrain subclass for testing
 class FloorTerrain extends Terrain {
   constructor() {
-    super("Floor", TRAVERSABLE | PENETRABLE, NONE, Symbol.of(".", RED));
+    super("Floor", TRAVERSABLE | PENETRABLE, NONE, Sym.of(".", RED));
   }
 }
 class WallTerrain extends Terrain {
   constructor() {
-    super("Wall", 0, NONE, Symbol.of("#", RED));
+    super("Wall", 0, NONE, Sym.of("#", RED));
   }
   canEnter() {
     return false;
@@ -1503,7 +1503,7 @@ describe("PitTrap", () => {
 
     class TestBoulder extends AbstractBoulder {
       constructor() {
-        super("Boulder", 0, NONE, 0, Symbol.of("O", RED));
+        super("Boulder", 0, NONE, 0, Sym.of("O", RED));
       }
     }
 

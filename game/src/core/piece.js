@@ -1,6 +1,6 @@
 import { is, not } from "./flags.js";
 import { NONE } from "./color.js";
-import { Symbol as Sym } from "./symbol.js";
+import { Sym } from "./sym.js";
 
 /**
  * Base class for all board pieces (Terrain, Item, Agent, Effect).
@@ -12,14 +12,14 @@ export class Piece {
    * @param {string} name       - Display name shown to the player
    * @param {number} flags      - Bitmask of Flags constants
    * @param {string} color      - CSS color string (use Color.NONE for no color)
-   * @param {Symbol} symbol - Visual representation
+   * @param {Sym} symbol - Visual representation
    */
   constructor(name, flags, color, symbol) {
     if (arguments.length === 3) {
       // name, flags, symbol
       console.assert(typeof name === "string", `not a string ${name}`);
       console.assert(typeof flags === "number", `not a number: ${flags}`);
-      console.assert(color instanceof Sym, `not a symbol: ${color}`);
+      console.assert(color instanceof Sym, `not a Sym: ${color}`);
       this.name = name;
       this.flags = flags;
       this.color = NONE;
@@ -27,7 +27,7 @@ export class Piece {
     } else if (arguments.length === 2) {
       // name, symbol
       console.assert(typeof name === "string", `not a string ${name}`);
-      console.assert(flags instanceof Sym, `not a symbol: ${flags}`);
+      console.assert(flags instanceof Sym, `not a Sym: ${flags}`);
       this.name = name;
       this.flags = 0;
       this.color = NONE;

@@ -4,7 +4,7 @@ import { Terrain } from "../../src/core/terrain.js";
 import { Agent } from "../../src/core/agent.js";
 import { Item } from "../../src/core/item.js";
 import { Effect } from "../../src/core/effect.js";
-import { Symbol } from "../../src/core/symbol.js";
+import { Sym } from "../../src/core/sym.js";
 import { RED, BLUE, NONE } from "../../src/core/color.js";
 import {
   PLAYER,
@@ -18,9 +18,9 @@ import { Fire, Open } from "../../src/pieces/effects/effects.js";
 
 // ── Minimal symbols ───────────────────────────────────────────────────────────
 
-const dot = Symbol.of(".", RED);
-const at = Symbol.of("@", RED);
-const star = Symbol.of("*", RED);
+const dot = Sym.of(".", RED);
+const at = Sym.of("@", RED);
+const star = Sym.of("*", RED);
 
 // ── Minimal concrete subclasses ───────────────────────────────────────────────
 
@@ -437,7 +437,7 @@ describe("Cell", () => {
     it("uses terrain symbol when only terrain is present", () => {
       const cell = board.getCellAt(0, 0);
       cell.setTerrain(
-        new Floor("Floor", TRAVERSABLE, NONE, Symbol.of(".", RED)),
+        new Floor("Floor", TRAVERSABLE, NONE, Sym.of(".", RED)),
       );
       const result = cell.getDisplaySymbol(false);
       expect(result.entity).toBe(".");
@@ -447,9 +447,9 @@ describe("Cell", () => {
     it("layers item symbol over terrain", () => {
       const cell = board.getCellAt(0, 0);
       cell.setTerrain(
-        new Floor("Floor", TRAVERSABLE, NONE, Symbol.of(".", RED)),
+        new Floor("Floor", TRAVERSABLE, NONE, Sym.of(".", RED)),
       );
-      cell.addItem(new TestItem("Sword", 0, NONE, Symbol.of("*", BLUE)));
+      cell.addItem(new TestItem("Sword", 0, NONE, Sym.of("*", BLUE)));
       const result = cell.getDisplaySymbol(false);
       expect(result.entity).toBe("*");
       expect(result.fg).toBe(BLUE);
@@ -462,10 +462,10 @@ describe("Cell", () => {
           "HideFloor",
           HIDES_ITEMS | TRAVERSABLE,
           NONE,
-          Symbol.of(".", RED),
+          Sym.of(".", RED),
         ),
       );
-      cell.addItem(new TestItem("Sword", 0, NONE, Symbol.of("*", BLUE)));
+      cell.addItem(new TestItem("Sword", 0, NONE, Sym.of("*", BLUE)));
       const result = cell.getDisplaySymbol(false);
       expect(result.entity).toBe(".");
       expect(result.fg).toBe(RED);
@@ -474,9 +474,9 @@ describe("Cell", () => {
     it("layers agent symbol on top of terrain", () => {
       const cell = board.getCellAt(0, 0);
       cell.setTerrain(
-        new Floor("Floor", TRAVERSABLE, NONE, Symbol.of(".", RED)),
+        new Floor("Floor", TRAVERSABLE, NONE, Sym.of(".", RED)),
       );
-      cell.setAgent(new TestAgent("Goblin", 0, NONE, Symbol.of("g", BLUE)));
+      cell.setAgent(new TestAgent("Goblin", 0, NONE, Sym.of("g", BLUE)));
       const result = cell.getDisplaySymbol(false);
       expect(result.entity).toBe("g");
       expect(result.fg).toBe(BLUE);
@@ -485,11 +485,11 @@ describe("Cell", () => {
     it("layers a below-agent effect under the agent", () => {
       const cell = board.getCellAt(0, 0);
       cell.setTerrain(
-        new Floor("Floor", TRAVERSABLE, NONE, Symbol.of(".", RED)),
+        new Floor("Floor", TRAVERSABLE, NONE, Sym.of(".", RED)),
       );
       // TestEffect.isAboveAgent() returns false
-      cell.addEffect(new TestEffect("Below", [Symbol.of("~", BLUE)], NONE));
-      cell.setAgent(new TestAgent("Goblin", 0, NONE, Symbol.of("g", RED)));
+      cell.addEffect(new TestEffect("Below", [Sym.of("~", BLUE)], NONE));
+      cell.setAgent(new TestAgent("Goblin", 0, NONE, Sym.of("g", RED)));
       // Agent is drawn last so its entity wins
       const result = cell.getDisplaySymbol(false);
       expect(result.entity).toBe("g");
@@ -498,10 +498,10 @@ describe("Cell", () => {
     it("layers an above-agent effect on top of the agent", () => {
       const cell = board.getCellAt(0, 0);
       cell.setTerrain(
-        new Floor("Floor", TRAVERSABLE, NONE, Symbol.of(".", RED)),
+        new Floor("Floor", TRAVERSABLE, NONE, Sym.of(".", RED)),
       );
-      cell.setAgent(new TestAgent("Goblin", 0, NONE, Symbol.of("g", RED)));
-      cell.addEffect(new AboveEffect("Above", [Symbol.of("^", BLUE)], NONE));
+      cell.setAgent(new TestAgent("Goblin", 0, NONE, Sym.of("g", RED)));
+      cell.addEffect(new AboveEffect("Above", [Sym.of("^", BLUE)], NONE));
       const result = cell.getDisplaySymbol(false);
       expect(result.entity).toBe("^");
       expect(result.fg).toBe(BLUE);
@@ -510,9 +510,9 @@ describe("Cell", () => {
     it("uses _animTerrainSymbol instead of terrain.symbol when set", () => {
       const cell = board.getCellAt(0, 0);
       cell.setTerrain(
-        new Floor("Floor", TRAVERSABLE, NONE, Symbol.of(".", RED)),
+        new Floor("Floor", TRAVERSABLE, NONE, Sym.of(".", RED)),
       );
-      cell._animTerrainSymbol = Symbol.of("%", BLUE);
+      cell._animTerrainSymbol = Sym.of("%", BLUE);
       const result = cell.getDisplaySymbol(false);
       expect(result.entity).toBe("%");
       expect(result.fg).toBe(BLUE);
@@ -521,10 +521,10 @@ describe("Cell", () => {
     it("uses _animItemSymbol instead of topItem.symbol when set", () => {
       const cell = board.getCellAt(0, 0);
       cell.setTerrain(
-        new Floor("Floor", TRAVERSABLE, NONE, Symbol.of(".", RED)),
+        new Floor("Floor", TRAVERSABLE, NONE, Sym.of(".", RED)),
       );
-      cell.addItem(new TestItem("Sword", 0, NONE, Symbol.of("*", RED)));
-      cell._animItemSymbol = Symbol.of("~", BLUE);
+      cell.addItem(new TestItem("Sword", 0, NONE, Sym.of("*", RED)));
+      cell._animItemSymbol = Sym.of("~", BLUE);
       const result = cell.getDisplaySymbol(false);
       expect(result.entity).toBe("~");
       expect(result.fg).toBe(BLUE);
@@ -532,8 +532,8 @@ describe("Cell", () => {
 
     it("outside=true returns outside color from Symbol", () => {
       const cell = board.getCellAt(0, 0);
-      // Symbol.of(entity, color, bg, outsideColor, outsideBg)
-      const sym = Symbol.of(".", RED, null, BLUE, null);
+      // Sym.of(entity, color, bg, outsideColor, outsideBg)
+      const sym = Sym.of(".", RED, null, BLUE, null);
       cell.setTerrain(new Floor("Floor", TRAVERSABLE, NONE, sym));
       const result = cell.getDisplaySymbol(true);
       expect(result.fg).toBe(BLUE);

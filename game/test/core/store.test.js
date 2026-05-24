@@ -12,11 +12,11 @@ import { Registry } from "../../src/core/registry.js";
 import { Terrain } from "../../src/core/terrain.js";
 import { Agent } from "../../src/core/agent.js";
 import { Item } from "../../src/core/item.js";
-import { Symbol } from "../../src/core/symbol.js";
+import { Sym } from "../../src/core/sym.js";
 import { RED, NONE } from "../../src/core/color.js";
 import { PLAYER, TRAVERSABLE } from "../../src/core/flags.js";
 
-const dot = Symbol.of(".", RED);
+const dot = Sym.of(".", RED);
 
 // ── Minimal concrete subclasses ───────────────────────────────────────────────
 

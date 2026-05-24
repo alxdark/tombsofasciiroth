@@ -14,7 +14,7 @@ import {
   LESSNEARBLACK,
   BUILDING_WALL,
 } from "../../core/color.js";
-import { Symbol } from "../../core/symbol.js";
+import { Sym } from "../../core/sym.js";
 import {
   PLAYER,
   ORGANIC,
@@ -87,10 +87,10 @@ export class Fire extends Effect {
     super(
       "Fire",
       [
-        Symbol.of("ω", RED),
-        Symbol.of("ω", ORANGE),
-        Symbol.of("ω", RED),
-        Symbol.of("ω", YELLOW),
+        Sym.of("ω", RED),
+        Sym.of("ω", ORANGE),
+        Sym.of("ω", RED),
+        Sym.of("ω", YELLOW),
       ],
       NONE,
     );
@@ -150,7 +150,7 @@ export class Fire extends Effect {
  */
 export class PoisonCloud extends Effect {
   constructor() {
-    super("Poison Cloud", [Symbol.of("\u2003", NONE, PURPLE)], NONE);
+    super("Poison Cloud", [Sym.of("\u2003", NONE, PURPLE)], NONE);
     this._frameSymbol = this.frames[0];
   }
   get currentSymbol() {
@@ -161,7 +161,7 @@ export class PoisonCloud extends Effect {
     const terrainBg = cell.terrain?.symbol?.getBackground(outside) ?? NONE;
     const cloudBg = this.frames[0].getBackground(outside);
     const newBg = oscillate(terrainBg, cloudBg, 5, frame);
-    this._frameSymbol = Symbol.of("\u2003", NONE, newBg);
+    this._frameSymbol = Sym.of("\u2003", NONE, newBg);
     const agent = cell.agent;
     if (agent?.is(PLAYER)) {
       if (!event.player.testResistance(POISON_RESISTANT)) {
@@ -196,7 +196,7 @@ export class PoisonCloud extends Effect {
  */
 export class EnergyCloud extends Effect {
   constructor() {
-    super("Energy Cloud", [Symbol.of("\u2003", NONE, YELLOWGREEN)], NONE);
+    super("Energy Cloud", [Sym.of("\u2003", NONE, YELLOWGREEN)], NONE);
     this._frameSymbol = this.frames[0];
   }
   get currentSymbol() {
@@ -207,7 +207,7 @@ export class EnergyCloud extends Effect {
     const terrainBg = cell.terrain?.symbol?.getBackground(outside) ?? NONE;
     const cloudBg = this.frames[0].getBackground(outside);
     const newBg = oscillate(terrainBg, cloudBg, 7, frame);
-    this._frameSymbol = Symbol.of("\u2003", NONE, newBg);
+    this._frameSymbol = Sym.of("\u2003", NONE, newBg);
     const agent = cell.agent;
     if (agent?.is(PLAYER)) {
       event.player.weaken(cell);
@@ -239,7 +239,7 @@ export class EnergyCloud extends Effect {
  */
 export class ResistancesCloud extends Effect {
   constructor() {
-    super("Resistances Cloud", [Symbol.of("\u2003", NONE, CORAL)], NONE);
+    super("Resistances Cloud", [Sym.of("\u2003", NONE, CORAL)], NONE);
     this._frameSymbol = this.frames[0];
   }
   get currentSymbol() {
@@ -250,7 +250,7 @@ export class ResistancesCloud extends Effect {
     const terrainBg = cell.terrain?.symbol?.getBackground(outside) ?? NONE;
     const cloudBg = this.frames[0].getBackground(outside);
     const newBg = oscillate(terrainBg, cloudBg, 7, frame);
-    this._frameSymbol = Symbol.of("\u2003", NONE, newBg);
+    this._frameSymbol = Sym.of("\u2003", NONE, newBg);
     const agent = cell.agent;
     if (agent?.is(PLAYER)) {
       const player = event.player;
@@ -299,7 +299,7 @@ export class ResistancesCloud extends Effect {
 export class Hit extends Effect {
   constructor(agent) {
     const entity = agent?.symbol?.entity ?? "x";
-    super("Hit", [Symbol.of(entity, BLACK, RED)], NONE);
+    super("Hit", [Sym.of(entity, BLACK, RED)], NONE);
   }
   isAboveAgent() {
     return true;
@@ -324,9 +324,9 @@ export class Open extends Effect {
     super(
       "Open",
       [
-        Symbol.of("_", WHITE, null, BUILDING_WALL, null),
-        Symbol.of("∠", WHITE, null, BUILDING_WALL, null),
-        Symbol.of("∟", WHITE, null, BUILDING_WALL, null),
+        Sym.of("_", WHITE, null, BUILDING_WALL, null),
+        Sym.of("∠", WHITE, null, BUILDING_WALL, null),
+        Sym.of("∟", WHITE, null, BUILDING_WALL, null),
       ],
       NONE,
     );
@@ -364,11 +364,11 @@ export class Smash extends Effect {
     super(
       "Smash",
       [
-        Symbol.of("∗", WHITE, null, BUILDING_WALL, null),
-        Symbol.of("%", WHITE, null, BUILDING_WALL, null),
-        Symbol.of("‰", WHITE, null, BUILDING_WALL, null),
-        Symbol.of("⁻", WHITE, null, BUILDING_WALL, null),
-        Symbol.of("\u10FB", LESSNEARBLACK, null, BUILDING_WALL, null),
+        Sym.of("∗", WHITE, null, BUILDING_WALL, null),
+        Sym.of("%", WHITE, null, BUILDING_WALL, null),
+        Sym.of("‰", WHITE, null, BUILDING_WALL, null),
+        Sym.of("⁻", WHITE, null, BUILDING_WALL, null),
+        Sym.of("\u10FB", LESSNEARBLACK, null, BUILDING_WALL, null),
       ],
       NONE,
     );
@@ -407,9 +407,9 @@ export class Fade extends Effect {
     super(
       "Fade",
       [
-        Symbol.of(entity, WHITE),
-        Symbol.of(entity, LESSNEARBLACK),
-        Symbol.of(entity, BLACK),
+        Sym.of(entity, WHITE),
+        Sym.of(entity, LESSNEARBLACK),
+        Sym.of(entity, BLACK),
       ],
       NONE,
     );

@@ -66,7 +66,7 @@ import {
   YELLOW,
   colorByName,
 } from "../../core/color.js";
-import { Symbol } from "../../core/symbol.js";
+import { Sym } from "../../core/sym.js";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
 import { stateFromString, ON, OFF } from "../../core/state.js";
 import {
@@ -93,7 +93,7 @@ export class Floor extends Terrain {
     super(
       "Floor",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of("\u2003", VERYBLACK, null, BLACK, BUILDING_FLOOR),
+      Sym.of("\u2003", VERYBLACK, null, BLACK, BUILDING_FLOOR),
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -111,7 +111,7 @@ export class Floor extends Terrain {
 
 class Wall extends Terrain {
   constructor() {
-    super("Wall", Symbol.of("\u2003", null, NEARBLACK, null, BUILDING_WALL));
+    super("Wall", Sym.of("\u2003", null, NEARBLACK, null, BUILDING_WALL));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -128,7 +128,7 @@ class Wall extends Terrain {
 
 class Dirt extends Terrain {
   constructor() {
-    super("Dirt", TRAVERSABLE | PENETRABLE, Symbol.of("\u2003", null, TAN));
+    super("Dirt", TRAVERSABLE | PENETRABLE, Sym.of("\u2003", null, TAN));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -145,7 +145,7 @@ class Dirt extends Terrain {
 
 class Field extends Terrain {
   constructor() {
-    super("Field", TRAVERSABLE | PENETRABLE, Symbol.of("„", FORESTGREEN, TAN));
+    super("Field", TRAVERSABLE | PENETRABLE, Sym.of("„", FORESTGREEN, TAN));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -165,7 +165,7 @@ class Forest extends Terrain {
     super(
       "Forest",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of("\u2003", null, FOREST),
+      Sym.of("\u2003", null, FOREST),
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -187,8 +187,8 @@ class Forest extends Terrain {
  * background. Has no outside representation (looks the same in both modes).
  */
 class Crevasse extends Terrain {
-  static REVEALED = Symbol.of("\u2248", BUILDING_WALL, VERYBLACK);
-  static NOT_REVEALED = Symbol.of("\u2003", NONE, BLACK);
+  static REVEALED = Sym.of("\u2248", BUILDING_WALL, VERYBLACK);
+  static NOT_REVEALED = Sym.of("\u2003", NONE, BLACK);
 
   constructor() {
     super("Crevasse", ETHEREAL | PENETRABLE, Crevasse.NOT_REVEALED);
@@ -220,7 +220,7 @@ class Crevasse extends Terrain {
 /** Sky — ethereal: only fliers can move here, but items pass through */
 class Sky extends Terrain {
   constructor() {
-    super("Sky", ETHEREAL | PENETRABLE, Symbol.of("\u2003", null, SKYBLUE));
+    super("Sky", ETHEREAL | PENETRABLE, Sym.of("\u2003", null, SKYBLUE));
   }
   onDrop(event, cell, _item) {
     event.cancel();
@@ -244,7 +244,7 @@ class Cloud extends Terrain {
     super(
       "Cloud",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of("\u2003", null, GHOSTWHITE),
+      Sym.of("\u2003", null, GHOSTWHITE),
     );
   }
   onDrop(event, cell, _item) {
@@ -268,7 +268,7 @@ export class ChalkedFloor extends Terrain {
     super(
       "Chalked Floor",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of("✗", LESSNEARBLACK, null, NEARBLACK, BUILDING_FLOOR),
+      Sym.of("✗", LESSNEARBLACK, null, NEARBLACK, BUILDING_FLOOR),
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -290,7 +290,7 @@ class TrashPile extends Terrain {
     super(
       "Trash Pile",
       TRAVERSABLE | PENETRABLE | HIDES_ITEMS,
-      Symbol.of("%", SIENNA, BUILDING_FLOOR, BLACK, BUILDING_FLOOR),
+      Sym.of("%", SIENNA, BUILDING_FLOOR, BLACK, BUILDING_FLOOR),
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -312,7 +312,7 @@ class Haystack extends Terrain {
     super(
       "Haystack",
       TRAVERSABLE | PENETRABLE | HIDES_ITEMS,
-      Symbol.of("λ", GOLDENROD, DARKGOLDENROD, BLACK, TAN),
+      Sym.of("λ", GOLDENROD, DARKGOLDENROD, BLACK, TAN),
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -330,7 +330,7 @@ class Haystack extends Terrain {
 
 class Pier extends Terrain {
   constructor() {
-    super("Pier", TRAVERSABLE | PENETRABLE, Symbol.of("\u2003", null, PIER));
+    super("Pier", TRAVERSABLE | PENETRABLE, Sym.of("\u2003", null, PIER));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -347,7 +347,7 @@ class Pier extends Terrain {
 
 class WoodPiling extends Terrain {
   constructor() {
-    super("Wood Piling", Symbol.of("\u2003", null, WOOD_PILING));
+    super("Wood Piling", Sym.of("\u2003", null, WOOD_PILING));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -364,7 +364,7 @@ class WoodPiling extends Terrain {
 
 class Sand extends Terrain {
   constructor() {
-    super("Sand", TRAVERSABLE | PENETRABLE, Symbol.of("\u2003", null, SAND));
+    super("Sand", TRAVERSABLE | PENETRABLE, Sym.of("\u2003", null, SAND));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -384,7 +384,7 @@ class LowRocks extends Terrain {
     super(
       "Low Rocks",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of("\u2003", null, LOW_ROCKS),
+      Sym.of("\u2003", null, LOW_ROCKS),
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -406,7 +406,7 @@ class HighRocks extends Terrain {
     super(
       "High Rocks",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of("⛰", HIGH_ROCKS, LOW_ROCKS), // alt: ^
+      Sym.of("⛰", HIGH_ROCKS, LOW_ROCKS), // alt: ^
     );
   }
   onFlyOver(event, _cell, _flier) {
@@ -428,7 +428,7 @@ class HighRocks extends Terrain {
 /** ImpassableCliffs — totally impassable rock face */
 class ImpassableCliffs extends Terrain {
   constructor() {
-    super("Impassable Cliffs", Symbol.of("⛰", BLACK, HIGH_ROCKS));
+    super("Impassable Cliffs", Sym.of("⛰", BLACK, HIGH_ROCKS));
   }
   onEnter(event, _player, cell, _dir) {
     events.fireMessage(cell, "The rocks are too steep to climb");
@@ -454,7 +454,7 @@ export class PyramidWall extends Terrain {
       color.name + " Pyramid Wall",
       0,
       color,
-      Symbol.of("\u2003", null, color),
+      Sym.of("\u2003", null, color),
     );
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -482,7 +482,7 @@ export class Fence extends ImmobileAgent {
     if (direction != NORTH && direction != EAST && direction != DIR_NONE) {
       throw new Error("Fence direction must be north, east or none.");
     }
-    const symbol = Symbol.of(
+    const symbol = Sym.of(
       direction == EAST ? "=" : direction == NORTH ? "I" : "‡",
       BURLYWOOD,
       null,
@@ -516,7 +516,7 @@ class Boards extends Terrain {
     super(
       "Boards",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of("≠", BARELY_BUILDING_WALL, BUILDING_FLOOR),
+      Sym.of("≠", BARELY_BUILDING_WALL, BUILDING_FLOOR),
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -541,7 +541,7 @@ export class Bridge extends Terrain {
     super(
       "Bridge",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of(
+      Sym.of(
         "䷀",
         DARK_PIER,
         terrain.symbol.getBackground(false),
@@ -589,7 +589,7 @@ export class Flowers extends Terrain {
       color.name + " Flowers",
       TRAVERSABLE | PENETRABLE,
       color,
-      Symbol.of("⚘" /*"ϊ"*/, color, GRASS),
+      Sym.of("⚘" /*"ϊ"*/, color, GRASS),
     );
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -615,7 +615,7 @@ export class Flowers extends Terrain {
 
 class Grass extends Terrain {
   constructor() {
-    super("Grass", TRAVERSABLE | PENETRABLE, Symbol.of("\u2003", null, GRASS));
+    super("Grass", TRAVERSABLE | PENETRABLE, Sym.of("\u2003", null, GRASS));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -635,7 +635,7 @@ class TallGrass extends Terrain {
     super(
       "Tall Grass",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of("…", BUSHES, GRASS),
+      Sym.of("…", BUSHES, GRASS),
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -656,7 +656,7 @@ class BunchGrass extends Terrain {
     super(
       "Bunch Grass",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of("…", FOREST, GRASS),
+      Sym.of("…", FOREST, GRASS),
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -677,7 +677,7 @@ class BeachGrass extends Terrain {
     super(
       "Beach Grass",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of("…", DARKKHAKI, SAND),
+      Sym.of("…", DARKKHAKI, SAND),
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -698,7 +698,7 @@ class SwampGrass extends Terrain {
     super(
       "Swamp Grass",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of("…", GRASS, BUSHES),
+      Sym.of("…", GRASS, BUSHES),
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -716,7 +716,7 @@ class SwampGrass extends Terrain {
 
 class Scrub extends Terrain {
   constructor() {
-    super("Scrub", TRAVERSABLE | PENETRABLE, Symbol.of("…", BUSHES, SAND));
+    super("Scrub", TRAVERSABLE | PENETRABLE, Sym.of("…", BUSHES, SAND));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -733,7 +733,7 @@ class Scrub extends Terrain {
 
 class Weeds extends Terrain {
   constructor() {
-    super("Weeds", TRAVERSABLE | PENETRABLE, Symbol.of("…", GRASS, TAN));
+    super("Weeds", TRAVERSABLE | PENETRABLE, Sym.of("…", GRASS, TAN));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -756,7 +756,7 @@ class Bushes extends Terrain {
     super(
       "Bushes",
       PENETRABLE | TRAVERSABLE,
-      Symbol.of("\u2003", null, BUSHES),
+      Sym.of("\u2003", null, BUSHES),
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -781,7 +781,7 @@ export class Throne extends Terrain {
     super(
       "Throne",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of(
+      Sym.of(
         direction === NORTH ? "◛" : "◚",
         SILVER,
         BLACK,
@@ -825,7 +825,7 @@ export class WishingWell extends Terrain {
     super(
       "Well",
       PENETRABLE,
-      Symbol.of("Ф", OCEAN, terrain.symbol.getBackground(false)),
+      Sym.of("Ф", OCEAN, terrain.symbol.getBackground(false)),
     );
     this._terrain = terrain;
     this._state = state;
@@ -907,10 +907,10 @@ function _wishingWellHeal(player, cell, well, state) {
  */
 export class Teleporter extends Terrain {
   static SYMBOLS = [
-    Symbol.of("∞", RED, null, RED, BUILDING_FLOOR),
-    Symbol.of("∞", SALMON, null, SALMON, BUILDING_FLOOR),
-    Symbol.of("∞", ORANGE, null, ORANGE, BUILDING_FLOOR),
-    Symbol.of("∞", WHITE, null, WHITE, BUILDING_FLOOR),
+    Sym.of("∞", RED, null, RED, BUILDING_FLOOR),
+    Sym.of("∞", SALMON, null, SALMON, BUILDING_FLOOR),
+    Sym.of("∞", ORANGE, null, ORANGE, BUILDING_FLOOR),
+    Sym.of("∞", WHITE, null, WHITE, BUILDING_FLOOR),
   ];
   constructor(boardID, x, y) {
     super("Teleporter", TRAVERSABLE | PENETRABLE, Teleporter.SYMBOLS[0]);
@@ -954,10 +954,10 @@ export class ForceField extends Terrain {
     const bg = terrain.symbol.getBackground(false);
     const bgOut = terrain.symbol.getBackground(true);
     const sym = state.isOff()
-      ? (terrain.symbol ?? Symbol.of("\u2003", null))
+      ? (terrain.symbol ?? Sym.of("\u2003", null))
       : direction === NORTH
-        ? Symbol.of("|", RED, bg, RED, bgOut)
-        : Symbol.of("—", RED, bg, RED, bgOut);
+        ? Sym.of("|", RED, bg, RED, bgOut)
+        : Sym.of("—", RED, bg, RED, bgOut);
     super("Force Field", TRAVERSABLE | PENETRABLE, color, sym);
     this._direction = direction;
     this._state = state;
@@ -979,7 +979,7 @@ export class ForceField extends Terrain {
     const outside = cell.board.outside;
     const bg = this._terrain.symbol.getBackground(outside);
     const char = this._direction === NORTH ? "|" : "\u2014";
-    this.symbol = Symbol.of(char, ForceField.COLORS[frame % 4], bg);
+    this.symbol = Sym.of(char, ForceField.COLORS[frame % 4], bg);
     cell.board.notifyCellChange(cell);
   }
   onEnter(_event, player, cell, dir) {
@@ -1063,7 +1063,7 @@ export class Reflector extends Terrain {
       (color && color !== NONE ? color.name + " " : "") + "Reflector",
       ETHEREAL | AMMO_ENLIVENER,
       color,
-      Symbol.of(entity, color, SILVER),
+      Sym.of(entity, color, SILVER),
     );
     this._reflectorDir = direction;
   }
@@ -1155,7 +1155,7 @@ function _reflectedDir(mirror, incoming) {
  */
 export class BeeHive extends Terrain {
   constructor(color, state) {
-    super("Bee Hive", 0, color, Symbol.of("⌂", DARKGOLDENROD, GOLD));
+    super("Bee Hive", 0, color, Sym.of("⌂", DARKGOLDENROD, GOLD));
     this._hiveState = state;
     this._hiveColor = color;
   }
@@ -1230,7 +1230,7 @@ export class FarthapodNest extends Terrain {
       "Farthapod Nest",
       0,
       color,
-      Symbol.of("≡", LIGHTSTEELBLUE, BLACK, DARKSLATEBLUE, GRASS),
+      Sym.of("≡", LIGHTSTEELBLUE, BLACK, DARKSLATEBLUE, GRASS),
     );
     this._nestColor = color;
   }
@@ -1279,10 +1279,10 @@ export class Turnstile extends Terrain {
       "Turnstile",
       0,
       color,
-      Symbol.of(entity, WHITE, BLACK, BLACK, BUILDING_FLOOR),
+      Sym.of(entity, WHITE, BLACK, BLACK, BUILDING_FLOOR),
     );
     this.#direction = direction;
-    this.#coloredSymbol = Symbol.of(entity, color, null, color, BUILDING_FLOOR);
+    this.#coloredSymbol = Sym.of(entity, color, null, color, BUILDING_FLOOR);
   }
   randomSeed() {
     return true;
@@ -1292,7 +1292,7 @@ export class Turnstile extends Terrain {
   }
   onFrame(_event, cell, frame) {
     if (frame % 30 === 0) {
-      this.symbol = Symbol.of(
+      this.symbol = Sym.of(
         this.#direction === WEST ? "«" : "»",
         WHITE,
         BLACK,
@@ -1372,7 +1372,7 @@ export class Shooter extends Terrain {
       "Shooter",
       0,
       color,
-      Symbol.of("ж", SALMON, NEARBLACK, SALMON, BUILDING_WALL),
+      Sym.of("ж", SALMON, NEARBLACK, SALMON, BUILDING_WALL),
     );
     this._shootAmmo = ammo;
     this._shootDir = direction;
@@ -1442,7 +1442,7 @@ export class FishPool extends Terrain {
       name,
       AQUATIC,
       null,
-      state.isOn() ? Symbol.of("α", SURF, bg, SURF, bgOut) : terrain.symbol,
+      state.isOn() ? Sym.of("α", SURF, bg, SURF, bgOut) : terrain.symbol,
     );
     this.#terrain = terrain;
     this.#state = state;
@@ -1529,15 +1529,15 @@ export class EuclideanEngine extends Terrain {
       `Euclidean Engine`,
       0,
       color,
-      Symbol.of("◊", color, null, color, BUILDING_FLOOR),
+      Sym.of("◊", color, null, color, BUILDING_FLOOR),
     );
     this._engineState = state;
     if (state.isOn()) {
       // can’t be static because the engine has a specific color
       this._symbols = [
-        Symbol.of("◊", color, null, color, BUILDING_FLOOR),
-        Symbol.of("◆", color, null, color, BUILDING_FLOOR),
-        Symbol.of("◊", BLACK, color, BUILDING_FLOOR, color),
+        Sym.of("◊", color, null, color, BUILDING_FLOOR),
+        Sym.of("◆", color, null, color, BUILDING_FLOOR),
+        Sym.of("◊", BLACK, color, BUILDING_FLOOR, color),
       ];
     }
   }
@@ -1629,10 +1629,10 @@ function _checkAllEnginesOn(event) {
  */
 export class EuclideanTransporter extends Terrain {
   static SYMBOLS = [
-    Symbol.of("Θ", RED, null, RED, BUILDING_FLOOR),
-    Symbol.of("O", BLUE, null, BLUE, BUILDING_FLOOR),
-    Symbol.of("Θ", RED, null, RED, BUILDING_FLOOR),
-    Symbol.of("O", BLUE, null, BLUE, BUILDING_FLOOR),
+    Sym.of("Θ", RED, null, RED, BUILDING_FLOOR),
+    Sym.of("O", BLUE, null, BLUE, BUILDING_FLOOR),
+    Sym.of("Θ", RED, null, RED, BUILDING_FLOOR),
+    Sym.of("O", BLUE, null, BLUE, BUILDING_FLOOR),
   ];
   constructor(boardID, x, y, state) {
     super(
@@ -1697,7 +1697,7 @@ export class Exchanger extends Terrain {
   constructor() {
     super(
       "Exchanger",
-      Symbol.of("÷", LIGHTSLATEGRAY, NEARBLACK, DARKSLATEGRAY, BUILDING_WALL),
+      Sym.of("÷", LIGHTSLATEGRAY, NEARBLACK, DARKSLATEGRAY, BUILDING_WALL),
     );
   }
   onEnter(event, player, cell, dir) {
@@ -1740,7 +1740,7 @@ export class VendingMachine extends Terrain {
   constructor(cost) {
     super(
       `Vending Machine (${cost} coins)`,
-      Symbol.of("\u00F7", GOLD, NEARBLACK, GOLDENROD, BUILDING_WALL),
+      Sym.of("\u00F7", GOLD, NEARBLACK, GOLDENROD, BUILDING_WALL),
     );
     this._cost = cost;
   }

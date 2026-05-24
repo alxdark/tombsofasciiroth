@@ -14,7 +14,7 @@ import {
 } from "../../src/pieces/effects/effects.js";
 import { Registry } from "../../src/core/registry.js";
 import { events } from "../../src/core/events.js";
-import { Symbol } from "../../src/core/symbol.js";
+import { Sym } from "../../src/core/sym.js";
 import {
   NONE,
   RED,
@@ -840,15 +840,15 @@ describe("Smash", () => {
 
 describe("Fade", () => {
   it("is above agent", () => {
-    expect(new Fade(Symbol.of("@", WHITE)).isAboveAgent()).toBe(true);
+    expect(new Fade(Sym.of("@", WHITE)).isAboveAgent()).toBe(true);
   });
 
   it("has 3 frames", () => {
-    expect(new Fade(Symbol.of("@", WHITE)).frames.length).toBe(3);
+    expect(new Fade(Sym.of("@", WHITE)).frames.length).toBe(3);
   });
 
   it("uses symbol entity for frames", () => {
-    const fade = new Fade(Symbol.of("@", WHITE));
+    const fade = new Fade(Sym.of("@", WHITE));
     expect(fade.frames[0].entity).toBe("@");
   });
 
@@ -858,11 +858,11 @@ describe("Fade", () => {
   });
 
   it("randomSeed returns false", () => {
-    expect(new Fade(Symbol.of("@", WHITE)).randomSeed()).toBe(false);
+    expect(new Fade(Sym.of("@", WHITE)).randomSeed()).toBe(false);
   });
 
   it("advances frameIndex on each frame", () => {
-    const fade = new Fade(Symbol.of("@", WHITE));
+    const fade = new Fade(Sym.of("@", WHITE));
     const cell = makeCell();
 
     fade.onFrame(null, cell, 0);
@@ -874,7 +874,7 @@ describe("Fade", () => {
   });
 
   it("removes itself when frame >= frames.length", () => {
-    const fade = new Fade(Symbol.of("@", WHITE));
+    const fade = new Fade(Sym.of("@", WHITE));
     const cell = makeCell();
 
     fade.onFrame(null, cell, 3);
@@ -884,7 +884,7 @@ describe("Fade", () => {
   it("calls onComplete via setTimeout when frame >= frames.length", () => {
     vi.useFakeTimers();
     const onComplete = vi.fn();
-    const fade = new Fade(Symbol.of("@", WHITE), onComplete);
+    const fade = new Fade(Sym.of("@", WHITE), onComplete);
     const cell = makeCell();
 
     fade.onFrame(null, cell, 3);
@@ -896,7 +896,7 @@ describe("Fade", () => {
   });
 
   it("works with no onComplete", () => {
-    const fade = new Fade(Symbol.of("@", WHITE));
+    const fade = new Fade(Sym.of("@", WHITE));
     const cell = makeCell();
 
     expect(() => fade.onFrame(null, cell, 3)).not.toThrow();
@@ -906,7 +906,7 @@ describe("Fade", () => {
 // ── InFlightItem ──────────────────────────────────────────────────────────────
 
 describe("InFlightItem", () => {
-  function makeItem(name = "Arrow", sym = Symbol.of("→", WHITE)) {
+  function makeItem(name = "Arrow", sym = Sym.of("→", WHITE)) {
     return { name, symbol: sym, getSymbol: vi.fn(() => sym) };
   }
 
@@ -927,14 +927,14 @@ describe("InFlightItem", () => {
   });
 
   it("currentSymbol delegates to item.getSymbol()", () => {
-    const sym = Symbol.of("→", WHITE);
+    const sym = Sym.of("→", WHITE);
     const item = makeItem("Arrow", sym);
     const flight = new InFlightItem(item, NORTH, null);
     expect(flight.currentSymbol).toBe(sym);
   });
 
   it("currentSymbol falls back to frames[frameIndex] when no getSymbol", () => {
-    const sym = Symbol.of("→", WHITE);
+    const sym = Sym.of("→", WHITE);
     const item = { name: "Arrow", symbol: sym }; // no getSymbol
     const flight = new InFlightItem(item, NORTH, null);
     expect(flight.currentSymbol).toBe(sym);

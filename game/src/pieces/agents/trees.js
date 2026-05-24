@@ -9,7 +9,7 @@ import {
   GRASS,
   SADDLEBROWN,
 } from "../../core/color.js";
-import { Symbol } from "../../core/symbol.js";
+import { Sym } from "../../core/sym.js";
 import { TypeOnlySerializer } from "../../core/serializer.js";
 import { ImmobileAgent } from "./creatures.js";
 
@@ -26,7 +26,7 @@ class Tree extends ImmobileAgent {
 
 class Alder extends Tree {
   constructor() {
-    super("Alder Tree", Symbol.of("ϒ", FOREST));
+    super("Alder Tree", Sym.of("ϒ", FOREST));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -43,7 +43,7 @@ class Alder extends Tree {
 
 class Cactus extends Tree {
   constructor() {
-    super("Cactus", Symbol.of("ψ", DARKOLIVEGREEN));
+    super("Cactus", Sym.of("ψ", DARKOLIVEGREEN));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -60,7 +60,7 @@ class Cactus extends Tree {
 
 class Cypress extends Tree {
   constructor() {
-    super("Cypress Tree", Symbol.of("ϒ", GRASS));
+    super("Cypress Tree", Sym.of("ϒ", GRASS));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -77,7 +77,7 @@ class Cypress extends Tree {
 
 class Elm extends Tree {
   constructor() {
-    super("Elm Tree", Symbol.of("♣", BUSHES));
+    super("Elm Tree", Sym.of("♣", BUSHES));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -94,7 +94,7 @@ class Elm extends Tree {
 
 class Fir extends Tree {
   constructor() {
-    super("Fir Tree", Symbol.of("♠", FOREST));
+    super("Fir Tree", Sym.of("♠", FOREST));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -111,7 +111,7 @@ class Fir extends Tree {
 
 class Hemlock extends Tree {
   constructor() {
-    super("Hemlock Tree", Symbol.of("♠", BUSHES));
+    super("Hemlock Tree", Sym.of("♠", BUSHES));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -128,7 +128,7 @@ class Hemlock extends Tree {
 
 class Maple extends Tree {
   constructor() {
-    super("Maple Tree", Symbol.of("♣", GRASS));
+    super("Maple Tree", Sym.of("♣", GRASS));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -145,7 +145,7 @@ class Maple extends Tree {
 
 class Oak extends Tree {
   constructor() {
-    super("Oak Tree", Symbol.of("♣", FOREST));
+    super("Oak Tree", Sym.of("♣", FOREST));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -162,7 +162,7 @@ class Oak extends Tree {
 
 class Spruce extends Tree {
   constructor() {
-    super("Spruce Tree", Symbol.of("♠", GRASS));
+    super("Spruce Tree", Sym.of("♠", GRASS));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -179,7 +179,7 @@ class Spruce extends Tree {
 
 class Willow extends Tree {
   constructor() {
-    super("Willow Tree", Symbol.of("ϒ", BUSHES));
+    super("Willow Tree", Sym.of("ϒ", BUSHES));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -200,7 +200,7 @@ class Stump extends ImmobileAgent {
     super(
       "Stump",
       ORGANIC | PENETRABLE,
-      Symbol.of("╨", SADDLEBROWN, null, BURNTWOOD, null),
+      Sym.of("╨", SADDLEBROWN, null, BURNTWOOD, null),
     );
     this.isTree = true;
   }

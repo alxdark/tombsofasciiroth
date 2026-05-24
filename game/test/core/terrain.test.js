@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { Terrain } from "../../src/core/terrain.js";
 import { Agent } from "../../src/core/agent.js";
 import { GameEvent } from "../../src/core/event.js";
-import { Symbol } from "../../src/core/symbol.js";
+import { Sym } from "../../src/core/sym.js";
 import { NONE } from "../../src/core/color.js";
 import {
   TRAVERSABLE,
@@ -17,7 +17,7 @@ import {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-const dot = Symbol.of(".", NONE);
+const dot = Sym.of(".", NONE);
 
 function makeTerrain(flags) {
   return new Terrain("T", flags, NONE, dot);

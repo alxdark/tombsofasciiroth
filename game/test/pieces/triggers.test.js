@@ -17,7 +17,7 @@ import { TerrainUtils } from "../../src/core/terrain-utils.js";
 import { NONE, STEELBLUE, colorByName } from "../../src/core/color.js";
 import { TRAVERSABLE, PENETRABLE, POISONED } from "../../src/core/flags.js";
 import { Terrain } from "../../src/core/terrain.js";
-import { Symbol } from "../../src/core/symbol.js";
+import { Sym } from "../../src/core/sym.js";
 import { RED } from "../../src/core/color.js";
 
 // ── One-time setup ────────────────────────────────────────────────────────────
@@ -97,7 +97,7 @@ function makePlayer(opts = {}) {
 
 class FloorTerrain extends Terrain {
   constructor() {
-    super("Floor", TRAVERSABLE | PENETRABLE, NONE, Symbol.of(".", RED));
+    super("Floor", TRAVERSABLE | PENETRABLE, NONE, Sym.of(".", RED));
   }
 }
 

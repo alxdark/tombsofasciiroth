@@ -31,7 +31,7 @@ import {
   registerCreatures,
 } from "../../src/pieces/agents/creatures.js";
 import { game } from "../../src/core/game.js";
-import { Symbol } from "../../src/core/symbol.js";
+import { Sym } from "../../src/core/sym.js";
 import {
   NONE,
   RED,
@@ -114,7 +114,7 @@ beforeEach(() => {
 
 describe("AbstractAgent", () => {
   it("stores name, flags, color and symbol", () => {
-    const sym = Symbol.of("X", RED);
+    const sym = Sym.of("X", RED);
     const a = new AbstractAgent("Test", ORGANIC, RED, 25, sym);
     expect(a.name).toBe("Test");
     expect(a.flags).toBe(ORGANIC);
@@ -125,19 +125,19 @@ describe("AbstractAgent", () => {
   describe("changeHealth", () => {
     it("returns 0 (killed) when random roll ≤ chanceToHit + delta", () => {
       vi.spyOn(Math, "random").mockReturnValue(0); // 0 * 100 = 0 ≤ 75
-      const a = new AbstractAgent("T", 0, NONE, 25, Symbol.of("X", RED));
+      const a = new AbstractAgent("T", 0, NONE, 25, Sym.of("X", RED));
       expect(a.changeHealth(50)).toBe(0);
     });
 
     it("returns 1 (survived) when random roll exceeds threshold", () => {
       vi.spyOn(Math, "random").mockReturnValue(0.99); // 99 > 75
-      const a = new AbstractAgent("T", 0, NONE, 25, Symbol.of("X", RED));
+      const a = new AbstractAgent("T", 0, NONE, 25, Sym.of("X", RED));
       expect(a.changeHealth(50)).toBe(1);
     });
 
     it("always kills at 100% hit (threshold ≥ 100)", () => {
       vi.spyOn(Math, "random").mockReturnValue(0.999);
-      const a = new AbstractAgent("T", 0, NONE, 25, Symbol.of("X", RED));
+      const a = new AbstractAgent("T", 0, NONE, 25, Sym.of("X", RED));
       // threshold = 25 + 76 = 101 > 99.9 → killed
       expect(a.changeHealth(76)).toBe(0);
     });
@@ -145,7 +145,7 @@ describe("AbstractAgent", () => {
 
   describe("onDie", () => {
     it("fires color event on the board when color is not NONE", () => {
-      const a = new AbstractAgent("T", 0, RED, 0, Symbol.of("X", RED));
+      const a = new AbstractAgent("T", 0, RED, 0, Sym.of("X", RED));
       const event = makeEvent();
       const cell = makeCell();
       a.onDie(event, cell);
@@ -153,7 +153,7 @@ describe("AbstractAgent", () => {
     });
 
     it("does not fire color event when color is NONE", () => {
-      const a = new AbstractAgent("T", 0, NONE, 0, Symbol.of("X", RED));
+      const a = new AbstractAgent("T", 0, NONE, 0, Sym.of("X", RED));
       const event = makeEvent();
       const cell = makeCell();
       a.onDie(event, cell);
@@ -161,7 +161,7 @@ describe("AbstractAgent", () => {
     });
 
     it("does not fire color event when color is null", () => {
-      const a = new AbstractAgent("T", 0, null, 0, Symbol.of("X", RED));
+      const a = new AbstractAgent("T", 0, null, 0, Sym.of("X", RED));
       const event = makeEvent();
       const cell = makeCell();
       a.onDie(event, cell);
@@ -171,7 +171,7 @@ describe("AbstractAgent", () => {
 
   describe("onHitBy", () => {
     it("cancels when hitter is not player/pushable and not a boulder", () => {
-      const a = new AbstractAgent("T", 0, NONE, 0, Symbol.of("X", RED));
+      const a = new AbstractAgent("T", 0, NONE, 0, Sym.of("X", RED));
       const event = makeEvent();
       const agentLoc = makeCell();
       const hitter = { is: () => false };
@@ -180,7 +180,7 @@ describe("AbstractAgent", () => {
     });
 
     it("cancels with weak-player message when player is WEAK and this is PUSHABLE", () => {
-      const a = new AbstractAgent("T", PUSHABLE, NONE, 0, Symbol.of("X", RED));
+      const a = new AbstractAgent("T", PUSHABLE, NONE, 0, Sym.of("X", RED));
       const event = makeEvent();
       const agentLoc = makeCell();
       const weakPlayer = {
@@ -193,7 +193,7 @@ describe("AbstractAgent", () => {
     });
 
     it("calls agentMoveInDirection when PUSHABLE and player is not weak", () => {
-      const a = new AbstractAgent("T", PUSHABLE, NONE, 0, Symbol.of("X", RED));
+      const a = new AbstractAgent("T", PUSHABLE, NONE, 0, Sym.of("X", RED));
       const event = makeEvent();
       const agentLoc = makeCell();
       const player = {
@@ -208,7 +208,7 @@ describe("AbstractAgent", () => {
     });
 
     it("calls agentMoveInDirection when hit by RollingBoulder (non-ImmobileAgent)", () => {
-      const a = new AbstractAgent("T", 0, NONE, 0, Symbol.of("X", RED));
+      const a = new AbstractAgent("T", 0, NONE, 0, Sym.of("X", RED));
       const event = makeEvent();
       const agentLoc = makeCell();
       const rb = new RollingBoulder(EAST, NONE, stateFromString("on"));
@@ -217,7 +217,7 @@ describe("AbstractAgent", () => {
     });
 
     it("fires color event when RollingBoulder hit results in a cancelled move", () => {
-      const a = new AbstractAgent("T", 0, RED, 0, Symbol.of("X", RED));
+      const a = new AbstractAgent("T", 0, RED, 0, Sym.of("X", RED));
       const event = makeEvent(true); // isCancelled = true
       const agentLoc = makeCell();
       const rb = new RollingBoulder(EAST, NONE, stateFromString("on"));
@@ -231,17 +231,17 @@ describe("AbstractAgent", () => {
 
 describe("ImmobileAgent", () => {
   it("is an instance of AbstractAgent", () => {
-    const a = new ImmobileAgent("Gate", 0, Symbol.of("#", RED));
+    const a = new ImmobileAgent("Gate", 0, Sym.of("#", RED));
     expect(a).toBeInstanceOf(AbstractAgent);
   });
 
   it("has color null (indestructible agents carry no color)", () => {
-    const a = new ImmobileAgent("Gate", 0, Symbol.of("#", RED));
+    const a = new ImmobileAgent("Gate", 0, Sym.of("#", RED));
     expect(a.color).toBeNull();
   });
 
   it("changeHealth always returns 100 regardless of delta", () => {
-    const a = new ImmobileAgent("Gate", 0, Symbol.of("#", RED));
+    const a = new ImmobileAgent("Gate", 0, Sym.of("#", RED));
     expect(a.changeHealth(0)).toBe(100);
     expect(a.changeHealth(999)).toBe(100);
     expect(a.changeHealth(-999)).toBe(100);

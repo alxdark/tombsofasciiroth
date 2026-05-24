@@ -22,7 +22,7 @@ import {
   LAVA,
   LIGHTPINK,
 } from "../../core/color.js";
-import { Symbol } from "../../core/symbol.js";
+import { Sym } from "../../core/sym.js";
 
 // ── Water ─────────────────────────────────────────────────────────────────────
 
@@ -31,7 +31,7 @@ import { Symbol } from "../../core/symbol.js";
  */
 class Water extends Terrain {
   constructor() {
-    super("Water", AQUATIC, Symbol.of("\u2003", null, OCEAN));
+    super("Water", AQUATIC, Sym.of("\u2003", null, OCEAN));
   }
   onDrop(event, cell, item) {
     event.cancelWithMessage(cell, "It falls into the water.");
@@ -57,7 +57,7 @@ class Water extends Terrain {
  */
 class Ocean extends Terrain {
   constructor() {
-    super("Ocean", AQUATIC, Symbol.of("\u2003", null, OCEAN));
+    super("Ocean", AQUATIC, Sym.of("\u2003", null, OCEAN));
   }
   onDrop(event, cell, item) {
     event.cancelWithMessage(cell, "It falls into the water.");
@@ -90,7 +90,7 @@ class ShallowWater extends Terrain {
     super(
       "Shallow Water",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of("\u2003", null, SURF),
+      Sym.of("\u2003", null, SURF),
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -109,7 +109,7 @@ class ShallowWater extends Terrain {
 /** Surf — identical appearance to ShallowWater (beach wave edge) */
 class Surf extends Terrain {
   constructor() {
-    super("Surf", TRAVERSABLE | PENETRABLE, Symbol.of("\u2003", null, SURF));
+    super("Surf", TRAVERSABLE | PENETRABLE, Sym.of("\u2003", null, SURF));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -133,7 +133,7 @@ class Mud extends Terrain {
     super(
       "Mud",
       TRAVERSABLE | PENETRABLE | ETHEREAL,
-      Symbol.of("\u2003", null, MUD),
+      Sym.of("\u2003", null, MUD),
     );
   }
   onExit(event, player, cell, _dir) {
@@ -171,7 +171,7 @@ class ShallowSwamp extends Terrain {
     super(
       "Shallow Swamp",
       TRAVERSABLE | PENETRABLE | ETHEREAL,
-      Symbol.of("…", BUSHES, SURF),
+      Sym.of("…", BUSHES, SURF),
     );
   }
   onExit(event, _player, cell, _dir) {
@@ -207,7 +207,7 @@ class Swamp extends Terrain {
     super(
       "Swamp",
       TRAVERSABLE | PENETRABLE | ETHEREAL,
-      Symbol.of("…", BUSHES, OCEAN),
+      Sym.of("…", BUSHES, OCEAN),
     );
   }
   onExit(event, _player, cell, _dir) {
@@ -237,7 +237,7 @@ class Swamp extends Terrain {
 /** Lava — LAVITIC: only lava-adapted agents can enter */
 class Lava extends Terrain {
   constructor() {
-    super("Lava", LAVITIC, Symbol.of("\u2003", null, LAVA));
+    super("Lava", LAVITIC, Sym.of("\u2003", null, LAVA));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -262,14 +262,14 @@ class Lava extends Terrain {
  */
 class BubblingLava extends Terrain {
   static SYMBOLS = [
-    Symbol.of(".", LIGHTPINK, LAVA),
-    Symbol.of(":", LIGHTPINK, LAVA),
-    Symbol.of("'", LIGHTPINK, LAVA),
-    Symbol.of("ν", LIGHTPINK, LAVA),
-    Symbol.of("∴", LIGHTPINK, LAVA),
-    Symbol.of("⋅", LIGHTPINK, LAVA),
-    Symbol.of(".", LIGHTPINK, LAVA),
-    Symbol.of("\u2003", LIGHTPINK, LAVA),
+    Sym.of(".", LIGHTPINK, LAVA),
+    Sym.of(":", LIGHTPINK, LAVA),
+    Sym.of("'", LIGHTPINK, LAVA),
+    Sym.of("ν", LIGHTPINK, LAVA),
+    Sym.of("∴", LIGHTPINK, LAVA),
+    Sym.of("⋅", LIGHTPINK, LAVA),
+    Sym.of(".", LIGHTPINK, LAVA),
+    Sym.of("\u2003", LIGHTPINK, LAVA),
   ];
   constructor() {
     super("Bubbling Lava", LAVITIC, BubblingLava.SYMBOLS[0]);
@@ -330,7 +330,7 @@ class BubblingLava extends Terrain {
  */
 class Waterfall extends Terrain {
   constructor() {
-    super("Waterfall", AQUATIC, Symbol.of("≈", SURF, OCEAN));
+    super("Waterfall", AQUATIC, Sym.of("≈", SURF, OCEAN));
   }
   onDrop(event, cell, _item) {
     event.cancelWithMessage(cell, "It falls into the water.");
@@ -361,7 +361,7 @@ class Raft extends Terrain {
     super(
       "Raft",
       TRAVERSABLE | PENETRABLE,
-      Symbol.of("\u2263", SIENNA, DARKKHAKI),
+      Sym.of("\u2263", SIENNA, DARKKHAKI),
     );
   }
   _moveRaft(event, cell, dir) {
@@ -404,11 +404,11 @@ class Raft extends Terrain {
  */
 class Fountain extends Terrain {
   static SYMBOLS = [
-    Symbol.of("·", SURF, OCEAN),
-    Symbol.of("•", SURF, OCEAN),
-    Symbol.of("o", SURF, OCEAN),
-    Symbol.of("O", SURF, OCEAN),
-    Symbol.of("©", SURF, OCEAN),
+    Sym.of("·", SURF, OCEAN),
+    Sym.of("•", SURF, OCEAN),
+    Sym.of("o", SURF, OCEAN),
+    Sym.of("O", SURF, OCEAN),
+    Sym.of("©", SURF, OCEAN),
   ];
   constructor() {
     super("Fountain", Fountain.SYMBOLS[0]);

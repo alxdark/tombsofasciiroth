@@ -33,13 +33,13 @@ export class Cell {
      * Per-cell animated terrain symbol set by onFrame. Equivalent to Java's
      * fireRerender(cell, piece, symbol) — lets singleton terrain pieces render
      * different symbols at different positions without lock-step.
-     * @type {Symbol|null}
+     * @type {Sym|null}
      */
     this._animTerrainSymbol = null;
     /**
      * Per-cell animated item symbol set by onFrame. Same mechanism as
      * _animTerrainSymbol but for the topmost item.
-     * @type {Symbol|null}
+     * @type {Sym|null}
      */
     this._animItemSymbol = null;
     /**

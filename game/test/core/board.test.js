@@ -6,14 +6,14 @@ import { Agent } from "../../src/core/agent.js";
 import { Item } from "../../src/core/item.js";
 import { Effect } from "../../src/core/effect.js";
 import { Piece } from "../../src/core/piece.js";
-import { Symbol } from "../../src/core/symbol.js";
+import { Sym } from "../../src/core/sym.js";
 import { RED, NONE } from "../../src/core/color.js";
 import { PLAYER, TRAVERSABLE, TRANSIENT } from "../../src/core/flags.js";
 import { NORTH, SOUTH, EAST, UP } from "../../src/core/direction.js";
 
-const dot = Symbol.of(".", RED);
-const at = Symbol.of("@", RED);
-const star = Symbol.of("*", RED);
+const dot = Sym.of(".", RED);
+const at = Sym.of("@", RED);
+const star = Sym.of("*", RED);
 
 class Floor extends Terrain {}
 class Wall extends Terrain {

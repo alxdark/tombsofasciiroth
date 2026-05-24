@@ -35,7 +35,7 @@ import { events } from "../../src/core/events.js";
 import { GameEvent } from "../../src/core/event.js";
 import { Board } from "../../src/core/board.js";
 import { InFlightItem } from "../../src/pieces/effects/effects.js";
-import { Symbol } from "../../src/core/symbol.js";
+import { Sym } from "../../src/core/sym.js";
 import { NONE } from "../../src/core/color.js";
 import {
   NORTH,
@@ -134,7 +134,7 @@ function makePlayer(overrides = {}) {
 }
 
 function makeItem(overrides = {}) {
-  const mockSymbol = Symbol.of("→", NONE);
+  const mockSymbol = Sym.of("→", NONE);
   return {
     name: "TestItem",
     symbol: mockSymbol,
@@ -478,7 +478,7 @@ describe("agentMoveInDirection", () => {
 // ── shoot ─────────────────────────────────────────────────────────────────────
 
 describe("shoot", () => {
-  const mockSymbol = Symbol.of("→", NONE);
+  const mockSymbol = Sym.of("→", NONE);
   const ammo = { name: "Arrow", symbol: mockSymbol };
 
   it("adds an InFlightItem effect to the cell", () => {

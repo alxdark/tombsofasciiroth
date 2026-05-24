@@ -19,7 +19,7 @@ import { TRANSIENT } from "./flags.js";
 export class Effect extends Piece {
   /**
    * @param {string} name
-   * @param {Symbol[]} frames - animation frame symbols
+   * @param {Sym[]} frames - animation frame symbols
    * @param {string} color
    */
   constructor(name, frames, color) {

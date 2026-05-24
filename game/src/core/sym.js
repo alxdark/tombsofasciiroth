@@ -26,20 +26,20 @@ function assertNullableColor(value) {
  * Symbols are layered: terrain → items → effects → agent. The top-most
  * non-null color and background values win for each cell.
  */
-export class Symbol {
+export class Sym {
   static of(entity, color, bg, outsideColor, outsideBg) {
     if (arguments.length === 2) {
       assertString(entity);
       assertColor(color);
-      return new Symbol(entity, color, null, color, null);
+      return new Sym(entity, color, null, color, null);
     } else if (arguments.length === 3) {
       assertString(entity);
       assertNullableColor(color);
       assertColor(bg);
-      return new Symbol(entity, color, bg, color, bg, entity);
+      return new Sym(entity, color, bg, color, bg, entity);
     } else {
       assertString(entity);
-      return new Symbol(entity, color, bg, outsideColor, outsideBg);
+      return new Sym(entity, color, bg, outsideColor, outsideBg);
     }
   }
   /**

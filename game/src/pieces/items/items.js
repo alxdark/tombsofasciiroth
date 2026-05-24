@@ -67,7 +67,7 @@ import {
   YELLOW,
   colorByName,
 } from "../../core/color.js";
-import { Symbol } from "../../core/symbol.js";
+import { Sym } from "../../core/sym.js";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
 import { oscillate } from "../effects/effects.js";
 
@@ -75,7 +75,7 @@ import { oscillate } from "../effects/effects.js";
 
 export class Key extends Item {
   constructor(color) {
-    super(color.name + " Key", 0, color, Symbol.of("~", color));
+    super(color.name + " Key", 0, color, Sym.of("~", color));
   }
   onUse(event) {
     event.cancelWithMessage("Try walking toward a door while holding the key.");
@@ -103,7 +103,7 @@ export class Key extends Item {
 
 export class Crowbar extends Item {
   constructor() {
-    super("Crowbar", MELEE_WEAPON, Symbol.of("∫", WHITE, null, BLACK, null));
+    super("Crowbar", MELEE_WEAPON, Sym.of("∫", WHITE, null, BLACK, null));
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(25) === 0) event.kill(agentLoc, agent);
@@ -123,7 +123,7 @@ export class Crowbar extends Item {
 
 export class GoldCoin extends Item {
   constructor() {
-    super("Gold Coin", Symbol.of("•", GOLD));
+    super("Gold Coin", Sym.of("•", GOLD));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -140,7 +140,7 @@ export class GoldCoin extends Item {
 
 export class Chalk extends Item {
   constructor() {
-    super("Chalk", Symbol.of("-", WHITE, null, BLACK, null));
+    super("Chalk", Sym.of("-", WHITE, null, BLACK, null));
   }
   onUse(event) {
     const current = event.board.getCurrentCell();
@@ -169,7 +169,7 @@ export class Chalk extends Item {
 /** Crystal — purely cosmetic item with a custom color */
 export class Crystal extends Item {
   constructor(color) {
-    super(color.name + " Crystal", 0, color, Symbol.of("◊", color));
+    super(color.name + " Crystal", 0, color, Sym.of("◊", color));
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([color]) {
@@ -194,7 +194,7 @@ export class Crystal extends Item {
 
 export class Apple extends Item {
   constructor() {
-    super("Apple", Symbol.of("õ", RED));
+    super("Apple", Sym.of("õ", RED));
   }
   onUse(event) {
     event.player.heal(event, this, 5, event.board);
@@ -215,7 +215,7 @@ export class Apple extends Item {
 
 export class Bread extends Item {
   constructor() {
-    super("Bread", Symbol.of("∞", TAN));
+    super("Bread", Sym.of("∞", TAN));
   }
   onUse(event) {
     event.player.heal(event, this, 10, event.board);
@@ -236,7 +236,7 @@ export class Bread extends Item {
 
 export class Fish extends Item {
   constructor() {
-    super("Fish", MEAT, Symbol.of("α", DARKKHAKI));
+    super("Fish", MEAT, Sym.of("α", DARKKHAKI));
   }
   onUse(event) {
     event.player.heal(event, this, 25, event.board);
@@ -266,7 +266,7 @@ export class Fish extends Item {
 /** Salmon — passive organic aquatic creature; lives in water. */
 export class Salmon extends Item {
   constructor() {
-    super("Salmon", MEAT, Symbol.of("α", SALMON));
+    super("Salmon", MEAT, Sym.of("α", SALMON));
   }
   onUse(event) {
     event.player.heal(event, this, 35, event.board);
@@ -293,7 +293,7 @@ export class Salmon extends Item {
 
 export class Kiwi extends Item {
   constructor() {
-    super("Kiwi", Symbol.of("°", LIMEGREEN));
+    super("Kiwi", Sym.of("°", LIMEGREEN));
   }
   onUse(event) {
     event.player.heal(event, this, 5, event.board);
@@ -314,7 +314,7 @@ export class Kiwi extends Item {
 
 export class Mushroom extends Item {
   constructor() {
-    super("Mushroom", Symbol.of("♠", WHEAT));
+    super("Mushroom", Sym.of("♠", WHEAT));
   }
   onUse(event) {
     event.player.heal(event, this, 2, event.board);
@@ -335,7 +335,7 @@ export class Mushroom extends Item {
 
 export class Healer extends Item {
   constructor() {
-    super("Healer", Symbol.of("♥", RED));
+    super("Healer", Sym.of("♥", RED));
   }
   onUse(event) {
     event.player.heal(event, this, 50, event.board);
@@ -356,7 +356,7 @@ export class Healer extends Item {
 
 export class PeachElixir extends Item {
   constructor() {
-    super("Peach Elixir", Symbol.of("¡", PEACHPUFF, null, LIGHTSALMON, null));
+    super("Peach Elixir", Sym.of("¡", PEACHPUFF, null, LIGHTSALMON, null));
   }
   onUse(event) {
     events.fireMessage(
@@ -381,7 +381,7 @@ export class PeachElixir extends Item {
 
 export class CopperPill extends Item {
   constructor() {
-    super("Copper Pill", Symbol.of("θ", PERU));
+    super("Copper Pill", Sym.of("θ", PERU));
   }
   onUse(event) {
     events.fireMessage(
@@ -411,7 +411,7 @@ export class TerminusEst extends Item {
     super(
       "Terminus Est",
       MELEE_WEAPON,
-      Symbol.of("†", RED, null, DARKRED, null),
+      Sym.of("†", RED, null, DARKRED, null),
     );
   }
   onHit(event, cell, agent) {
@@ -424,7 +424,7 @@ export class TerminusEst extends Item {
     const color = !cell.board.outside
       ? oscillate(RED, ORANGE, 8, frame)
       : oscillate(DARKRED, DARKORANGE, 8, frame);
-    cell._animItemSymbol = Symbol.of(this.symbol.entity, color);
+    cell._animItemSymbol = Sym.of(this.symbol.entity, color);
     cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -442,7 +442,7 @@ export class TerminusEst extends Item {
 
 export class Sword extends Item {
   constructor() {
-    super("Sword", MELEE_WEAPON, Symbol.of("†", WHITE, null, BLACK));
+    super("Sword", MELEE_WEAPON, Sym.of("†", WHITE, null, BLACK));
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(50) === 0) {
@@ -464,7 +464,7 @@ export class Sword extends Item {
 
 export class Dagger extends Item {
   constructor() {
-    super("Dagger", MELEE_WEAPON, Symbol.of("+", SILVER));
+    super("Dagger", MELEE_WEAPON, Sym.of("+", SILVER));
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(25) === 0) event.kill(agentLoc, agent);
@@ -484,7 +484,7 @@ export class Dagger extends Item {
 
 export class Hammer extends Item {
   constructor() {
-    super("Hammer", MELEE_WEAPON, Symbol.of("τ", SILVER));
+    super("Hammer", MELEE_WEAPON, Sym.of("τ", SILVER));
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(35) === 0) event.kill(agentLoc, agent);
@@ -526,7 +526,7 @@ function assessAmmo(event, weapon, ammoItem) {
 
 export class Bow extends Item {
   constructor() {
-    super("Bow", RANGED_WEAPON, Symbol.of(")", SADDLEBROWN));
+    super("Bow", RANGED_WEAPON, Sym.of(")", SADDLEBROWN));
     this._arrow = Registry.get("Arrow");
   }
   onFire(_event) {
@@ -552,7 +552,7 @@ export class Bow extends Item {
 
 export class Arrow extends Item {
   constructor() {
-    super("Arrow", AMMUNITION, Symbol.of("'", SADDLEBROWN));
+    super("Arrow", AMMUNITION, Sym.of("'", SADDLEBROWN));
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(20) === 0) event.kill(agentLoc, agent);
@@ -572,7 +572,7 @@ export class Arrow extends Item {
 
 export class Rock extends Item {
   constructor() {
-    super("Rock", Symbol.of("•", WHITE, null, BLACK, null));
+    super("Rock", Sym.of("•", WHITE, null, BLACK, null));
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(10) === 0) event.kill(agentLoc, agent);
@@ -595,7 +595,7 @@ export class SlingRock extends Item {
     super(
       "Rock",
       AMMUNITION | NOT_EDITABLE,
-      Symbol.of("•", SILVER, null, NEARBLACK, null),
+      Sym.of("•", SILVER, null, NEARBLACK, null),
     );
   }
   onHit(event, agentLoc, agent) {
@@ -616,7 +616,7 @@ export class SlingRock extends Item {
 
 export class Sling extends Item {
   constructor() {
-    super("Sling", RANGED_WEAPON, Symbol.of("ϑ", SADDLEBROWN));
+    super("Sling", RANGED_WEAPON, Sym.of("ϑ", SADDLEBROWN));
     this._rock = Registry.get("SlingRock");
   }
   onFire(_event) {
@@ -646,7 +646,7 @@ export class Sling extends Item {
  */
 export class AmmoBow extends Item {
   constructor() {
-    super("Bow", RANGED_WEAPON | REQUIRES_AMMO, Symbol.of(")", SADDLEBROWN));
+    super("Bow", RANGED_WEAPON | REQUIRES_AMMO, Sym.of(")", SADDLEBROWN));
     this._arrow = Registry.get("Arrow");
   }
   onFire(event) {
@@ -682,7 +682,7 @@ export class AmmoGun extends Item {
     super(
       "Gun",
       RANGED_WEAPON | REQUIRES_AMMO,
-      Symbol.of("¬", WHITE, null, BLACK, null),
+      Sym.of("¬", WHITE, null, BLACK, null),
     );
     this._bullet = Registry.get("Bullet");
   }
@@ -719,7 +719,7 @@ export class AmmoParalyzer extends Item {
     super(
       "Paralyzer",
       RANGED_WEAPON | REQUIRES_AMMO,
-      Symbol.of("¬", DARKVIOLET),
+      Sym.of("¬", DARKVIOLET),
     );
     this._bullet = Registry.get("Parabullet");
   }
@@ -753,7 +753,7 @@ export class AmmoParalyzer extends Item {
  */
 export class AmmoSling extends Item {
   constructor() {
-    super("Sling", RANGED_WEAPON | REQUIRES_AMMO, Symbol.of("ϑ", SADDLEBROWN));
+    super("Sling", RANGED_WEAPON | REQUIRES_AMMO, Sym.of("ϑ", SADDLEBROWN));
     this._rock = Registry.get("SlingRock");
   }
   onFire(event) {
@@ -784,7 +784,7 @@ export class AmmoSling extends Item {
 
 export class BlueRing extends Item {
   constructor() {
-    super("Blue Ring", Symbol.of("o", BLUE));
+    super("Blue Ring", Sym.of("o", BLUE));
   }
   onSelect(event, cell) {
     event.player.add(WATER_RESISTANT);
@@ -826,7 +826,7 @@ export class BlueRing extends Item {
 
 export class RedRing extends Item {
   constructor() {
-    super("Red Ring", Symbol.of("o", RED));
+    super("Red Ring", Sym.of("o", RED));
   }
   onSelect(event, _cell) {
     event.player.add(FIRE_RESISTANT);
@@ -870,7 +870,7 @@ export class RedRing extends Item {
 
 export class Scroll extends Item {
   constructor(name, url) {
-    super(`Scroll: “${name}”`, Symbol.of("§", WHITE, null, BLACK, null));
+    super(`Scroll: “${name}”`, Sym.of("§", WHITE, null, BLACK, null));
     this._scrollName = name;
     this.url = url ?? null;
   }
@@ -916,7 +916,7 @@ export class Scroll extends Item {
 
 export class GoldenHarp extends Item {
   constructor() {
-    super("Golden Harp", Symbol.of("ש", GOLD, null, DARKGOLDENROD, null));
+    super("Golden Harp", Sym.of("ש", GOLD, null, DARKGOLDENROD, null));
   }
   onUse(event) {
     events.fireMessage(
@@ -940,7 +940,7 @@ export class GoldenHarp extends Item {
 
 export class SilverAnkh extends Item {
   constructor() {
-    super("Silver Ankh", Symbol.of("☥", SILVER, null, BUILDING_WALL, null));
+    super("Silver Ankh", Sym.of("☥", SILVER, null, BUILDING_WALL, null));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -957,11 +957,11 @@ export class SilverAnkh extends Item {
 
 export class Chalice extends Item {
   static SYMBOLS = [
-    Symbol.of("Y", GOLD),
-    Symbol.of("Y", RED),
-    Symbol.of("Y", YELLOW, null, BLACK, null),
-    Symbol.of("Y", GREEN),
-    Symbol.of("Y", WHITE),
+    Sym.of("Y", GOLD),
+    Sym.of("Y", RED),
+    Sym.of("Y", YELLOW, null, BLACK, null),
+    Sym.of("Y", GREEN),
+    Sym.of("Y", WHITE),
   ];
   constructor() {
     super("The Chalice", Chalice.SYMBOLS[0]);
@@ -988,7 +988,7 @@ export class Chalice extends Item {
 
 export class HelmOfTheAsciiroth extends Item {
   constructor() {
-    super("Helm of the Asciiroth", Symbol.of("Ω", WHITE, null, BLACK, null));
+    super("Helm of the Asciiroth", Sym.of("Ω", WHITE, null, BLACK, null));
     this._stoneray = Registry.get("Stoneray");
   }
   randomSeed() {
@@ -1007,7 +1007,7 @@ export class HelmOfTheAsciiroth extends Item {
     const outside = cell.board.outside;
     const bg = cell.terrain?.symbol?.getBackground(outside) ?? null;
     const nbg = oscillate(bg, GREEN, 10, frame);
-    cell._animItemSymbol = Symbol.of("Ω", WHITE, nbg, BLACK, nbg);
+    cell._animItemSymbol = Sym.of("Ω", WHITE, nbg, BLACK, nbg);
     cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -1030,7 +1030,7 @@ export class HelmOfTheAsciiroth extends Item {
  */
 export class MirrorShield extends Item {
   constructor() {
-    super("The Mirror Shield", Symbol.of("ø", WHITE, null, BLACK, null));
+    super("The Mirror Shield", Sym.of("ø", WHITE, null, BLACK, null));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -1052,7 +1052,7 @@ export class MirrorShield extends Item {
  */
 export class Bomb extends Item {
   constructor() {
-    super("Bomb", 0, WHITE, Symbol.of("δ", WHITE, null, BLACK, null));
+    super("Bomb", 0, WHITE, Sym.of("δ", WHITE, null, BLACK, null));
   }
   onSteppedOn(event, agentLoc, agent) {
     if (agent.is(PLAYER)) return;
@@ -1081,7 +1081,7 @@ export class Bomb extends Item {
  */
 export class Bone extends Item {
   constructor() {
-    super("Bone", MEAT, WHITE, Symbol.of("ι", WHITE, null, BLACK, null));
+    super("Bone", MEAT, WHITE, Sym.of("ι", WHITE, null, BLACK, null));
   }
   onSteppedOn(_event, agentLoc, agent) {
     if (agent.is(CARNIVORE) && Math.random() < 0.05) {
@@ -1109,7 +1109,7 @@ export class Bullet extends Item {
     super(
       "Bullet",
       AMMUNITION,
-      Symbol.of("•", LIGHTSTEELBLUE, null, DARKSLATEBLUE, null),
+      Sym.of("•", LIGHTSTEELBLUE, null, DARKSLATEBLUE, null),
     );
   }
   onHit(event, agentLoc, agent) {
@@ -1133,7 +1133,7 @@ export class Bullet extends Item {
  */
 export class Parabullet extends Item {
   constructor() {
-    super("Paralyzer Bullet", AMMUNITION, Symbol.of("•", DARKVIOLET));
+    super("Paralyzer Bullet", AMMUNITION, Sym.of("•", DARKVIOLET));
   }
   onHit(event, agentLoc, agent) {
     // Do not double-wrap an already-proxied agent.
@@ -1166,7 +1166,7 @@ export class Parabullet extends Item {
  */
 export class FishingPole extends Item {
   constructor() {
-    super("Fishing Pole", Symbol.of("ſ", SADDLEBROWN));
+    super("Fishing Pole", Sym.of("ſ", SADDLEBROWN));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -1188,7 +1188,7 @@ export class GlassEye extends Item {
   constructor() {
     super(
       "The Glass Eye",
-      Symbol.of("Θ", MEDIUMSPRINGGREEN, null, MEDIUMAQUAMARINE, null),
+      Sym.of("Θ", MEDIUMSPRINGGREEN, null, MEDIUMAQUAMARINE, null),
     );
   }
   onSelect(event, _cell) {
@@ -1224,7 +1224,7 @@ export class GlassEye extends Item {
  */
 export class Grenade extends Item {
   constructor() {
-    super("Grenade", Symbol.of("σ", OLIVE));
+    super("Grenade", Sym.of("σ", OLIVE));
   }
   onUse(event) {
     event.cancelWithMessage("Just throw a grenade to use it, but stand back");
@@ -1252,7 +1252,7 @@ export class Grenade extends Item {
  */
 export class Gun extends Item {
   constructor() {
-    super("Gun", RANGED_WEAPON, Symbol.of("¬", WHITE, null, BLACK, null));
+    super("Gun", RANGED_WEAPON, Sym.of("¬", WHITE, null, BLACK, null));
   }
   onFire(_event) {
     return Registry.get("Bullet");
@@ -1278,7 +1278,7 @@ export class Gun extends Item {
  */
 export class KelpSmoothie extends Item {
   constructor() {
-    super("Kelp Smoothie", Symbol.of("¡", CHARTREUSE));
+    super("Kelp Smoothie", Sym.of("¡", CHARTREUSE));
   }
   onUse(event) {
     events.fireMessage(
@@ -1307,7 +1307,7 @@ export class KelpSmoothie extends Item {
  */
 export class Paralyzer extends Item {
   constructor() {
-    super("Paralyzer", RANGED_WEAPON, Symbol.of("¬", DARKVIOLET));
+    super("Paralyzer", RANGED_WEAPON, Sym.of("¬", DARKVIOLET));
   }
   onFire(_event) {
     return Registry.get("Parabullet");
@@ -1335,7 +1335,7 @@ export class Paralyzer extends Item {
  */
 export class ProteinBar extends Item {
   constructor() {
-    super("Protein Bar", Symbol.of("=", BURLYWOOD, null, PERU, null));
+    super("Protein Bar", Sym.of("=", BURLYWOOD, null, PERU, null));
   }
   onUse(event) {
     event.player?.cureWeakness?.(event, this);
@@ -1358,7 +1358,7 @@ export class ProteinBar extends Item {
  */
 export class PurpleMushroom extends Item {
   constructor() {
-    super("Purple Mushroom", Symbol.of("♠", PURPLE));
+    super("Purple Mushroom", Sym.of("♠", PURPLE));
   }
   onUse(event) {
     event.player?.curePoison?.(event, this);
@@ -1381,7 +1381,7 @@ export class PurpleMushroom extends Item {
  */
 export class EuclideanShard extends Item {
   constructor(color) {
-    super(color.name + " Euclidean Shard", 0, color, Symbol.of("◆", color));
+    super(color.name + " Euclidean Shard", 0, color, Sym.of("◆", color));
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([color]) {
@@ -1414,7 +1414,7 @@ export class Agentray extends Item {
     super(
       "Agentray",
       AMMUNITION | NOT_EDITABLE,
-      Symbol.of("°", agent.symbol.color, null, agent.symbol.outsideColor, null),
+      Sym.of("°", agent.symbol.color, null, agent.symbol.outsideColor, null),
     );
     this.agent = agent;
   }
@@ -1449,7 +1449,7 @@ export class PoisonDart extends Item {
     super(
       "Poison Dart",
       AMMUNITION | NOT_EDITABLE,
-      Symbol.of("'", SADDLEBROWN),
+      Sym.of("'", SADDLEBROWN),
     );
   }
   onHit(event, agentLoc, agent) {
@@ -1478,8 +1478,8 @@ export class PoisonDart extends Item {
 }
 
 const _STONERAY_SYMBOLS = [
-  Symbol.of("×", LIGHTBLUE, null, BLUE, null),
-  Symbol.of("+", LIGHTBLUE, null, BLUE, null),
+  Sym.of("×", LIGHTBLUE, null, BLUE, null),
+  Sym.of("+", LIGHTBLUE, null, BLUE, null),
 ];
 
 /** Stoneray — fired by Cephalids. Turns the target to stone. */
@@ -1520,10 +1520,10 @@ export class Stoneray extends Item {
 
 /** Fireball — fired by Thermadon. Deals heavy fire damage. */
 const _FIREBALL_SYMBOLS = [
-  Symbol.of("*", RED),
-  Symbol.of("*", ORANGE),
-  Symbol.of("*", RED),
-  Symbol.of("*", YELLOW),
+  Sym.of("*", RED),
+  Sym.of("*", ORANGE),
+  Sym.of("*", RED),
+  Sym.of("*", YELLOW),
 ];
 
 export class Fireball extends Item {
