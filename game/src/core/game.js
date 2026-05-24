@@ -395,36 +395,48 @@ class Game {
   // ── Board navigation ────────────────────────────────────────────────────────
 
   /** @private */
+  async _loadOrRestoreBoard(boardID) {
+    const savedJSON = this.player.unsavedMaps.get(boardID);
+    if (savedJSON) {
+      const board = new Board();
+      deserializeBoard(JSON.parse(savedJSON), board);
+      return board;
+    }
+    this._showLoadingOverlay();
+    try {
+      const { board } = await loadBoard(boardID);
+      return board;
+    } finally {
+      this._hideLoadingOverlay();
+    }
+  }
+
+  /** @private */
+  _switchBoard(newBoardID, newBoard, entryX, entryY) {
+    this.player.boardID = newBoardID;
+    this._setContext(this.player, newBoard);
+    const entryCell = newBoard.getCellAt(entryX, entryY);
+    if (entryCell) {
+      if (entryCell.agent) {
+        const fallback = newBoard.findRandomCell();
+        fallback?.setAgent(this.player);
+      } else {
+        entryCell.setAgent(this.player);
+      }
+    }
+    this._fireFull();
+  }
+
+  /** @private */
   async _navigateBoard(dir, fromCell) {
     const adjacentPath = this.board.getAdjacentBoard(dir);
     if (!adjacentPath) return;
 
     const { player, board: oldBoard } = this;
-
-    // Serialize current board state
-    player.unsavedMaps.set(
-      oldBoard.boardID,
-      JSON.stringify(serializeBoard(oldBoard)),
-    );
-
-    // Remove player from current board
+    player.unsavedMaps.set(oldBoard.boardID, JSON.stringify(serializeBoard(oldBoard)));
     fromCell.removeAgent(player);
 
-    // Load or restore the new board
-    let newBoard;
-    const savedJSON = player.unsavedMaps.get(adjacentPath);
-    if (savedJSON) {
-      newBoard = new Board();
-      deserializeBoard(JSON.parse(savedJSON), newBoard);
-    } else {
-      this._showLoadingOverlay();
-      try {
-        const result = await loadBoard(adjacentPath);
-        newBoard = result.board;
-      } finally {
-        this._hideLoadingOverlay();
-      }
-    }
+    const newBoard = await this._loadOrRestoreBoard(adjacentPath);
 
     // Determine entry position
     let entryX, entryY;
@@ -450,21 +462,7 @@ class Game {
       entryY = newBoard.startY;
     }
 
-    player.boardID = adjacentPath;
-    this._setContext(player, newBoard);
-
-    const entryCell = newBoard.getCellAt(entryX, entryY);
-    if (entryCell) {
-      if (entryCell.agent) {
-        // Fallback: find nearest empty traversable cell
-        const fallback = newBoard.findRandomCell();
-        fallback.setAgent(player);
-      } else {
-        entryCell.setAgent(player);
-      }
-    }
-
-    this._fireFull();
+    this._switchBoard(adjacentPath, newBoard, entryX, entryY);
   }
 
   /**
@@ -485,44 +483,13 @@ class Game {
       : (oldBoard.folder ?? "");
     const fullBoardID = boardDir ? `${boardDir}/${boardID}` : boardID;
 
-    // Save current board state
-    player.unsavedMaps.set(
-      oldBoard.boardID,
-      JSON.stringify(serializeBoard(oldBoard)),
-    );
+    player.unsavedMaps.set(oldBoard.boardID, JSON.stringify(serializeBoard(oldBoard)));
 
-    // Load or restore the target board
-    let newBoard;
-    const savedJSON = player.unsavedMaps.get(fullBoardID);
-    if (savedJSON) {
-      newBoard = new Board();
-      deserializeBoard(JSON.parse(savedJSON), newBoard);
-    } else {
-      this._showLoadingOverlay();
-      try {
-        const result = await loadBoard(fullBoardID);
-        newBoard = result.board;
-      } finally {
-        this._hideLoadingOverlay();
-      }
-    }
+    const newBoard = await this._loadOrRestoreBoard(fullBoardID);
 
-    player.boardID = fullBoardID;
     player.startX = x;
     player.startY = y;
-    this._setContext(player, newBoard);
-
-    const entryCell = newBoard.getCellAt(x, y);
-    if (entryCell) {
-      if (entryCell.agent) {
-        const fallback = newBoard.findRandomCell();
-        fallback?.setAgent(player);
-      } else {
-        entryCell.setAgent(player);
-      }
-    }
-
-    this._fireFull();
+    this._switchBoard(fullBoardID, newBoard, x, y);
   }
 
   /** @private */

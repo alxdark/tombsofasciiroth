@@ -11,10 +11,21 @@ const POPUP_DURATION_MS = 2000;
  * When a non-modal message fires, a small label appears above the relevant
  * cell on the board and fades out after 4 seconds.
  */
+function _syncBoardScale(boardEl) {
+  const w = boardEl.getBoundingClientRect().width;
+  if (w > 0) {
+    document.documentElement.style.setProperty("--board-cell-w", `${w / COLUMNS}px`);
+  }
+}
+
 export function initPopupMessages() {
   const boardEl = document.getElementById("board");
   const popupLayer = document.getElementById("popup-layer");
   if (!boardEl || !popupLayer) return;
+
+  _syncBoardScale(boardEl);
+  const ro = new ResizeObserver(() => _syncBoardScale(boardEl));
+  ro.observe(boardEl);
 
   events.onMessage((cell, text) => {
     if (!text || !cell) return;

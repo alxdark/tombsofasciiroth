@@ -138,10 +138,10 @@
         border-radius: 5px;
         color: #ddd;
         font-family: var(--font);
-        font-size: 70%;
+        font-size: max(9px, calc(var(--board-cell-w, 23px) * 0.5));
         padding: 0.15rem 0.25rem;
-        width: 13rem;
-        max-width: 13rem;
+        width: 18em;
+        max-width: 18em;
         word-wrap: break-word;
         white-space: normal;
         pointer-events: none;
@@ -155,10 +155,10 @@
         border-radius: 5px;
         color: #ddd;
         font-family: var(--font);
-        font-size: 70%;
+        font-size: max(9px, calc(var(--board-cell-w, 23px) * 0.5));
         padding: 0.3rem 0.5rem;
-        width: 13rem;
-        max-width: 13rem;
+        width: 18em;
+        max-width: 18em;
         word-wrap: break-word;
         white-space: normal;
         pointer-events: none;
@@ -345,9 +345,10 @@
         border: 1px solid var(--panel-border);
         color: var(--fg);
         font-family: var(--font);
+        font-size: max(12px, calc(var(--board-cell-w, 23px) * 0.55));
         padding: 0;
-        min-width: 340px;
-        max-width: 560px;
+        min-width: 22em;
+        max-width: 35em;
         position: fixed;
         left: 50%;
         top: 50%;
@@ -524,8 +525,8 @@
 
       /* Scroll dialog */
       #scroll-dialog {
-        min-width: 480px;
-        max-width: 680px;
+        min-width: 30em;
+        max-width: 45em;
       }
       #scroll-dialog iframe {
         width: 100%;
