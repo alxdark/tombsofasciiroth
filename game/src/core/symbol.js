@@ -1,4 +1,20 @@
 import { NONE } from "./color.js";
+import { Color } from "./color.js";
+
+function assertString(value) {
+  console.assert(typeof value === "string", `not a string: ${value}`);
+}
+
+function assertColor(value) {
+  console.assert(value instanceof Color, `not a color: ${value}`);
+}
+
+function assertNullableColor(value) {
+  console.assert(
+    value === null || value instanceof Color,
+    `not null or a color: ${value}`,
+  );
+}
 
 /**
  * An immutable visual representation of a piece on the board.
@@ -13,10 +29,16 @@ import { NONE } from "./color.js";
 export class Symbol {
   static of(entity, color, bg, outsideColor, outsideBg) {
     if (arguments.length === 2) {
+      assertString(entity);
+      assertColor(color);
       return new Symbol(entity, color, null, color, null);
     } else if (arguments.length === 3) {
+      assertString(entity);
+      assertNullableColor(color);
+      assertColor(bg);
       return new Symbol(entity, color, bg, color, bg, entity);
     } else {
+      assertString(entity);
       return new Symbol(entity, color, bg, outsideColor, outsideBg);
     }
   }
@@ -43,5 +65,8 @@ export class Symbol {
   /** Background Color for the given lighting mode. @returns {Color|null} */
   getBackground(outside) {
     return outside ? this.outsideBackground : this.background;
+  }
+  toString() {
+    return `${this.color} ${this.entity}`;
   }
 }
