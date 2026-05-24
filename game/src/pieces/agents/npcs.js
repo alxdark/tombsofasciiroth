@@ -1,6 +1,7 @@
 import { Registry } from "../../core/registry.js";
+import { game } from "../../core/game.js";
 import { events } from "../../core/events.js";
-import { ORGANIC, FIRE_RESISTANT } from "../../core/flags.js";
+import { ORGANIC, FIRE_RESISTANT, MELEE_WEAPON, AMMUNITION } from "../../core/flags.js";
 import {
   BLACK,
   BLUE,
@@ -13,6 +14,7 @@ import {
 import { Sym } from "../../core/sym.js";
 import { BaseSerializer } from "../../core/serializer.js";
 import { stateFromString } from "../../core/state.js";
+import { Targeting, getDistance } from "./targeting.js";
 import { AbstractAgent } from "./creatures.js";
 
 // ── Combat stats for NPCs ─────────────────────────────────────────────────────
@@ -41,6 +43,8 @@ const DAMAGE = {
  * Quest NPCs can assign and complete quests by firing color events.
  */
 export class NPC extends AbstractAgent {
+  static #ENCOUNTER_TARGETING = new Targeting().attackPlayer(10);
+
   constructor(
     name,
     state,
@@ -70,27 +74,80 @@ export class NPC extends AbstractAgent {
     this._damage = damage;
   }
 
+  onFrame(event, cell, frame) {
+    if (this._state.isOff()) {
+      const playerCell = event.board?.getCurrentCell();
+      if (
+        this._hasColor(this._questColor) &&
+        playerCell &&
+        getDistance(cell, playerCell) < 3 &&
+        Math.random() * 100 < 70
+      ) {
+        game.agentMove(cell, this, NPC.#ENCOUNTER_TARGETING);
+      } else {
+        this._friendlyTurn(event, cell, frame);
+      }
+    } else {
+      this._hostileTurn(event, cell, frame);
+    }
+  }
+
+  _hostileTurn(_event, _cell, _frame) {}
+  _friendlyTurn(_event, _cell, _frame) {}
+
   onHit(event, _attackerLoc, agentLoc, agent) {
     if (this._state.isOn()) {
       agent.changeHealth(this._damage);
     }
   }
 
-  onHitBy(event, agentLoc, agent, dir) {
+  onHitBy(event, agentLoc, _agent, dir) {
     if (this._state.isOff()) {
-      // Friendly: talk to the player when bumped into
-      this._talk(event, agentLoc.getAdjacentCell?.(dir));
+      const selected = event.player?.bag?.getSelected?.();
+      if (selected?.is?.(MELEE_WEAPON) && !this._isQuestProvider()) {
+        this._alert(event.board);
+      } else {
+        this._talk(event, agentLoc.getAdjacentCell?.(dir));
+      }
     }
+  }
+
+  onHitByItem(event, _itemLoc, item, _dir) {
+    super.onHitByItem?.(event, _itemLoc, item, _dir);
+    if (this._state.isOff() && item.is(AMMUNITION)) {
+      this._alert(event.board);
+    }
+  }
+
+  _alert(board) {
+    if (!board) return;
+    board.visit((cell) => {
+      const agent = cell.agent;
+      if (agent instanceof NPC && !agent._isQuestProvider() && agent._state.isOff()) {
+        let key = Registry.serialize(agent);
+        key = key.replace(/\boff\b/g, "on");
+        const hostile = Registry.get(key);
+        if (hostile) cell.setAgent(hostile);
+      }
+      return false;
+    });
+  }
+
+  _isQuestProvider() {
+    return this._hasColor(this._questColor) || this._hasColor(this._doneColor);
+  }
+
+  _hasColor(color) {
+    return color != null && color !== NONE;
   }
 
   _talk(event, cell) {
     const board = event.board;
     const player = event.player;
-    if (this._questColor && this._questColor !== NONE) {
+    if (this._hasColor(this._questColor)) {
       board?.fireColorEvent(event, this._questColor, cell);
     } else if (
-      this._doneColor &&
-      this._doneColor !== NONE &&
+      this._hasColor(this._doneColor) &&
       player.matchesFlagOrItem(this._flag)
     ) {
       board?.fireColorEvent(event, this._doneColor, cell);
@@ -152,22 +209,23 @@ function makeNpcSerializer(typeId, Cls, tag = "People") {
 
 // ── Commoner ──────────────────────────────────────────────────────────────────
 
+const WANDER_TARGETING = new Targeting().moveRandomly();
+
 export class Commoner extends NPC {
-  constructor(state, color, message, questColor, doneColor, inQuestMsg, flag) {
-    super(
-      "Commoner",
-      state,
-      color,
-      ORGANIC,
-      message,
-      questColor,
-      doneColor,
-      inQuestMsg,
-      flag,
-      CTBH.COMMONER,
-      DAMAGE.COMMONER,
-      "A",
-    );
+  static #FLEE_TARGETING = new Targeting().fleePlayer(10).moveRandomly();
+
+  constructor(state, color, message, questColor, doneColor, inQuestMsg, flag, name = "Commoner", glyph = "A") {
+    super(name, state, color, ORGANIC, message, questColor, doneColor, inQuestMsg, flag, CTBH.COMMONER, DAMAGE.COMMONER, glyph);
+  }
+  _friendlyTurn(_event, cell, frame) {
+    if (frame % 10 === 0) {
+      game.agentMove(cell, this, WANDER_TARGETING);
+    }
+  }
+  _hostileTurn(_event, cell, frame) {
+    if (frame % 4 === 0) {
+      game.agentMove(cell, this, Commoner.#FLEE_TARGETING);
+    }
   }
   static SERIALIZER = makeNpcSerializer("Commoner", Commoner);
 }
@@ -175,21 +233,20 @@ export class Commoner extends NPC {
 // ── Noble ─────────────────────────────────────────────────────────────────────
 
 export class Noble extends NPC {
-  constructor(state, color, message, questColor, doneColor, inQuestMsg, flag) {
-    super(
-      "Noble",
-      state,
-      color,
-      ORGANIC,
-      message,
-      questColor,
-      doneColor,
-      inQuestMsg,
-      flag,
-      CTBH.NOBLE,
-      DAMAGE.NOBLE,
-      "Ä",
-    );
+  static #ATTACK_TARGETING = new Targeting().moveRandomly().attackPlayer(15).trackPlayer();
+
+  constructor(state, color, message, questColor, doneColor, inQuestMsg, flag, name = "Noble", glyph = "Ä") {
+    super(name, state, color, ORGANIC, message, questColor, doneColor, inQuestMsg, flag, CTBH.NOBLE, DAMAGE.NOBLE, glyph);
+  }
+  _friendlyTurn(_event, cell, frame) {
+    if (frame % 10 === 0) {
+      game.agentMove(cell, this, WANDER_TARGETING);
+    }
+  }
+  _hostileTurn(_event, cell, frame) {
+    if (frame % 4 === 0) {
+      game.agentMove(cell, this, Noble.#ATTACK_TARGETING);
+    }
   }
   static SERIALIZER = makeNpcSerializer("Noble", Noble);
 }
@@ -197,21 +254,25 @@ export class Noble extends NPC {
 // ── Archer ────────────────────────────────────────────────────────────────────
 
 export class Archer extends NPC {
-  constructor(state, color, message, questColor, doneColor, inQuestMsg, flag) {
-    super(
-      "Archer",
-      state,
-      color,
-      ORGANIC,
-      message,
-      questColor,
-      doneColor,
-      inQuestMsg,
-      flag,
-      CTBH.ARCHER,
-      DAMAGE.ARCHER,
-      "Å",
-    );
+  static #ATTACK_TARGETING = new Targeting().moveRandomly().attackPlayer(10).trackPlayer().keepDistance(4);
+  static #FIRE_TARGETING = new Targeting().attackPlayer(10);
+
+  constructor(state, color, message, questColor, doneColor, inQuestMsg, flag, name = "Archer", glyph = "Å") {
+    super(name, state, color, ORGANIC, message, questColor, doneColor, inQuestMsg, flag, CTBH.ARCHER, DAMAGE.ARCHER, glyph);
+  }
+  _friendlyTurn(_event, cell, frame) {
+    if (frame % 10 === 0) {
+      game.agentMove(cell, this, WANDER_TARGETING);
+    }
+  }
+  _hostileTurn(_event, cell, frame) {
+    if (frame % 4 === 0) {
+      game.agentMove(cell, this, Archer.#ATTACK_TARGETING);
+    }
+    if (frame % 5 === 0) {
+      this._arrow ??= Registry.get("Arrow");
+      game.agentShoot(cell, this, this._arrow, Archer.#FIRE_TARGETING);
+    }
   }
   static SERIALIZER = makeNpcSerializer("Archer", Archer);
 }
@@ -219,21 +280,25 @@ export class Archer extends NPC {
 // ── Rifleman ──────────────────────────────────────────────────────────────────
 
 export class Rifleman extends NPC {
-  constructor(state, color, message, questColor, doneColor, inQuestMsg, flag) {
-    super(
-      "Rifleman",
-      state,
-      color,
-      ORGANIC,
-      message,
-      questColor,
-      doneColor,
-      inQuestMsg,
-      flag,
-      CTBH.RIFLEMAN,
-      DAMAGE.RIFLEMAN,
-      "Â",
-    );
+  static #ATTACK_TARGETING = new Targeting().moveRandomly().attackPlayer(10).trackPlayer().keepDistance(4);
+  static #FIRE_TARGETING = new Targeting().attackPlayer(10);
+
+  constructor(state, color, message, questColor, doneColor, inQuestMsg, flag, name = "Rifleman", glyph = "Â") {
+    super(name, state, color, ORGANIC, message, questColor, doneColor, inQuestMsg, flag, CTBH.RIFLEMAN, DAMAGE.RIFLEMAN, glyph);
+  }
+  _friendlyTurn(_event, cell, frame) {
+    if (frame % 10 === 0) {
+      game.agentMove(cell, this, WANDER_TARGETING);
+    }
+  }
+  _hostileTurn(_event, cell, frame) {
+    if (frame % 4 === 0) {
+      game.agentMove(cell, this, Rifleman.#ATTACK_TARGETING);
+    }
+    if (frame % 5 === 0) {
+      this._bullet ??= Registry.get("Bullet");
+      game.agentShoot(cell, this, this._bullet, Rifleman.#FIRE_TARGETING);
+    }
   }
   static SERIALIZER = makeNpcSerializer("Rifleman", Rifleman);
 }
@@ -241,141 +306,65 @@ export class Rifleman extends NPC {
 // ── Wizard ────────────────────────────────────────────────────────────────────
 
 export class Wizard extends NPC {
-  constructor(state, color, message, questColor, doneColor, inQuestMsg, flag) {
-    super(
-      "Wizard",
-      state,
-      color,
-      ORGANIC | FIRE_RESISTANT,
-      message,
-      questColor,
-      doneColor,
-      inQuestMsg,
-      flag,
-      CTBH.WIZARD,
-      DAMAGE.WIZARD,
-      "Ã",
-    );
+  static #ATTACK_TARGETING = new Targeting().moveRandomly().attackPlayer(10).trackPlayer().keepDistance(4);
+  static #FIRE_TARGETING = new Targeting().attackPlayer(10);
+
+  constructor(state, color, message, questColor, doneColor, inQuestMsg, flag, name = "Wizard", glyph = "Ã") {
+    super(name, state, color, ORGANIC | FIRE_RESISTANT, message, questColor, doneColor, inQuestMsg, flag, CTBH.WIZARD, DAMAGE.WIZARD, glyph);
+  }
+  _friendlyTurn(_event, cell, frame) {
+    if (frame % 10 === 0) {
+      game.agentMove(cell, this, WANDER_TARGETING);
+    }
+  }
+  _hostileTurn(_event, cell, frame) {
+    if (frame % 5 === 0) {
+      this._fireball ??= Registry.get("Fireball");
+      this._parabullet ??= Registry.get("Parabullet");
+      const ammo = Math.random() * 3 < 1 ? this._parabullet : this._fireball;
+      game.agentShoot(cell, this, ammo, Wizard.#FIRE_TARGETING);
+    } else if (frame % 7 === 0) {
+      game.agentMove(cell, this, Wizard.#ATTACK_TARGETING);
+    }
   }
   static SERIALIZER = makeNpcSerializer("Wizard", Wizard);
 }
 
 // ── Malloc variants (hostile faction) ────────────────────────────────────────
 
-export class MallocCommoner extends NPC {
+export class MallocCommoner extends Commoner {
   constructor(state, color, message, questColor, doneColor, inQuestMsg, flag) {
-    super(
-      "Malloc Grunt",
-      state,
-      color,
-      ORGANIC,
-      message,
-      questColor,
-      doneColor,
-      inQuestMsg,
-      flag,
-      CTBH.COMMONER,
-      DAMAGE.COMMONER,
-      "O",
-    );
+    super(state, color, message, questColor, doneColor, inQuestMsg, flag, "Malloc Grunt", "O");
   }
-  static SERIALIZER = makeNpcSerializer(
-    "MallocCommoner",
-    MallocCommoner,
-    "Mallocs",
-  );
+  static SERIALIZER = makeNpcSerializer("MallocCommoner", MallocCommoner, "Mallocs");
 }
 
-export class MallocNoble extends NPC {
+export class MallocNoble extends Noble {
   constructor(state, color, message, questColor, doneColor, inQuestMsg, flag) {
-    super(
-      "Malloc Lord",
-      state,
-      color,
-      ORGANIC,
-      message,
-      questColor,
-      doneColor,
-      inQuestMsg,
-      flag,
-      CTBH.NOBLE,
-      DAMAGE.NOBLE,
-      "Ö",
-    );
+    super(state, color, message, questColor, doneColor, inQuestMsg, flag, "Malloc Lord", "Ö");
   }
   static SERIALIZER = makeNpcSerializer("MallocNoble", MallocNoble, "Mallocs");
 }
 
-export class MallocArcher extends NPC {
+export class MallocArcher extends Archer {
   constructor(state, color, message, questColor, doneColor, inQuestMsg, flag) {
-    super(
-      "Malloc Archer",
-      state,
-      color,
-      ORGANIC,
-      message,
-      questColor,
-      doneColor,
-      inQuestMsg,
-      flag,
-      CTBH.ARCHER,
-      DAMAGE.ARCHER,
-      "Ó",
-    );
+    super(state, color, message, questColor, doneColor, inQuestMsg, flag, "Malloc Archer", "Ó");
   }
-  static SERIALIZER = makeNpcSerializer(
-    "MallocArcher",
-    MallocArcher,
-    "Mallocs",
-  );
+  static SERIALIZER = makeNpcSerializer("MallocArcher", MallocArcher, "Mallocs");
 }
 
-export class MallocRifleman extends NPC {
+export class MallocRifleman extends Rifleman {
   constructor(state, color, message, questColor, doneColor, inQuestMsg, flag) {
-    super(
-      "Malloc Carbiner",
-      state,
-      color,
-      ORGANIC,
-      message,
-      questColor,
-      doneColor,
-      inQuestMsg,
-      flag,
-      CTBH.RIFLEMAN,
-      DAMAGE.RIFLEMAN,
-      "Ô",
-    );
+    super(state, color, message, questColor, doneColor, inQuestMsg, flag, "Malloc Carbiner", "Ô");
   }
-  static SERIALIZER = makeNpcSerializer(
-    "MallocRifleman",
-    MallocRifleman,
-    "Mallocs",
-  );
+  static SERIALIZER = makeNpcSerializer("MallocRifleman", MallocRifleman, "Mallocs");
 }
 
-export class MallocWizard extends NPC {
+export class MallocWizard extends Wizard {
   constructor(state, color, message, questColor, doneColor, inQuestMsg, flag) {
-    super(
-      "Malloc Shaman",
-      state,
-      color,
-      ORGANIC,
-      message,
-      questColor,
-      doneColor,
-      inQuestMsg,
-      flag,
-      CTBH.WIZARD,
-      DAMAGE.WIZARD,
-      "Õ",
-    );
+    super(state, color, message, questColor, doneColor, inQuestMsg, flag, "Malloc Shaman", "Õ");
   }
-  static SERIALIZER = makeNpcSerializer(
-    "MallocWizard",
-    MallocWizard,
-    "Mallocs",
-  );
+  static SERIALIZER = makeNpcSerializer("MallocWizard", MallocWizard, "Mallocs");
 }
 
 // ── Registry ──────────────────────────────────────────────────────────────────
