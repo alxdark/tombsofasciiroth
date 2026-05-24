@@ -36,6 +36,21 @@ export const EMPTY_HANDED = new EmptyHanded();
 
 // ── PlayerSymbol ──────────────────────────────────────────────────────────────
 
+function playerColor(outside, health) {
+  return outside
+    ? `rgb(${MAX_HEALTH - health},0,0)`
+    : `rgb(${MAX_HEALTH},${health},${health})`;
+}
+
+function playerBg(player) {
+  if (player._healCountDown > 0) {
+    return GREEN;
+  } else if (player._damageCountDown > 0) {
+    return RED;
+  }
+  return null;
+}
+
 /**
  * A live symbol whose color reflects the player's current health and
  * damage/heal animation state.
@@ -47,27 +62,30 @@ export const EMPTY_HANDED = new EmptyHanded();
  * Background:
  *   GREEN during heal flash, RED during damage flash, otherwise none
  */
-class PlayerSymbol {
+class PlayerSymbol extends Sym {
   /** @param {Player} player */
   constructor(player) {
+    super(
+      constructor(
+        "@",
+        playerColor(false, player.health),
+        playerBg(player),
+        playerColor(true, player.health),
+        playerBg(player),
+      ),
+    );
     this._player = player;
     this.entity = "@";
   }
 
   /** @param {boolean} outside */
   getColor(outside) {
-    const h = this._player.health;
-    if (outside) {
-      return `rgb(${MAX_HEALTH - h},0,0)`;
-    }
-    return `rgb(${MAX_HEALTH},${h},${h})`;
+    return playerColor(outside, this._player.health);
   }
 
   /** @param {boolean} _outside */
   getBackground(_outside) {
-    if (this._player._healCountDown > 0) return GREEN;
-    if (this._player._damageCountDown > 0) return RED;
-    return null;
+    return playerBg(this._player);
   }
 }
 
