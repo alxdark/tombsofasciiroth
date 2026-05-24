@@ -199,8 +199,8 @@ export class Board {
    * @param {function(Cell, number): void} visitor
    */
   visit(visitor) {
-    for (let y = 0; y < ROWS; y++) {
-      for (let x = 0; x < COLUMNS; x++) {
+    for (let x = 0; x < COLUMNS; x++) {
+      for (let y = 0; y < ROWS; y++) {
         visitor(this.cells[x][y]);
       }
     }
@@ -249,8 +249,8 @@ export class Board {
    * @returns {Cell|null}
    */
   find(filter) {
-    for (let y = 0; y < ROWS; y++) {
-      for (let x = 0; x < COLUMNS; x++) {
+    for (let x = 0; x < COLUMNS; x++) {
+      for (let y = 0; y < ROWS; y++) {
         if (filter(this.cells[x][y], null)) {
           return this.cells[x][y];
         }
@@ -284,8 +284,8 @@ export class Board {
    * @returns {boolean}
    */
   hasNonTransientEffect() {
-    for (let y = 0; y < ROWS; y++) {
-      for (let x = 0; x < COLUMNS; x++) {
+    for (let x = 0; x < COLUMNS; x++) {
+      for (let y = 0; y < ROWS; y++) {
         const cell = this.cells[x][y];
         if (!cell.hasNoEffects) {
           for (const effect of cell.effects) {
@@ -311,8 +311,8 @@ export class Board {
     if (color === NONE) {
       return;
     }
-    for (let y = 0; y < ROWS; y++) {
-      for (let x = 0; x < COLUMNS; x++) {
+    for (let x = 0; x < COLUMNS; x++) {
+      for (let y = 0; y < ROWS; y++) {
         const cell = this.cells[x][y];
         if (cell.terrain?.onColorEvent) {
           cell.terrain.onColorEvent(event, color, cell);
