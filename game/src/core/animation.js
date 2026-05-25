@@ -86,11 +86,10 @@ export class AnimationManager {
     const playerCell = board.getCurrentCell();
     player.onFrame(playerCell);
 
-    const projectiles = board._projectiles;
-    for (let i = projectiles.length - 1; i >= 0; i--) {
-      let { x, y, piece } = projectiles[i];
-      let cell = board.cells[x][y];
-      this._advanceProjectile(event, cell, piece);
+    for (const { x, y, piece } of [...board._projectiles]) {
+      const cell = board.cells[x][y];
+      const projEvent = new GameEvent(player, board, this.#game);
+      this._advanceProjectile(projEvent, cell, piece);
     }
 
     // Dispatch onFrame to all animated pieces (terrain, agents, items, effects)

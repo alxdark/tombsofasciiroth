@@ -35,6 +35,10 @@ export class Sym {
       return new Sym(entity, color, bg, color, bg);
     } else {
       assertString(entity);
+      assertColor(color);
+      assertColor(bg);
+      assertColor(outsideColor);
+      assertColor(outsideBg);
       return new Sym(entity, color, bg, outsideColor, outsideBg);
     }
   }

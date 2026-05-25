@@ -220,6 +220,11 @@
       "key": "Tumbleweed|east"
     },
     {
+      "x": 5,
+      "y": 22,
+      "key": "Bow"
+    },
+    {
       "x": 11,
       "y": 22,
       "key": "Bomb"

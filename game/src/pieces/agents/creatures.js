@@ -651,11 +651,11 @@ export class GreatOldOne extends AbstractAgent {
     agent.changeHealth(DAMAGE.GREAT_OLD_ONE);
   }
   onFrame(_event, cell, frame) {
+    cell._animAgentSymbol = GreatOldOne.SYMBOLS[frame % 3];
+    cell.board.notifyCellChange(cell);
     if (frame % 5 === 0) {
       game.agentMove(cell, this, this._targeting);
     }
-    cell._animAgentSymbol = GreatOldOne.SYMBOLS[frame % 3];
-    cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = colorSerializer("GreatOldOne", GreatOldOne);
 }
