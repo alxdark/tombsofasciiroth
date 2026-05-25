@@ -542,7 +542,7 @@ export class Bridge extends Terrain {
       "Bridge",
       TRAVERSABLE | PENETRABLE,
       Sym.of(
-        "䷀",
+        "▬"/*"䷀"*/,
         DARK_PIER,
         terrain.symbol.getBackground(false),
         PIER,
@@ -698,7 +698,7 @@ class SwampGrass extends Terrain {
     super(
       "Swamp Grass",
       TRAVERSABLE | PENETRABLE,
-      Sym.of("…", GRASS, BUSHES),
+      Sym.of("❦", GRASS, BUSHES),
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -835,7 +835,7 @@ export class WishingWell extends Terrain {
       event.cancelWithMessage(
         cell,
         item?.getDefiniteNoun("{0} falls into the well") ??
-          "It falls into the well",
+        "It falls into the well",
       );
     }
   }
@@ -1629,10 +1629,14 @@ function _checkAllEnginesOn(event) {
  */
 export class EuclideanTransporter extends Terrain {
   static SYMBOLS = [
-    Sym.of("Θ", RED, null, RED, BUILDING_FLOOR),
-    Sym.of("O", BLUE, null, BLUE, BUILDING_FLOOR),
-    Sym.of("Θ", RED, null, RED, BUILDING_FLOOR),
-    Sym.of("O", BLUE, null, BLUE, BUILDING_FLOOR),
+    Sym.of("⨁", RED, null, RED, BUILDING_FLOOR),
+    Sym.of("⨁", BLUE, null, BLUE, BUILDING_FLOOR),
+    Sym.of("⨂", RED, null, RED, BUILDING_FLOOR),
+    Sym.of("⨂", BLUE, null, BLUE, BUILDING_FLOOR),
+    Sym.of("⨴", RED, null, RED, BUILDING_FLOOR),
+    Sym.of("⨴", BLUE, null, BLUE, BUILDING_FLOOR),
+    Sym.of("⨵", RED, null, RED, BUILDING_FLOOR),
+    Sym.of("⨵", BLUE, null, BLUE, BUILDING_FLOOR),
   ];
   constructor(boardID, x, y, state) {
     super(
@@ -1661,8 +1665,10 @@ export class EuclideanTransporter extends Terrain {
     return true;
   }
   onFrame(_event, cell, frame) {
-    if (this._etState.isOn() && frame % 3 === 0) {
-      cell._animTerrainSymbol = EuclideanTransporter.SYMBOLS[frame % 4];
+    const syms = EuclideanTransporter.SYMBOLS;
+    // note that slowing down the animation with a mod function means that some symbols are skipped
+    if (this._etState.isOn() /*&& frame % syms.length === 0*/) {
+      cell._animTerrainSymbol = syms[frame % syms.length];
       cell.board.notifyCellChange(cell);
     }
   }

@@ -1341,7 +1341,7 @@ describe("Rhindle", () => {
     expect(r.is(CARNIVORE)).toBe(true);
     expect(r.is(ORGANIC)).toBe(true);
     expect(r.is(FIRE_RESISTANT)).toBe(true);
-    expect(r.symbol.entity).toBe("&");
+    expect(r.symbol.entity).toBe("𐁙");
   });
 
   it("onHit deals 30 damage", () => {

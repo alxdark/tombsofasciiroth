@@ -2,18 +2,9 @@ ALX: Note that this assessment isn't accurate, the Tumbleweed for example was co
 
 Here are the missing pieces grouped by category:
 
-Terrain (3 missing)
-Pylon (terrain type)
-Raft Water-traversal terrain
-
 Items (11 missing)
 Agentray Ranged weapon
-CopperPill Consumable item
-Head Item
-MirrorShield Defensive item
 Weakray Ranged weapon
-
-Agents and effects are fully ported. The four Ammo\* classes are notable — the JS ranged weapons (Bow, Gun, etc.) already exist but their ammo-container intermediaries are absent, which is also why \_combineAmmoIfNecessary / \_splitAmmoIfNecessary in PlayerBag are currently stubbed out.
 
 - [ ] AbstractAgent
 - [ ] AbstractAnimatedAgent

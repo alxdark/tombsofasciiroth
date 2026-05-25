@@ -1,5 +1,0 @@
-This project will convert a java-based game (located in `java/asciiroth`) to JavaScript. The game was written in Java and then converted to JavaScript using a transpilation tool known as GWT (the Goolge Web Toolkit; https://www.gwtproject.org/). It was then also run in another environment known as Adobe Air, though this port will run entirely in a web browser.
-
-The JavaScript game shall use ESM 5 modules, it will not be transpiled or transformed by a build step, though it will have a `package.json` file to support running a development server, running tests, and similar development tasks. It will use the most recent features of JavaScript and of HTML, such as HTML supported dialogs and tooltips.
-
-In phase 1 of this project, we only wish to replicate the functionality of the game, not the editor, and no additional functionality is necessary. Please create a detailed, step-by-step plan for this conversion. Take your time and think deeply about anything uncertain, and do ask me questions when necessary to create a complete plan.

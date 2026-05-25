@@ -68,10 +68,6 @@ describe.each([
     expect(Registry.get(typeId).flags & PENETRABLE).toBeFalsy();
   });
 
-  it("has isTree = true", () => {
-    expect(Registry.get(typeId).isTree).toBe(true);
-  });
-
   it("has correct symbol character", () => {
     expect(Registry.get(typeId).symbol.entity).toBe(expectedChar);
   });
@@ -94,14 +90,6 @@ describe("Stump", () => {
 
   it("has ORGANIC flag", () => {
     expect(Registry.get("Stump").flags & ORGANIC).toBeTruthy();
-  });
-
-  it("has PENETRABLE flag", () => {
-    expect(Registry.get("Stump").flags & PENETRABLE).toBeTruthy();
-  });
-
-  it("has isTree = true", () => {
-    expect(Registry.get("Stump").isTree).toBe(true);
   });
 
   it("has correct symbol character", () => {

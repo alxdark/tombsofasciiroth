@@ -15,6 +15,7 @@ import { Tree } from "./creatures.js";
 
 // ── Tree variants ─────────────────────────────────────────────────────────────
 
+// exported to test the conversion of trees into stumps when exposed to fire
 export class Alder extends Tree {
   constructor() {
     super("Alder Tree", Sym.of("ϒ", FOREST));

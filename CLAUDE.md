@@ -18,7 +18,7 @@ npm run docs       # Generate JSDoc API docs
 npm run clean      # Remove docs/ and coverage/
 ```
 
-This project contains a game under `game/` and an editor for the game under `/editor`. The main part of the project is the game. Tests live under `game/test/` and mirror the `game/src/` structure. Vitest globals are enabled — no need to import `describe`, `it`, `expect`.
+This project contains a game under `game/` and an editor for the game under `editor/`. The main part of the project is the game. Tests live under `game/test/` and mirror the `game/src/` structure. Vitest globals are enabled — no need to import `describe`, `it`, `expect`.
 
 ## Architecture
 
@@ -157,6 +157,3 @@ export class FishPool extends Terrain {
 
 The map editor is a separate Vite entry point at `editor/index.html`. It uses the same piece registry and serialization system as the game. The editor serializes boards back to JSON scenario files.
 
-## Discrepancies
-
-- Open and Smash show one animation frame per tick (Java shows each symbol for 5 ticks). Not worth changing — the difference is barely perceptible.

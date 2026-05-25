@@ -24,9 +24,9 @@
     "!###!!###!!###!!T#U!!###!!###!!###!!###!",
     "!!#!!!!#!!!!#!!!#!#!!!!!!!!!!!!!!!!!!!!!",
     "!!#!!!!#!!!!#!!!!!!!!!!!!!!!!!!!!!!!!!!!",
-    "!###!!###!!###!!!!!!!!!!!!!!!!!!!!!!!!!!",
-    "!#############!!!!!!!!!!!!!!!!!!!!!!!!!!",
-    "!###!!###!!###!!!!!!!!!!!!!!!!!!!!!!!!!!",
+    "!###!!999!!###!!!!!!!!!!!!!!!!!!!!!!!!!!",
+    "!#####VVV#####!!!!!!!!!!!!!!!!!!!!!!!!!!",
+    "!###!!999!!###!!!!!!!!!!!!!!!!!!!!!!!!!!",
     "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"
   ],
   "terrain": {
@@ -75,14 +75,20 @@
     "M": "EuclideanEngine|Indigo|off",
     "N": "TriggerOnceOnDrop|Floor|Violet|Gold Coin",
     "O": "Turnstile|west|forest",
-    "P": "EuclideanTransporter|temp|29|29|off",
+    "P": "EuclideanTransporter|temp|29|29|on",
     "Q": "ForceField|Floor|north|beige|on",
     "R": "Door|Violet|on",
     "S": "TriggerOnceOnPickup|Floor|Violet|Gold Coin",
     "T": "EuclideanEngine|Teal|off",
-    "U": "EuclideanEngine|Maroon|off"
+    "U": "EuclideanEngine|Maroon|off",
+    "V": "Bridge|Water"
   },
   "pieces": [
+    {
+      "x": 3,
+      "y": 1,
+      "key": "GlassEye"
+    },
     {
       "x": 17,
       "y": 1,

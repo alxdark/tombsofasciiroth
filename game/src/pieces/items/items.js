@@ -1232,7 +1232,6 @@ export class Grenade extends Item {
   onThrowEnd(event, cell) {
     event.cancel();
     cell.explosion(event.player);
-    events.fireMessage(cell, "The grenade explodes!");
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {

@@ -843,7 +843,7 @@ export class Rhindle extends AbstractAgent {
       CARNIVORE | ORGANIC | FIRE_RESISTANT,
       color,
       CTBH.RHINDLE,
-      Sym.of("&", WHITE, null, BLACK, null),
+      Sym.of("𐁙", WHITE, null, BLACK, null), // &
     );
     this._targeting = new Targeting()
       .dodgeBullets(90)
@@ -1206,6 +1206,9 @@ export class Paralyzed extends AgentProxy {
       sym.outsideColor,
       DARKVIOLET,
     );
+  }
+  randomSeed() {
+    return false;
   }
   onFrame(event, cell, frame) {
     if (frame <= 40) {
