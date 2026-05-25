@@ -197,7 +197,6 @@ export class ImmobileAgent extends AbstractAgent {
 export class Tree extends ImmobileAgent {
   constructor(name, symbol) {
     super(name, ORGANIC, symbol);
-    this.isTree = true;
   }
 }
 

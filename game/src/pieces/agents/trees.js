@@ -189,8 +189,6 @@ class Willow extends Tree {
 class Stump extends Tree {
   constructor() {
     super("Stump", Sym.of("╨", SADDLEBROWN, null, BURNTWOOD, null));
-    this.flags = ORGANIC | PENETRABLE;
-    this.isTree = true;
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
