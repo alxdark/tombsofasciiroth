@@ -2,14 +2,15 @@ import { NONE } from "./color.js";
 import { Color } from "./color.js";
 
 function assertString(value) {
-  console.assert(typeof value === "string", `not a string: ${value}`);
+  if (typeof value !== "string") {
+    console.trace(`not a string: ${value}`);
+  }
 }
 
 function assertColor(value) {
-  console.assert(
-    value === null || value instanceof Color,
-    `not null or a color: ${value}`,
-  );
+  if (!!value && !(value instanceof Color)) {
+    console.trace(`not null or a color: ${value}`);
+  }
 }
 
 /**
