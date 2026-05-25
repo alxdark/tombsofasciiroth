@@ -32,7 +32,7 @@ export class Sym {
       assertString(entity);
       assertColor(color);
       assertColor(bg);
-      return new Sym(entity, color, bg, color, bg, entity);
+      return new Sym(entity, color, bg, color, bg);
     } else {
       assertString(entity);
       return new Sym(entity, color, bg, outsideColor, outsideBg);

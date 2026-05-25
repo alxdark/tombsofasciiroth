@@ -192,6 +192,31 @@
       "x": 18,
       "y": 19,
       "key": "EuclideanShard|Maroon"
+    },
+    {
+      "x": 11,
+      "y": 21,
+      "key": "Grenade"
+    },
+    {
+      "x": 13,
+      "y": 21,
+      "key": "Grenade"
+    },
+    {
+      "x": 11,
+      "y": 23,
+      "key": "Fir"
+    },
+    {
+      "x": 12,
+      "y": 23,
+      "key": "Spruce"
+    },
+    {
+      "x": 13,
+      "y": 23,
+      "key": "Elm"
     }
   ],
   "folder": "testing"

@@ -15,7 +15,7 @@ import { ImmobileAgent } from "./creatures.js";
 
 // ── Tree base ─────────────────────────────────────────────────────────────────
 
-class Tree extends ImmobileAgent {
+export class Tree extends ImmobileAgent {
   constructor(name, symbol) {
     super(name, ORGANIC, symbol);
     this.isTree = true;

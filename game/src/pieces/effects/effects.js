@@ -1,7 +1,9 @@
 import { Effect } from "../../core/effect.js";
 import { Registry } from "../../core/registry.js";
 import { TypeOnlySerializer } from "../../core/serializer.js";
+import { Tree } from "../../pieces/agents/trees.js";
 import {
+  Color,
   NONE,
   RED,
   ORANGE,
@@ -61,13 +63,7 @@ export function oscillate(from, to, rate, frame) {
       .map((c) => c.toString(16).padStart(2, "0"))
       .join("")
       .toUpperCase();
-  return {
-    hex,
-    name: hex,
-    toString() {
-      return this.hex;
-    },
-  };
+  return new Color(hex, hex);
 }
 
 // HTML entity → Unicode
@@ -114,16 +110,14 @@ export class Fire extends Effect {
       cell.removeEffect(this);
       // Tree → Stump conversion (mirrors Java Fire.onFrame)
       const agent = cell.agent;
-      if (agent) {
+      if (agent instanceof Tree) {
         const stump = Registry.get("Stump");
-        if (stump && agent.name === "Tree") {
-          cell.removeAgent(agent);
-          cell.setAgent(stump);
-        }
+        cell.removeAgent(agent);
+        cell.setAgent(stump);
       }
       // Bomb chain-explosion
       const bomb = Registry.get("Bomb");
-      if (bomb && cell.items.includes(bomb)) {
+      if (cell.items.includes(bomb)) {
         cell.removeItem(bomb);
         cell.explosion(event.player);
       }
