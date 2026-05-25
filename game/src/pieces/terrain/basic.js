@@ -922,7 +922,7 @@ export class Teleporter extends Terrain {
     player.teleport(event, dir, this._boardID, this._x, this._y);
   }
   onFrame(event, cell, frame) {
-    this.symbol = Teleporter.SYMBOLS[frame % 4];
+    cell._animTerrainSymbol = Teleporter.SYMBOLS[frame % 4];
     cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -979,7 +979,7 @@ export class ForceField extends Terrain {
     const outside = cell.board.outside;
     const bg = this._terrain.symbol.getBackground(outside);
     const char = this._direction === NORTH ? "|" : "\u2014";
-    this.symbol = Sym.of(char, ForceField.COLORS[frame % 4], bg);
+    cell._animTerrainSymbol = Sym.of(char, ForceField.COLORS[frame % 4], bg);
     cell.board.notifyCellChange(cell);
   }
   onEnter(_event, player, cell, dir) {
@@ -1292,7 +1292,7 @@ export class Turnstile extends Terrain {
   }
   onFrame(_event, cell, frame) {
     if (frame % 30 === 0) {
-      this.symbol = Sym.of(
+      cell._animTerrainSymbol = Sym.of(
         this.#direction === WEST ? "«" : "»",
         WHITE,
         BLACK,
@@ -1301,7 +1301,7 @@ export class Turnstile extends Terrain {
       );
       cell.board.notifyCellChange(cell);
     } else if (frame % 15 === 0) {
-      this.symbol = this.#coloredSymbol;
+      cell._animTerrainSymbol = this.#coloredSymbol;
       cell.board.notifyCellChange(cell);
     }
   }
@@ -1546,7 +1546,7 @@ export class EuclideanEngine extends Terrain {
   }
   onFrame(_event, cell, frame) {
     if (this._engineState.isOn()) {
-      this.symbol = this._symbols[frame % 3];
+      cell._animTerrainSymbol = this._symbols[frame % 3];
       cell.board.notifyCellChange(cell);
     }
   }
@@ -1662,7 +1662,7 @@ export class EuclideanTransporter extends Terrain {
   }
   onFrame(_event, cell, frame) {
     if (this._etState.isOn() && frame % 3 === 0) {
-      this.symbol = EuclideanTransporter.SYMBOLS[frame % 4];
+      cell._animTerrainSymbol = EuclideanTransporter.SYMBOLS[frame % 4];
       cell.board.notifyCellChange(cell);
     }
   }

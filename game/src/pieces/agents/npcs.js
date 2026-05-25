@@ -270,8 +270,7 @@ export class Archer extends NPC {
       game.agentMove(cell, this, Archer.#ATTACK_TARGETING);
     }
     if (frame % 5 === 0) {
-      this._arrow ??= Registry.get("Arrow");
-      game.agentShoot(cell, this, this._arrow, Archer.#FIRE_TARGETING);
+      game.agentShoot(cell, this, Registry.get("Arrow"), Archer.#FIRE_TARGETING);
     }
   }
   static SERIALIZER = makeNpcSerializer("Archer", Archer);
@@ -296,8 +295,7 @@ export class Rifleman extends NPC {
       game.agentMove(cell, this, Rifleman.#ATTACK_TARGETING);
     }
     if (frame % 5 === 0) {
-      this._bullet ??= Registry.get("Bullet");
-      game.agentShoot(cell, this, this._bullet, Rifleman.#FIRE_TARGETING);
+      game.agentShoot(cell, this, Registry.get("Bullet"), Rifleman.#FIRE_TARGETING);
     }
   }
   static SERIALIZER = makeNpcSerializer("Rifleman", Rifleman);
@@ -319,9 +317,7 @@ export class Wizard extends NPC {
   }
   _hostileTurn(_event, cell, frame) {
     if (frame % 5 === 0) {
-      this._fireball ??= Registry.get("Fireball");
-      this._parabullet ??= Registry.get("Parabullet");
-      const ammo = Math.random() * 3 < 1 ? this._parabullet : this._fireball;
+      const ammo = Math.random() * 3 < 1 ? Registry.get("Parabullet") : Registry.get("Fireball");
       game.agentShoot(cell, this, ammo, Wizard.#FIRE_TARGETING);
     } else if (frame % 7 === 0) {
       game.agentMove(cell, this, Wizard.#ATTACK_TARGETING);

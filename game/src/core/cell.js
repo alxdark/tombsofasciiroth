@@ -43,6 +43,13 @@ export class Cell {
      */
     this._animItemSymbol = null;
     /**
+     * Per-cell animated agent symbol set by onFrame. Same mechanism as
+     * _animTerrainSymbol but for the agent layer, allowing singleton agents
+     * to animate independently on each cell.
+     * @type {Sym|null}
+     */
+    this._animAgentSymbol = null;
+    /**
      * Breadcrumb counter: updated each time the player steps here.
      * Used for pathfinding heuristics.
      */
@@ -153,6 +160,7 @@ export class Cell {
         this.board.moveAnimated(this.x, this.y, next.x, next.y, agent);
       }
       this.agent = null;
+      this._animAgentSymbol = null;
       next.agent = agent;
       if (agent.is(PLAYER)) {
         this.board.playerX = next.x;
@@ -173,6 +181,7 @@ export class Cell {
     if (agent.onFrame && (!agent.is(PLAYER) || agent.isAgentProxy)) {
       this.board.removeAnimated(this.x, this.y, agent);
     }
+    this._animAgentSymbol = null;
   }
 
   /** True if there are no items on the ground in this cell. */
@@ -372,7 +381,7 @@ export class Cell {
       layer(topFx.currentSymbol);
     }
 
-    layer(this.agent?.symbol);
+    layer(this._animAgentSymbol ?? this.agent?.symbol);
 
     if (topFx && topFx.isAboveAgent()) {
       layer(topFx.currentSymbol);

@@ -1585,28 +1585,27 @@ describe("Bookshelf", () => {
   });
 
   describe("onAdjacentTo", () => {
-    it("item + player with DETECT_HIDDEN → marks symbol + notifyCellChange", () => {
+    it("item + player with DETECT_HIDDEN → marks cell anim symbol + notifyCellChange", () => {
       const shelf = new Bookshelf(new Key(RED));
-      const cell = makeCell();
+      const cell = { ...makeCell(), _animTerrainSymbol: null };
       const event = { player: { is: vi.fn(() => true) } };
       shelf.onAdjacentTo(event, cell);
-      expect(shelf.symbol).toBe(Bookshelf.MARKED_SYM);
+      expect(cell._animTerrainSymbol).toBe(Bookshelf.MARKED_SYM);
       expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
     });
 
     it("item + player without DETECT_HIDDEN → no change", () => {
       const shelf = new Bookshelf(new Key(RED));
-      const cell = makeCell();
-      const originalSymbol = shelf.symbol;
+      const cell = { ...makeCell(), _animTerrainSymbol: null };
       const event = { player: { is: vi.fn(() => false) } };
       shelf.onAdjacentTo(event, cell);
-      expect(shelf.symbol).toBe(originalSymbol);
+      expect(cell._animTerrainSymbol).toBeNull();
       expect(cell.board.notifyCellChange).not.toHaveBeenCalled();
     });
 
     it("no item → no change", () => {
       const shelf = new Bookshelf(null);
-      const cell = makeCell();
+      const cell = { ...makeCell(), _animTerrainSymbol: null };
       const event = { player: { is: vi.fn(() => true) } };
       shelf.onAdjacentTo(event, cell);
       expect(cell.board.notifyCellChange).not.toHaveBeenCalled();
@@ -1614,12 +1613,11 @@ describe("Bookshelf", () => {
   });
 
   describe("onNotAdjacentTo", () => {
-    it("resets symbol + notifyCellChange", () => {
+    it("clears cell anim symbol + notifyCellChange", () => {
       const shelf = new Bookshelf(new Key(RED));
-      shelf.symbol = Bookshelf.MARKED_SYM;
-      const cell = makeCell();
+      const cell = { ...makeCell(), _animTerrainSymbol: Bookshelf.MARKED_SYM };
       shelf.onNotAdjacentTo({}, cell);
-      expect(shelf.symbol).toBe(Bookshelf.UNMARKED_SYM);
+      expect(cell._animTerrainSymbol).toBeNull();
       expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
     });
   });

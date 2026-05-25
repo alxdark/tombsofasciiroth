@@ -797,17 +797,16 @@ describe("Teleporter", () => {
   });
 
   it("onFrame cycles through 4 symbols", () => {
-    const cell = makeCell();
+    const cell = { ...makeCell(), _animTerrainSymbol: null };
     const t = new Teleporter("b", 0, 0);
-    const sym0 = t.symbol;
     t.onFrame(makeEvent(), cell, 0);
     expect(cell.board.notifyCellChange).toHaveBeenCalled();
     t.onFrame(makeEvent(), cell, 1);
     t.onFrame(makeEvent(), cell, 2);
     t.onFrame(makeEvent(), cell, 3);
-    expect(t.symbol).toBe(Teleporter.SYMBOLS[3]);
+    expect(cell._animTerrainSymbol).toBe(Teleporter.SYMBOLS[3]);
     t.onFrame(makeEvent(), cell, 4);
-    expect(t.symbol).toBe(sym0); // wraps back
+    expect(cell._animTerrainSymbol).toBe(Teleporter.SYMBOLS[0]);
   });
 
   it("serializer roundtrips", () => {
@@ -1320,12 +1319,11 @@ describe("Turnstile", () => {
   });
 
   it("onFrame at multiple of 30 switches to white symbol", () => {
-    const cell = makeCell();
-    const originalSymbol = turnE.symbol;
+    const cell = { ...makeCell(), _animTerrainSymbol: null };
     turnE.onFrame(null, cell, 30);
     expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
-    expect(turnE.symbol).not.toBe(originalSymbol);
-    expect(turnE.symbol.entity).toBe("»");
+    expect(cell._animTerrainSymbol).not.toBeNull();
+    expect(cell._animTerrainSymbol.entity).toBe("»");
   });
 
   it("onFrame at multiple of 15 (not 30) switches to colored symbol", () => {
@@ -1705,14 +1703,14 @@ describe("EuclideanEngine", () => {
 
   it("onFrame when ON cycles symbols and notifies", () => {
     const notifySpy = vi.fn();
-    const cell = makeCell({ board: { notifyCellChange: notifySpy } });
+    const cell = { ...makeCell({ board: { notifyCellChange: notifySpy } }), _animTerrainSymbol: null };
     engineOn.onFrame(makeEvent(), cell, 0);
     expect(notifySpy).toHaveBeenCalledWith(cell);
-    const sym0 = engineOn.symbol;
+    const sym0 = cell._animTerrainSymbol;
     engineOn.onFrame(makeEvent(), cell, 1);
-    expect(engineOn.symbol).not.toBe(sym0);
+    expect(cell._animTerrainSymbol).not.toBe(sym0);
     engineOn.onFrame(makeEvent(), cell, 3);
-    expect(engineOn.symbol).toStrictEqual(sym0);
+    expect(cell._animTerrainSymbol).toStrictEqual(sym0);
   });
 
   it("serializer roundtrips", () => {

@@ -151,17 +151,16 @@ export class Fire extends Effect {
 export class PoisonCloud extends Effect {
   constructor() {
     super("Poison Cloud", [Sym.of("\u2003", NONE, PURPLE)], NONE);
-    this._frameSymbol = this.frames[0];
   }
   get currentSymbol() {
-    return this._frameSymbol;
+    return null;
   }
   onFrame(event, cell, frame) {
     const outside = cell.board.outside;
     const terrainBg = cell.terrain?.symbol?.getBackground(outside) ?? NONE;
     const cloudBg = this.frames[0].getBackground(outside);
     const newBg = oscillate(terrainBg, cloudBg, 5, frame);
-    this._frameSymbol = Sym.of("\u2003", NONE, newBg);
+    cell._animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
     const agent = cell.agent;
     if (agent?.is(PLAYER)) {
       if (!event.player.testResistance(POISON_RESISTANT)) {
@@ -169,6 +168,7 @@ export class PoisonCloud extends Effect {
       }
     }
     if (frame >= 5) {
+      cell._animTerrainSymbol = null;
       cell.removeEffect(this);
     } else {
       cell.board.notifyCellChange(cell);
@@ -197,22 +197,22 @@ export class PoisonCloud extends Effect {
 export class EnergyCloud extends Effect {
   constructor() {
     super("Energy Cloud", [Sym.of("\u2003", NONE, YELLOWGREEN)], NONE);
-    this._frameSymbol = this.frames[0];
   }
   get currentSymbol() {
-    return this._frameSymbol;
+    return null;
   }
   onFrame(event, cell, frame) {
     const outside = cell.board.outside;
     const terrainBg = cell.terrain?.symbol?.getBackground(outside) ?? NONE;
     const cloudBg = this.frames[0].getBackground(outside);
     const newBg = oscillate(terrainBg, cloudBg, 7, frame);
-    this._frameSymbol = Sym.of("\u2003", NONE, newBg);
+    cell._animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
     const agent = cell.agent;
     if (agent?.is(PLAYER)) {
       event.player.weaken(cell);
     }
     if (frame >= 7) {
+      cell._animTerrainSymbol = null;
       cell.removeEffect(this);
     } else {
       cell.board.notifyCellChange(cell);
@@ -240,17 +240,16 @@ export class EnergyCloud extends Effect {
 export class ResistancesCloud extends Effect {
   constructor() {
     super("Resistances Cloud", [Sym.of("\u2003", NONE, CORAL)], NONE);
-    this._frameSymbol = this.frames[0];
   }
   get currentSymbol() {
-    return this._frameSymbol;
+    return null;
   }
   onFrame(event, cell, frame) {
     const outside = cell.board.outside;
     const terrainBg = cell.terrain?.symbol?.getBackground(outside) ?? NONE;
     const cloudBg = this.frames[0].getBackground(outside);
     const newBg = oscillate(terrainBg, cloudBg, 7, frame);
-    this._frameSymbol = Sym.of("\u2003", NONE, newBg);
+    cell._animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
     const agent = cell.agent;
     if (agent?.is(PLAYER)) {
       const player = event.player;
@@ -272,6 +271,7 @@ export class ResistancesCloud extends Effect {
       }
     }
     if (frame >= 7) {
+      cell._animTerrainSymbol = null;
       cell.removeEffect(this);
     } else {
       cell.board.notifyCellChange(cell);

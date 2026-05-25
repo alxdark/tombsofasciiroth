@@ -420,7 +420,7 @@ export class Campfire extends AbstractAgent {
   }
   onFrame(_event, cell, frame) {
     if (frame % 4 === 0) {
-      this.symbol = Campfire.SYMBOLS[Math.floor(frame / 4) % 4];
+      cell._animAgentSymbol = Campfire.SYMBOLS[Math.floor(frame / 4) % 4];
       cell.board.notifyCellChange(cell);
     }
   }
@@ -566,7 +566,7 @@ export class Corvid extends AbstractAgent {
     super.onDie(event, cell);
   }
   onFrame(_event, cell, frame) {
-    this.symbol = Corvid.SYMBOLS[frame % 2];
+    cell._animAgentSymbol = Corvid.SYMBOLS[frame % 2];
     cell.board.notifyCellChange(cell);
     if (frame % 3 === 0) {
       game.agentMove(
@@ -654,7 +654,7 @@ export class GreatOldOne extends AbstractAgent {
     if (frame % 5 === 0) {
       game.agentMove(cell, this, this._targeting);
     }
-    this.symbol = GreatOldOne.SYMBOLS[frame % 3];
+    cell._animAgentSymbol = GreatOldOne.SYMBOLS[frame % 3];
     cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = colorSerializer("GreatOldOne", GreatOldOne);

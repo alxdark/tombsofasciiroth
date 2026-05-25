@@ -774,13 +774,12 @@ export class Bookshelf extends Terrain {
   }
   onAdjacentTo(event, cell) {
     if (this.item != null && event.player.is(DETECT_HIDDEN)) {
-      // Re-render with marked symbol via cell change notification
-      this.symbol = Bookshelf.MARKED_SYM;
+      cell._animTerrainSymbol = Bookshelf.MARKED_SYM;
       cell.board.notifyCellChange(cell);
     }
   }
   onNotAdjacentTo(_event, cell) {
-    this.symbol = Bookshelf.UNMARKED_SYM;
+    cell._animTerrainSymbol = null;
     cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends BaseSerializer {
