@@ -1,11 +1,4 @@
 import { GameEvent } from "./event.js";
-import { InFlightItem, Hit } from "../pieces/effects/effects.js";
-import { ROWS, COLUMNS } from "./board.js";
-import {
-  PLAYER as PLAYER_FLAG,
-  AMMUNITION,
-  PENETRABLE as PENETRABLE_FLAG,
-} from "./flags.js";
 
 const FRAME_MS = 80; // ~12.5 fps, matching Java's 80 ms period
 
@@ -13,10 +6,9 @@ const FRAME_MS = 80; // ~12.5 fps, matching Java's 80 ms period
  * AnimationManager — drives all visual effects at ~12.5 fps using rAF.
  *
  * Each tick:
- *   1. Calls onTick() on every active effect
- *   2. Advances InFlightItem projectiles one cell in their direction
- *   3. Removes expired effects
- *   4. Calls player.onFrame(cell) so damage/heal flashes fade
+ *   1. Calls player.onFrame(cell) so damage/heal flashes fade
+ *   2. Calls onFrame() on every animated piece via the board's AnimationProxy
+ *      list (terrain, agents, items, effects including InFlightItem projectiles)
  *
  * The board and player references are set by the Game controller just before
  * the game loop starts via setContext().
@@ -86,117 +78,13 @@ export class AnimationManager {
     const playerCell = board.getCurrentCell();
     player.onFrame(playerCell);
 
-    for (const { x, y, piece } of [...board._projectiles]) {
-      const cell = board.cells[x][y];
-      const projEvent = new GameEvent(player, board, this.#game);
-      this._advanceProjectile(projEvent, cell, piece);
-    }
-
-    // Dispatch onFrame to all animated pieces (terrain, agents, items, effects)
-    // via AnimationProxy list. Walking backwards mirrors Java: animations can
-    // remove themselves mid-tick without corrupting the forward iteration.
+    // Dispatch onFrame to all animated pieces (terrain, agents, items, effects).
+    // Walking backwards mirrors Java: animations can remove themselves mid-tick
+    // without corrupting the forward iteration.
     const animated = board._animated;
     for (let i = animated.length - 1; i >= 0; i--) {
       animated[i].tick(event, board);
     }
-  }
-
-  /**
-   * Move an in-flight item one cell in its direction of travel.
-   * If the item hits a wall, agent, or penetrable terrain boundary it lands
-   * and the onProjectileLanded callback is fired.
-   * @private
-   */
-  _advanceProjectile(event, cell, projectile) {
-    const board = this.#board;
-    const dir = projectile.direction;
-    const nextCell = board.getAdjacentCell(cell.x, cell.y, dir);
-
-    // Call onFlyOut before removing the projectile from the cell
-    cell.terrain?.onFlyOut(event, cell, projectile);
-    cell.removeEffect(projectile);
-    if (event.isCancelled) {
-      event.game._showCancelMessage(event);
-      return;
-    }
-
-    if (!nextCell) {
-      // Off-board — item lands here
-      this._landProjectile(event, cell, projectile);
-      return;
-    }
-
-    // Check if terrain blocks the projectile
-    const flyEvent = new GameEvent(event.player, board, this.#game);
-    nextCell.terrain?.onFlyOver(flyEvent, nextCell, projectile);
-
-    if (flyEvent.isCancelled) {
-      this._landProjectile(event, cell, projectile);
-      return;
-    }
-
-    // Handle agent in next cell.
-    // Mirrors Java AbstractAgent.onHitBy(item): the event is only cancelled when
-    // not(PENETRABLE), so PENETRABLE agents (e.g. Campfire, LavaWorm via LAVITIC)
-    // still receive the hit callbacks but allow the projectile to keep flying.
-    // Non-PENETRABLE agents stop the projectile.
-    if (nextCell.agent) {
-      const agent = nextCell.agent;
-      agent.onHitByItem(event, nextCell, projectile.item, dir);
-      // Call item.onHit when a player-originated projectile hits an agent,
-      // or when an agent projectile hits the player (mirrors Java InFlightItem logic)
-      const isPlayerOriginator = projectile.originator?.is?.(PLAYER_FLAG);
-      const isPlayerTarget = agent.is(PLAYER_FLAG);
-      if (
-        agent !== projectile.originator &&
-        (isPlayerOriginator || isPlayerTarget)
-      ) {
-        projectile.item.onHit?.(event, nextCell, agent);
-      }
-      // Remove any agents killed by the projectile
-      if (event.kills) {
-        for (const { cell, agent: killed } of event.kills) {
-          killed.onDie?.(event, cell);
-          cell.removeAgent(killed);
-          cell.addEffect(new Hit(killed));
-        }
-      }
-      // Land the projectile only if the agent is not penetrable.
-      // Mirrors Java InFlightItem: drop(e, cell, item) when event is cancelled
-      // by AbstractAgent.onHitBy, which triggers onThrowEnd (e.g. Grenade).
-      if (!agent.is(PENETRABLE_FLAG)) {
-        this._landProjectile(event, cell, projectile);
-        return;
-      }
-    }
-
-    // Keep flying
-    nextCell.addEffect(projectile);
-  }
-
-  /** @private */
-  _landProjectile(event, cell, projectile) {
-    if (projectile.item.is(AMMUNITION)) {
-      // Ammunition disappears on landing (matches Java Game.drop() behaviour).
-      projectile.item.onThrowEnd?.(event, cell);
-    } else {
-      // Non-ammunition items (e.g. Grenade): call onThrowEnd first; if it
-      // cancels the event (e.g. an explosion), don't place the item on the
-      // floor. Mirrors Java Game.drop() for non-ammo items.
-      const landEvent = new GameEvent(event.player, this.#board, this.#game);
-      projectile.item.onThrowEnd(landEvent, cell);
-      if (!landEvent.isCancelled) {
-        // Call terrain onDrop before adding the item
-        cell.terrain?.onDrop(landEvent, cell, projectile.item);
-        if (landEvent.isCancelled) {
-          this.#game._showCancelMessage(landEvent);
-        }
-        if (!landEvent.isCancelled) {
-          cell.addItem(projectile.item);
-        }
-      }
-    }
-    event.game?._runAgentTurns(event);
   }
 }
 

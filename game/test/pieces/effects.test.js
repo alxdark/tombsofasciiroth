@@ -15,6 +15,7 @@ import {
 import { Registry } from "../../src/core/registry.js";
 import { events } from "../../src/core/events.js";
 import { Sym } from "../../src/core/sym.js";
+import { Alder } from "../../src/pieces/agents/trees.js";
 import {
   NONE,
   RED,
@@ -36,8 +37,11 @@ import {
   PARALYSIS_RESISTANT,
   STONING_RESISTANT,
   THEFT_RESISTANT,
+  AMMUNITION,
+  PENETRABLE,
 } from "../../src/core/flags.js";
-import { NORTH } from "../../src/core/direction.js";
+import { NORTH, EAST } from "../../src/core/direction.js";
+import { GameEvent } from "../../src/core/event.js";
 
 // ── One-time setup ────────────────────────────────────────────────────────────
 
@@ -257,14 +261,12 @@ describe("Fire", () => {
 
   it("frame 5: converts Tree agent to Stump if registered", () => {
     const stump = { name: "Stump" };
+    const agent = new Alder();
     vi.spyOn(Registry, "get").mockImplementation((key) => {
       if (key === "Stump") return stump;
-      if (key === "Bomb") return null;
       return null;
     });
-
     const fire = new Fire();
-    const agent = makeAgent(0, { name: "Tree" });
     const cell = makeCell({ agent });
     const event = makeEvent();
 
@@ -598,9 +600,9 @@ describe("ResistancesCloud", () => {
     const rc = new ResistancesCloud();
     const player = makePlayer(
       THEFT_RESISTANT |
-        POISON_RESISTANT |
-        PARALYSIS_RESISTANT |
-        STONING_RESISTANT,
+      POISON_RESISTANT |
+      PARALYSIS_RESISTANT |
+      STONING_RESISTANT,
     );
     const agent = makeAgent(PLAYER);
     const cell = makeCell({ agent });
@@ -906,12 +908,51 @@ describe("Fade", () => {
 // ── InFlightItem ──────────────────────────────────────────────────────────────
 
 describe("InFlightItem", () => {
-  function makeItem(name = "Arrow", sym = Sym.of("→", WHITE)) {
-    return { name, symbol: sym, getSymbol: vi.fn(() => sym) };
+  function makeFlightItem(name = "Arrow", sym = Sym.of("→", WHITE)) {
+    return {
+      name,
+      symbol: sym,
+      getSymbol: vi.fn(() => sym),
+      is: vi.fn(() => false),
+      onThrowEnd: vi.fn(),
+      onHit: vi.fn(),
+    };
+  }
+
+  function makeFlightAgent(flags = 0) {
+    return {
+      is: vi.fn((f) => (flags & f) === f),
+      onHitByItem: vi.fn(),
+      onDie: vi.fn(),
+    };
+  }
+
+  function makeFlightCell(x = 0, y = 0, boardOverrides = {}, cellOverrides = {}) {
+    const board = {
+      getAdjacentCell: vi.fn().mockReturnValue(null),
+      notifyCellChange: vi.fn(),
+      addAnimated: vi.fn(),
+      removeAnimated: vi.fn(),
+      ...boardOverrides,
+    };
+    return {
+      x, y, board,
+      agent: null,
+      terrain: null,
+      addEffect: vi.fn(),
+      removeEffect: vi.fn(),
+      addItem: vi.fn(),
+      removeAgent: vi.fn(),
+      ...cellOverrides,
+    };
+  }
+
+  function makeFlightEvent(game = null) {
+    return new GameEvent(makePlayer(), null, game);
   }
 
   it("stores item, direction, originator", () => {
-    const item = makeItem();
+    const item = makeFlightItem();
     const originator = makePlayer();
     const flight = new InFlightItem(item, NORTH, originator);
 
@@ -921,14 +962,14 @@ describe("InFlightItem", () => {
   });
 
   it("name matches item name", () => {
-    const item = makeItem("Bullet");
+    const item = makeFlightItem("Bullet");
     const flight = new InFlightItem(item, NORTH, null);
     expect(flight.name).toBe("Bullet");
   });
 
   it("currentSymbol delegates to item.getSymbol()", () => {
     const sym = Sym.of("→", WHITE);
-    const item = makeItem("Arrow", sym);
+    const item = makeFlightItem("Arrow", sym);
     const flight = new InFlightItem(item, NORTH, null);
     expect(flight.currentSymbol).toBe(sym);
   });
@@ -940,10 +981,169 @@ describe("InFlightItem", () => {
     expect(flight.currentSymbol).toBe(sym);
   });
 
-  it("has no onFrame method (handled by _advanceProjectile, not proxy list)", () => {
-    const item = makeItem();
-    const flight = new InFlightItem(item, NORTH, null);
-    expect(flight.onFrame).toBeUndefined();
+  it("has an onFrame method for self-managed animation", () => {
+    const flight = new InFlightItem(makeFlightItem(), NORTH, null);
+    expect(typeof flight.onFrame).toBe("function");
+  });
+
+  // ── onFrame / advance behaviour ──────────────────────────────────────────
+
+  it("removes itself from the current cell on each advance", () => {
+    const item = makeFlightItem();
+    const flight = new InFlightItem(item, EAST, null);
+    const cell = makeFlightCell(0, 0);
+    flight.onFrame(makeFlightEvent(), cell, 0);
+    expect(cell.removeEffect).toHaveBeenCalledWith(flight);
+  });
+
+  it("lands (calls onThrowEnd for ammo) when nextCell is null (off-board)", () => {
+    const item = makeFlightItem();
+    item.is = vi.fn((f) => (f & AMMUNITION) === f);
+    const flight = new InFlightItem(item, EAST, null);
+    const cell = makeFlightCell(0, 0);
+    flight.onFrame(makeFlightEvent(), cell, 0);
+    expect(item.onThrowEnd).toHaveBeenCalledWith(expect.any(GameEvent), cell);
+    expect(cell.addItem).not.toHaveBeenCalled();
+  });
+
+  it("lands at the current cell when terrain blocks the projectile", () => {
+    const item = makeFlightItem();
+    item.is = vi.fn((f) => (f & AMMUNITION) === f);
+    const flight = new InFlightItem(item, EAST, null);
+    const nextCell = makeFlightCell(1, 0, {}, {
+      terrain: { onFlyOver: vi.fn((ev) => ev.cancel()) },
+    });
+    const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
+    flight.onFrame(makeFlightEvent(), cell, 0);
+    expect(item.onThrowEnd).toHaveBeenCalled();
+  });
+
+  it("keeps flying when nextCell has no terrain and no agent", () => {
+    const flight = new InFlightItem(makeFlightItem(), EAST, null);
+    const nextCell = makeFlightCell(1, 0, {}, { terrain: null, agent: null });
+    const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
+    flight.onFrame(makeFlightEvent(), cell, 0);
+    expect(nextCell.addEffect).toHaveBeenCalledWith(flight);
+  });
+
+  it("intercepts a non-penetrable agent and lands", () => {
+    const item = makeFlightItem();
+    item.is = vi.fn((f) => (f & AMMUNITION) === f);
+    const flight = new InFlightItem(item, EAST, null);
+    const agent = makeFlightAgent(0);
+    const nextCell = makeFlightCell(1, 0, {}, { terrain: null, agent });
+    const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
+    flight.onFrame(makeFlightEvent(), cell, 0);
+    expect(agent.onHitByItem).toHaveBeenCalled();
+    expect(item.onThrowEnd).toHaveBeenCalled();
+  });
+
+  it("calls item.onHit when the originator is the player", () => {
+    const item = makeFlightItem();
+    const originator = makeFlightAgent(PLAYER);
+    const flight = new InFlightItem(item, EAST, originator);
+    const nextCell = makeFlightCell(1, 0, {}, { terrain: null, agent: makeFlightAgent(0) });
+    const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
+    flight.onFrame(makeFlightEvent(), cell, 0);
+    expect(item.onHit).toHaveBeenCalled();
+  });
+
+  it("calls item.onHit when the hit agent is the player", () => {
+    const item = makeFlightItem();
+    const flight = new InFlightItem(item, EAST, null);
+    const nextCell = makeFlightCell(1, 0, {}, { terrain: null, agent: makeFlightAgent(PLAYER) });
+    const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
+    flight.onFrame(makeFlightEvent(), cell, 0);
+    expect(item.onHit).toHaveBeenCalled();
+  });
+
+  it("does NOT call item.onHit when neither side is the player", () => {
+    const item = makeFlightItem();
+    const originator = makeFlightAgent(0);
+    const flight = new InFlightItem(item, EAST, originator);
+    const nextCell = makeFlightCell(1, 0, {}, { terrain: null, agent: makeFlightAgent(0) });
+    const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
+    flight.onFrame(makeFlightEvent(), cell, 0);
+    expect(item.onHit).not.toHaveBeenCalled();
+  });
+
+  it("does NOT call item.onHit when the hit agent is the originator", () => {
+    const item = makeFlightItem();
+    const agent = makeFlightAgent(PLAYER);
+    const flight = new InFlightItem(item, EAST, agent); // agent IS originator
+    const nextCell = makeFlightCell(1, 0, {}, { terrain: null, agent });
+    const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
+    flight.onFrame(makeFlightEvent(), cell, 0);
+    expect(item.onHit).not.toHaveBeenCalled();
+  });
+
+  it("processes kills: calls onDie and removeAgent for each killed agent", () => {
+    const flight = new InFlightItem(makeFlightItem(), EAST, null);
+    const deadAgent = makeFlightAgent(0);
+    const deadCell = makeFlightCell(2, 2);
+    const interceptor = makeFlightAgent(0);
+    interceptor.onHitByItem = vi.fn((ev) => ev.kill(deadCell, deadAgent));
+    const nextCell = makeFlightCell(1, 0, {}, { terrain: null, agent: interceptor });
+    const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
+    flight.onFrame(makeFlightEvent(), cell, 0);
+    expect(deadAgent.onDie).toHaveBeenCalled();
+    expect(deadCell.removeAgent).toHaveBeenCalledWith(deadAgent);
+  });
+
+  it("keeps flying through a PENETRABLE agent", () => {
+    const flight = new InFlightItem(makeFlightItem(), EAST, null);
+    const agent = makeFlightAgent(PENETRABLE);
+    const nextCell = makeFlightCell(1, 0, {}, { terrain: null, agent });
+    const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
+    flight.onFrame(makeFlightEvent(), cell, 0);
+    expect(nextCell.addEffect).toHaveBeenCalledWith(flight);
+  });
+
+  it("still calls item.onHit on a PENETRABLE agent when player is originator (e.g. LavaWorm)", () => {
+    const item = makeFlightItem();
+    const originator = makeFlightAgent(PLAYER);
+    const flight = new InFlightItem(item, EAST, originator);
+    const agent = makeFlightAgent(PENETRABLE);
+    const nextCell = makeFlightCell(1, 0, {}, { terrain: null, agent });
+    const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
+    flight.onFrame(makeFlightEvent(), cell, 0);
+    expect(agent.onHitByItem).toHaveBeenCalled();
+    expect(item.onHit).toHaveBeenCalledWith(expect.any(GameEvent), nextCell, agent);
+  });
+
+  it("lands non-AMMUNITION item on cell when onThrowEnd does not cancel", () => {
+    const item = makeFlightItem();
+    item.is = vi.fn(() => false);
+    const flight = new InFlightItem(item, EAST, null);
+    const cell = makeFlightCell(0, 0);
+    flight.onFrame(makeFlightEvent(), cell, 0);
+    expect(cell.addItem).toHaveBeenCalledWith(item);
+  });
+
+  it("does NOT add non-AMMUNITION item when onThrowEnd cancels", () => {
+    const item = makeFlightItem();
+    item.is = vi.fn(() => false);
+    item.onThrowEnd = vi.fn((ev) => ev.cancel());
+    const flight = new InFlightItem(item, EAST, null);
+    const cell = makeFlightCell(0, 0);
+    flight.onFrame(makeFlightEvent(), cell, 0);
+    expect(cell.addItem).not.toHaveBeenCalled();
+  });
+
+  it("calls _runAgentTurns on event.game after landing", () => {
+    const item = makeFlightItem();
+    item.is = vi.fn((f) => (f & AMMUNITION) === f);
+    const flight = new InFlightItem(item, EAST, null);
+    const mockGame = { _runAgentTurns: vi.fn() };
+    const cell = makeFlightCell(0, 0);
+    flight.onFrame(makeFlightEvent(mockGame), cell, 0);
+    expect(mockGame._runAgentTurns).toHaveBeenCalled();
+  });
+
+  it("does not throw when event.game is null (no _runAgentTurns available)", () => {
+    const flight = new InFlightItem(makeFlightItem(), EAST, null);
+    const cell = makeFlightCell(0, 0);
+    expect(() => flight.onFrame(makeFlightEvent(null), cell, 0)).not.toThrow();
   });
 });
 

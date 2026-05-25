@@ -56,7 +56,7 @@ import {
 export class Door extends Terrain {
   constructor(color, state) {
     const sym = state.isOn()
-      ? Sym.of("/", color, null, color, BUILDING_FLOOR)
+      ? Sym.of("·", color, null, color, BUILDING_FLOOR)
       : Sym.of("·", WHITE, color, BUILDING_FLOOR, color);
     super(color.name + " Door", 0, color, sym);
     this.state = state;

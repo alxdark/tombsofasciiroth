@@ -1,14 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { AnimationManager } from "../../src/core/animation.js";
-import { GameEvent } from "../../src/core/event.js";
-import { InFlightItem } from "../../src/pieces/effects/effects.js";
-import { Sym } from "../../src/core/sym.js";
-import { NONE } from "../../src/core/color.js";
-import { EAST } from "../../src/core/direction.js";
-import { PLAYER, AMMUNITION, PENETRABLE } from "../../src/core/flags.js";
 
-// ~12.5 fps → 80 ms per frame (matches FRAME_MS inside animation.js)
-const FRAME_MS = 80;
+const FRAME_MS = 80; // ~12.5 fps → 80 ms per frame (matches FRAME_MS inside animation.js)
 
 // ── Global browser-API stubs ──────────────────────────────────────────────────
 
@@ -33,33 +26,6 @@ afterEach(() => {
 
 // ── Minimal helpers ───────────────────────────────────────────────────────────
 
-const testSym = Sym.of("*", NONE);
-
-/** Stub item whose is() checks a flags bitmask. */
-function makeItem(flags = 0) {
-  return {
-    name: "TestItem",
-    symbol: testSym,
-    is: vi.fn((f) => (flags & f) === f),
-    onThrowEnd: vi.fn(),
-    onHit: vi.fn(),
-  };
-}
-
-/** Real InFlightItem backed by a stub item. */
-function makeProjectile(item, originator = null) {
-  return new InFlightItem(item ?? makeItem(), EAST, originator);
-}
-
-/** Stub agent whose is() checks a flags bitmask. */
-function makeAgent(flags = 0) {
-  return {
-    is: vi.fn((f) => (flags & f) === f),
-    onHitByItem: vi.fn(),
-    onDie: vi.fn(),
-  };
-}
-
 /** Stub cell (all relevant APIs are vi.fn() by default). */
 function makeCell(x = 0, y = 0, overrides = {}) {
   return {
@@ -71,18 +37,12 @@ function makeCell(x = 0, y = 0, overrides = {}) {
     terrain: null,
     addEffect: vi.fn(),
     removeEffect: vi.fn(),
-    addProjectile: vi.fn(),
-    removeProjectile: vi.fn(),
     addItem: vi.fn(),
     removeAgent: vi.fn(),
     ...overrides,
   };
 }
 
-/**
- * Minimal board stub. All 40×25 cells default to hasNoEffects=true so the
- * inner effect loop skips them; override individual cells as needed.
- */
 function makeBoard(overrides = {}) {
   const cells = Array.from({ length: 40 }, (_, x) =>
     Array.from({ length: 25 }, (_, y) => makeCell(x, y)),
@@ -93,7 +53,6 @@ function makeBoard(overrides = {}) {
     getAdjacentCell: vi.fn().mockReturnValue(null),
     notifyCellChange: vi.fn(),
     _animated: [],
-    _projectiles: [],
     ...overrides,
   };
 }
@@ -285,40 +244,6 @@ describe("AnimationManager._tick()", () => {
     expect(player.onFrame).toHaveBeenCalledWith(playerCell);
   });
 
-  it("skips cells where hasNoEffects is true", () => {
-    const mgr = new AnimationManager();
-    const board = makeBoard();
-    const player = makePlayer();
-    // Spy on a cell's effects array access — a cell with hasNoEffects=true
-    // should never have its effects iterated
-    const cellSpy = makeCell(0, 0, { hasNoEffects: true });
-    board.cells[0][0] = cellSpy;
-    mgr.setContext(board, player);
-    mgr._tick();
-    // If the cell was skipped, removeEffect is never called
-    expect(cellSpy.removeProjectile).not.toHaveBeenCalled();
-  });
-
-  it("queues InFlightItem effects for advance, not onTick", () => {
-    const mgr = new AnimationManager();
-    const projectile = makeProjectile(makeItem());
-    projectile.onTick = vi.fn(); // would fail if called
-    const cell = makeCell(3, 3, {
-      hasNoEffects: false,
-      effects: [projectile],
-    });
-    const board = makeBoard();
-    board._projectiles = [{ x: 3, y: 3, piece: projectile }];
-    board.cells[3][3] = cell;
-    const player = makePlayer();
-    mgr.setContext(board, player);
-    // _advanceProjectile removes it from cell and calls getAdjacentCell
-    mgr._tick();
-    expect(cell.removeEffect).toHaveBeenCalledWith(projectile);
-    // onTick should never have been called for a projectile
-    expect(projectile.onTick).not.toHaveBeenCalled();
-  });
-
   it("ticks animated proxies backwards", () => {
     const mgr = new AnimationManager();
     const calls = [];
@@ -333,246 +258,3 @@ describe("AnimationManager._tick()", () => {
   });
 });
 
-// ── _advanceProjectile() ──────────────────────────────────────────────────────
-
-describe("AnimationManager._advanceProjectile()", () => {
-  function setup() {
-    const mgr = new AnimationManager();
-    const board = makeBoard();
-    mgr.setContext(board, makePlayer());
-    return { mgr, board };
-  }
-
-  function makeEvent(board) {
-    return new GameEvent(makePlayer(), board);
-  }
-
-  it("removes the projectile from the current cell before deciding where to land", () => {
-    const { mgr, board } = setup();
-    const projectile = makeProjectile(makeItem());
-    const cell = makeCell(0, 0);
-    board.getAdjacentCell.mockReturnValue(null);
-    mgr._advanceProjectile(makeEvent(board), cell, projectile);
-    expect(cell.removeEffect).toHaveBeenCalledWith(projectile);
-  });
-
-  it("lands at the current cell when nextCell is null (off-board)", () => {
-    const { mgr, board } = setup();
-    const item = makeItem();
-    const projectile = makeProjectile(item);
-    const cell = makeCell(0, 0);
-    board.getAdjacentCell.mockReturnValue(null);
-    const landSpy = vi.spyOn(mgr, "_landProjectile");
-    mgr._advanceProjectile(makeEvent(board), cell, projectile);
-    expect(landSpy).toHaveBeenCalledWith(
-      expect.any(GameEvent),
-      cell,
-      projectile,
-    );
-  });
-
-  it("lands at the current cell when terrain blocks the projectile", () => {
-    const { mgr, board } = setup();
-    const projectile = makeProjectile(makeItem());
-    const cell = makeCell(0, 0);
-    const nextCell = makeCell(1, 0, {
-      terrain: { onFlyOver: vi.fn((ev) => ev.cancel()) },
-    });
-    board.getAdjacentCell.mockReturnValue(nextCell);
-    const landSpy = vi.spyOn(mgr, "_landProjectile");
-    mgr._advanceProjectile(makeEvent(board), cell, projectile);
-    expect(landSpy).toHaveBeenCalledWith(
-      expect.any(GameEvent),
-      cell,
-      projectile,
-    );
-  });
-
-  it("keeps flying when nextCell has no terrain and no agent", () => {
-    const { mgr, board } = setup();
-    const projectile = makeProjectile(makeItem());
-    const cell = makeCell(0, 0);
-    const nextCell = makeCell(1, 0, { terrain: null, agent: null });
-    board.getAdjacentCell.mockReturnValue(nextCell);
-    const landSpy = vi.spyOn(mgr, "_landProjectile");
-    mgr._advanceProjectile(makeEvent(board), cell, projectile);
-    expect(landSpy).not.toHaveBeenCalled();
-    expect(nextCell.addEffect).toHaveBeenCalledWith(projectile);
-  });
-
-  it("intercepts when nextCell has a non-penetrable agent, then lands", () => {
-    const { mgr, board } = setup();
-    const projectile = makeProjectile(makeItem());
-    const cell = makeCell(0, 0);
-    const agent = makeAgent(0); // no PENETRABLE
-    const nextCell = makeCell(1, 0, { terrain: null, agent });
-    board.getAdjacentCell.mockReturnValue(nextCell);
-    const landSpy = vi.spyOn(mgr, "_landProjectile");
-    mgr._advanceProjectile(makeEvent(board), cell, projectile);
-    expect(agent.onHitByItem).toHaveBeenCalled();
-    expect(landSpy).toHaveBeenCalledWith(
-      expect.any(GameEvent),
-      cell,
-      projectile,
-    );
-  });
-
-  it("calls item.onHit when the originator is the player", () => {
-    const { mgr, board } = setup();
-    const item = makeItem();
-    const originator = makeAgent(PLAYER);
-    const projectile = makeProjectile(item, originator);
-    const cell = makeCell(0, 0);
-    const nextCell = makeCell(1, 0, { terrain: null, agent: makeAgent(0) });
-    board.getAdjacentCell.mockReturnValue(nextCell);
-    mgr._advanceProjectile(makeEvent(board), cell, projectile);
-    expect(item.onHit).toHaveBeenCalled();
-  });
-
-  it("calls item.onHit when the hit agent is the player", () => {
-    const { mgr, board } = setup();
-    const item = makeItem();
-    const projectile = makeProjectile(item, null);
-    const cell = makeCell(0, 0);
-    const nextCell = makeCell(1, 0, {
-      terrain: null,
-      agent: makeAgent(PLAYER),
-    });
-    board.getAdjacentCell.mockReturnValue(nextCell);
-    mgr._advanceProjectile(makeEvent(board), cell, projectile);
-    expect(item.onHit).toHaveBeenCalled();
-  });
-
-  it("does NOT call item.onHit when neither side is the player", () => {
-    const { mgr, board } = setup();
-    const item = makeItem();
-    const originator = makeAgent(0);
-    const projectile = makeProjectile(item, originator);
-    const cell = makeCell(0, 0);
-    const nextCell = makeCell(1, 0, { terrain: null, agent: makeAgent(0) });
-    board.getAdjacentCell.mockReturnValue(nextCell);
-    mgr._advanceProjectile(makeEvent(board), cell, projectile);
-    expect(item.onHit).not.toHaveBeenCalled();
-  });
-
-  it("does NOT call item.onHit when the hit agent is the originator", () => {
-    const { mgr, board } = setup();
-    const item = makeItem();
-    const agent = makeAgent(PLAYER);
-    const projectile = makeProjectile(item, agent); // agent IS the originator
-    const cell = makeCell(0, 0);
-    const nextCell = makeCell(1, 0, { terrain: null, agent });
-    board.getAdjacentCell.mockReturnValue(nextCell);
-    mgr._advanceProjectile(makeEvent(board), cell, projectile);
-    expect(item.onHit).not.toHaveBeenCalled();
-  });
-
-  it("processes kills: calls onDie and removeAgent for each killed agent", () => {
-    const { mgr, board } = setup();
-    const deadAgent = makeAgent(0);
-    const deadCell = makeCell(2, 2, { removeAgent: vi.fn() });
-    const interceptor = makeAgent(0);
-    interceptor.onHitByItem = vi.fn((ev) => ev.kill(deadCell, deadAgent));
-    const nextCell = makeCell(1, 0, { terrain: null, agent: interceptor });
-    board.getAdjacentCell.mockReturnValue(nextCell);
-    mgr._advanceProjectile(
-      makeEvent(board),
-      makeCell(0, 0),
-      makeProjectile(makeItem()),
-    );
-    expect(deadAgent.onDie).toHaveBeenCalled();
-    expect(deadCell.removeAgent).toHaveBeenCalledWith(deadAgent);
-  });
-
-  it("keeps flying through a PENETRABLE agent — adds to nextCell", () => {
-    const { mgr, board } = setup();
-    const projectile = makeProjectile(makeItem());
-    const cell = makeCell(0, 0);
-    const agent = makeAgent(PENETRABLE);
-    const nextCell = makeCell(1, 0, { terrain: null, agent });
-    board.getAdjacentCell.mockReturnValue(nextCell);
-    const landSpy = vi.spyOn(mgr, "_landProjectile");
-    mgr._advanceProjectile(makeEvent(board), cell, projectile);
-    expect(landSpy).not.toHaveBeenCalled();
-    expect(nextCell.addEffect).toHaveBeenCalledWith(projectile);
-  });
-
-  it("still calls item.onHit on a PENETRABLE agent when player is originator (e.g. LavaWorm)", () => {
-    const { mgr, board } = setup();
-    const item = makeItem();
-    const originator = makeAgent(PLAYER);
-    const projectile = makeProjectile(item, originator);
-    const cell = makeCell(0, 0);
-    const agent = makeAgent(PENETRABLE); // LAVITIC includes PENETRABLE
-    const nextCell = makeCell(1, 0, { terrain: null, agent });
-    board.getAdjacentCell.mockReturnValue(nextCell);
-    mgr._advanceProjectile(makeEvent(board), cell, projectile);
-    expect(agent.onHitByItem).toHaveBeenCalled();
-    expect(item.onHit).toHaveBeenCalledWith(
-      expect.any(GameEvent),
-      nextCell,
-      agent,
-    );
-  });
-});
-
-// ── _landProjectile() ─────────────────────────────────────────────────────────
-
-describe("AnimationManager._landProjectile()", () => {
-  function setup() {
-    const mgr = new AnimationManager();
-    const board = makeBoard();
-    mgr.setContext(board, makePlayer());
-    const event = new GameEvent(makePlayer(), board);
-    return { mgr, board, event };
-  }
-
-  it("calls onThrowEnd for AMMUNITION items and does NOT add to cell", () => {
-    const { mgr, event } = setup();
-    const item = makeItem(AMMUNITION);
-    const projectile = makeProjectile(item);
-    const cell = makeCell();
-    mgr._landProjectile(event, cell, projectile);
-    expect(item.onThrowEnd).toHaveBeenCalledWith(event, cell);
-    expect(cell.addItem).not.toHaveBeenCalled();
-  });
-
-  it("adds a non-AMMUNITION item to the cell when onThrowEnd does not cancel", () => {
-    const { mgr, event } = setup();
-    const item = makeItem(0);
-    item.onThrowEnd = vi.fn();
-    const projectile = makeProjectile(item);
-    const cell = makeCell();
-    mgr._landProjectile(event, cell, projectile);
-    expect(cell.addItem).toHaveBeenCalledWith(item);
-  });
-
-  it("does NOT add a non-AMMUNITION item when onThrowEnd cancels the event", () => {
-    const { mgr, event } = setup();
-    const item = makeItem(0);
-    item.onThrowEnd = vi.fn((ev) => ev.cancel());
-    const projectile = makeProjectile(item);
-    const cell = makeCell();
-    mgr._landProjectile(event, cell, projectile);
-    expect(cell.addItem).not.toHaveBeenCalled();
-  });
-
-  it("calls _runAgentTurns on event.game after landing", () => {
-    const { mgr, board } = setup();
-    const mockGame = { _runAgentTurns: vi.fn() };
-    const event = new GameEvent(makePlayer(), board, mockGame);
-    const item = makeItem(AMMUNITION);
-    const projectile = makeProjectile(item);
-    const cell = makeCell();
-    mgr._landProjectile(event, cell, projectile);
-    expect(mockGame._runAgentTurns).toHaveBeenCalledWith(event);
-  });
-
-  it("does not throw when event.game is null", () => {
-    const { mgr, event } = setup();
-    const item = makeItem(AMMUNITION);
-    const projectile = makeProjectile(item);
-    const cell = makeCell();
-    expect(() => mgr._landProjectile(event, cell, projectile)).not.toThrow();
-  });
-});

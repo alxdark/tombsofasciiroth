@@ -11,20 +11,11 @@ import {
 } from "../../core/color.js";
 import { Sym } from "../../core/sym.js";
 import { TypeOnlySerializer } from "../../core/serializer.js";
-import { ImmobileAgent } from "./creatures.js";
-
-// ── Tree base ─────────────────────────────────────────────────────────────────
-
-export class Tree extends ImmobileAgent {
-  constructor(name, symbol) {
-    super(name, ORGANIC, symbol);
-    this.isTree = true;
-  }
-}
+import { Tree } from "./creatures.js";
 
 // ── Tree variants ─────────────────────────────────────────────────────────────
 
-class Alder extends Tree {
+export class Alder extends Tree {
   constructor() {
     super("Alder Tree", Sym.of("ϒ", FOREST));
   }
@@ -195,13 +186,10 @@ class Willow extends Tree {
 }
 
 /** Stump — organic + penetrable (items can land on it) */
-class Stump extends ImmobileAgent {
+class Stump extends Tree {
   constructor() {
-    super(
-      "Stump",
-      ORGANIC | PENETRABLE,
-      Sym.of("╨", SADDLEBROWN, null, BURNTWOOD, null),
-    );
+    super("Stump", Sym.of("╨", SADDLEBROWN, null, BURNTWOOD, null));
+    this.flags = ORGANIC | PENETRABLE;
     this.isTree = true;
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {

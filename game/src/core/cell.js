@@ -2,7 +2,7 @@ import { PLAYER, HIDES_ITEMS, MEAT } from "./flags.js";
 import { ADJ_DIRECTIONS } from "./direction.js";
 import { Registry } from "./registry.js";
 import { events } from "./events.js";
-import { Open, Fire, InFlightItem } from "../pieces/effects/effects.js";
+import { Open, Fire } from "../pieces/effects/effects.js";
 
 /**
  * A single cell on the board. Holds terrain, one optional agent, a list of
@@ -239,9 +239,7 @@ export class Cell {
 
   /** @param {Effect} effect */
   addEffect(effect) {
-    if (effect instanceof InFlightItem) {
-      this.board.addProjective(this.x, this.y, effect);
-    } else if (effect.onFrame) {
+    if (effect.onFrame) {
       this.board.addAnimated(this.x, this.y, effect);
     }
     this.effects.push(effect);
@@ -250,9 +248,7 @@ export class Cell {
 
   /** @param {Effect} effect */
   removeEffect(effect) {
-    if (effect instanceof InFlightItem) {
-      this.board.removeProjectile(this.x, this.y, effect);
-    } else if (effect.onFrame) {
+    if (effect.onFrame) {
       this.board.removeAnimated(this.x, this.y, effect);
     }
     const i = this.effects.indexOf(effect);

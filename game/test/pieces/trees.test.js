@@ -35,7 +35,6 @@ describe("registerTrees", () => {
       "Oak",
       "Spruce",
       "Willow",
-      "Stump",
     ];
     for (const type of types) {
       expect(() => Registry.get(type)).not.toThrow();

@@ -194,6 +194,13 @@ export class ImmobileAgent extends AbstractAgent {
   }
 }
 
+export class Tree extends ImmobileAgent {
+  constructor(name, symbol) {
+    super(name, ORGANIC, symbol);
+    this.isTree = true;
+  }
+}
+
 export class AbstractBoulder extends AbstractAgent {
   constructor(name, flags, color, chanceToHit, symbol) {
     super(name, flags, color, chanceToHit, symbol);

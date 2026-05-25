@@ -1,7 +1,7 @@
 import { Effect } from "../../core/effect.js";
 import { Registry } from "../../core/registry.js";
 import { TypeOnlySerializer } from "../../core/serializer.js";
-import { Tree } from "../../pieces/agents/trees.js";
+import { Tree } from "../../pieces/agents/creatures.js";
 import {
   Color,
   NONE,
@@ -26,8 +26,11 @@ import {
   PARALYSIS_RESISTANT,
   STONING_RESISTANT,
   THEFT_RESISTANT,
+  AMMUNITION,
+  PENETRABLE,
 } from "../../core/flags.js";
 import { events } from "../../core/events.js";
+import { GameEvent } from "../../core/event.js";
 
 // ── Color oscillation (mirrors Util.java#oscillate) ───────────────────────────
 
@@ -445,6 +448,72 @@ export class InFlightItem extends Effect {
   }
   get currentSymbol() {
     return this.item.getSymbol?.() ?? this.frames[this.frameIndex];
+  }
+  onFrame(event, cell, _frame) {
+    const board = cell.board;
+    const projEvent = new GameEvent(event.player, board, event.game);
+    const nextCell = board.getAdjacentCell(cell.x, cell.y, this.direction);
+
+    cell.terrain?.onFlyOut(projEvent, cell, this);
+    cell.removeEffect(this);
+    if (projEvent.isCancelled) {
+      projEvent.game?._showCancelMessage(projEvent);
+      return;
+    }
+
+    if (!nextCell) {
+      this.#land(projEvent, cell);
+      return;
+    }
+
+    const flyEvent = new GameEvent(event.player, board, event.game);
+    nextCell.terrain?.onFlyOver(flyEvent, nextCell, this);
+
+    if (flyEvent.isCancelled) {
+      this.#land(projEvent, cell);
+      return;
+    }
+
+    if (nextCell.agent) {
+      const agent = nextCell.agent;
+      agent.onHitByItem(projEvent, nextCell, this.item, this.direction);
+      const isPlayerOriginator = this.originator?.is?.(PLAYER);
+      const isPlayerTarget = agent.is(PLAYER);
+      if (agent !== this.originator && (isPlayerOriginator || isPlayerTarget)) {
+        this.item.onHit?.(projEvent, nextCell, agent);
+      }
+      if (projEvent.kills) {
+        for (const { cell: killCell, agent: killed } of projEvent.kills) {
+          killed.onDie?.(projEvent, killCell);
+          killCell.removeAgent(killed);
+          killCell.addEffect(new Hit(killed));
+        }
+      }
+      if (!agent.is(PENETRABLE)) {
+        this.#land(projEvent, cell);
+        return;
+      }
+    }
+
+    nextCell.addEffect(this);
+  }
+  #land(event, cell) {
+    if (this.item.is(AMMUNITION)) {
+      this.item.onThrowEnd?.(event, cell);
+    } else {
+      const landEvent = new GameEvent(event.player, cell.board, event.game);
+      this.item.onThrowEnd(landEvent, cell);
+      if (!landEvent.isCancelled) {
+        cell.terrain?.onDrop(landEvent, cell, this.item);
+        if (landEvent.isCancelled) {
+          event.game?._showCancelMessage(landEvent);
+        }
+        if (!landEvent.isCancelled) {
+          cell.addItem(this.item);
+        }
+      }
+    }
+    event.game?._runAgentTurns(event);
   }
 }
 

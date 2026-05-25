@@ -64,11 +64,6 @@ export class Board {
      * @type {AnimationProxy[]}
      */
     this._animated = [];
-    /**
-     * List of AnimationProxy objects for InFlightItems that are currently on the
-     * board. Maintained by Cell as InFlightItems are placed and removed.
-     */
-    this._projectiles = [];
 
     /** @type {Array<function(Cell): void>} */
     this._changeListeners = [];
@@ -110,31 +105,6 @@ export class Board {
   removeAnimated(x, y, piece) {
     const i = this._animated.findIndex((p) => p.proxyFor(x, y, piece));
     if (i !== -1) this._animated.splice(i, 1);
-  }
-
-  /**
-   * Register a projectile at (x, y). Called by Cell when an InFlightItem is
-   * placed as an effect.
-   * @param {number} x
-   * @param {number} y
-   * @param {object} piece
-   */
-  addProjective(x, y, piece) {
-    this._projectiles.push(
-      new AnimationProxy(x, y, piece, piece.randomSeed?.() ?? true),
-    );
-  }
-
-  /**
-   * Deregister a projectile at (x, y). Called by Cell when an InFlightItem is
-   * removed.
-   * @param {number} x
-   * @param {number} y
-   * @param {object} piece
-   */
-  removeProjectile(x, y, piece) {
-    const i = this._projectiles.findIndex((p) => p.proxyFor(x, y, piece));
-    if (i !== -1) this._projectiles.splice(i, 1);
   }
 
   /**
