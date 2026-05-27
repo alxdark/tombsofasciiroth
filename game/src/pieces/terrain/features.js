@@ -498,7 +498,7 @@ export class Urn extends Terrain {
   constructor(item) {
     super(
       "Urn",
-      Sym.of("u", DARKGOLDENROD, BLACK, DARKGOLDENROD, BUILDING_FLOOR),
+      Sym.of("𐃡", DARKGOLDENROD, BLACK, DARKGOLDENROD, BUILDING_FLOOR),
     );
     this.#item = item;
   }

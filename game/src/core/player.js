@@ -2,7 +2,7 @@ import { Agent } from "./agent.js";
 import { Item } from "./item.js";
 import { GameEvent } from "./event.js";
 import { events } from "./events.js";
-import { GREEN, RED, NONE } from "./color.js";
+import { Color, GREEN, RED, NONE } from "./color.js";
 import { Sym } from "./sym.js";
 import { MirrorShield, Parabullet, Stoneray } from "../pieces/items/items.js";
 import {
@@ -44,9 +44,9 @@ function playerColor(outside, health) {
 
 function playerBg(player) {
   if (player._healCountDown > 0) {
-    return GREEN;
+    return GREEN.hex;
   } else if (player._damageCountDown > 0) {
-    return RED;
+    return RED.hex;
   }
   return null;
 }
@@ -74,16 +74,18 @@ class PlayerSymbol extends Sym {
     );
     this._player = player;
     this.entity = "@";
+    this.color = new Color("", null);
+    this.backgroundColor = new Color("", null);
   }
-
   /** @param {boolean} outside */
   getColor(outside) {
-    return playerColor(outside, this._player.health);
+    this.color.hex = playerColor(outside, this._player.health);
+    return this.color;
   }
-
   /** @param {boolean} _outside */
   getBackground(_outside) {
-    return playerBg(this._player);
+    this.backgroundColor.hex = playerBg(this._player);
+    return this.backgroundColor;
   }
 }
 

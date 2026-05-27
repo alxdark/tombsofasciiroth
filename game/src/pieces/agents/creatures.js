@@ -1201,9 +1201,9 @@ export class Paralyzed extends AgentProxy {
     const sym = agent.symbol;
     this.symbol = Sym.of(
       sym.entity,
-      sym.color,
+      sym.getColor(false),
       DARKVIOLET,
-      sym.outsideColor,
+      sym.getColor(true),
       DARKVIOLET,
     );
   }

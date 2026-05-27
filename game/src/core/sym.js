@@ -7,9 +7,9 @@ function assertString(value) {
   }
 }
 
-function assertColor(value) {
+function assertColor(value, entity) {
   if (!!value && !(value instanceof Color)) {
-    console.trace(`not null or a color: ${value}`);
+    console.trace(`${entity} not null or a color: ${value}`);
   }
 }
 
@@ -27,19 +27,19 @@ export class Sym {
   static of(entity, color, bg, outsideColor, outsideBg) {
     if (arguments.length === 2) {
       assertString(entity);
-      assertColor(color);
+      assertColor(color, entity);
       return new Sym(entity, color, null, color, null);
     } else if (arguments.length === 3) {
       assertString(entity);
-      assertColor(color);
-      assertColor(bg);
+      assertColor(color, entity);
+      assertColor(bg, entity);
       return new Sym(entity, color, bg, color, bg);
     } else {
       assertString(entity);
-      assertColor(color);
-      assertColor(bg);
-      assertColor(outsideColor);
-      assertColor(outsideBg);
+      assertColor(color, entity);
+      //assertColor(bg, entity);
+      assertColor(outsideColor, entity);
+      //assertColor(outsideBg, entity);
       return new Sym(entity, color, bg, outsideColor, outsideBg);
     }
   }
@@ -57,12 +57,10 @@ export class Sym {
     this.outsideColor = outsideColor;
     this.outsideBackground = outsideBackground;
   }
-
   /** Foreground Color for the given lighting mode. @returns {Color|null} */
   getColor(outside) {
     return outside ? this.outsideColor : this.color;
   }
-
   /** Background Color for the given lighting mode. @returns {Color|null} */
   getBackground(outside) {
     return outside ? this.outsideBackground : this.background;

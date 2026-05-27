@@ -9,5 +9,6 @@
   },
   "mounts": [
     "source=tombsofasciiroth-claude-home,target=/home/vscode/.claude,type=volume"
-  ]
+  ],
+  "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.claude"
 }

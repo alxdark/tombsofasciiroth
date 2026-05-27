@@ -75,7 +75,7 @@
     "M": "EuclideanEngine|Indigo|off",
     "N": "TriggerOnceOnDrop|Floor|Violet|Gold Coin",
     "O": "Turnstile|west|forest",
-    "P": "EuclideanTransporter|temp|29|29|on",
+    "P": "EuclideanTransporter|temp|29|29|off",
     "Q": "ForceField|Floor|north|beige|on",
     "R": "Door|Violet|on",
     "S": "TriggerOnceOnPickup|Floor|Violet|Gold Coin",

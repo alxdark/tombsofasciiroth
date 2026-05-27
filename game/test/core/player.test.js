@@ -7,7 +7,7 @@ import {
 } from "../../src/core/player.js";
 import { Item } from "../../src/core/item.js";
 import { Sym } from "../../src/core/sym.js";
-import { RED, GREEN, NONE } from "../../src/core/color.js";
+import { RED, GREEN, NONE, Color } from "../../src/core/color.js";
 import {
   WEAK,
   POISONED,
@@ -19,8 +19,8 @@ import { events } from "../../src/core/events.js";
 
 const dot = Sym.of(".", RED);
 
-class TestItem extends Item {}
-class TestAmmo extends Item {}
+class TestItem extends Item { }
+class TestAmmo extends Item { }
 class TestWeapon extends Item {
   constructor(ammoRef) {
     super("TestWeapon", WEAPON, NONE, dot);
@@ -301,17 +301,17 @@ describe("Player", () => {
     expect(player.symbol.entity).toBe("@");
   });
 
-  it("symbol.getColor() inside at full health is rgb(255,255,255)", () => {
-    expect(player.symbol.getColor(false)).toBe("rgb(255,255,255)");
+  it("symbol.color inside at full health is rgb(255,255,255)", () => {
+    expect(player.symbol.getColor(false)).toEqual(new Color("", "rgb(255,255,255)"));
   });
 
-  it("symbol.getColor() outside at full health is rgb(0,0,0)", () => {
-    expect(player.symbol.getColor(true)).toBe("rgb(0,0,0)");
+  it("symbol.color outside at full health is rgb(0,0,0)", () => {
+    expect(player.symbol.getColor(true)).toEqual(new Color("", "rgb(0,0,0)"));
   });
 
   it("symbol color changes after taking damage", () => {
     player.changeHealth(100); // damage
-    expect(player.symbol.getColor(false)).toBe("rgb(255,155,155)");
+    expect(player.symbol.getColor(false)).toEqual(new Color("", "rgb(255,155,155)"));
   });
 
   it("changeHealth(+) damages player", () => {
@@ -366,7 +366,7 @@ describe("Player", () => {
     player.add(WEAK);
     player.bag.add(new TestItem("Herb", 0, NONE, dot));
     const healer = player.bag.getByName("Herb");
-    const event = { isCancelled: false, cancelWithMessage() {} };
+    const event = { isCancelled: false, cancelWithMessage() { } };
     player.cureWeakness(event, healer);
     expect(player.is(WEAK)).toBe(false);
     expect(modal).toBeTruthy();
@@ -383,19 +383,19 @@ describe("Player", () => {
     expect(player.matchesFlagOrItem("Shield")).toBe(false);
   });
 
-  it("symbol.getBackground() returns null when no flash is active", () => {
-    expect(player.symbol.getBackground(false)).toBeNull();
+  it("symbol.background returns null when no flash is active", () => {
+    expect(player.symbol.getBackground(true)).toEqual(new Color("", null));
   });
 
-  it("symbol.getBackground() returns RED during damage flash", () => {
+  it("symbol.background returns RED during damage flash", () => {
     player.changeHealth(10);
-    expect(player.symbol.getBackground(false)).toBe(RED);
+    expect(player.symbol.getBackground(true)).toEqual(new Color("", RED.hex));
   });
 
-  it("symbol.getBackground() returns GREEN during heal flash", () => {
+  it("symbol.background returns GREEN during heal flash", () => {
     player.setHealth(100);
     player.changeHealth(-50);
-    expect(player.symbol.getBackground(false)).toBe(GREEN);
+    expect(player.symbol.getBackground(true)).toEqual(new Color("", GREEN.hex));
   });
 
   it("onHit() delegates to the selected item's onHit (no crash)", () => {
@@ -520,7 +520,7 @@ describe("Player", () => {
     player.add(POISONED);
     const antidote = new TestItem("Antidote", 0, NONE, dot);
     player.bag.add(antidote);
-    const event = { isCancelled: false, cancelWithMessage() {} };
+    const event = { isCancelled: false, cancelWithMessage() { } };
     player.curePoison(event, antidote);
     expect(player.is(POISONED)).toBe(false);
     expect(modal).toBeTruthy();
@@ -557,7 +557,7 @@ describe("Player", () => {
     player.setHealth(100);
     const herb = new TestItem("Herb", 0, NONE, dot);
     player.bag.add(herb);
-    const event = { isCancelled: false, cancelWithMessage() {} };
+    const event = { isCancelled: false, cancelWithMessage() { } };
     const board = { getCurrentCell: () => ({}) };
     player.heal(event, herb, 50, board);
     expect(player.health).toBe(150);
@@ -566,14 +566,14 @@ describe("Player", () => {
   });
 
   it("enforceWeakness() returns false when player is not weak", () => {
-    const event = { isCancelled: false, cancelWithMessage() {} };
+    const event = { isCancelled: false, cancelWithMessage() { } };
     const rock = new TestItem("Rock", 0, NONE, dot);
     expect(player.enforceWeakness(event, {}, rock)).toBe(false);
   });
 
   it("enforceWeakness() returns false when bag has only EMPTY_HANDED", () => {
     player.add(WEAK);
-    const event = { isCancelled: false, cancelWithMessage() {} };
+    const event = { isCancelled: false, cancelWithMessage() { } };
     const rock = new TestItem("Rock", 0, NONE, dot);
     expect(player.enforceWeakness(event, {}, rock)).toBe(false);
   });
@@ -586,7 +586,7 @@ describe("Player", () => {
     const sword = new TestItem("Sword", 0, NONE, dot);
     const droppedItems = [];
     const loc = {
-      removeItem() {},
+      removeItem() { },
       addItem(i) {
         droppedItems.push(i);
       },
