@@ -384,7 +384,7 @@ describe("Player", () => {
   });
 
   it("symbol.background returns null when no flash is active", () => {
-    expect(player.symbol.getBackground(true)).toEqual(new Color("", null));
+    expect(player.symbol.getBackground(true)).toBeNull();
   });
 
   it("symbol.background returns RED during damage flash", () => {

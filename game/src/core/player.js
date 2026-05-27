@@ -79,12 +79,16 @@ class PlayerSymbol extends Sym {
   }
   /** @param {boolean} outside */
   getColor(outside) {
-    this.color.hex = playerColor(outside, this._player.health);
+    const hex = playerColor(outside, this._player.health);
+    if (hex === null) return null;
+    this.color.hex = hex;
     return this.color;
   }
   /** @param {boolean} _outside */
   getBackground(_outside) {
-    this.backgroundColor.hex = playerBg(this._player);
+    const hex = playerBg(this._player);
+    if (hex === null) return null;
+    this.backgroundColor.hex = hex;
     return this.backgroundColor;
   }
 }

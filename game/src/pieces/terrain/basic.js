@@ -1759,26 +1759,22 @@ export class VendingMachine extends Terrain {
     if (!otherCell) {
       return;
     }
-    const otherItem = otherCell.bag.last() ?? null;
+    const otherItem = otherCell.topItem;
     if (!otherItem) {
       events.fireMessage(cell, "The vending machine is empty");
       return;
     }
-    const bag = player.bag;
-    const goldCount = bag?.count?.("Gold Coin") ?? 0;
+    const goldCoin = player.bag.find((item) => item.name === "Gold Coin");
+    const goldCount = goldCoin ? player.bag.getCount(goldCoin) : 0;
     if (goldCount < this._cost) {
       events.fireMessage(cell, `You need ${this._cost} gold coins`);
       return;
     }
-    let removed = 0;
-    while (removed < this._cost) {
-      const coin = bag?.find?.((i) => i.name === "Gold Coin");
-      if (!coin) break;
-      bag.remove(coin);
-      removed++;
+    for (let i = 0; i < this._cost; i++) {
+      player.bag.remove(goldCoin);
     }
-    otherCell.bag?.remove?.(otherItem);
-    bag.add?.(otherItem);
+    otherCell.removeItem(otherItem);
+    player.bag.add(otherItem);
     events.fireMessage(cell, `You purchase the ${otherItem.name}`);
   }
   static SERIALIZER = new (class extends BaseSerializer {

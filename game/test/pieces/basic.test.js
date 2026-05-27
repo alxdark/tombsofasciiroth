@@ -127,7 +127,7 @@ function makeBag(selected = null, entries = []) {
     remove: vi.fn(),
     entries,
     find: vi.fn(() => null),
-    count: vi.fn(() => 0),
+    getCount: vi.fn(() => 0),
     exchange: vi.fn(),
   };
 }
@@ -1902,9 +1902,7 @@ describe("VendingMachine", () => {
 
   it("onEnter fires 'machine is empty' when no item", () => {
     const messageSpy = vi.spyOn(events, "fireMessage");
-    const otherCell = makeCell({
-      bag: { last: vi.fn(() => null), remove: vi.fn() },
-    });
+    const otherCell = makeCell({ topItem: null });
     const cell = makeCell({ getAdjacentCell: vi.fn(() => otherCell) });
     const player = makePlayer({ bag: makeBag() });
     vm.onEnter(makeEvent(), player, cell, NORTH);
@@ -1917,13 +1915,10 @@ describe("VendingMachine", () => {
   it("onEnter fires 'you need N gold coins' when insufficient coins", () => {
     const messageSpy = vi.spyOn(events, "fireMessage");
     const item = { name: "Sword" };
-    const otherCell = makeCell({
-      bag: { last: vi.fn(() => item), remove: vi.fn() },
-    });
+    const otherCell = makeCell({ topItem: item });
     const cell = makeCell({ getAdjacentCell: vi.fn(() => otherCell) });
-    const bag = makeBag();
-    bag.count = vi.fn(() => 0);
-    const player = makePlayer({ bag });
+    // bag.find returns null → no gold coins found → goldCount = 0
+    const player = makePlayer({ bag: makeBag() });
     vm.onEnter(makeEvent(), player, cell, NORTH);
     expect(messageSpy).toHaveBeenCalledWith(
       cell,
@@ -1934,17 +1929,16 @@ describe("VendingMachine", () => {
   it("onEnter purchases item when enough coins", () => {
     const messageSpy = vi.spyOn(events, "fireMessage");
     const item = { name: "Potion" };
-    const otherCell = makeCell({
-      bag: { last: vi.fn(() => item), remove: vi.fn() },
-    });
+    const otherCell = makeCell({ topItem: item });
     const cell = makeCell({ getAdjacentCell: vi.fn(() => otherCell) });
     const coin = new GoldCoin();
     const bag = makeBag();
-    bag.count = vi.fn(() => 5);
     bag.find = vi.fn(() => coin);
+    bag.getCount = vi.fn(() => 5);
     const player = makePlayer({ bag });
     vm.onEnter(makeEvent(), player, cell, NORTH);
-    expect(bag.remove).toHaveBeenCalled();
+    expect(bag.remove).toHaveBeenCalledWith(coin);
+    expect(otherCell.removeItem).toHaveBeenCalledWith(item);
     expect(bag.add).toHaveBeenCalledWith(item);
     expect(messageSpy).toHaveBeenCalledWith(
       cell,

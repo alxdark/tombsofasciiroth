@@ -1,4 +1,3 @@
-import { NONE } from "./color.js";
 import { Color } from "./color.js";
 
 function assertString(value) {
@@ -37,15 +36,13 @@ export class Sym {
     } else {
       assertString(entity);
       assertColor(color, entity);
-      //assertColor(bg, entity);
       assertColor(outsideColor, entity);
-      //assertColor(outsideBg, entity);
       return new Sym(entity, color, bg, outsideColor, outsideBg);
     }
   }
   /**
-   * @param {string} entity         - HTML entity / character to display
-   * @param {Color|null} color     - Underground foreground color (null = inherit)
+   * @param {string} entity - HTML entity / character to display
+   * @param {Color|null} color - Underground foreground color (null = inherit)
    * @param {Color|null} background - Underground background color (null = inherit)
    * @param {Color|null} outsideColor - Outside foreground color (null = same as color)
    * @param {Color|null} outsideBackground - Outside background color (null = same as background)

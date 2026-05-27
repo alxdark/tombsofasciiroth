@@ -9,9 +9,9 @@ import { Sym } from "./sym.js";
  */
 export class Piece {
   /**
-   * @param {string} name       - Display name shown to the player
-   * @param {number} flags      - Bitmask of Flags constants
-   * @param {string} color      - CSS color string (use Color.NONE for no color)
+   * @param {string} name - Display name shown to the player
+   * @param {number} flags - Bitmask of Flags constants
+   * @param {string} color - CSS color string (use Color.NONE for no color)
    * @param {Sym} symbol - Visual representation
    */
   constructor(name, flags, color, symbol) {
