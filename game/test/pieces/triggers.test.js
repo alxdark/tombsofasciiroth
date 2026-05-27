@@ -696,6 +696,19 @@ describe("TriggerOnceOnDrop", () => {
     expect(TerrainUtils.removeDecorator).toHaveBeenCalledWith(event, t);
   });
 
+  it("fires when item class name matches (display name differs)", () => {
+    const floor = Registry.get("Floor");
+    const t = new TriggerOnceOnDrop(floor, STEELBLUE, "Chalice");
+    const cell = makeCell();
+    const board = cell.board;
+    const event = makeEvent({ board });
+    class Chalice { constructor() { this.name = "The Chalice"; } }
+    const item = new Chalice();
+    t.onDropInternal(event, cell, item);
+    expect(board.fireColorEvent).toHaveBeenCalledWith(event, STEELBLUE, cell);
+    expect(TerrainUtils.removeDecorator).toHaveBeenCalledWith(event, t);
+  });
+
   it("does nothing when dropped item name does not match", () => {
     const floor = Registry.get("Floor");
     const t = new TriggerOnceOnDrop(floor, STEELBLUE, "Gold Coin");

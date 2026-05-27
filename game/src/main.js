@@ -20,6 +20,8 @@ import {
 } from "./ui/dialogs.js";
 import { buildBoard } from "./scenarios/loader.js";
 import { Player } from "./core/player.js";
+import { Registry } from "./core/registry.js";
+import { Item } from "./core/item.js";
 
 registerAllPieces();
 
@@ -171,7 +173,7 @@ if (_boardParam) {
       if (!res.ok) throw new Error(`HTTP ${res.status} loading ${url}`);
       const data = await res.json();
 
-      const { board, startX, startY } = buildBoard(data, "");
+      const { board, startX, startY, startInv } = buildBoard(data, "");
       // Fall back to (0,0) when startX/startY is -1 (boards that rely on
       // directional entry don't specify an explicit start position).
       const testX = startX < 0 ? 0 : startX;
@@ -185,6 +187,14 @@ if (_boardParam) {
       );
 
       player.bag.setEventFactory(() => new GameEvent(player, game.board, game));
+      for (const key of startInv) {
+        const item = Registry.get(key);
+        if (item instanceof Item) {
+          player.bag.add(item);
+        } else {
+          console.warn(`could not find ${key} to add to player inventory`);
+        }
+      }
       game._setContext(player, board);
       const startCell = board.getCellAt(testX, testY);
       if (startCell) startCell.setAgent(player);

@@ -433,7 +433,7 @@ export class TriggerOnceOnDrop extends Decorator {
     if (event.isCancelled) {
       return;
     }
-    if (item.name === this.itemName) {
+    if (item.name === this.itemName || item.constructor.name === this.itemName) {
       event.board.fireColorEvent(event, this.color, cell);
       TerrainUtils.removeDecorator(event, this);
     }
