@@ -240,6 +240,7 @@ class Game {
    */
   async handleInput(action, dir) {
     if (this.state !== STATE.PLAYING) return;
+    if (this.player?.is(PARALYZED) || this.player?.is(TURNED_TO_STONE)) return;
 
     switch (action) {
       case "move":
@@ -283,6 +284,9 @@ class Game {
         break;
       case "pickup-index":
         this._pickupAtIndex(dir);
+        break;
+      case "bag-select":
+        this.player.bag.select(dir);
         break;
     }
     events.fireHandleInventoryMessaging();

@@ -316,7 +316,7 @@ export function initMouseInput(boardEl) {
       if (!li) return;
       const index = Array.from(inventoryList.children).indexOf(li);
       if (index < 0) return;
-      game.player?.bag?.select(index);
+      game.handleInput("bag-select", index);
     });
   }
 }

@@ -90,7 +90,9 @@ function isStraightPath(cell1, cell2) {
 
 function getDirectionAtOffset(dir, offset) {
   const idx = ADJ_DIRECTIONS.indexOf(dir);
-  if (idx === -1) return null;
+  if (idx === -1) {
+    return null;
+  }
   const n = ADJ_DIRECTIONS.length;
   return ADJ_DIRECTIONS[(((idx + offset) % n) + n) % n];
 }
@@ -99,13 +101,15 @@ function getDirectionAtOffset(dir, offset) {
 
 function isMoveViable(board, from, agent, targetCell, dir, targeting) {
   const next = board.getAdjacentCell(from.x, from.y, dir);
-  if (!next) return false;
-
+  if (!next) {
+    return false;
+  }
   if (from.terrain && !from.terrain.canExit(agent, from, dir)) return false;
 
   const isAttackingPlayer = targeting._attackPlayer && next.agent?.is?.(PLAYER);
-  if (!next.canEnter(from, agent, dir, isAttackingPlayer)) return false;
-
+  if (!next.canEnter(from, agent, dir, isAttackingPlayer)) {
+    return false;
+  }
   if (targeting._dodgeBullets > 0) {
     const playerCell = board.getCurrentCell();
     if (
@@ -128,9 +132,9 @@ export function findPathInDirection(
   direction,
   targeting,
 ) {
-  if (isMoveViable(board, cell, agent, targetCell, direction, targeting))
+  if (isMoveViable(board, cell, agent, targetCell, direction, targeting)) {
     return direction;
-
+  }
   const adjustments =
     Math.random() < 0.5 ? [-1, 1, -2, 2, -3, 3] : [1, -1, 2, -2, 3, -3];
   for (const adj of adjustments) {

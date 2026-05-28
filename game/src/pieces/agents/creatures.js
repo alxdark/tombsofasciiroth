@@ -1016,7 +1016,7 @@ export class Tumbleweed extends AbstractAgent {
   constructor(direction) {
     super(
       "Tumbleweed",
-      ORGANIC,
+      ORGANIC | PENETRABLE | PUSHABLE,
       NONE,
       INDESTRUCTIBLE,
       Sym.of("*", SADDLEBROWN),
@@ -1026,29 +1026,6 @@ export class Tumbleweed extends AbstractAgent {
     }
     this.direction = direction;
     this._targeting = new Targeting();
-  }
-  changeHealth(_v) {
-    return 100;
-  }
-  onHitBy(event, agentLoc, agent, dir) {
-    const newDir = findPathInDirection(
-      agentLoc.board,
-      agentLoc,
-      agent,
-      null,
-      dir,
-      this._targeting,
-    );
-    if (newDir != null) {
-      const myCell = agentLoc.board.getAdjacentCell(
-        agentLoc.x,
-        agentLoc.y,
-        dir,
-      );
-      game.agentMoveInDirection(event, myCell, this, newDir);
-    } else {
-      event.cancel();
-    }
   }
   onFrame(_event, cell, frame) {
     if (frame % 20 === 0) {
