@@ -1101,12 +1101,10 @@ export class Tumbleweed extends AbstractAgent {
   })();
 }
 
-// ── Statue ────────────────────────────────────────────────────────────────────
-
 /**
  * Statue — an indestructible agent-proxy that wraps another agent.
  * On a color event it transforms back into the wrapped agent.
- * Visually it appears stone-grey; it cannot be killed.
+ * Visually it appears stone-grey; it cannot be destroyed.
  */
 export class Statue extends AgentProxy {
   constructor(agent, color) {
@@ -1159,17 +1157,13 @@ export class Statue extends AgentProxy {
   })();
 }
 
-// ── Paralyzed ─────────────────────────────────────────────────────────────────
-
 /**
  * An AgentProxy decorator that renders the underlying agent paralyzed for
  * 40 animation frames, then restores the original agent.
  *
  * Visually the wrapped agent's symbol is tinted with a DARKVIOLET background.
- * AI (`onTurn`) is suppressed by AgentProxy for the duration.
- * If wrapping the player, the PARALYZED flag is removed on restoration.
- *
- * Mirrors Java's `Paralyzed` class.
+ * `onFrame` is suppressed by AgentProxy for the duration. If wrapping the player, 
+ * the PARALYZED flag is removed on restoration.
  */
 export class Paralyzed extends AgentProxy {
   constructor(agent) {

@@ -21,7 +21,6 @@ export class Serializer {
   create(_args) {
     throw new Error("Serializer.create() not implemented");
   }
-
   /**
    * Return the canonical serialized key for this piece, e.g. "Door|Blue|off".
    * The key must be parseable back via create().
@@ -31,7 +30,6 @@ export class Serializer {
   store(_piece) {
     throw new Error("Serializer.store() not implemented");
   }
-
   /**
    * Return a representative instance of this type for display in the map editor.
    * @returns {Piece}
@@ -39,7 +37,6 @@ export class Serializer {
   example() {
     throw new Error("Serializer.example() not implemented");
   }
-
   /**
    * Given the typeId, return a human-readable template showing the key format,
    * e.g. "Door|{color}|{state}". Used by the editor to guide authoring.
@@ -49,7 +46,6 @@ export class Serializer {
   template(_typeId) {
     throw new Error("Serializer.template() not implemented");
   }
-
   /**
    * Return the editor category for this type, e.g. "Terrain", "Room Features".
    * @returns {string}
@@ -58,8 +54,6 @@ export class Serializer {
     throw new Error("Serializer.tag() not implemented");
   }
 }
-
-// ── TypeOnlySerializer ────────────────────────────────────────────────────────
 
 /**
  * A serializer base that works for any piece defined only by its type.
@@ -72,21 +66,16 @@ export class TypeOnlySerializer extends Serializer {
     super();
     this._typeId = typeId;
   }
-
   store(_piece) {
     return this._typeId;
   }
-
   example() {
     return this.create(null);
   }
-
   template(_typeId) {
     return this._typeId;
   }
 }
-
-// ── BaseSerializer ────────────────────────────────────────────────────────────
 
 /**
  * Base support for serializers that escape/unescape pieces as part of their

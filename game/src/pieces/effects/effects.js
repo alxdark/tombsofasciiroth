@@ -15,6 +15,7 @@ import {
   BLACK,
   LESSNEARBLACK,
   BUILDING_WALL,
+  SILVER,
 } from "../../core/color.js";
 import { Sym } from "../../core/sym.js";
 import {
@@ -73,8 +74,6 @@ export function oscillate(from, to, rate, frame) {
 // &emsp; → \u2003, &omega; → \u03C9, &lowast; → \u2217,
 // &permil; → \u2030, &#8735; → \u221F, &ang; → \u2220, &there4; → \u2234
 
-// ── Fire ──────────────────────────────────────────────────────────────────────
-
 /**
  * Animated fire — 4-frame loop using ω glyph cycling through red/orange/yellow.
  * Deals fire damage to non-fire-resistant agents and converts trees to stumps.
@@ -82,17 +81,14 @@ export function oscillate(from, to, rate, frame) {
 const FIRE_DAMAGE = 30;
 
 export class Fire extends Effect {
+  static SYMBOLS = [
+    Sym.of("ω", RED),
+    Sym.of("ω", ORANGE),
+    Sym.of("ω", RED),
+    Sym.of("ω", YELLOW),
+  ];
   constructor() {
-    super(
-      "Fire",
-      [
-        Sym.of("ω", RED),
-        Sym.of("ω", ORANGE),
-        Sym.of("ω", RED),
-        Sym.of("ω", YELLOW),
-      ],
-      NONE,
-    );
+    super("Fire", Fire.SYMBOLS, NONE);
   }
   isAboveAgent() {
     return true;
@@ -139,8 +135,6 @@ export class Fire extends Effect {
   })();
 }
 
-// ── PoisonCloud ───────────────────────────────────────────────────────────────
-
 /**
  * A cloud of poison that applies the POISONED flag to non-resistant players.
  * Fades over 5 frames using a purple background fill.
@@ -184,8 +178,6 @@ export class PoisonCloud extends Effect {
   })();
 }
 
-// ── EnergyCloud ───────────────────────────────────────────────────────────────
-
 /**
  * An energy field that will weaken the player.
  * Oscillates from the terrain background to yellowgreen over 7 frames,
@@ -227,8 +219,6 @@ export class EnergyCloud extends Effect {
     }
   })();
 }
-
-// ── ResistancesCloud ──────────────────────────────────────────────────────────
 
 /**
  * A cloud that removes resistances from the player.
@@ -287,15 +277,13 @@ export class ResistancesCloud extends Effect {
   })();
 }
 
-// ── Hit ───────────────────────────────────────────────────────────────────────
-
 /**
  * A single-frame hit indicator — shows an agent's glyph with a red background.
  * Created dynamically when an agent dies.
  */
 export class Hit extends Effect {
   constructor(agent) {
-    const entity = agent?.symbol?.entity ?? "x";
+    const entity = agent.symbol.entity;
     super("Hit", [Sym.of(entity, BLACK, RED)], NONE);
   }
   isAboveAgent() {
@@ -310,28 +298,25 @@ export class Hit extends Effect {
   }
 }
 
-// ── Open ──────────────────────────────────────────────────────────────────────
-
 /**
  * 3-frame open/unlock animation (e.g., for opening a door or chest).
  * An optional `onComplete` callback is invoked once all frames have played.
  */
 export class Open extends Effect {
+  static SYMBOLS = [
+    Sym.of("_", WHITE, null, BUILDING_WALL, null),
+    Sym.of("∠", WHITE, null, BUILDING_WALL, null),
+    Sym.of("∟", WHITE, null, BUILDING_WALL, null),
+  ];
   constructor(onComplete) {
-    super(
-      "Open",
-      [
-        Sym.of("_", WHITE, null, BUILDING_WALL, null),
-        Sym.of("∠", WHITE, null, BUILDING_WALL, null),
-        Sym.of("∟", WHITE, null, BUILDING_WALL, null),
-      ],
-      NONE,
-    );
+    super("Open", Open.SYMBOLS, NONE);
     this._onComplete = onComplete ?? null;
   }
   onFrame(_event, cell, frame) {
     if (frame >= this.frames.length) {
-      if (this._onComplete) this._onComplete();
+      if (this._onComplete) {
+        this._onComplete();
+      }
       cell.removeEffect(this);
       return;
     }
@@ -351,24 +336,19 @@ export class Open extends Effect {
   })();
 }
 
-// ── Smash ─────────────────────────────────────────────────────────────────────
-
 /**
  * 5-frame smash/destroy animation (e.g., for breaking an urn or crate).
  */
 export class Smash extends Effect {
+  static SYMBOLS = [
+    Sym.of("∗", WHITE, null, BUILDING_WALL, null),
+    Sym.of("%", WHITE, null, BUILDING_WALL, null),
+    Sym.of("‰", WHITE, null, BUILDING_WALL, null),
+    Sym.of("⁻", WHITE, null, BUILDING_WALL, null),
+    Sym.of("჻", LESSNEARBLACK, null, BUILDING_WALL, null),
+  ];
   constructor() {
-    super(
-      "Smash",
-      [
-        Sym.of("∗", WHITE, null, BUILDING_WALL, null),
-        Sym.of("%", WHITE, null, BUILDING_WALL, null),
-        Sym.of("‰", WHITE, null, BUILDING_WALL, null),
-        Sym.of("⁻", WHITE, null, BUILDING_WALL, null),
-        Sym.of("\u10FB", LESSNEARBLACK, null, BUILDING_WALL, null),
-      ],
-      NONE,
-    );
+    super("Smash", Smash.SYMBOLS, NONE);
   }
   onFrame(_event, cell, frame) {
     if (frame >= this.frames.length) {
@@ -391,8 +371,6 @@ export class Smash extends Effect {
   })();
 }
 
-// ── Fade ─────────────────────────────────────────────────────────────────────
-
 /**
  * Generic fade effect — takes a symbol and fades it from white to black.
  * Used for death animations and teleportation.
@@ -401,15 +379,12 @@ export class Smash extends Effect {
 export class Fade extends Effect {
   constructor(symbol, onComplete) {
     const entity = symbol?.entity ?? "x";
-    super(
-      "Fade",
-      [
-        Sym.of(entity, WHITE),
-        Sym.of(entity, LESSNEARBLACK),
-        Sym.of(entity, BLACK),
-      ],
-      NONE,
-    );
+    const symbols = [
+      Sym.of(entity, WHITE),
+      Sym.of(entity, LESSNEARBLACK),
+      Sym.of(entity, BLACK),
+    ]
+    super("Fade", symbols, NONE);
     this._onComplete = onComplete ?? null;
   }
   isAboveAgent() {
@@ -428,8 +403,6 @@ export class Fade extends Effect {
     cell.board.notifyCellChange(cell);
   }
 }
-
-// ── InFlightItem ──────────────────────────────────────────────────────────────
 
 /**
  * A thrown or fired item in mid-flight. Created dynamically by the game engine.
@@ -494,7 +467,6 @@ export class InFlightItem extends Effect {
         return;
       }
     }
-
     nextCell.addEffect(this);
   }
   #land(event, cell) {
@@ -516,8 +488,6 @@ export class InFlightItem extends Effect {
     event.game?._runAgentTurns(event);
   }
 }
-
-// ── Registry ──────────────────────────────────────────────────────────────────
 
 export function registerEffects() {
   Registry.register("Fire", Fire.SERIALIZER);

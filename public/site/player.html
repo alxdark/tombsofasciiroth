@@ -3,54 +3,21 @@
   <head>
     <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
     <title>The Tombs of Asciiroth: Player's Guide</title>
-    <link rel="stylesheet" type="text/css" href="asciiroth.css" />
-    <script type="text/javascript" src="jquery-1.2.3.min.js"></script>
-    <script type="text/javascript">
-      $(document).ready(function () {
-        var section = document.location.hash
-          ? document.location.hash.substring(1)
-          : "general";
-        toggle(section);
-        $("a.secLink").click(function (event) {
-          // next two lines prevent scrolling in Firefox
-          event.preventDefault();
-          document.location.hash = this.href.split("#")[1];
-          toggle(this.href.split("#")[1]);
-        });
-        function toggle(id) {
-          $("a.secLink")
-            .removeClass("selected")
-            .each(function () {
-              if (this.href.split("#")[1] == id) {
-                $(this).addClass("selected");
-              }
-            });
-          $("div.section").hide();
-          $("div#" + id).show();
-        }
-      });
-    </script>
+    <link rel="stylesheet" type="text/css" href="site.css" />
+    <style>
+      dt span { margin-right: .5rem; }
+    </style>
   </head>
 
   <body>
-    <div class="header">
+    <section>
       <h1>The Tombs of Asciiroth</h1>
       <h2>Player's Guide</h2>
-      <div class="navcontainer">
-        <ul class="navlist">
-          <li><a class="secLink selected" href="#general">General</a></li>
-          <li><a class="secLink" href="#items">Items</a></li>
-          <li><a class="secLink" href="#weapons">Weapons</a></li>
-          <li><a class="secLink" href="#powerups">Power-Ups</a></li>
-          <li><a class="secLink" href="#artifacts">Artifacts</a></li>
-          <li><a class="secLink" href="#monsters">Monsters</a></li>
-        </ul>
-      </div>
-    </div>
+    </section>
 
-    <div class="section" id="general">
+    <section>
       <p>
-        You can use the mouse to play... try it. Clicking on yourself will
+        You can use the mouse to play...clicking on yourself will
         usually do the obvious thing you'd like to do, though sometimes you'll
         have to revert to the keyboard. Some things are easier with the mouse
         (fishing) and some are easier with the keyboard (fighting).
@@ -88,12 +55,12 @@
         There are no monsters that will mess with stuff on the ground, so this
         is safe.
       </p>
-    </div>
+    </section>
 
-    <div class="section" id="items">
+    <section>
       <dl>
         <dt>
-          <span style="color: #bdb76b" class="s">&alpha; &prop;</span> Fish
+          <span style="color: #bdb76b" class="s">&alpha;</span> Fish
         </dt>
         <dd>
           Some ponds and lakes have fish. If you have a fishing pole, you can
@@ -120,7 +87,7 @@
         </dd>
 
         <dt>
-          <span style="color: rgb(255, 255, 255)" class="s">] &int;</span>
+          <span style="color: rgb(255, 255, 255)" class="s">&int;</span>
           Crowbar
         </dt>
         <dd>
@@ -168,17 +135,10 @@
           this, that rocks are really pretty useless.
         </dd>
 
-        <dt>
-          <span style="color: rgb(255, 255, 255)" class="s">&sect;</span> Scroll
-        </dt>
-        <dd>
-          For your edification, written materials are provided from within the
-          game. Just select and read it.
-        </dd>
       </dl>
-    </div>
+    </section>
 
-    <div class="section" id="weapons">
+    <section>
       <p><em>"wielded" means the item is selected in your inventory.</em></p>
 
       <dl>
@@ -232,9 +192,9 @@
           monsters that cannot otherwise be killed.
         </dd>
       </dl>
-    </div>
+    </section>
 
-    <div class="section" id="powerups">
+    <section>
       <p>
         <em
           >"worn", means the item is selected in your inventory. "eaten",
@@ -310,9 +270,9 @@
           resistant to fire attacks.
         </dd>
       </dl>
-    </div>
+    </section>
 
-    <div class="section" id="artifacts">
+    <section>
       <p>
         <em
           >These items are unique and they may or may not appear in a scenario.
@@ -379,9 +339,9 @@
           sword.
         </dd>
       </dl>
-    </div>
+    </section>
 
-    <div class="section" id="monsters">
+    <section>
       <dl>
         <dt>
           <span style="color: rgb(0, 255, 255)" class="s">&#1488;</span>
@@ -405,7 +365,7 @@
         </dd>
 
         <dt>
-          <span style="color: rgb(176, 224, 230)" class="s">v &or;</span> Corvid
+          <span style="color: rgb(176, 224, 230)" class="s">&or;</span> Corvid
         </dt>
         <dd>
           Corvids are large birds that will attempt to come up and steal
@@ -496,7 +456,7 @@
         </dd>
 
         <dt>
-          <span style="color: rgb(255, 255, 255)" class="s">&</span> Rhindle
+          <span style="color: rgb(255, 255, 255)" class="s">𐁙</span> Rhindle
         </dt>
         <dd>These are easy to kill by all the normal means.</dd>
 
@@ -539,12 +499,8 @@
           no purple mushrooms, this can become an issue.
         </dd>
       </dl>
-    </div>
+    </section>
 
-    <div class="footer">
-      &copy; 2026 <a href="https://alxdark.com">Alx Dark</a> -
-      <a href="mailto:admin@alxdark.com">admin@alxdark.com</a> - All Rights
-      Reserved
-    </div>
+    <footer>&copy; 2026 <a href="https://alxdark.com">Alx Dark</a></footer>
   </body>
 </html>

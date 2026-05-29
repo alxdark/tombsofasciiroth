@@ -56,7 +56,7 @@
     ":": "DualTerrain|Wall|Sand|on|Gold",
     ";": "DualTerrain|LowRocks|Sand|on|Gold",
     "<": "DualTerrain|Mud|Sand|on|Gold",
-    "=": "ForceField|south|None|on",
+    "=": "ForceField|Sand|south|None|on",
     ">": "Mimic|Mud|Wall|None",
     "?": "TriggerOnce|Sand|None|The hairs on your neck stand on end. A forcefield. Must be to keep tourists from claiming their own \"souvenirs.\"",
     "@": "VendingMachine|1",

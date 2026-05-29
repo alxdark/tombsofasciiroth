@@ -26,6 +26,7 @@ function makeCell(x = 5, y = 5, overrides = {}) {
   return {
     x,
     y,
+    visited: 0,
     terrain: null,
     agent: null,
     isBagEmpty: true,
@@ -589,6 +590,81 @@ describe("findPathToTarget", () => {
 
       const result = findPathToTarget(board, agentCell, agent, targeting);
       expect(result).toBe(NORTH);
+    });
+  });
+
+  describe("trackPlayer", () => {
+    it("follows the cell with the highest visited count when player is out of range", () => {
+      // Player at (5,0) — distance 5, outside range 3
+      const playerCell = makeCell(5, 0);
+      // Two adjacent cells with breadcrumbs; NORTH has the fresher trail
+      const northCell = makeCell(5, 4, { visited: 5 });
+      const eastCell  = makeCell(6, 5, { visited: 3 });
+
+      const board = {
+        getAdjacentCell: vi.fn((x, y, dir) => {
+          if (dir === NORTH) return northCell;
+          if (dir === EAST)  return eastCell;
+          return null;
+        }),
+        getCurrentCell: vi.fn(() => playerCell),
+        visitRange: vi.fn(),
+      };
+      const agentCell = makeCell(5, 5);
+      const agent = makeAgent();
+      const targeting = new Targeting().attackPlayer(3).trackPlayer();
+
+      expect(findPathToTarget(board, agentCell, agent, targeting)).toBe(NORTH);
+    });
+
+    it("returns null when no adjacent cell has a positive visited count", () => {
+      const board = {
+        getAdjacentCell: vi.fn((x, y, dir) => makeCell(x, y, { visited: 0 })),
+        getCurrentCell: vi.fn(() => null),
+        visitRange: vi.fn(),
+      };
+      const agentCell = makeCell(5, 5);
+      const agent = makeAgent();
+      const targeting = new Targeting().attackPlayer(3).trackPlayer();
+
+      expect(findPathToTarget(board, agentCell, agent, targeting)).toBeNull();
+    });
+
+    it("skips the best-visited cell when entry is blocked", () => {
+      const northCell = makeCell(5, 4, { visited: 5, canEnter: vi.fn(() => false) });
+      const board = {
+        getAdjacentCell: vi.fn((x, y, dir) => {
+          if (dir === NORTH) return northCell;
+          return null;
+        }),
+        getCurrentCell: vi.fn(() => null),
+        visitRange: vi.fn(),
+      };
+      const agentCell = makeCell(5, 5);
+      const agent = makeAgent();
+      const targeting = new Targeting().attackPlayer(3).trackPlayer();
+
+      expect(findPathToTarget(board, agentCell, agent, targeting)).toBeNull();
+    });
+
+    it("does not activate when player is in range and a direct path exists", () => {
+      // Player in range — normal attack path fires before tracking is reached
+      const playerCell = makeCell(5, 4);
+      const northCell  = makeCell(5, 4, { visited: 0 });
+
+      const board = {
+        getAdjacentCell: vi.fn((x, y, dir) => {
+          if (dir === NORTH) return northCell;
+          return null;
+        }),
+        getCurrentCell: vi.fn(() => playerCell),
+        visitRange: vi.fn(),
+      };
+      const agentCell = makeCell(5, 5);
+      const agent = makeAgent();
+      const targeting = new Targeting().attackPlayer(5).trackPlayer();
+
+      expect(findPathToTarget(board, agentCell, agent, targeting)).toBe(NORTH);
     });
   });
 });

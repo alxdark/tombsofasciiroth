@@ -9,7 +9,10 @@ import {
   SOUTHWEST,
   WEST,
 } from "../../core/direction.js";
-import { PLAYER, CARNIVORE } from "../../core/flags.js";
+import { CARNIVORE, PLAYER } from "../../core/flags.js";
+
+const LEFT_FIRST  = [-1, 1, -2, 2, -3, 3];
+const RIGHT_FIRST = [1, -1, 2, -2, 3, -3];
 
 /**
  * Targeting — describes how an agent chooses a movement or attack direction.
@@ -54,8 +57,6 @@ export class Targeting {
   }
 }
 
-// ── Geometry helpers ──────────────────────────────────────────────────────────
-
 export function getDistance(cell1, cell2) {
   const dx = cell2.x - cell1.x;
   const dy = cell2.y - cell1.y;
@@ -97,8 +98,6 @@ function getDirectionAtOffset(dir, offset) {
   return ADJ_DIRECTIONS[(((idx + offset) % n) + n) % n];
 }
 
-// ── Pathfinding ───────────────────────────────────────────────────────────────
-
 function isMoveViable(board, from, agent, targetCell, dir, targeting) {
   const next = board.getAdjacentCell(from.x, from.y, dir);
   if (!next) {
@@ -124,6 +123,19 @@ function isMoveViable(board, from, agent, targetCell, dir, targeting) {
   return true;
 }
 
+function findBreadcrumbDirection(board, agentCell, agent, targeting) {
+  let best = null;
+  for (const dir of ADJ_DIRECTIONS) {
+    const cell = board.getAdjacentCell(agentCell.x, agentCell.y, dir);
+    if (cell && cell.visited > 0 && (best === null || cell.visited > best.visited)) {
+      best = cell;
+    }
+  }
+  if (!best) return null;
+  const dir = getDirectionToCell(agentCell, best);
+  return dir && isMoveViable(board, agentCell, agent, null, dir, targeting) ? dir : null;
+}
+
 export function findPathInDirection(
   board,
   cell,
@@ -135,8 +147,7 @@ export function findPathInDirection(
   if (isMoveViable(board, cell, agent, targetCell, direction, targeting)) {
     return direction;
   }
-  const adjustments =
-    Math.random() < 0.5 ? [-1, 1, -2, 2, -3, 3] : [1, -1, 2, -2, 3, -3];
+  const adjustments = Math.random() < 0.5 ? LEFT_FIRST : RIGHT_FIRST;
   for (const adj of adjustments) {
     const sideways = getDirectionAtOffset(direction, adj);
     if (
@@ -172,23 +183,25 @@ export function findPathToTarget(board, agentCell, agent, targeting) {
     });
   }
 
+  let playerDist = -1;
   if (
     targetCell == null &&
     (targeting._attackPlayer || targeting._fleePlayer) &&
     playerCell
   ) {
-    const d = getDistance(agentCell, playerCell);
-    if (d <= targeting._range) targetCell = playerCell;
+    playerDist = getDistance(agentCell, playerCell);
+    if (playerDist <= targeting._range) targetCell = playerCell;
   }
 
   if (targetCell != null) {
     let dir = getDirectionToCell(agentCell, targetCell);
+    const distToTarget =
+      targetCell === playerCell ? playerDist : getDistance(agentCell, targetCell);
     // Flee: reverse direction; keepDistance: also reverse when too close
     if (
       dir &&
       (targeting._fleePlayer ||
-        (targeting._distance >= 0 &&
-          getDistance(agentCell, targetCell) <= targeting._distance))
+        (targeting._distance >= 0 && distToTarget <= targeting._distance))
     ) {
       dir = getDirectionAtOffset(dir, 4); // +4 = opposite direction in 8-compass
     }
@@ -205,12 +218,16 @@ export function findPathToTarget(board, agentCell, agent, targeting) {
     }
   }
 
+  if (targeting._trackPlayer) {
+    const dir = findBreadcrumbDirection(board, agentCell, agent, targeting);
+    if (dir) return dir;
+  }
+
   if (targeting._moveRandom) {
     for (let i = 0; i < 6; i++) {
       const d = getRandomDirection();
       if (isMoveViable(board, agentCell, agent, null, d, targeting)) return d;
     }
   }
-
   return null;
 }
