@@ -328,6 +328,9 @@ export class Pusher extends AbstractAgent {
       cell.setAgent(next);
     }
   }
+  randomSeed() {
+    return false;
+  }
   changeHealth(_v) {
     return 100;
   }
