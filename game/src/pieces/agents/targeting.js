@@ -11,7 +11,7 @@ import {
 } from "../../core/direction.js";
 import { CARNIVORE, PLAYER } from "../../core/flags.js";
 
-const LEFT_FIRST  = [-1, 1, -2, 2, -3, 3];
+const LEFT_FIRST = [-1, 1, -2, 2, -3, 3];
 const RIGHT_FIRST = [1, -1, 2, -2, 3, -3];
 
 /**
@@ -127,13 +127,19 @@ function findBreadcrumbDirection(board, agentCell, agent, targeting) {
   let best = null;
   for (const dir of ADJ_DIRECTIONS) {
     const cell = board.getAdjacentCell(agentCell.x, agentCell.y, dir);
-    if (cell && cell.visited > 0 && (best === null || cell.visited > best.visited)) {
+    if (
+      cell &&
+      cell.visited > 0 &&
+      (best === null || cell.visited > best.visited)
+    ) {
       best = cell;
     }
   }
   if (!best) return null;
   const dir = getDirectionToCell(agentCell, best);
-  return dir && isMoveViable(board, agentCell, agent, null, dir, targeting) ? dir : null;
+  return dir && isMoveViable(board, agentCell, agent, null, dir, targeting)
+    ? dir
+    : null;
 }
 
 export function findPathInDirection(
@@ -196,7 +202,9 @@ export function findPathToTarget(board, agentCell, agent, targeting) {
   if (targetCell != null) {
     let dir = getDirectionToCell(agentCell, targetCell);
     const distToTarget =
-      targetCell === playerCell ? playerDist : getDistance(agentCell, targetCell);
+      targetCell === playerCell
+        ? playerDist
+        : getDistance(agentCell, targetCell);
     // Flee: reverse direction; keepDistance: also reverse when too close
     if (
       dir &&

@@ -408,11 +408,7 @@ export class CopperPill extends Item {
 
 export class TerminusEst extends Item {
   constructor() {
-    super(
-      "Terminus Est",
-      MELEE_WEAPON,
-      Sym.of("†", RED, null, DARKRED, null),
-    );
+    super("Terminus Est", MELEE_WEAPON, Sym.of("†", RED, null, DARKRED, null));
   }
   onHit(event, cell, agent) {
     if (agent.changeHealth(50) === 0) event.kill(cell, agent);
@@ -716,11 +712,7 @@ export class AmmoGun extends Item {
  */
 export class AmmoParalyzer extends Item {
   constructor() {
-    super(
-      "Paralyzer",
-      RANGED_WEAPON | REQUIRES_AMMO,
-      Sym.of("¬", DARKVIOLET),
-    );
+    super("Paralyzer", RANGED_WEAPON | REQUIRES_AMMO, Sym.of("¬", DARKVIOLET));
     this._bullet = Registry.get("Parabullet");
   }
   onFire(event) {
@@ -1445,11 +1437,7 @@ export class Agentray extends Item {
 /** PoisonDart — fired by Triffids. Damages and poisons the player. */
 export class PoisonDart extends Item {
   constructor() {
-    super(
-      "Poison Dart",
-      AMMUNITION | NOT_EDITABLE,
-      Sym.of("'", SADDLEBROWN),
-    );
+    super("Poison Dart", AMMUNITION | NOT_EDITABLE, Sym.of("'", SADDLEBROWN));
   }
   onHit(event, agentLoc, agent) {
     if (agent.changeHealth(10) === 0) {

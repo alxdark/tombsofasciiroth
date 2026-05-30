@@ -437,7 +437,10 @@ class Game {
     if (!adjacentPath) return;
 
     const { player, board: oldBoard } = this;
-    player.unsavedMaps.set(oldBoard.boardID, JSON.stringify(serializeBoard(oldBoard)));
+    player.unsavedMaps.set(
+      oldBoard.boardID,
+      JSON.stringify(serializeBoard(oldBoard)),
+    );
     fromCell.removeAgent(player);
 
     const newBoard = await this._loadOrRestoreBoard(adjacentPath);
@@ -487,7 +490,10 @@ class Game {
       : (oldBoard.folder ?? "");
     const fullBoardID = boardDir ? `${boardDir}/${boardID}` : boardID;
 
-    player.unsavedMaps.set(oldBoard.boardID, JSON.stringify(serializeBoard(oldBoard)));
+    player.unsavedMaps.set(
+      oldBoard.boardID,
+      JSON.stringify(serializeBoard(oldBoard)),
+    );
 
     const newBoard = await this._loadOrRestoreBoard(fullBoardID);
 

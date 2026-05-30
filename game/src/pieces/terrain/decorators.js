@@ -1,4 +1,8 @@
-import { AbstractBoulder, Pusher, Slider } from "../../pieces/agents/creatures.js";
+import {
+  AbstractBoulder,
+  Pusher,
+  Slider,
+} from "../../pieces/agents/creatures.js";
 import { Terrain } from "../../core/terrain.js";
 import { Registry } from "../../core/registry.js";
 import { TerrainUtils } from "../../core/terrain-utils.js";
@@ -1410,7 +1414,7 @@ export function registerDecorators() {
   Registry.register("Cliff", Cliff.SERIALIZER);
   Registry.register("Timer", Timer.SERIALIZER);
 }
-  
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 /** Resolve a terrain arg that may be a plain string key or an already-resolved Piece. */

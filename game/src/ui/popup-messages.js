@@ -14,7 +14,10 @@ const POPUP_DURATION_MS = 2000;
 function _syncBoardScale(boardEl) {
   const w = boardEl.getBoundingClientRect().width;
   if (w > 0) {
-    document.documentElement.style.setProperty("--board-cell-w", `${w / COLUMNS}px`);
+    document.documentElement.style.setProperty(
+      "--board-cell-w",
+      `${w / COLUMNS}px`,
+    );
   }
 }
 
@@ -98,11 +101,11 @@ function _showModalPopup(boardEl, popupLayer, text, cellX, cellY) {
   }
   // If extends past right edge, shift left
   if (left + popupRect.width > vw) {
-    left -= (left + popupRect.width - vw + 5);
+    left -= left + popupRect.width - vw + 5;
   }
   // If extends past bottom, shift up
   if (top + popupRect.height > vh) {
-    top -= (top + popupRect.height - vh + 5);
+    top -= top + popupRect.height - vh + 5;
   }
 
   popup.style.left = `${left - layerRect.left}px`;
@@ -188,18 +191,20 @@ function _positionPopup(popup, cellEl, popupLayer, boardEl, cellX, cellY) {
 
   // 8 positions in the same priority order as Java's POSITIONS array
   const candidates = [
-    { left: cR + 6,        top: cT },                       // RightDown
-    { left: cR + 6,        top: cB - pH + 3 },              // RightUp
-    { left: cL - pW - 1,   top: cT },                       // LeftDown
-    { left: cL - pW - 1,   top: cB - pH + 3 },              // LeftUp
-    { left: cL + 3,        top: cB + 7 },                   // BelowRight
-    { left: cL - pW - 3,   top: cB + 7 },                   // BelowLeft
-    { left: cL - pW - 3,   top: cT - pH - 3 },              // AboveLeft
-    { left: cL,            top: cT - pH - 3 },              // AboveRight
+    { left: cR + 6, top: cT }, // RightDown
+    { left: cR + 6, top: cB - pH + 3 }, // RightUp
+    { left: cL - pW - 1, top: cT }, // LeftDown
+    { left: cL - pW - 1, top: cB - pH + 3 }, // LeftUp
+    { left: cL + 3, top: cB + 7 }, // BelowRight
+    { left: cL - pW - 3, top: cB + 7 }, // BelowLeft
+    { left: cL - pW - 3, top: cT - pH - 3 }, // AboveLeft
+    { left: cL, top: cT - pH - 3 }, // AboveRight
   ];
 
   // Existing popup rects for overlap checking
-  const peerRects = [...popupLayer.querySelectorAll(".cell-popup, .cell-popup-modal")]
+  const peerRects = [
+    ...popupLayer.querySelectorAll(".cell-popup, .cell-popup-modal"),
+  ]
     .filter((el) => el !== popup)
     .map((el) => el.getBoundingClientRect());
 
@@ -240,8 +245,15 @@ function _positionPopup(popup, cellEl, popupLayer, boardEl, cellX, cellY) {
     const last = candidates[candidates.length - 1];
     chosenLeft = last.left;
     chosenTop = last.top;
-    const r = { left: chosenLeft, top: chosenTop, right: chosenLeft + pW, bottom: chosenTop + pH };
-    for (const el of popupLayer.querySelectorAll(".cell-popup, .cell-popup-modal")) {
+    const r = {
+      left: chosenLeft,
+      top: chosenTop,
+      right: chosenLeft + pW,
+      bottom: chosenTop + pH,
+    };
+    for (const el of popupLayer.querySelectorAll(
+      ".cell-popup, .cell-popup-modal",
+    )) {
       if (el !== popup && _rectsOverlap(r, el.getBoundingClientRect())) {
         el.remove();
       }
@@ -254,7 +266,12 @@ function _positionPopup(popup, cellEl, popupLayer, boardEl, cellX, cellY) {
 
 /** AABB overlap test — mirrors Java's CellMessagePanel.overlaps(). */
 function _rectsOverlap(a, b) {
-  return !(a.bottom < b.top || a.top > b.bottom || a.right < b.left || a.left > b.right);
+  return !(
+    a.bottom < b.top ||
+    a.top > b.bottom ||
+    a.right < b.left ||
+    a.left > b.right
+  );
 }
 
 /**

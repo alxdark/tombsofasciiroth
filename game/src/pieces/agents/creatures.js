@@ -1162,7 +1162,7 @@ export class Statue extends AgentProxy {
  * 40 animation frames, then restores the original agent.
  *
  * Visually the wrapped agent's symbol is tinted with a DARKVIOLET background.
- * `onFrame` is suppressed by AgentProxy for the duration. If wrapping the player, 
+ * `onFrame` is suppressed by AgentProxy for the duration. If wrapping the player,
  * the PARALYZED flag is removed on restoration.
  */
 export class Paralyzed extends AgentProxy {

@@ -162,11 +162,7 @@ class Field extends Terrain {
 
 class Forest extends Terrain {
   constructor() {
-    super(
-      "Forest",
-      TRAVERSABLE | PENETRABLE,
-      Sym.of("\u2003", null, FOREST),
-    );
+    super("Forest", TRAVERSABLE | PENETRABLE, Sym.of("\u2003", null, FOREST));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -542,7 +538,7 @@ export class Bridge extends Terrain {
       "Bridge",
       TRAVERSABLE | PENETRABLE,
       Sym.of(
-        "▬"/*"䷀"*/,
+        "▬" /*"䷀"*/,
         DARK_PIER,
         terrain.symbol.getBackground(false),
         PIER,
@@ -632,11 +628,7 @@ class Grass extends Terrain {
 
 class TallGrass extends Terrain {
   constructor() {
-    super(
-      "Tall Grass",
-      TRAVERSABLE | PENETRABLE,
-      Sym.of("…", BUSHES, GRASS),
-    );
+    super("Tall Grass", TRAVERSABLE | PENETRABLE, Sym.of("…", BUSHES, GRASS));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -653,11 +645,7 @@ class TallGrass extends Terrain {
 
 class BunchGrass extends Terrain {
   constructor() {
-    super(
-      "Bunch Grass",
-      TRAVERSABLE | PENETRABLE,
-      Sym.of("…", FOREST, GRASS),
-    );
+    super("Bunch Grass", TRAVERSABLE | PENETRABLE, Sym.of("…", FOREST, GRASS));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -695,11 +683,7 @@ class BeachGrass extends Terrain {
 
 class SwampGrass extends Terrain {
   constructor() {
-    super(
-      "Swamp Grass",
-      TRAVERSABLE | PENETRABLE,
-      Sym.of("❦", GRASS, BUSHES),
-    );
+    super("Swamp Grass", TRAVERSABLE | PENETRABLE, Sym.of("❦", GRASS, BUSHES));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -753,11 +737,7 @@ class Weeds extends Terrain {
 /** Bushes — traversable outdoor ground cover */
 class Bushes extends Terrain {
   constructor() {
-    super(
-      "Bushes",
-      PENETRABLE | TRAVERSABLE,
-      Sym.of("\u2003", null, BUSHES),
-    );
+    super("Bushes", PENETRABLE | TRAVERSABLE, Sym.of("\u2003", null, BUSHES));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -835,7 +815,7 @@ export class WishingWell extends Terrain {
       event.cancelWithMessage(
         cell,
         item?.getDefiniteNoun("{0} falls into the well") ??
-        "It falls into the well",
+          "It falls into the well",
       );
     }
   }

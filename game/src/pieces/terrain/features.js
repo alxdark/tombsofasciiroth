@@ -1,4 +1,11 @@
-import { Arrow, Bullet, Crowbar, Crystal, Grenade, Key } from "../items/items.js";
+import {
+  Arrow,
+  Bullet,
+  Crowbar,
+  Crystal,
+  Grenade,
+  Key,
+} from "../items/items.js";
 import { oscillate, Smash } from "../effects/effects.js";
 import {
   AbstractBoulder,
@@ -598,12 +605,7 @@ export class Switch extends Terrain {
 export class KeySwitch extends Terrain {
   constructor(color, state) {
     const entity = state.isOn() ? "?" : "\u00BF"; // ¿
-    super(
-      color.name + " Key Switch",
-      0,
-      color,
-      Sym.of(entity, BLACK, color),
-    );
+    super(color.name + " Key Switch", 0, color, Sym.of(entity, BLACK, color));
     this.state = state;
   }
   onEnter(event, player, cell, dir) {
@@ -705,11 +707,7 @@ export class Altar extends Terrain {
       entity = "π";
       fg = LIGHTSLATEGRAY;
     }
-    super(
-      "Altar",
-      TRAVERSABLE | PENETRABLE,
-      Sym.of(entity, fg, DARKSLATEGRAY),
-    );
+    super("Altar", TRAVERSABLE | PENETRABLE, Sym.of(entity, fg, DARKSLATEGRAY));
     this._direction = direction;
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -743,13 +741,7 @@ export class Bookshelf extends Terrain {
     BURNTWOOD,
     BUILDING_FLOOR,
   );
-  static MARKED_SYM = Sym.of(
-    "≡",
-    LIMEGREEN,
-    BLACK,
-    LIMEGREEN,
-    BUILDING_FLOOR,
-  );
+  static MARKED_SYM = Sym.of("≡", LIMEGREEN, BLACK, LIMEGREEN, BUILDING_FLOOR);
 
   constructor(item) {
     super("Bookshelf", Bookshelf.UNMARKED_SYM);

@@ -383,7 +383,7 @@ export class Fade extends Effect {
       Sym.of(entity, WHITE),
       Sym.of(entity, LESSNEARBLACK),
       Sym.of(entity, BLACK),
-    ]
+    ];
     super("Fade", symbols, NONE);
     this._onComplete = onComplete ?? null;
   }
