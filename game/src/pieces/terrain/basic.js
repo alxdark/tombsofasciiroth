@@ -402,7 +402,7 @@ class HighRocks extends Terrain {
     super(
       "High Rocks",
       TRAVERSABLE | PENETRABLE,
-      Sym.of("⛰", HIGH_ROCKS, LOW_ROCKS), // alt: ^
+      Sym.of("ᨒ", HIGH_ROCKS, LOW_ROCKS), // alt: ^
     );
   }
   onFlyOver(event, _cell, _flier) {
@@ -424,7 +424,7 @@ class HighRocks extends Terrain {
 /** ImpassableCliffs — totally impassable rock face */
 class ImpassableCliffs extends Terrain {
   constructor() {
-    super("Impassable Cliffs", Sym.of("⛰", BLACK, HIGH_ROCKS));
+    super("Impassable Cliffs", Sym.of("ᨏ", BLACK, HIGH_ROCKS));
   }
   onEnter(event, _player, cell, _dir) {
     events.fireMessage(cell, "The rocks are too steep to climb");
@@ -683,7 +683,7 @@ class BeachGrass extends Terrain {
 
 class SwampGrass extends Terrain {
   constructor() {
-    super("Swamp Grass", TRAVERSABLE | PENETRABLE, Sym.of("❦", GRASS, BUSHES));
+    super("Swamp Grass", TRAVERSABLE | PENETRABLE, Sym.of("…", GRASS, BUSHES));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -815,7 +815,7 @@ export class WishingWell extends Terrain {
       event.cancelWithMessage(
         cell,
         item?.getDefiniteNoun("{0} falls into the well") ??
-          "It falls into the well",
+        "It falls into the well",
       );
     }
   }
