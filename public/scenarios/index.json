@@ -7,13 +7,6 @@
     "creator": "Alx Dark"
   },
   {
-    "id": "chalicequest",
-    "start": "chalicequest/start",
-    "name": "Chalice Quest",
-    "description": "Save your village from a Thermadon and bring back the temple's chalice.",
-    "creator": "Alx Dark, Corwin Dark"
-  },
-  {
     "id": "toa",
     "start": "toa/start",
     "name": "The Tombs of the Asciiroth",
@@ -28,31 +21,17 @@
     "creator": "anna anthropy"
   },
   {
+    "id": "chalicequest",
+    "start": "chalicequest/start",
+    "name": "Chalice Quest",
+    "description": "Save your village from a Thermadon and bring back the temple's chalice.",
+    "creator": "Alx Dark, Corwin Dark"
+  },
+  {
     "id": "malloc-wizard",
     "start": "malloc-wizard/start",
     "name": "Malloc Wizard",
     "description": "Kill the Malloc Wizard and bring his head back to the villagers. (This scenario was made by a 3rd grader.)",
     "creator": "sade777x"
-  },
-  {
-    "id": "temp",
-    "start": "temp/start",
-    "name": "Temp (dev)",
-    "description": "Development scenario.",
-    "creator": "Alx"
-  },
-  {
-    "id": "test",
-    "start": "test/start",
-    "name": "Test (dev)",
-    "description": "Development scenario.",
-    "creator": "Alx"
-  },
-  {
-    "id": "testing",
-    "start": "testing/board",
-    "name": "Testing (dev)",
-    "description": "Development scenario.",
-    "creator": "Alx"
   }
 ]
