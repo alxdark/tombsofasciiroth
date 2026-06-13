@@ -1,7 +1,7 @@
 import { Color } from "./color.ts";
 import { Piece } from "./piece.ts";
-import { Sym } from "./sym.js";
-import { TRANSIENT } from "./flags.js";
+import { Sym } from "./sym.ts";
+import { TRANSIENT } from "./flags.ts";
 
 /**
  * Base class for all effect types.

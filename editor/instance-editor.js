@@ -174,7 +174,7 @@ export class InstanceEditor {
         this._sameType(this._lastPainted, piece)
       ) {
         this._boardEditor.updatePiece(this._lastPainted, piece);
-        import("./editor-state.js").then(({ editorState }) =>
+        import("./editor-state.ts").then(({ editorState }) =>
           editorState.setDirty(true),
         );
       }
@@ -225,7 +225,7 @@ export class InstanceEditor {
       showConfirm(`Remove all instances of "${label}" from the board?`, () => {
         if (this.piece) this._boardEditor.removePiece(this.piece);
         this._palette.remove(this);
-        import("./editor-state.js").then(({ editorState }) =>
+        import("./editor-state.ts").then(({ editorState }) =>
           editorState.setDirty(true),
         );
       });

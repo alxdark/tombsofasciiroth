@@ -18,7 +18,7 @@ import {
   SOUTHWEST,
   ADJ_DIRECTIONS,
 } from "../../src/core/direction.ts";
-import { PLAYER, CARNIVORE } from "../../src/core/flags.js";
+import { PLAYER, CARNIVORE } from "../../src/core/flags.ts";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 

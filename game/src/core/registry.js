@@ -1,4 +1,4 @@
-import { NOT_EDITABLE } from "./flags.js";
+import { NOT_EDITABLE } from "./flags.ts";
 import { Effect } from "./effect.ts";
 
 /**

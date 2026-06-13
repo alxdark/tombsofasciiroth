@@ -1,8 +1,8 @@
 import { Registry } from "./registry.js";
-import { Terrain } from "./terrain.js";
+import { Terrain } from "./terrain.ts";
 import { Agent } from "./agent.ts";
-import { Item } from "./item.js";
-import { PLAYER } from "./flags.js";
+import { Item } from "./item.ts";
+import { PLAYER } from "./flags.ts";
 import { ROWS, COLUMNS } from "./board.js";
 
 const DB_NAME = "asciiroth";

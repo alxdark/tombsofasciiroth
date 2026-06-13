@@ -14,7 +14,7 @@ import {
 } from "../../src/pieces/effects/effects.js";
 import { Registry } from "../../src/core/registry.js";
 import { events } from "../../src/core/events.js";
-import { Sym } from "../../src/core/sym.js";
+import { Sym } from "../../src/core/sym.ts";
 import { Alder } from "../../src/pieces/agents/trees.js";
 import {
   NONE,
@@ -39,7 +39,7 @@ import {
   THEFT_RESISTANT,
   AMMUNITION,
   PENETRABLE,
-} from "../../src/core/flags.js";
+} from "../../src/core/flags.ts";
 import { NORTH, EAST } from "../../src/core/direction.ts";
 import { GameEvent } from "../../src/core/event.ts";
 

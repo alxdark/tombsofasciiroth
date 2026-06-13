@@ -2,7 +2,7 @@ import { Board } from "./board.js";
 import { Cell } from "./cell.ts";
 import { Direction } from "./direction.ts";
 import { GameEvent } from "./event.ts";
-import { Item } from "./item.js";
+import { Item } from "./item.ts";
 import { Piece } from "./piece.ts";
 
 /**

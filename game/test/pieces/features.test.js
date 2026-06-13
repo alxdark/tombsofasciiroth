@@ -33,7 +33,7 @@ import {
   PENETRABLE,
   TRAVERSABLE,
   VERTICAL,
-} from "../../src/core/flags.js";
+} from "../../src/core/flags.ts";
 import {
   DOWN,
   EAST,
@@ -44,7 +44,7 @@ import {
   UP,
   WEST,
 } from "../../src/core/direction.ts";
-import { ON, OFF } from "../../src/core/state.js";
+import { ON, OFF } from "../../src/core/state.ts";
 import {
   Arrow,
   Bullet,

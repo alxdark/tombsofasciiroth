@@ -13,7 +13,7 @@
  */
 
 import { Registry } from "../game/src/core/registry.js";
-import { PLAYER } from "../game/src/core/flags.js";
+import { PLAYER } from "../game/src/core/flags.ts";
 import { ROWS, COLUMNS } from "../game/src/core/board.js";
 
 // Printable ASCII chars usable as diagram symbols, excluding:

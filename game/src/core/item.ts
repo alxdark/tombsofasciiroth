@@ -1,3 +1,6 @@
+import { Agent } from "./agent.ts";
+import { Cell } from "./cell.ts";
+import { GameEvent } from "./event.ts";
 import { Piece } from "./piece.ts";
 
 /**
@@ -10,77 +13,68 @@ export class Item extends Piece {
   /**
    * The player is about to throw this item.
    * Cancel event to prevent the throw.
-   * @param {GameEvent} event
-   * @param {Cell} cell - player's current cell
    */
-  onThrow(event, cell) { }
+  onThrow(event: GameEvent, cell: Cell) { }
 
   /**
    * The player is firing this item (ranged weapon).
    * Return the ammunition piece to launch, or null if unable to fire.
    * Cancel event to abort firing.
-   * @param {GameEvent} event
-   * @returns {Item|null}
    */
-  onFire(event) {
+  onFire(event: GameEvent): Item | null {
     return null;
   }
 
   /**
    * This item has struck an agent (thrown or wielded).
-   * @param {GameEvent} event
-   * @param {Cell} agentLoc
-   * @param {Agent} agent
    */
-  onHit(event, agentLoc, agent) { }
+  onHit(event: GameEvent, agentLoc: Cell, agent: Agent) { }
 
   /**
    * This item, having been thrown, has landed at the given cell.
    * Cancel event to make the item disappear instead of landing.
    */
-  onThrowEnd(event, cell) { }
+  onThrowEnd(event: GameEvent, cell: Cell) { }
 
   /**
    * The player used this item without specifying a direction.
    * Cancel event with a message if the item requires a direction.
    */
-  onUse(event) { }
+  onUse(event: GameEvent) { }
 
   /**
    * This item is about to be dropped.
    * Cancel event to prevent the drop.
    */
-  onDrop(event, cell) { }
+  onDrop(event: GameEvent, cell: Cell) { }
 
   /**
    * This item was selected in the player's inventory.
    */
-  onSelect(event, cell) { }
+  onSelect(event: GameEvent, cell: Cell) { }
 
   /**
    * This item is about to be deselected.
    * Cancel event to prevent deselection.
    */
-  onDeselect(event, cell) { }
+  onDeselect(event: GameEvent, cell: Cell) { }
 
   /**
    * An agent has stepped onto the same cell as this item.
    */
-  onSteppedOn(event, agentLoc, agent) { }
+  onSteppedOn(event: GameEvent, agentLoc: Cell, agent: Agent) { }
 
   /**
    * Return a phrase with the item name using a definite article (e.g., "the sword").
-   * @param {string} phrase - template string with {0} placeholder
    */
-  getDefiniteNoun(phrase) {
+  getDefiniteNoun(phrase: string): string {
     return phrase.replace("{0}", `the ${this.name}`);
   }
 
   /**
    * Return a phrase with the item name using an indefinite article (e.g., "a sword").
-   * @param {string} phrase - template string with {0} placeholder
    */
-  getIndefiniteNoun(phrase) {
+  getIndefiniteNoun(phrase: string): string {
     const article = /^[aeiou]/i.test(this.name) ? "an" : "a";
     return phrase.replace("{0}", `${article} ${this.name}`);
   }

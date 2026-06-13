@@ -5,7 +5,7 @@ import {
   RANGED_WEAPON,
   AMMUNITION,
   description as flagDescription,
-} from "../core/flags.js";
+} from "../core/flags.ts";
 
 /**
  * Stats panel — keeps the HP bar, HP text, XP, gold, and flags display

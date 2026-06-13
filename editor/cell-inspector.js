@@ -5,10 +5,10 @@
  */
 
 import { Registry } from "../game/src/core/registry.js";
-import { Terrain } from "../game/src/core/terrain.js";
+import { Terrain } from "../game/src/core/terrain.ts";
 import { Agent } from "../game/src/core/agent.ts";
-import { Item } from "../game/src/core/item.js";
-import { editorState } from "./editor-state.js";
+import { Item } from "../game/src/core/item.ts";
+import { editorState } from "./editor-state.ts";
 
 let _dialog = null;
 

@@ -1,6 +1,6 @@
 import { BlueRing } from "../../pieces/items/items.js";
 import { FishPool } from "../../pieces/terrain/basic.js";
-import { Terrain } from "../../core/terrain.js";
+import { Terrain } from "../../core/terrain.ts";
 import { Registry } from "../../core/registry.js";
 import { TypeOnlySerializer } from "../../core/serializer.js";
 import { events } from "../../core/events.js";
@@ -11,7 +11,7 @@ import {
   AQUATIC,
   LAVITIC,
   WATER_RESISTANT,
-} from "../../core/flags.js";
+} from "../../core/flags.ts";
 import {
   DARKKHAKI,
   OCEAN,
@@ -22,7 +22,7 @@ import {
   LAVA,
   LIGHTPINK,
 } from "../../core/color.ts";
-import { Sym } from "../../core/sym.js";
+import { Sym } from "../../core/sym.ts";
 
 /** @typedef {import('../../core/animatable.ts').Animatable} Animatable */
 

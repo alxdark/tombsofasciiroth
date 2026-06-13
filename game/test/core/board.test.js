@@ -1,14 +1,14 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { Board, COLUMNS, ROWS } from "../../src/core/board.js";
 import { Cell } from "../../src/core/cell.js";
-import { Terrain } from "../../src/core/terrain.js";
+import { Terrain } from "../../src/core/terrain.ts";
 import { Agent } from "../../src/core/agent.ts";
-import { Item } from "../../src/core/item.js";
+import { Item } from "../../src/core/item.ts";
 import { Effect } from "../../src/core/effect.ts";
 import { Piece } from "../../src/core/piece.ts";
-import { Sym } from "../../src/core/sym.js";
+import { Sym } from "../../src/core/sym.ts";
 import { RED, NONE } from "../../src/core/color.ts";
-import { PLAYER, TRAVERSABLE, TRANSIENT } from "../../src/core/flags.js";
+import { PLAYER, TRAVERSABLE, TRANSIENT } from "../../src/core/flags.ts";
 import { NORTH, SOUTH, EAST, UP } from "../../src/core/direction.ts";
 
 const dot = Sym.of(".", RED);

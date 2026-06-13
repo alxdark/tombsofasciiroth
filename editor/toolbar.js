@@ -2,7 +2,7 @@
  * Toolbar — renders all toolbar controls into #toolbar.
  */
 
-import { editorState } from "./editor-state.js";
+import { editorState } from "./editor-state.ts";
 import {
   NORTH,
   SOUTH,

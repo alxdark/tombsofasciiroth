@@ -35,7 +35,7 @@ import {
   AQUATIC,
   POISONED,
   WEAK,
-} from "../../src/core/flags.js";
+} from "../../src/core/flags.ts";
 import {
   NORTH,
   SOUTH,
@@ -47,7 +47,7 @@ import {
   SOUTHWEST,
   NONE as DIR_NONE,
 } from "../../src/core/direction.ts";
-import { ON, OFF } from "../../src/core/state.js";
+import { ON, OFF } from "../../src/core/state.ts";
 import {
   GoldCoin,
   Rock,

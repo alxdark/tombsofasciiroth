@@ -2,8 +2,8 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { TerrainUtils } from "../../src/core/terrain-utils.js";
 import { Registry } from "../../src/core/registry.js";
 import { Board, ROWS, COLUMNS } from "../../src/core/board.js";
-import { Terrain } from "../../src/core/terrain.js";
-import { ON, OFF } from "../../src/core/state.js";
+import { Terrain } from "../../src/core/terrain.ts";
+import { ON, OFF } from "../../src/core/state.ts";
 import {
   NORTH,
   SOUTH,
@@ -13,8 +13,8 @@ import {
   SOUTHWEST,
   UP,
 } from "../../src/core/direction.ts";
-import { TRAVERSABLE } from "../../src/core/flags.js";
-import { Sym } from "../../src/core/sym.js";
+import { TRAVERSABLE } from "../../src/core/flags.ts";
+import { Sym } from "../../src/core/sym.ts";
 import { RED, NONE } from "../../src/core/color.ts";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────

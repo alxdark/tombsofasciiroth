@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { Sym } from "../../src/core/sym.js";
+import { Sym } from "../../src/core/sym.ts";
 import { NONE, RED, BLUE, BLACK } from "../../src/core/color.ts";
 
 describe("Symbol construction", () => {

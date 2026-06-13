@@ -8,13 +8,13 @@ import { Effect } from "./effect.ts";
 import { events } from "./events.js";
 import { GameEvent } from "./event.ts";
 import { isAnimatable } from "./animatable.ts";
-import { Item } from "./item.js";
+import { Item } from "./item.ts";
 import { Open, Fire } from "../pieces/effects/effects.js";
 import { Player } from "./player.js";
-import { PLAYER, HIDES_ITEMS, MEAT } from "./flags.js";
+import { PLAYER, HIDES_ITEMS, MEAT } from "./flags.ts";
 import { Registry } from "./registry.js";
-import { Sym } from "./sym.js";
-import { Terrain } from "./terrain.js";
+import { Sym } from "./sym.ts";
+import { Terrain } from "./terrain.ts";
 
 /**
  * A single cell on the board. Holds terrain, one optional agent, a list of

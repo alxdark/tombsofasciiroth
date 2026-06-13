@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { registerTrees } from "../../src/pieces/agents/trees.js";
 import { Registry } from "../../src/core/registry.js";
-import { ORGANIC, PENETRABLE } from "../../src/core/flags.js";
+import { ORGANIC, PENETRABLE } from "../../src/core/flags.ts";
 import {
   BURNTWOOD,
   BUSHES,

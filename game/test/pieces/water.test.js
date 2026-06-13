@@ -10,7 +10,7 @@ import {
   AQUATIC,
   LAVITIC,
   WATER_RESISTANT,
-} from "../../src/core/flags.js";
+} from "../../src/core/flags.ts";
 
 // ── One-time setup ────────────────────────────────────────────────────────────
 

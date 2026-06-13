@@ -25,8 +25,8 @@ import {
   RED,
   GREEN,
 } from "../../src/core/color.ts";
-import { ORGANIC, FIRE_RESISTANT } from "../../src/core/flags.js";
-import { stateFromString } from "../../src/core/state.js";
+import { ORGANIC, FIRE_RESISTANT } from "../../src/core/flags.ts";
+import { stateFromString } from "../../src/core/state.ts";
 import { NORTH } from "../../src/core/direction.ts";
 
 // ── Shared helpers ─────────────────────────────────────────────────────────────

@@ -1,5 +1,5 @@
 import { game, STATE } from "./game.js";
-import { RANGED_WEAPON, VERTICAL } from "./flags.js";
+import { RANGED_WEAPON, VERTICAL } from "./flags.ts";
 import { ROWS, COLUMNS } from "./board.js";
 import {
   NORTH,

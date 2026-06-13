@@ -87,7 +87,7 @@ import {
   PLAYER,
   STONING_RESISTANT,
   TURNED_TO_STONE,
-} from "../../src/core/flags.js";
+} from "../../src/core/flags.ts";
 import {
   Paralyzed as ParalyzedAgent,
   Sleestak,

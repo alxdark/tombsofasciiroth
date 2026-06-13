@@ -14,7 +14,7 @@ import {
   not,
   description,
   getFlag,
-} from "../../src/core/flags.js";
+} from "../../src/core/flags.ts";
 
 describe("flag constants", () => {
   it("PLAYER is bit 0", () => {

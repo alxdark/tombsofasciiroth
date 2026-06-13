@@ -1,5 +1,5 @@
 import { Cell } from "./cell.ts";
-import { TRANSIENT, TRAVERSABLE } from "./flags.js";
+import { TRANSIENT, TRAVERSABLE } from "./flags.ts";
 import { AnimationProxy } from "./animation-proxy.ts";
 import { NONE } from "./color.ts";
 

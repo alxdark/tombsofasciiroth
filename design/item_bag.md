@@ -62,7 +62,7 @@ Steps 1 and 3 are absent.
 ### 1. `game/src/core/cell.ts` — Add `containsMeat()`
 
 Add a `_meatCount` field to `Cell` and maintain it in `addItem` / `removeItem`.
-Import `MEAT` from `flags.js` alongside the existing `PLAYER` import.
+Import `MEAT` from `flags.ts` alongside the existing `PLAYER` import.
 
 **Constructor** — add the field initializer:
 
@@ -102,7 +102,7 @@ optional-chain guard (`?.`) matches the existing defensive style in `Cell`.
 import):
 
 ```js
-import { PLAYER, CARNIVORE } from "../../core/flags.js";
+import { PLAYER, CARNIVORE } from "../../core/flags.ts";
 ```
 
 `MEAT` itself is not needed here; `cell.containsMeat()` encapsulates the check.

@@ -17,7 +17,7 @@ import {
   BUILDING_WALL,
   SILVER,
 } from "../../core/color.ts";
-import { Sym } from "../../core/sym.js";
+import { Sym } from "../../core/sym.ts";
 import {
   PLAYER,
   ORGANIC,
@@ -29,7 +29,7 @@ import {
   THEFT_RESISTANT,
   AMMUNITION,
   PENETRABLE,
-} from "../../core/flags.js";
+} from "../../core/flags.ts";
 import { events } from "../../core/events.js";
 import { GameEvent } from "../../core/event.ts";
 

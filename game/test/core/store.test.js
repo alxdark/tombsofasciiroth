@@ -9,12 +9,12 @@ import {
 } from "../../src/core/store.js";
 import { Board, COLUMNS, ROWS } from "../../src/core/board.js";
 import { Registry } from "../../src/core/registry.js";
-import { Terrain } from "../../src/core/terrain.js";
+import { Terrain } from "../../src/core/terrain.ts";
 import { Agent } from "../../src/core/agent.ts";
-import { Item } from "../../src/core/item.js";
-import { Sym } from "../../src/core/sym.js";
+import { Item } from "../../src/core/item.ts";
+import { Sym } from "../../src/core/sym.ts";
 import { RED, NONE } from "../../src/core/color.ts";
-import { PLAYER, TRAVERSABLE } from "../../src/core/flags.js";
+import { PLAYER, TRAVERSABLE } from "../../src/core/flags.ts";
 
 const dot = Sym.of(".", RED);
 

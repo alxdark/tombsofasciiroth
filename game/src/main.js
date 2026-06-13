@@ -21,7 +21,7 @@ import {
 import { buildBoard } from "./scenarios/loader.js";
 import { Player } from "./core/player.js";
 import { Registry } from "./core/registry.js";
-import { Item } from "./core/item.js";
+import { Item } from "./core/item.ts";
 
 registerAllPieces();
 

@@ -5,9 +5,9 @@
 
 import { Registry } from "../game/src/core/registry.js";
 import { InstanceEditor } from "./instance-editor.js";
-import { Terrain } from "../game/src/core/terrain.js";
+import { Terrain } from "../game/src/core/terrain.ts";
 import { Agent } from "../game/src/core/agent.ts";
-import { Item } from "../game/src/core/item.js";
+import { Item } from "../game/src/core/item.ts";
 import { COLUMNS, ROWS } from "../game/src/core/board.js";
 
 export class InstancePalette {

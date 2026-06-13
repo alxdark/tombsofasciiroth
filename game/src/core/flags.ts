@@ -38,7 +38,7 @@ export const TRANSIENT = 1 << 30;
 export const VERTICAL = 1 << 31;
 
 // Player-visible flag labels (shown in the status flags display)
-const LABELS = new Map([
+const LABELS = new Map<number, string>([
   [DETECT_HIDDEN, "Detect Hidden"],
   [FIRE_RESISTANT, "Fire Resistant"],
   [POISONED, "Poisoned"],
@@ -53,12 +53,12 @@ const LABELS = new Map([
 ]);
 
 /** True if `flag` is set in `flags`. */
-export function is(flag, flags) {
+export function is(flag: number, flags: number): boolean {
   return (flags & flag) === flag;
 }
 
 /** True if `flag` is NOT set in `flags`. */
-export function not(flag, flags) {
+export function not(flag: number, flags: number): boolean {
   return (flags & flag) !== flag;
 }
 
@@ -66,18 +66,22 @@ export function not(flag, flags) {
  * Return a comma-separated string of visible flag labels for a given flags value.
  * Returns an empty string if no visible flags are set.
  */
-export function description(flags) {
+export function description(flags: number): string {
   const parts = [];
   for (const [flag, label] of LABELS) {
-    if (is(flag, flags)) parts.push(label);
+    if (is(flag, flags)) {
+      parts.push(label);
+    }
   }
   return parts.join(", ");
 }
 
 /** Look up a flag constant by its display label. Returns -1 if not found. */
-export function getFlag(label) {
+export function getFlag(label: string): number {
   for (const [flag, l] of LABELS) {
-    if (l === label) return flag;
+    if (l === label) {
+      return flag;
+    }
   }
   return -1;
 }

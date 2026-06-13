@@ -1,10 +1,10 @@
 import { describe, it, expect, vi } from "vitest";
 import { Piece } from "../../src/core/piece.ts";
-import { Terrain } from "../../src/core/terrain.js";
-import { Item } from "../../src/core/item.js";
+import { Terrain } from "../../src/core/terrain.ts";
+import { Item } from "../../src/core/item.ts";
 import { Agent } from "../../src/core/agent.ts";
 import { Effect } from "../../src/core/effect.ts";
-import { Sym } from "../../src/core/sym.js";
+import { Sym } from "../../src/core/sym.ts";
 import { RED, NONE } from "../../src/core/color.ts";
 import {
   PLAYER,
@@ -14,7 +14,7 @@ import {
   TRAVERSABLE,
   AQUATIC,
   WATER_RESISTANT,
-} from "../../src/core/flags.js";
+} from "../../src/core/flags.ts";
 import { NORTH, NORTHEAST, EAST } from "../../src/core/direction.ts";
 const testSymbol = Sym.of("@", RED);
 

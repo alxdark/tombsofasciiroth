@@ -6,30 +6,31 @@
  */
 
 class State {
-  constructor(name) {
+  name: string;
+  constructor(name: string) {
     this.name = name;
   }
 
-  isOn() {
+  isOn(): boolean {
     return this === ON;
   }
 
-  isOff() {
+  isOff(): boolean {
     return this === OFF;
   }
 
-  isUnknown() {
+  isUnknown(): boolean {
     return this === UNKNOWN;
   }
 
   /** Return the opposite of this state (ON↔OFF; UNKNOWN stays UNKNOWN). */
-  opposite() {
+  opposite(): State {
     if (this === ON) return OFF;
     if (this === OFF) return ON;
     return UNKNOWN;
   }
 
-  toString() {
+  toString(): string {
     return this.name;
   }
 }
@@ -39,7 +40,7 @@ export const OFF = new State("off");
 export const UNKNOWN = new State("unknown");
 
 /** Parse a state string (case-insensitive) to a State constant. */
-export function stateFromString(str) {
+export function stateFromString(str: string): State {
   switch (str?.toLowerCase()) {
     case "on":
       return ON;

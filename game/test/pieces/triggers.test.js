@@ -15,9 +15,9 @@ import { Registry } from "../../src/core/registry.js";
 import { events } from "../../src/core/events.js";
 import { TerrainUtils } from "../../src/core/terrain-utils.js";
 import { NONE, STEELBLUE, colorByName } from "../../src/core/color.ts";
-import { TRAVERSABLE, PENETRABLE, POISONED } from "../../src/core/flags.js";
-import { Terrain } from "../../src/core/terrain.js";
-import { Sym } from "../../src/core/sym.js";
+import { TRAVERSABLE, PENETRABLE, POISONED } from "../../src/core/flags.ts";
+import { Terrain } from "../../src/core/terrain.ts";
+import { Sym } from "../../src/core/sym.ts";
 import { RED } from "../../src/core/color.ts";
 
 // ── One-time setup ────────────────────────────────────────────────────────────

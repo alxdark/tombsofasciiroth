@@ -2,7 +2,7 @@ import { AbstractBoulder } from "../../src/pieces/agents/creatures.js";
 import { describe, it, expect, beforeAll } from "vitest";
 import { registerAllPieces } from "../../src/pieces/registry.js";
 import { Registry } from "../../src/core/registry.js";
-import { DETECT_HIDDEN } from "../../src/core/flags.js";
+import { DETECT_HIDDEN } from "../../src/core/flags.ts";
 
 describe("registerAllPieces()", () => {
   beforeAll(() => {
@@ -66,7 +66,7 @@ describe("registerAllPieces()", () => {
     const passage = Registry.get("SecretPassage");
     const cell = {
       _animTerrainSymbol: null,
-      board: { notifyCellChange: () => {} },
+      board: { notifyCellChange: () => { } },
     };
     const event = { player: { is: () => false } };
     passage.onAdjacentTo(event, cell);

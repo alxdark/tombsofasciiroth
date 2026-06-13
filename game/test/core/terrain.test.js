@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { Terrain } from "../../src/core/terrain.js";
+import { Terrain } from "../../src/core/terrain.ts";
 import { Agent } from "../../src/core/agent.ts";
 import { GameEvent } from "../../src/core/event.ts";
-import { Sym } from "../../src/core/sym.js";
+import { Sym } from "../../src/core/sym.ts";
 import { NONE } from "../../src/core/color.ts";
 import {
   TRAVERSABLE,
@@ -13,7 +13,7 @@ import {
   FLIER,
   WATER_RESISTANT,
   FIRE_RESISTANT,
-} from "../../src/core/flags.js";
+} from "../../src/core/flags.ts";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 

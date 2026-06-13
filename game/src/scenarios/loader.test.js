@@ -14,9 +14,9 @@ vi.mock("../core/registry.js", () => ({
 
 import { loadBoard, buildBoard } from "./loader.js";
 import { Board, ROWS, COLUMNS } from "../core/board.js";
-import { Terrain } from "../core/terrain.js";
+import { Terrain } from "../core/terrain.ts";
 import { Agent } from "../core/agent.ts";
-import { Item } from "../core/item.js";
+import { Item } from "../core/item.ts";
 import { Registry } from "../core/registry.js";
 
 // Minimal test pieces: Object.create satisfies instanceof checks without

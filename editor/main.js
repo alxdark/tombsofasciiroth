@@ -4,7 +4,7 @@
  */
 import { registerAllPieces } from "../game/src/pieces/registry.js";
 import { Board } from "../game/src/core/board.js";
-import { editorState } from "./editor-state.js";
+import { editorState } from "./editor-state.ts";
 import { BoardEditor } from "./board-editor.js";
 import { PieceLibrary } from "./piece-library.js";
 import { InstancePalette } from "./instance-palette.js";

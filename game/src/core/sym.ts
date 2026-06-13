@@ -1,12 +1,12 @@
 import { Color } from "./color.ts";
 
-function assertString(value) {
+function assertString(value: any) {
   if (typeof value !== "string") {
     console.trace(`not a string: ${value}`);
   }
 }
 
-function assertColor(value, entity) {
+function assertColor(value: any, entity: string) {
   if (!!value && !(value instanceof Color)) {
     console.trace(`${entity} not null or a color: ${value}`);
   }
@@ -23,7 +23,7 @@ function assertColor(value, entity) {
  * non-null color and background values win for each cell.
  */
 export class Sym {
-  static of(entity, color, bg, outsideColor, outsideBg) {
+  static of(entity: any, color: any, bg: any | undefined, outsideColor: any | undefined, outsideBg: any | undefined) {
     if (arguments.length === 2) {
       assertString(entity);
       assertColor(color, entity);
@@ -40,29 +40,28 @@ export class Sym {
       return new Sym(entity, color, bg, outsideColor, outsideBg);
     }
   }
-  /**
-   * @param {string} entity - HTML entity / character to display
-   * @param {Color|null} color - Underground foreground color (null = inherit)
-   * @param {Color|null} background - Underground background color (null = inherit)
-   * @param {Color|null} outsideColor - Outside foreground color (null = same as color)
-   * @param {Color|null} outsideBackground - Outside background color (null = same as background)
-   */
-  constructor(entity, color, background, outsideColor, outsideBackground) {
+
+  entity: string;
+  color: Color | null;
+  background: Color | null;
+  outsideColor: Color | null;
+  outsideBackground: Color | null;
+  constructor(entity: string, color: Color | null, background: Color | null, outsideColor: Color | null, outsideBackground: Color | null) {
     this.entity = entity;
     this.color = color;
     this.background = background;
     this.outsideColor = outsideColor;
     this.outsideBackground = outsideBackground;
   }
-  /** Foreground Color for the given lighting mode. @returns {Color|null} */
-  getColor(outside) {
+  /** Foreground Color for the given lighting mode. */
+  getColor(outside: boolean): Color | null {
     return outside ? this.outsideColor : this.color;
   }
-  /** Background Color for the given lighting mode. @returns {Color|null} */
-  getBackground(outside) {
+  /** Background Color for the given lighting mode. */
+  getBackground(outside: boolean): Color | null {
     return outside ? this.outsideBackground : this.background;
   }
-  toString() {
+  toString(): string {
     return `${this.color} ${this.entity}`;
   }
 }

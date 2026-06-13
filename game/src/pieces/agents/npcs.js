@@ -6,7 +6,7 @@ import {
   FIRE_RESISTANT,
   MELEE_WEAPON,
   AMMUNITION,
-} from "../../core/flags.js";
+} from "../../core/flags.ts";
 import {
   BLACK,
   BLUE,
@@ -16,9 +16,9 @@ import {
   WHITE,
   colorByName,
 } from "../../core/color.ts";
-import { Sym } from "../../core/sym.js";
+import { Sym } from "../../core/sym.ts";
 import { BaseSerializer } from "../../core/serializer.js";
-import { stateFromString } from "../../core/state.js";
+import { stateFromString } from "../../core/state.ts";
 import { Targeting, getDistance } from "./targeting.js";
 import { AbstractAgent } from "./creatures.js";
 

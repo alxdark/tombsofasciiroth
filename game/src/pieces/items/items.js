@@ -1,4 +1,4 @@
-import { Item } from "../../core/item.js";
+import { Item } from "../../core/item.ts";
 import { Registry } from "../../core/registry.js";
 import { events } from "../../core/events.js";
 import { game } from "../../core/game.js";
@@ -26,7 +26,7 @@ import {
   PLAYER,
   STONING_RESISTANT,
   TURNED_TO_STONE,
-} from "../../core/flags.js";
+} from "../../core/flags.ts";
 import {
   BLACK,
   BLUE,
@@ -67,7 +67,7 @@ import {
   YELLOW,
   colorByName,
 } from "../../core/color.ts";
-import { Sym } from "../../core/sym.js";
+import { Sym } from "../../core/sym.ts";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
 import { oscillate } from "../effects/effects.js";
 

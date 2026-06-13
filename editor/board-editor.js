@@ -4,9 +4,9 @@
  */
 
 import { BoardView } from "../game/src/ui/board-view.js";
-import { Terrain } from "../game/src/core/terrain.js";
+import { Terrain } from "../game/src/core/terrain.ts";
 import { Agent } from "../game/src/core/agent.ts";
-import { Item } from "../game/src/core/item.js";
+import { Item } from "../game/src/core/item.ts";
 import { Registry } from "../game/src/core/registry.js";
 import { COLUMNS, ROWS } from "../game/src/core/board.js";
 import { Decorator } from "../game/src/pieces/terrain/decorators.js";
@@ -64,7 +64,7 @@ export class BoardEditor extends BoardView {
 
   /**
    * Returns Ocean for outside boards, Floor for inside.
-   * @returns {import('../src/core/terrain.js').Terrain}
+   * @returns {import('../src/core/terrain.ts').Terrain}
    */
   getDefaultTerrain() {
     if (this._board?.outside) {
@@ -75,7 +75,7 @@ export class BoardEditor extends BoardView {
 
   /**
    * Flood-fill every cell on the board with the given terrain.
-   * @param {import('../src/core/terrain.js').Terrain} terrain
+   * @param {import('../src/core/terrain.ts').Terrain} terrain
    */
   floodFill(terrain) {
     if (!this._board) return;
@@ -245,7 +245,7 @@ export class BoardEditor extends BoardView {
     selectedEditor.setLastPaintedPiece();
 
     // Import editorState lazily to avoid circular dependency
-    import("./editor-state.js").then(({ editorState }) => {
+    import("./editor-state.ts").then(({ editorState }) => {
       editorState.setDirty(true);
       editorState.userHasPlacedPiece = true;
     });

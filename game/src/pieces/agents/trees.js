@@ -1,5 +1,5 @@
 import { Registry } from "../../core/registry.js";
-import { ORGANIC, PENETRABLE } from "../../core/flags.js";
+import { ORGANIC, PENETRABLE } from "../../core/flags.ts";
 import {
   BURNTWOOD,
   BUSHES,
@@ -9,7 +9,7 @@ import {
   GRASS,
   SADDLEBROWN,
 } from "../../core/color.ts";
-import { Sym } from "../../core/sym.js";
+import { Sym } from "../../core/sym.ts";
 import { TypeOnlySerializer } from "../../core/serializer.js";
 import { Tree } from "./creatures.js";
 

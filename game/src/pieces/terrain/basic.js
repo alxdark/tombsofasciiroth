@@ -1,4 +1,4 @@
-import { Terrain } from "../../core/terrain.js";
+import { Terrain } from "../../core/terrain.ts";
 import { Registry } from "../../core/registry.js";
 import {
   EuclideanShard,
@@ -19,7 +19,7 @@ import {
   AQUATIC,
   POISONED,
   WEAK,
-} from "../../core/flags.js";
+} from "../../core/flags.ts";
 import {
   BARELY_BUILDING_WALL,
   BLACK,
@@ -66,9 +66,9 @@ import {
   YELLOW,
   colorByName,
 } from "../../core/color.ts";
-import { Sym } from "../../core/sym.js";
+import { Sym } from "../../core/sym.ts";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
-import { stateFromString, ON, OFF } from "../../core/state.js";
+import { stateFromString, ON, OFF } from "../../core/state.ts";
 import {
   directionByName,
   NORTH,

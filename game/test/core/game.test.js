@@ -35,7 +35,7 @@ import { events } from "../../src/core/events.js";
 import { GameEvent } from "../../src/core/event.ts";
 import { Board } from "../../src/core/board.js";
 import { InFlightItem } from "../../src/pieces/effects/effects.js";
-import { Sym } from "../../src/core/sym.js";
+import { Sym } from "../../src/core/sym.ts";
 import { NONE } from "../../src/core/color.ts";
 import {
   NORTH,
@@ -52,7 +52,7 @@ import {
   RANGED_WEAPON,
   VERTICAL,
   TRAVERSABLE,
-} from "../../src/core/flags.js";
+} from "../../src/core/flags.ts";
 import { loadBoard } from "../../src/scenarios/loader.js";
 import {
   store,

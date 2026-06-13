@@ -1,5 +1,5 @@
 import { Registry } from "./registry.js";
-import { ON } from "./state.js";
+import { ON } from "./state.ts";
 
 /**
  * Utility helpers for terrain manipulation.

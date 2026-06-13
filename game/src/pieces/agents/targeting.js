@@ -9,7 +9,7 @@ import {
   SOUTHWEST,
   WEST,
 } from "../../core/direction.ts";
-import { CARNIVORE, PLAYER } from "../../core/flags.js";
+import { CARNIVORE, PLAYER } from "../../core/flags.ts";
 
 const LEFT_FIRST = [-1, 1, -2, 2, -3, 3];
 const RIGHT_FIRST = [1, -1, 2, -2, 3, -3];

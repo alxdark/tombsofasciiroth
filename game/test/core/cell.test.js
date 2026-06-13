@@ -1,18 +1,18 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { Board } from "../../src/core/board.js";
-import { Terrain } from "../../src/core/terrain.js";
+import { Terrain } from "../../src/core/terrain.ts";
 import { Agent } from "../../src/core/agent.ts";
 import { AgentProxy } from "../../src/core/agent-proxy.ts";
-import { Item } from "../../src/core/item.js";
+import { Item } from "../../src/core/item.ts";
 import { Effect } from "../../src/core/effect.ts";
-import { Sym } from "../../src/core/sym.js";
+import { Sym } from "../../src/core/sym.ts";
 import { RED, BLUE, NONE } from "../../src/core/color.ts";
 import {
   PLAYER,
   TRAVERSABLE,
   MEAT,
   HIDES_ITEMS,
-} from "../../src/core/flags.js";
+} from "../../src/core/flags.ts";
 import { NORTH, SOUTH, EAST, WEST } from "../../src/core/direction.ts";
 import { Registry } from "../../src/core/registry.js";
 import { Fire, Open } from "../../src/pieces/effects/effects.js";

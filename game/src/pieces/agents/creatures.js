@@ -22,7 +22,7 @@ import {
   PARALYZED,
   THEFT_RESISTANT,
   AMMUNITION,
-} from "../../core/flags.js";
+} from "../../core/flags.ts";
 import {
   BLACK,
   BLUE,
@@ -62,9 +62,9 @@ import {
   YELLOW,
   colorByName,
 } from "../../core/color.ts";
-import { Sym } from "../../core/sym.js";
+import { Sym } from "../../core/sym.ts";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
-import { stateFromString } from "../../core/state.js";
+import { stateFromString } from "../../core/state.ts";
 
 /** @typedef {import('../../core/animatable.ts').Animatable} Animatable */
 import {

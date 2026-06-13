@@ -1,9 +1,9 @@
 import { Agent } from "./agent.ts";
-import { Item } from "./item.js";
+import { Item } from "./item.ts";
 import { GameEvent } from "./event.ts";
 import { events } from "./events.js";
 import { Color, GREEN, RED, NONE } from "./color.ts";
-import { Sym } from "./sym.js";
+import { Sym } from "./sym.ts";
 import { MirrorShield, Parabullet, Stoneray } from "../pieces/items/items.js";
 import {
   PLAYER,
@@ -13,7 +13,7 @@ import {
   POISONED,
   WEAPON,
   getFlag,
-} from "./flags.js";
+} from "./flags.ts";
 // game is imported lazily to avoid circular dep issues at module init time
 import { game } from "./game.js";
 import { Fade } from "../pieces/effects/effects.js";

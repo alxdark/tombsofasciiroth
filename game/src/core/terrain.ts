@@ -8,7 +8,15 @@ import {
   FIRE_RESISTANT,
   FLIER,
   PENETRABLE,
-} from "./flags.js";
+} from "./flags.ts";
+import { Agent } from "./agent.ts";
+import { Cell } from "./cell.ts";
+import { Direction } from "./direction.ts";
+import { GameEvent } from "./event.ts";
+import { Player } from "./player.js";
+import { InFlightItem } from "../pieces/effects/effects.js";
+import { Item } from "./item.ts";
+import { Color } from "./color.ts";
 
 /**
  * Base class for all terrain types.
@@ -30,12 +38,8 @@ export class Terrain extends Piece {
    *   - ETHEREAL     → only FLIER agents
    *   - (none)       → impassable (Wall, Waterfall, etc.)
    * Return false to unconditionally block movement — no side effects.
-   * @param {Agent} agent
-   * @param {Cell} cell    - destination cell
-   * @param {Direction} direction
-   * @returns {boolean}
    */
-  canEnter(agent, cell, direction) {
+  canEnter(agent: Agent, cell: Cell, direction: Direction): boolean {
     // AQUATIC and LAVITIC are more specific than ETHEREAL — check them first.
     // (AQUATIC and LAVITIC both include the ETHEREAL bit.)
     if (this.is(TRAVERSABLE)) {
@@ -52,36 +56,28 @@ export class Terrain extends Piece {
 
   /**
    * Can a non-player agent exit this terrain in the given direction?
-   * @param {Agent} agent
-   * @param {Cell} cell    - current cell
-   * @param {Direction} direction
-   * @returns {boolean}
    */
-  canExit(agent, cell, direction) {
+  canExit(agent: Agent, cell: Cell, direction: Direction): boolean {
     return true;
   }
 
   /**
    * The player is entering this terrain.
    * Cancel event to prevent the move.
-   * @param {GameEvent} event
-   * @param {Player} player
-   * @param {Cell} cell    - destination cell
-   * @param {Direction} dir
    */
-  onEnter(event, player, cell, dir) { }
+  onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) { }
 
   /**
    * The player is exiting this terrain.
    * Cancel event to prevent the move.
    */
-  onExit(event, player, cell, dir) { }
+  onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) { }
 
   /**
    * A non-player agent is entering this terrain.
    * Cancel event to prevent the move.
    */
-  onAgentEnter(event, agent, cell, dir) {
+  onAgentEnter(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
     if (!this.canEnter(agent, cell, dir)) {
       event.cancel();
     }
@@ -90,60 +86,52 @@ export class Terrain extends Piece {
   /**
    * A non-player agent is exiting this terrain.
    */
-  onAgentExit(event, agent, cell, dir) { }
+  onAgentExit(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) { }
 
   /**
    * An in-flight item is leaving this terrain (about to enter the next cell).
    * Override to destroy or absorb the item as it leaves (e.g., Waterfall).
-   * @param {GameEvent} event
-   * @param {Cell} cell
    * @param {InFlightItem} flier
    */
-  onFlyOut(event, _cell, _flier) { }
+  onFlyOut(event: GameEvent, _cell: Cell, _flier: InFlightItem) { }
 
   /**
    * An in-flight item is passing over this terrain.
    * Cancel event to make the item land here instead of continuing.
-   * @param {GameEvent} event
-   * @param {Cell} cell
-   * @param {InFlightItem} flier
    */
-  onFlyOver(event, _cell, _flier) {
-    if (!this.is(PENETRABLE)) event.cancel();
+  onFlyOver(event: GameEvent, _cell: Cell, _flier: InFlightItem) {
+    if (!this.is(PENETRABLE)) {
+      event.cancel();
+    }
   }
 
   /**
    * An item is being dropped onto this terrain.
    * Cancel event to make the item disappear (e.g., dropping into lava).
    */
-  onDrop(event, cell, item) { }
+  onDrop(event: GameEvent, cell: Cell, item: Item) { }
 
   /**
    * An agent is picking up an item from this terrain.
    * Cancel event to prevent the pickup.
    */
-  onPickup(event, cell, agent, item) { }
+  onPickup(event: GameEvent, cell: Cell, agent: Agent, item: Item) { }
 
   /**
    * This terrain is now adjacent to the player. Called after each move.
    * Use this to reveal secret passages, trigger proximity effects, etc.
-   * @param {GameEvent} event
-   * @param {Cell} cell
    */
-  onAdjacentTo(event, cell) { }
+  onAdjacentTo(event: GameEvent, cell: Cell) { }
 
   /**
    * This terrain is no longer adjacent to the player.
    */
-  onNotAdjacentTo(event, cell) { }
+  onNotAdjacentTo(event: GameEvent, cell: Cell) { }
 
   /**
    * A color event is being broadcast on this board.
    * Implementations compare `this.color` to the event `color` parameter
    * and react only when they match.
-   * @param {GameEvent} event
-   * @param {string} color   CSS color string of the event
-   * @param {Cell} cell   the cell holding this terrain
    */
-  onColorEvent(event, color, cell) { }
+  onColorEvent(event: GameEvent, color: Color, cell: Cell) { }
 }

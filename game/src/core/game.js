@@ -6,7 +6,7 @@ import { store, serializeBoard, deserializeBoard } from "./store.js";
 import { animation } from "./animation.ts";
 import { loadBoard } from "../scenarios/loader.js";
 import { Registry } from "./registry.js";
-import { Item } from "./item.js";
+import { Item } from "./item.ts";
 import {
   PLAYER as PLAYER_FLAG,
   TRAVERSABLE,
@@ -14,7 +14,7 @@ import {
   VERTICAL,
   PARALYZED,
   TURNED_TO_STONE,
-} from "./flags.js";
+} from "./flags.ts";
 import {
   NORTH,
   SOUTH,

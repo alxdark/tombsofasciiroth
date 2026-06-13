@@ -45,16 +45,16 @@ import {
   PLAYER,
   DETECT_HIDDEN,
   POISONED,
-} from "../../src/core/flags.js";
+} from "../../src/core/flags.ts";
 import { NORTH, SOUTH, EAST, WEST } from "../../src/core/direction.ts";
-import { ON, OFF } from "../../src/core/state.js";
+import { ON, OFF } from "../../src/core/state.ts";
 import {
   AbstractBoulder,
   Pusher,
   Slider,
 } from "../../src/pieces/agents/creatures.js";
-import { Terrain } from "../../src/core/terrain.js";
-import { Sym } from "../../src/core/sym.js";
+import { Terrain } from "../../src/core/terrain.ts";
+import { Sym } from "../../src/core/sym.ts";
 import { registerCreatures } from "../../src/pieces/agents/creatures.js";
 
 // ── One-time setup ────────────────────────────────────────────────────────────

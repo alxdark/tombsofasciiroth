@@ -1,6 +1,6 @@
-import { is, not } from "./flags.js";
+import { is, not } from "./flags.ts";
 import { Color, NONE } from "./color.ts";
-import { Sym } from "./sym.js";
+import { Sym } from "./sym.ts";
 
 /**
  * Base class for all board pieces (Terrain, Item, Agent, Effect).

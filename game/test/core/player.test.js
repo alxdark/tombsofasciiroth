@@ -5,8 +5,8 @@ import {
   EMPTY_HANDED,
   MAX_HEALTH,
 } from "../../src/core/player.js";
-import { Item } from "../../src/core/item.js";
-import { Sym } from "../../src/core/sym.js";
+import { Item } from "../../src/core/item.ts";
+import { Sym } from "../../src/core/sym.ts";
 import { RED, GREEN, NONE, Color } from "../../src/core/color.ts";
 import {
   WEAK,
@@ -14,7 +14,7 @@ import {
   PLAYER,
   WEAPON,
   FIRE_RESISTANT,
-} from "../../src/core/flags.js";
+} from "../../src/core/flags.ts";
 import { events } from "../../src/core/events.js";
 
 const dot = Sym.of(".", RED);

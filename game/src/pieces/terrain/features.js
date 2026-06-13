@@ -12,7 +12,7 @@ import {
   Slider,
   Pusher,
 } from "../../pieces/agents/creatures.js";
-import { Terrain } from "../../core/terrain.js";
+import { Terrain } from "../../core/terrain.ts";
 import { Registry } from "../../core/registry.js";
 import { TerrainUtils } from "../../core/terrain-utils.js";
 import { events } from "../../core/events.js";
@@ -23,7 +23,7 @@ import {
   DETECT_HIDDEN,
   AMMUNITION,
   MELEE_WEAPON,
-} from "../../core/flags.js";
+} from "../../core/flags.ts";
 import {
   WHITE,
   BLACK,
@@ -46,9 +46,9 @@ import {
   colorByName,
   NONE,
 } from "../../core/color.ts";
-import { Sym } from "../../core/sym.js";
+import { Sym } from "../../core/sym.ts";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
-import { ON, OFF, stateFromString } from "../../core/state.js";
+import { ON, OFF, stateFromString } from "../../core/state.ts";
 
 /** @typedef {import('../../core/animatable.ts').Animatable} Animatable */
 import {

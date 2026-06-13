@@ -1,8 +1,8 @@
 import { Board } from "../core/board.js";
 import { Registry } from "../core/registry.js";
-import { Terrain } from "../core/terrain.js";
+import { Terrain } from "../core/terrain.ts";
 import { Agent } from "../core/agent.ts";
-import { Item } from "../core/item.js";
+import { Item } from "../core/item.ts";
 import { ROWS, COLUMNS } from "../core/board.js";
 
 const isNode = globalThis?.process?.versions?.node;

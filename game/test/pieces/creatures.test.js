@@ -31,7 +31,7 @@ import {
   registerCreatures,
 } from "../../src/pieces/agents/creatures.js";
 import { game } from "../../src/core/game.js";
-import { Sym } from "../../src/core/sym.js";
+import { Sym } from "../../src/core/sym.ts";
 import {
   NONE,
   RED,
@@ -54,9 +54,9 @@ import {
   PARALYZED as PARALYZED_FLAG,
   AMMUNITION,
   PLAYER,
-} from "../../src/core/flags.js";
+} from "../../src/core/flags.ts";
 import { NORTH, SOUTH, EAST, WEST } from "../../src/core/direction.ts";
-import { stateFromString } from "../../src/core/state.js";
+import { stateFromString } from "../../src/core/state.ts";
 import { Registry } from "../../src/core/registry.js";
 import { EMPTY_HANDED } from "../../src/core/player.js";
 import { events } from "../../src/core/events.js";

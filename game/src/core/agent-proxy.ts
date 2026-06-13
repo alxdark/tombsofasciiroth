@@ -3,7 +3,7 @@ import { Cell } from "./cell.ts";
 import { Direction } from "./direction.ts";
 import { GameEvent } from "./event.ts";
 import { isAnimatable } from "./animatable.ts";
-import { Item } from "./item.js";
+import { Item } from "./item.ts";
 
 /**
  * Abstract base class for agent decorators (proxies).

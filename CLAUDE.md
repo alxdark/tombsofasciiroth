@@ -24,7 +24,7 @@ This project contains a game under `game/` and an editor for the game under `edi
 
 ### Core Data Model
 
-- **`Piece`** — base class for all game objects (terrain, agents, items, effects). Pieces are **immutable singletons** identified by a serialization key. (It is a bug if they are not.) `flags` is a bitmask defined in `flags.js`.
+- **`Piece`** — base class for all game objects (terrain, agents, items, effects). Pieces are **immutable singletons** identified by a serialization key. (It is a bug if they are not.) `flags` is a bitmask defined in `flags.ts`.
 - **`Cell`** — one grid square on the board. Holds one `terrain`, one optional `agent`, a list of `items`, and active `effects`. Board is 40 columns × 25 rows, indexed `cells[x][y]` (x-major).
 - **`Board`** — the 40×25 grid plus metadata (adjacency, scenario info, animation state).
 - **`Player`** — extends the concept of an agent; manages health, inventory, flags, save/load.
@@ -34,9 +34,9 @@ This project contains a game under `game/` and an editor for the game under `edi
 
 ```
 Piece
-├── Terrain    (game/src/core/terrain.js)    — floor, walls, water, lava, doors, triggers…
+├── Terrain    (game/src/core/terrain.ts)    — floor, walls, water, lava, doors, triggers…
 ├── Agent      (game/src/core/agent.ts)      — monsters, NPCs, boulders, statues…
-├── Item       (game/src/core/item.js)       — weapons, ammo, keys, consumables…
+├── Item       (game/src/core/item.ts)       — weapons, ammo, keys, consumables…
 └── Effect     (game/src/core/effect.ts)     — InFlightItem, Hit, Fire, Open…
 ```
 
