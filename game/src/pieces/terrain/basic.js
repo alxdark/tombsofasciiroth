@@ -65,7 +65,7 @@ import {
   WOOD_PILING,
   YELLOW,
   colorByName,
-} from "../../core/color.js";
+} from "../../core/color.ts";
 import { Sym } from "../../core/sym.js";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
 import { stateFromString, ON, OFF } from "../../core/state.js";
@@ -84,7 +84,7 @@ import {
 import { game } from "../../core/game.js";
 import { getRandomDirection } from "../agents/targeting.js";
 
-/** @typedef {import('../../core/animatable.js').Animatable} Animatable */
+/** @typedef {import('../../core/animatable.ts').Animatable} Animatable */
 
 const EMPTY_HANDED = "Empty-handed";
 
@@ -192,7 +192,7 @@ class Crevasse extends Terrain {
     super("Crevasse", ETHEREAL | PENETRABLE, Crevasse.NOT_REVEALED);
   }
   onEnter(event, _player, cell, _dir) {
-    event.cancelWithMessage(cell, "A deep crevasse spans before you");
+    event.cancelWithMessage("A deep crevasse spans before you", cell);
   }
   onAdjacentTo(_event, cell) {
     cell._animTerrainSymbol = Crevasse.REVEALED;
@@ -815,9 +815,9 @@ export class WishingWell extends Terrain {
   onDrop(event, cell, item) {
     if (!(item instanceof Grenade)) {
       event.cancelWithMessage(
-        cell,
         item?.getDefiniteNoun("{0} falls into the well") ??
         "It falls into the well",
+        cell
       );
     }
   }

@@ -15,7 +15,7 @@ vi.mock("../core/registry.js", () => ({
 import { loadBoard, buildBoard } from "./loader.js";
 import { Board, ROWS, COLUMNS } from "../core/board.js";
 import { Terrain } from "../core/terrain.js";
-import { Agent } from "../core/agent.js";
+import { Agent } from "../core/agent.ts";
 import { Item } from "../core/item.js";
 import { Registry } from "../core/registry.js";
 

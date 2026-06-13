@@ -1,4 +1,4 @@
-import { Piece } from "./piece.js";
+import { Piece } from "./piece.ts";
 
 /**
  * Base class for all item types.
@@ -13,7 +13,7 @@ export class Item extends Piece {
    * @param {GameEvent} event
    * @param {Cell} cell - player's current cell
    */
-  onThrow(event, cell) {}
+  onThrow(event, cell) { }
 
   /**
    * The player is firing this item (ranged weapon).
@@ -32,41 +32,41 @@ export class Item extends Piece {
    * @param {Cell} agentLoc
    * @param {Agent} agent
    */
-  onHit(event, agentLoc, agent) {}
+  onHit(event, agentLoc, agent) { }
 
   /**
    * This item, having been thrown, has landed at the given cell.
    * Cancel event to make the item disappear instead of landing.
    */
-  onThrowEnd(event, cell) {}
+  onThrowEnd(event, cell) { }
 
   /**
    * The player used this item without specifying a direction.
    * Cancel event with a message if the item requires a direction.
    */
-  onUse(event) {}
+  onUse(event) { }
 
   /**
    * This item is about to be dropped.
    * Cancel event to prevent the drop.
    */
-  onDrop(event, cell) {}
+  onDrop(event, cell) { }
 
   /**
    * This item was selected in the player's inventory.
    */
-  onSelect(event, cell) {}
+  onSelect(event, cell) { }
 
   /**
    * This item is about to be deselected.
    * Cancel event to prevent deselection.
    */
-  onDeselect(event, cell) {}
+  onDeselect(event, cell) { }
 
   /**
    * An agent has stepped onto the same cell as this item.
    */
-  onSteppedOn(event, agentLoc, agent) {}
+  onSteppedOn(event, agentLoc, agent) { }
 
   /**
    * Return a phrase with the item name using a definite article (e.g., "the sword").

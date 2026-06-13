@@ -45,12 +45,12 @@ import {
   VIOLET,
   colorByName,
   NONE,
-} from "../../core/color.js";
+} from "../../core/color.ts";
 import { Sym } from "../../core/sym.js";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
 import { ON, OFF, stateFromString } from "../../core/state.js";
 
-/** @typedef {import('../../core/animatable.js').Animatable} Animatable */
+/** @typedef {import('../../core/animatable.ts').Animatable} Animatable */
 import {
   directionByName,
   NONE as DIR_NONE,
@@ -96,7 +96,7 @@ export class Door extends Terrain {
         player.bag.remove(item);
         event.cancel();
       } else {
-        event.cancelWithMessage(cell, "The door is locked.");
+        event.cancelWithMessage("The door is locked.", cell);
       }
     } else {
       if (
@@ -106,7 +106,7 @@ export class Door extends Terrain {
       ) {
         TerrainUtils.toggleCellState(cell, this, this.state);
         player.bag.remove(item);
-        event.cancelWithMessage(cell, "You lock the door.");
+        event.cancelWithMessage("You lock the door.", cell);
       }
     }
   }
@@ -115,7 +115,7 @@ export class Door extends Terrain {
   }
   onAgentEnter(event, agent, cell, dir) {
     if (agent instanceof AbstractBoulder) {
-      event.cancelWithMessage(cell, "It's too big.");
+      event.cancelWithMessage("It's too big.", cell);
     } else if (dir.isDiagonal() || dir.isVertical() || this.state.isOff()) {
       event.cancel();
     }
@@ -185,7 +185,7 @@ export class Gate extends Terrain {
   }
   onAgentEnter(event, agent, cell, dir) {
     if (agent instanceof AbstractBoulder) {
-      event.cancelWithMessage(cell, "It's too big.");
+      event.cancelWithMessage("It's too big.", cell);
     } else if (this.state.isOff()) {
       TerrainUtils.toggleCellState(cell, this, this.state);
       event.cancel();
@@ -227,7 +227,7 @@ class RustyGate extends Terrain {
     );
   }
   onEnter(event, _player, cell, _dir) {
-    event.cancelWithMessage(cell, "The gate is too rusty to open");
+    event.cancelWithMessage("The gate is too rusty to open", cell);
   }
   onFlyOver(event, _cell, flier) {
     if (flier.direction.isDiagonal()) {
@@ -814,7 +814,7 @@ class Pit extends Terrain {
     );
   }
   onEnter(event, _player, cell, _dir) {
-    event.cancelWithMessage(cell, "You'd fall into the pit");
+    event.cancelWithMessage("You'd fall into the pit", cell);
   }
   onAgentEnter(event, agent, cell, dir) {
     if (agent instanceof AbstractBoulder) {
@@ -836,8 +836,8 @@ class Pit extends Terrain {
   onDrop(event, cell, item) {
     if (!(item instanceof Grenade)) {
       event.cancelWithMessage(
-        cell,
         item.getDefiniteNoun("{0} falls into the pit"),
+        cell
       );
     }
   }
@@ -884,12 +884,12 @@ export class Pylon extends Terrain {
       event.cancel();
       const item = player.bag.getSelected?.();
       if (item instanceof Key && item.color === this.color) {
-        event.cancelWithMessage(cell, "Pylons cannot be activated with keys.");
+        event.cancelWithMessage("Pylons cannot be activated with keys.", cell);
       } else if (item instanceof Crystal && item.color === this.color) {
         player.bag.remove(item);
         TerrainUtils.toggleCellState(cell, this, this.state);
       } else {
-        event.cancelWithMessage(cell, "The pylon must be activated.");
+        event.cancelWithMessage("The pylon must be activated.", cell);
       }
     } else if (dir != null) {
       player.teleport(event, dir, this._boardID, this._x, this._y);

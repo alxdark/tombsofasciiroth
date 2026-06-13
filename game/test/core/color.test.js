@@ -14,7 +14,7 @@ import {
   frozenColor,
   burntColor,
   randomColor,
-} from "../../src/core/color.js";
+} from "../../src/core/color.ts";
 
 describe("Color class", () => {
   it("RED is a Color instance", () => {

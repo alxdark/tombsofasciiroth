@@ -35,9 +35,9 @@ This project contains a game under `game/` and an editor for the game under `edi
 ```
 Piece
 ├── Terrain    (game/src/core/terrain.js)    — floor, walls, water, lava, doors, triggers…
-├── Agent      (game/src/core/agent.js)      — monsters, NPCs, boulders, statues…
+├── Agent      (game/src/core/agent.ts)      — monsters, NPCs, boulders, statues…
 ├── Item       (game/src/core/item.js)       — weapons, ammo, keys, consumables…
-└── Effect     (game/src/core/effect.js)     — InFlightItem, Hit, Fire, Open…
+└── Effect     (game/src/core/effect.ts)     — InFlightItem, Hit, Fire, Open…
 ```
 
 Concrete pieces live in `game/src/pieces/`:
@@ -61,7 +61,7 @@ Each piece type has a `Serializer` (from `game/src/core/serializer.js`) that imp
 
 ### Event System
 
-`events` (singleton in `game/src/core/events.js`) is a publish/subscribe bus with typed channels: `game`, `player`, `inventory`, `flags`, `cell`, `message`. The view layer subscribes; the model fires. `GameEvent` (from `event.js`) is the per-callback object passed to terrain/agent callbacks — it can be cancelled to veto a move.
+`events` (singleton in `game/src/core/events.js`) is a publish/subscribe bus with typed channels: `game`, `player`, `inventory`, `flags`, `cell`, `message`. The view layer subscribes; the model fires. `GameEvent` (from `event.ts`) is the per-callback object passed to terrain/agent callbacks — it can be cancelled to veto a move.
 
 ### Animation
 

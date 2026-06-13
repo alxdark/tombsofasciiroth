@@ -1,5 +1,5 @@
 import { Board } from "./board.js";
-import { GameEvent } from "./event.js";
+import { GameEvent } from "./event.ts";
 import { Game } from "./game.js";
 import { Player } from "./player.js";
 

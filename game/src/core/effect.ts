@@ -1,4 +1,6 @@
-import { Piece } from "./piece.js";
+import { Color } from "./color.ts";
+import { Piece } from "./piece.ts";
+import { Sym } from "./sym.js";
 import { TRANSIENT } from "./flags.js";
 
 /**
@@ -17,14 +19,13 @@ import { TRANSIENT } from "./flags.js";
  * their animation is complete, matching Java's cell.getEffects().remove(this).
  */
 export class Effect extends Piece {
-  /**
-   * @param {string} name
-   * @param {Sym[]} frames - animation frame symbols
-   * @param {string} color
-   */
-  constructor(name, frames, color) {
-    if (!frames || frames.length === 0)
+  frames: Sym[];
+  frameIndex: number;
+  done: boolean;
+  constructor(name: string, frames: Sym[], color: Color) {
+    if (!frames || frames.length === 0) {
       throw new Error("Effect must have at least one frame");
+    }
     // Effects always have the TRANSIENT flag
     super(name, TRANSIENT, color, frames[0]);
     this.frames = frames;
@@ -36,26 +37,25 @@ export class Effect extends Piece {
    * Effects always start at frame 0 (not a random seed). Mirrors Java where
    * all effects return randomSeed() = false.
    */
-  randomSeed() {
+  randomSeed(): boolean {
     return false;
   }
 
   /** Current animation frame symbol. */
-  get currentSymbol() {
+  get currentSymbol(): Sym {
     return this.frames[this.frameIndex];
   }
 
   /** True if this effect has finished animating and should be removed. */
-  get isExpired() {
+  get isExpired(): boolean {
     return this.done;
   }
 
   /**
    * Should this effect render above an agent that occupies the same cell?
    * Override to return true for effects that should appear on top.
-   * @returns {boolean}
    */
-  isAboveAgent() {
+  isAboveAgent(): boolean {
     return false;
   }
 }

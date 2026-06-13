@@ -669,8 +669,7 @@ describe("Raft", () => {
       const event = makeEvent();
       raft.onExit(event, {}, cell, "north");
       expect(event.cancelWithMessage).toHaveBeenCalledWith(
-        cell,
-        "The water is too turbulent for a raft",
+        "The water is too turbulent for a raft", cell
       );
     });
 
@@ -683,8 +682,7 @@ describe("Raft", () => {
       const event = makeEvent();
       raft.onExit(event, {}, cell, "north");
       expect(event.cancelWithMessage).toHaveBeenCalledWith(
-        cell,
-        "It's too shallow for the raft here.",
+        "It's too shallow for the raft here.", cell
       );
     });
 
@@ -697,8 +695,7 @@ describe("Raft", () => {
       const event = makeEvent();
       raft.onExit(event, {}, cell, "north");
       expect(event.cancelWithMessage).toHaveBeenCalledWith(
-        cell,
-        "It's too shallow for the raft here.",
+        "It's too shallow for the raft here.", cell
       );
     });
 
@@ -751,8 +748,7 @@ describe("Raft", () => {
       const event = makeEvent();
       raft.onAgentExit(event, {}, cell, "north");
       expect(event.cancelWithMessage).toHaveBeenCalledWith(
-        cell,
-        "The water is too turbulent for a raft",
+        "The water is too turbulent for a raft", cell
       );
     });
 

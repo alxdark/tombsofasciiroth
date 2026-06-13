@@ -26,7 +26,7 @@ import { Registry } from "../../src/core/registry.js";
 import { events } from "../../src/core/events.js";
 import { TerrainUtils } from "../../src/core/terrain-utils.js";
 import { game } from "../../src/core/game.js";
-import { NONE, RED, BLUE, GOLD } from "../../src/core/color.js";
+import { NONE, RED, BLUE, GOLD } from "../../src/core/color.ts";
 import {
   TRAVERSABLE,
   PENETRABLE,
@@ -296,8 +296,7 @@ describe("Crevasse", () => {
     const cell = makeCell();
     crevasse.onEnter(event, null, cell, NORTH);
     expect(event.cancelWithMessage).toHaveBeenCalledWith(
-      cell,
-      expect.stringContaining("crevasse"),
+      expect.stringContaining("crevasse"), cell
     );
   });
 
@@ -635,8 +634,7 @@ describe("WishingWell", () => {
     const event = makeEvent();
     wellOn.onDrop(event, makeCell(), null);
     expect(event.cancelWithMessage).toHaveBeenCalledWith(
-      expect.anything(),
-      "It falls into the well",
+      "It falls into the well", expect.anything()
     );
   });
 

@@ -1,11 +1,11 @@
 import { describe, it, expect, vi } from "vitest";
-import { Piece } from "../../src/core/piece.js";
+import { Piece } from "../../src/core/piece.ts";
 import { Terrain } from "../../src/core/terrain.js";
 import { Item } from "../../src/core/item.js";
-import { Agent } from "../../src/core/agent.js";
-import { Effect } from "../../src/core/effect.js";
+import { Agent } from "../../src/core/agent.ts";
+import { Effect } from "../../src/core/effect.ts";
 import { Sym } from "../../src/core/sym.js";
-import { RED, NONE } from "../../src/core/color.js";
+import { RED, NONE } from "../../src/core/color.ts";
 import {
   PLAYER,
   PARALYZED,

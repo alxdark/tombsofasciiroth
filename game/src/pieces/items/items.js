@@ -66,12 +66,12 @@ import {
   WHITE,
   YELLOW,
   colorByName,
-} from "../../core/color.js";
+} from "../../core/color.ts";
 import { Sym } from "../../core/sym.js";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
 import { oscillate } from "../effects/effects.js";
 
-/** @typedef {import('../../core/animatable.js').Animatable} Animatable */
+/** @typedef {import('../../core/animatable.ts').Animatable} Animatable */
 
 // ── Keys ─────────────────────────────────────────────────────────────────────
 
@@ -689,7 +689,7 @@ export class AmmoGun extends Item {
     return assessAmmo(event, this, this._bullet);
   }
   onUse(event) {
-    event.cancelWithMessage?.(
+    event.cancelWithMessage(
       "Use shift-direction to fire at something (requires bullet ammo).",
     );
   }
@@ -722,7 +722,7 @@ export class AmmoParalyzer extends Item {
     return assessAmmo(event, this, this._bullet);
   }
   onUse(event) {
-    event.cancelWithMessage?.(
+    event.cancelWithMessage(
       "Use shift-direction to fire at something (requires paralyzer bullet ammo).",
     );
   }
@@ -1201,7 +1201,7 @@ export class GlassEye extends Item {
     event.player.remove(DETECT_HIDDEN);
   }
   onUse(event) {
-    event.cancelWithMessage?.("You see everything more clearly");
+    event.cancelWithMessage("You see everything more clearly");
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -1254,7 +1254,7 @@ export class Gun extends Item {
     return Registry.get("Bullet");
   }
   onUse(event) {
-    event.cancelWithMessage?.("Use shift-direction to fire at something");
+    event.cancelWithMessage("Use shift-direction to fire at something");
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -1309,7 +1309,7 @@ export class Paralyzer extends Item {
     return Registry.get("Parabullet");
   }
   onUse(event) {
-    event.cancelWithMessage?.(
+    event.cancelWithMessage(
       "Use shift-direction to fire at something (requires paralyzer bullet ammo)",
     );
   }

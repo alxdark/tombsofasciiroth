@@ -1,6 +1,6 @@
 import { Registry } from "./registry.js";
 import { Terrain } from "./terrain.js";
-import { Agent } from "./agent.js";
+import { Agent } from "./agent.ts";
 import { Item } from "./item.js";
 import { PLAYER } from "./flags.js";
 import { ROWS, COLUMNS } from "./board.js";

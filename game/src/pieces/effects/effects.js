@@ -1,4 +1,4 @@
-import { Effect } from "../../core/effect.js";
+import { Effect } from "../../core/effect.ts";
 import { Registry } from "../../core/registry.js";
 import { TypeOnlySerializer } from "../../core/serializer.js";
 import { Tree } from "../../pieces/agents/creatures.js";
@@ -16,7 +16,7 @@ import {
   LESSNEARBLACK,
   BUILDING_WALL,
   SILVER,
-} from "../../core/color.js";
+} from "../../core/color.ts";
 import { Sym } from "../../core/sym.js";
 import {
   PLAYER,
@@ -31,9 +31,9 @@ import {
   PENETRABLE,
 } from "../../core/flags.js";
 import { events } from "../../core/events.js";
-import { GameEvent } from "../../core/event.js";
+import { GameEvent } from "../../core/event.ts";
 
-/** @typedef {import('../../core/animatable.js').Animatable} Animatable */
+/** @typedef {import('../../core/animatable.ts').Animatable} Animatable */
 
 // ── Color oscillation (mirrors Util.java#oscillate) ───────────────────────────
 

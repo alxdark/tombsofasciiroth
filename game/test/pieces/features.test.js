@@ -25,7 +25,7 @@ import {
   STEELBLUE,
   VIOLET,
   WHITE,
-} from "../../src/core/color.js";
+} from "../../src/core/color.ts";
 import {
   AMMUNITION,
   DETECT_HIDDEN,
@@ -261,8 +261,7 @@ describe("Door", () => {
       const event = makeEvent();
       door.onEnter(event, player, cell, NORTH);
       expect(event.cancelWithMessage).toHaveBeenCalledWith(
-        cell,
-        "The door is locked.",
+        "The door is locked.", cell
       );
     });
 
@@ -273,8 +272,8 @@ describe("Door", () => {
       const event = makeEvent();
       door.onEnter(event, player, makeCell(), NORTH);
       expect(event.cancelWithMessage).toHaveBeenCalledWith(
-        expect.anything(),
         "The door is locked.",
+        expect.anything()
       );
     });
 
@@ -284,8 +283,8 @@ describe("Door", () => {
       const event = makeEvent();
       door.onEnter(event, player, makeCell(), NORTH);
       expect(event.cancelWithMessage).toHaveBeenCalledWith(
-        expect.anything(),
         "The door is locked.",
+        expect.anything()
       );
     });
 
@@ -300,8 +299,7 @@ describe("Door", () => {
       expect(TerrainUtils.toggleCellState).toHaveBeenCalledWith(cell, door, ON);
       expect(bag.remove).toHaveBeenCalledWith(key);
       expect(event.cancelWithMessage).toHaveBeenCalledWith(
-        cell,
-        "You lock the door.",
+        "You lock the door.", cell
       );
     });
 
@@ -342,8 +340,7 @@ describe("Door", () => {
       const cell = makeCell();
       door.onAgentEnter(event, new Boulder(), cell, NORTH);
       expect(event.cancelWithMessage).toHaveBeenCalledWith(
-        cell,
-        "It's too big.",
+        "It's too big.", cell
       );
     });
 
@@ -517,8 +514,7 @@ describe("Gate", () => {
       const cell = makeCell();
       gate.onAgentEnter(event, new Boulder(), cell, NORTH);
       expect(event.cancelWithMessage).toHaveBeenCalledWith(
-        cell,
-        "It's too big.",
+        "It's too big.", cell
       );
     });
 
@@ -615,8 +611,7 @@ describe("RustyGate", () => {
     const cell = makeCell();
     rustyGate.onEnter(event, null, cell, NORTH);
     expect(event.cancelWithMessage).toHaveBeenCalledWith(
-      cell,
-      expect.stringContaining("rusty"),
+      expect.stringContaining("rusty"), cell
     );
   });
 
@@ -1686,8 +1681,7 @@ describe("Pit", () => {
       const cell = makeCell();
       pit.onEnter(event, null, cell, NORTH);
       expect(event.cancelWithMessage).toHaveBeenCalledWith(
-        cell,
-        expect.stringContaining("pit"),
+        expect.stringContaining("pit"), cell
       );
     });
   });
@@ -1766,8 +1760,7 @@ describe("Pit", () => {
       const cell = makeCell();
       pit.onDrop(event, cell, key);
       expect(event.cancelWithMessage).toHaveBeenCalledWith(
-        cell,
-        expect.stringContaining("falls into the pit"),
+        expect.stringContaining("falls into the pit"), cell
       );
     });
   });
@@ -1800,8 +1793,7 @@ describe("Pylon", () => {
       pylon.onEnter(event, player, cell, NORTH);
       expect(event.cancel).toHaveBeenCalled();
       expect(event.cancelWithMessage).toHaveBeenCalledWith(
-        cell,
-        expect.stringContaining("keys"),
+        expect.stringContaining("keys"), cell
       );
     });
 
@@ -1830,8 +1822,7 @@ describe("Pylon", () => {
       const cell = makeCell();
       pylon.onEnter(event, player, cell, NORTH);
       expect(event.cancelWithMessage).toHaveBeenCalledWith(
-        cell,
-        expect.stringContaining("activated"),
+        expect.stringContaining("activated"), cell
       );
     });
 
@@ -1842,8 +1833,7 @@ describe("Pylon", () => {
       const cell = makeCell();
       pylon.onEnter(event, player, cell, NORTH);
       expect(event.cancelWithMessage).toHaveBeenCalledWith(
-        cell,
-        expect.stringContaining("activated"),
+        expect.stringContaining("activated"), cell
       );
     });
 

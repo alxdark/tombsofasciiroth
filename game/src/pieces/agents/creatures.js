@@ -1,4 +1,4 @@
-import { Agent } from "../../core/agent.js";
+import { Agent } from "../../core/agent.ts";
 import { AgentProxy } from "../../core/agent-proxy.ts";
 import { Registry } from "../../core/registry.js";
 import { game } from "../../core/game.js";
@@ -61,12 +61,12 @@ import {
   WHITE,
   YELLOW,
   colorByName,
-} from "../../core/color.js";
+} from "../../core/color.ts";
 import { Sym } from "../../core/sym.js";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
 import { stateFromString } from "../../core/state.js";
 
-/** @typedef {import('../../core/animatable.js').Animatable} Animatable */
+/** @typedef {import('../../core/animatable.ts').Animatable} Animatable */
 import {
   directionByName,
   ADJ_DIRECTIONS,

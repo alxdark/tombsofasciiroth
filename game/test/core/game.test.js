@@ -32,11 +32,11 @@ vi.mock("../../src/pieces/agents/targeting.js", async (importOriginal) => {
 
 import { game, STATE } from "../../src/core/game.js";
 import { events } from "../../src/core/events.js";
-import { GameEvent } from "../../src/core/event.js";
+import { GameEvent } from "../../src/core/event.ts";
 import { Board } from "../../src/core/board.js";
 import { InFlightItem } from "../../src/pieces/effects/effects.js";
 import { Sym } from "../../src/core/sym.js";
-import { NONE } from "../../src/core/color.js";
+import { NONE } from "../../src/core/color.ts";
 import {
   NORTH,
   SOUTH,

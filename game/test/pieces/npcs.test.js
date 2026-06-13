@@ -24,7 +24,7 @@ import {
   PALEVIOLETRED,
   RED,
   GREEN,
-} from "../../src/core/color.js";
+} from "../../src/core/color.ts";
 import { ORGANIC, FIRE_RESISTANT } from "../../src/core/flags.js";
 import { stateFromString } from "../../src/core/state.js";
 import { NORTH } from "../../src/core/direction.ts";

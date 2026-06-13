@@ -1,5 +1,5 @@
 import { NOT_EDITABLE } from "./flags.js";
-import { Effect } from "./effect.js";
+import { Effect } from "./effect.ts";
 
 /**
  * Registry — singleton cache for all piece instances.

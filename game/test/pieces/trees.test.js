@@ -10,7 +10,7 @@ import {
   FOREST,
   GRASS,
   SADDLEBROWN,
-} from "../../src/core/color.js";
+} from "../../src/core/color.ts";
 
 beforeAll(() => {
   registerTrees();

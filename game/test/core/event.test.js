@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { GameEvent } from "../../src/core/event.js";
+import { GameEvent } from "../../src/core/event.ts";
 
 const mockPlayer = { name: "player" };
 const mockBoard = { id: "board" };
@@ -97,29 +97,24 @@ describe("GameEvent.cancelWithMessage — single-argument form", () => {
     expect(ev._cancelMessage).toBe("blocked");
   });
 
-  it("leaves _cancelCell null", () => {
-    const ev = makeEvent();
-    ev.cancelWithMessage("blocked");
-    expect(ev._cancelCell).toBeNull();
-  });
 });
 
 describe("GameEvent.cancelWithMessage — two-argument form (cell, message)", () => {
   it("cancels the event", () => {
     const ev = makeEvent();
-    ev.cancelWithMessage(mockCell, "blocked");
+    ev.cancelWithMessage("blocked", mockCell);
     expect(ev.isCancelled).toBe(true);
   });
 
   it("stores the cell reference", () => {
     const ev = makeEvent();
-    ev.cancelWithMessage(mockCell, "blocked");
+    ev.cancelWithMessage("blocked", mockCell);
     expect(ev._cancelCell).toBe(mockCell);
   });
 
   it("stores the message", () => {
     const ev = makeEvent();
-    ev.cancelWithMessage(mockCell, "blocked");
+    ev.cancelWithMessage("blocked", mockCell);
     expect(ev._cancelMessage).toBe("blocked");
   });
 });

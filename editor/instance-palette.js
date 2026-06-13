@@ -6,7 +6,7 @@
 import { Registry } from "../game/src/core/registry.js";
 import { InstanceEditor } from "./instance-editor.js";
 import { Terrain } from "../game/src/core/terrain.js";
-import { Agent } from "../game/src/core/agent.js";
+import { Agent } from "../game/src/core/agent.ts";
 import { Item } from "../game/src/core/item.js";
 import { COLUMNS, ROWS } from "../game/src/core/board.js";
 
@@ -71,7 +71,7 @@ export class InstancePalette {
    * Select the editor whose current value matches the serialized key of the
    * given piece (eyedropper / right-click). Scrolls the palette to reveal it.
    * If no matching editor exists, creates one.
-   * @param {import('../src/core/piece.js').Piece} piece
+   * @param {import('../src/core/piece.ts').Piece} piece
    */
   selectPiece(piece) {
     let key;

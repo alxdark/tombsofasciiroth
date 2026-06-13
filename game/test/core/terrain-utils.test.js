@@ -15,7 +15,7 @@ import {
 } from "../../src/core/direction.ts";
 import { TRAVERSABLE } from "../../src/core/flags.js";
 import { Sym } from "../../src/core/sym.js";
-import { RED, NONE } from "../../src/core/color.js";
+import { RED, NONE } from "../../src/core/color.ts";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 

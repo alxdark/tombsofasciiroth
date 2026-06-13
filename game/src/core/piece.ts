@@ -1,5 +1,5 @@
 import { is, not } from "./flags.js";
-import { Color, NONE } from "./color.js";
+import { Color, NONE } from "./color.ts";
 import { Sym } from "./sym.js";
 
 /**

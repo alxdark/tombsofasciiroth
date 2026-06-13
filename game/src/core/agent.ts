@@ -1,9 +1,9 @@
 import { Board } from "./board.js";
-import { Cell } from "./cell.js";
+import { Cell } from "./cell.ts";
 import { Direction } from "./direction.ts";
-import { GameEvent } from "./event.js";
+import { GameEvent } from "./event.ts";
 import { Item } from "./item.js";
-import { Piece } from "./piece.js";
+import { Piece } from "./piece.ts";
 
 /**
  * Base class for all agent types.

@@ -1,7 +1,7 @@
-import { Cell } from "./cell.js";
+import { Cell } from "./cell.ts";
 import { TRANSIENT, TRAVERSABLE } from "./flags.js";
 import { AnimationProxy } from "./animation-proxy.ts";
-import { NONE } from "./color.js";
+import { NONE } from "./color.ts";
 
 export const COLUMNS = 40;
 export const ROWS = 25;

@@ -21,10 +21,10 @@ import {
   BUSHES,
   LAVA,
   LIGHTPINK,
-} from "../../core/color.js";
+} from "../../core/color.ts";
 import { Sym } from "../../core/sym.js";
 
-/** @typedef {import('../../core/animatable.js').Animatable} Animatable */
+/** @typedef {import('../../core/animatable.ts').Animatable} Animatable */
 
 // ── Water ─────────────────────────────────────────────────────────────────────
 
@@ -36,7 +36,7 @@ class Water extends Terrain {
     super("Water", AQUATIC, Sym.of("\u2003", null, OCEAN));
   }
   onDrop(event, cell, item) {
-    event.cancelWithMessage(cell, "It falls into the water.");
+    event.cancelWithMessage("It falls into the water.", cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -62,7 +62,7 @@ class Ocean extends Terrain {
     super("Ocean", AQUATIC, Sym.of("\u2003", null, OCEAN));
   }
   onDrop(event, cell, item) {
-    event.cancelWithMessage(cell, "It falls into the water.");
+    event.cancelWithMessage("It falls into the water.", cell);
   }
   onEnter(event, player, cell, _dir) {
     if (
@@ -339,7 +339,7 @@ class Waterfall extends Terrain {
     event.cancelWithMessage(cell, "It falls into the water.");
   }
   onFlyOut(event, cell, _flier) {
-    event.cancelWithMessage(cell, "It falls into the water.");
+    event.cancelWithMessage("It falls into the water.", cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -372,9 +372,9 @@ class Raft extends Terrain {
     if (!next) return;
     const t = next.terrain;
     if (t instanceof Waterfall) {
-      event.cancelWithMessage(cell, "The water is too turbulent for a raft");
+      event.cancelWithMessage("The water is too turbulent for a raft", cell);
     } else if (t instanceof ShallowWater || t instanceof Surf) {
-      event.cancelWithMessage(cell, "It's too shallow for the raft here.");
+      event.cancelWithMessage("It's too shallow for the raft here.", cell);
     } else if (t.is(AQUATIC)) {
       next.setTerrain(this);
       cell.setTerrain(t);

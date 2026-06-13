@@ -15,14 +15,14 @@ import {
   PALEVIOLETRED,
   WHITE,
   colorByName,
-} from "../../core/color.js";
+} from "../../core/color.ts";
 import { Sym } from "../../core/sym.js";
 import { BaseSerializer } from "../../core/serializer.js";
 import { stateFromString } from "../../core/state.js";
 import { Targeting, getDistance } from "./targeting.js";
 import { AbstractAgent } from "./creatures.js";
 
-/** @typedef {import('../../core/animatable.js').Animatable} Animatable */
+/** @typedef {import('../../core/animatable.ts').Animatable} Animatable */
 
 // ── Combat stats for NPCs ─────────────────────────────────────────────────────
 
@@ -100,8 +100,8 @@ export class NPC extends AbstractAgent {
     }
   }
 
-  _hostileTurn(_event, _cell, _frame) {}
-  _friendlyTurn(_event, _cell, _frame) {}
+  _hostileTurn(_event, _cell, _frame) { }
+  _friendlyTurn(_event, _cell, _frame) { }
 
   onHit(event, _attackerLoc, agentLoc, agent) {
     if (this._state.isOn()) {

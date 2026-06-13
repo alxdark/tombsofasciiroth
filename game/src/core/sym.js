@@ -1,4 +1,4 @@
-import { Color } from "./color.js";
+import { Color } from "./color.ts";
 
 function assertString(value) {
   if (typeof value !== "string") {

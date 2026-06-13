@@ -7,7 +7,7 @@ import {
 } from "../../src/core/player.js";
 import { Item } from "../../src/core/item.js";
 import { Sym } from "../../src/core/sym.js";
-import { RED, GREEN, NONE, Color } from "../../src/core/color.js";
+import { RED, GREEN, NONE, Color } from "../../src/core/color.ts";
 import {
   WEAK,
   POISONED,
@@ -346,8 +346,6 @@ describe("Player", () => {
   });
 
   it("cureWeakness cancels when not weak", () => {
-    const { GameEvent } = require("../../src/core/event.js");
-    // Use a simple event mock
     const event = {
       isCancelled: false,
       cancelWithMessage(m) {

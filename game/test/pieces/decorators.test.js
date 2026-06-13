@@ -38,7 +38,7 @@ import { Registry } from "../../src/core/registry.js";
 import { events } from "../../src/core/events.js";
 import { TerrainUtils } from "../../src/core/terrain-utils.js";
 import { game } from "../../src/core/game.js";
-import { NONE, RED, BLUE, colorByName } from "../../src/core/color.js";
+import { NONE, RED, BLUE, colorByName } from "../../src/core/color.ts";
 import {
   TRAVERSABLE,
   PENETRABLE,

@@ -24,14 +24,14 @@ import {
   NONE,
   NEARBLACK,
   BARELY_BUILDING_WALL,
-} from "../../core/color.js";
+} from "../../core/color.ts";
 import { Sym } from "../../core/sym.js";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
 import { game } from "../../core/game.js";
 import { stateFromString } from "../../core/state.js";
 import { DOWN } from "../../core/direction.ts";
 
-/** @typedef {import('../../core/animatable.js').Animatable} Animatable */
+/** @typedef {import('../../core/animatable.ts').Animatable} Animatable */
 
 // ── Decorator base class ──────────────────────────────────────────────────────
 

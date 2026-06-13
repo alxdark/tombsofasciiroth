@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { Terrain } from "../../src/core/terrain.js";
-import { Agent } from "../../src/core/agent.js";
-import { GameEvent } from "../../src/core/event.js";
+import { Agent } from "../../src/core/agent.ts";
+import { GameEvent } from "../../src/core/event.ts";
 import { Sym } from "../../src/core/sym.js";
-import { NONE } from "../../src/core/color.js";
+import { NONE } from "../../src/core/color.ts";
 import {
   TRAVERSABLE,
   AQUATIC,

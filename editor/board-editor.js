@@ -5,7 +5,7 @@
 
 import { BoardView } from "../game/src/ui/board-view.js";
 import { Terrain } from "../game/src/core/terrain.js";
-import { Agent } from "../game/src/core/agent.js";
+import { Agent } from "../game/src/core/agent.ts";
 import { Item } from "../game/src/core/item.js";
 import { Registry } from "../game/src/core/registry.js";
 import { COLUMNS, ROWS } from "../game/src/core/board.js";
@@ -18,7 +18,7 @@ export class BoardEditor extends BoardView {
   constructor(boardEl) {
     super(boardEl);
 
-    /** @type {import('../src/core/cell.js').Cell|null} */
+    /** @type {import('../src/core/cell.ts').Cell|null} */
     this._lastCell = null;
     this._dragging = false;
 
@@ -45,7 +45,7 @@ export class BoardEditor extends BoardView {
 
   /**
    * Override to toggle has-decorator and is-start-pos classes.
-   * @param {import('../src/core/cell.js').Cell} cell
+   * @param {import('../src/core/cell.ts').Cell} cell
    */
   _updateCell(cell) {
     super._updateCell(cell);
@@ -91,7 +91,7 @@ export class BoardEditor extends BoardView {
   /**
    * Remove every occurrence of the given piece from the board, replacing
    * terrain with the default and clearing agents/items.
-   * @param {import('../src/core/piece.js').Piece} piece
+   * @param {import('../src/core/piece.ts').Piece} piece
    */
   removePiece(piece) {
     if (!this._board) return;
@@ -113,8 +113,8 @@ export class BoardEditor extends BoardView {
 
   /**
    * Replace every occurrence of oldPiece with newPiece across the board.
-   * @param {import('../src/core/piece.js').Piece} oldPiece
-   * @param {import('../src/core/piece.js').Piece} newPiece
+   * @param {import('../src/core/piece.ts').Piece} oldPiece
+   * @param {import('../src/core/piece.ts').Piece} newPiece
    */
   updatePiece(oldPiece, newPiece) {
     if (!this._board) return;
@@ -122,13 +122,13 @@ export class BoardEditor extends BoardView {
       for (let y = 0; y < ROWS; y++) {
         const cell = this._board.cells[x][y];
         if (oldPiece instanceof Terrain && cell.terrain === oldPiece) {
-          cell.setTerrain(/** @type {Terrain} */ (newPiece));
+          cell.setTerrain(/** @type {Terrain} */(newPiece));
         } else if (oldPiece instanceof Item && cell.items.includes(oldPiece)) {
-          cell.removeItem(/** @type {Item} */ (oldPiece));
-          cell.addItem(/** @type {Item} */ (newPiece));
+          cell.removeItem(/** @type {Item} */(oldPiece));
+          cell.addItem(/** @type {Item} */(newPiece));
         } else if (oldPiece instanceof Agent && cell.agent === oldPiece) {
-          cell.removeAgent(/** @type {Agent} */ (oldPiece));
-          cell.setAgent(/** @type {Agent} */ (newPiece));
+          cell.removeAgent(/** @type {Agent} */(oldPiece));
+          cell.setAgent(/** @type {Agent} */(newPiece));
         }
       }
     }
@@ -202,7 +202,7 @@ export class BoardEditor extends BoardView {
   /**
    * Extract a Cell from a mouse event using the span's dataset.
    * @param {MouseEvent} e
-   * @returns {import('../src/core/cell.js').Cell|null}
+   * @returns {import('../src/core/cell.ts').Cell|null}
    * @private
    */
   _cellFromEvent(e) {
@@ -231,11 +231,11 @@ export class BoardEditor extends BoardView {
       import("./dialogs.js").then(({ showError }) => {
         showError(
           "The piece in the editor is not complete.<br/>" +
-            "Replace all <code>{token}</code> instances with values:<br/>" +
-            "<code>{color}</code> &rarr; HTML color word like 'Orchid' or 'Red'<br/>" +
-            "<code>{direction}</code> &rarr; North, South, East, etc.<br/>" +
-            "<code>{state}</code> &rarr; 'on' or 'off'<br/><br/>" +
-            "The piece will display on the left when the key is valid.",
+          "Replace all <code>{token}</code> instances with values:<br/>" +
+          "<code>{color}</code> &rarr; HTML color word like 'Orchid' or 'Red'<br/>" +
+          "<code>{direction}</code> &rarr; North, South, East, etc.<br/>" +
+          "<code>{state}</code> &rarr; 'on' or 'off'<br/><br/>" +
+          "The piece will display on the left when the key is valid.",
         );
       });
       this._dragging = false;

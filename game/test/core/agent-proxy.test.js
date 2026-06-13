@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
 import { AgentProxy } from "../../src/core/agent-proxy.ts";
-import { Agent } from "../../src/core/agent.js";
+import { Agent } from "../../src/core/agent.ts";
 import { Sym } from "../../src/core/sym.js";
-import { RED, NONE } from "../../src/core/color.js";
+import { RED, NONE } from "../../src/core/color.ts";
 import { PLAYER, PARALYZED, ORGANIC } from "../../src/core/flags.js";
 
 const testSymbol = Sym.of("@", RED);

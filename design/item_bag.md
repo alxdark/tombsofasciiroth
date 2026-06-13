@@ -59,7 +59,7 @@ Steps 1 and 3 are absent.
 
 ## Changes Required
 
-### 1. `game/src/core/cell.js` — Add `containsMeat()`
+### 1. `game/src/core/cell.ts` — Add `containsMeat()`
 
 Add a `_meatCount` field to `Cell` and maintain it in `addItem` / `removeItem`.
 Import `MEAT` from `flags.js` alongside the existing `PLAYER` import.
@@ -168,5 +168,5 @@ kind of target it is.
 
 | File                                  | Change                                                                |
 | ------------------------------------- | --------------------------------------------------------------------- |
-| `game/src/core/cell.js`               | Add `_meatCount`, update `addItem`/`removeItem`, add `containsMeat()` |
+| `game/src/core/cell.ts`               | Add `_meatCount`, update `addItem`/`removeItem`, add `containsMeat()` |
 | `game/src/pieces/agents/targeting.js` | Import `CARNIVORE`, add meat scan in `findPathToTarget`               |

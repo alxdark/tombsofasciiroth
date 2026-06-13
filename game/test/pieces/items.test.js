@@ -65,7 +65,7 @@ import {
   BLUE,
   SADDLEBROWN,
   DARKVIOLET,
-} from "../../src/core/color.js";
+} from "../../src/core/color.ts";
 import {
   MELEE_WEAPON,
   RANGED_WEAPON,

@@ -39,7 +39,7 @@ import {
   MEDIUMSEAGREEN,
   DARKSEAGREEN,
   DARKVIOLET,
-} from "../../src/core/color.js";
+} from "../../src/core/color.ts";
 import {
   ORGANIC,
   PUSHABLE,

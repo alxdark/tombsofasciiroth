@@ -1,13 +1,13 @@
 import { ADJ_DIRECTIONS } from "./direction.ts";
-import { Agent } from "./agent.js";
+import { Agent } from "./agent.ts";
 import { AgentProxy } from "./agent-proxy.ts";
 import { Board } from "./board.js";
-import { Color } from "./color.js";
+import { Color } from "./color.ts";
 import { Direction } from "./direction.ts";
-import { Effect } from "./effect.js";
+import { Effect } from "./effect.ts";
 import { events } from "./events.js";
-import { GameEvent } from "./event.js";
-import { isAnimatable } from "./animatable.js";
+import { GameEvent } from "./event.ts";
+import { isAnimatable } from "./animatable.ts";
 import { Item } from "./item.js";
 import { Open, Fire } from "../pieces/effects/effects.js";
 import { Player } from "./player.js";

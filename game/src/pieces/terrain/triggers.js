@@ -2,7 +2,7 @@ import { Decorator } from "./decorators.js";
 import { Registry } from "../../core/registry.js";
 import { TerrainUtils } from "../../core/terrain-utils.js";
 import { events } from "../../core/events.js";
-import { NONE, STEELBLUE, colorByName } from "../../core/color.js";
+import { NONE, STEELBLUE, colorByName } from "../../core/color.ts";
 import { BaseSerializer } from "../../core/serializer.js";
 import { getFlag } from "../../core/flags.js";
 

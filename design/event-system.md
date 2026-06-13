@@ -2,7 +2,7 @@
 
 The code uses the name "event" for two distinct things:
 
-GameEvent (event.js) is a per-action context/cancellation token. It carries player and board references and supports cancel() / cancelWithMessage(). It is created fresh for every player action and passed synchronously as a parameter down the piece callback chain (onEnter, onExit, onHit, etc.). It also accumulates kills — dead agents are recorded on the event and removed by the caller after all callbacks complete, preventing mid-iteration corruption.
+GameEvent (event.ts) is a per-action context/cancellation token. It carries player and board references and supports cancel() / cancelWithMessage(). It is created fresh for every player action and passed synchronously as a parameter down the piece callback chain (onEnter, onExit, onHit, etc.). It also accumulates kills — dead agents are recorded on the event and removed by the caller after all callbacks complete, preventing mid-iteration corruption.
 
 events (events.js) is the global pub/sub bus (new Events() singleton). It has 15 named channels, each with an on* registration method and a fire* dispatch method. The UI layer subscribes; the model fires. These two systems do not interact — GameEvent is never routed through the events bus.
 

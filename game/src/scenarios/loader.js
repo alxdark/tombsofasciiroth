@@ -1,7 +1,7 @@
 import { Board } from "../core/board.js";
 import { Registry } from "../core/registry.js";
 import { Terrain } from "../core/terrain.js";
-import { Agent } from "../core/agent.js";
+import { Agent } from "../core/agent.ts";
 import { Item } from "../core/item.js";
 import { ROWS, COLUMNS } from "../core/board.js";
 

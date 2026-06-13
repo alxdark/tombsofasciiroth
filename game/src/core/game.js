@@ -1,6 +1,6 @@
 import { Board, ROWS, COLUMNS } from "./board.js";
 import { Player } from "./player.js";
-import { GameEvent } from "./event.js";
+import { GameEvent } from "./event.ts";
 import { events } from "./events.js";
 import { store, serializeBoard, deserializeBoard } from "./store.js";
 import { animation } from "./animation.ts";
@@ -30,7 +30,7 @@ import {
   getDirectionToCell,
   getDistance,
 } from "../pieces/agents/targeting.js";
-import { randomColor } from "./color.js";
+import { randomColor } from "./color.ts";
 
 export const STATE = {
   MENU: "menu",

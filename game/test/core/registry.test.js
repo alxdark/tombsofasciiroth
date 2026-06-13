@@ -1,15 +1,15 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { Registry } from "../../src/core/registry.js";
-import { Piece } from "../../src/core/piece.js";
+import { Piece } from "../../src/core/piece.ts";
 import { Sym } from "../../src/core/sym.js";
-import { RED, NONE } from "../../src/core/color.js";
+import { RED, NONE } from "../../src/core/color.ts";
 import { PLAYER, NOT_EDITABLE } from "../../src/core/flags.js";
-import { Effect } from "../../src/core/effect.js";
+import { Effect } from "../../src/core/effect.ts";
 
 const testSym = Sym.of(".", RED);
 
 // Minimal Piece subclass for testing
-class FakePiece extends Piece {}
+class FakePiece extends Piece { }
 
 // Minimal Effect subclass for testing
 class FakeEffect extends Effect {

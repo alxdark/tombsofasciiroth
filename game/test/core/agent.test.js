@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
-import { Agent } from "../../src/core/agent.js";
+import { Agent } from "../../src/core/agent.ts";
 import { Sym } from "../../src/core/sym.js";
-import { RED } from "../../src/core/color.js";
+import { RED } from "../../src/core/color.ts";
 
 const testSymbol = Sym.of("@", RED);
 

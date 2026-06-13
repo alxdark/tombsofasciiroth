@@ -16,10 +16,10 @@ export class InstanceEditor {
     this._palette = palette;
     this._boardEditor = boardEditor;
 
-    /** @type {import('../src/core/piece.js').Piece|null} currently resolved piece */
+    /** @type {import('../src/core/piece.ts').Piece|null} currently resolved piece */
     this.piece = null;
 
-    /** @type {import('../src/core/piece.js').Piece|null} */
+    /** @type {import('../src/core/piece.ts').Piece|null} */
     this._lastPainted = null;
 
     this._el = null;
@@ -195,8 +195,8 @@ export class InstanceEditor {
   }
 
   /**
-   * @param {import('../src/core/piece.js').Piece} a
-   * @param {import('../src/core/piece.js').Piece} b
+   * @param {import('../src/core/piece.ts').Piece} a
+   * @param {import('../src/core/piece.ts').Piece} b
    * @returns {boolean}
    * @private
    */

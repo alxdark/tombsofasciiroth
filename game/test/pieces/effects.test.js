@@ -27,7 +27,7 @@ import {
   WHITE,
   BLACK,
   LESSNEARBLACK,
-} from "../../src/core/color.js";
+} from "../../src/core/color.ts";
 import {
   PLAYER,
   ORGANIC,
@@ -41,7 +41,7 @@ import {
   PENETRABLE,
 } from "../../src/core/flags.js";
 import { NORTH, EAST } from "../../src/core/direction.ts";
-import { GameEvent } from "../../src/core/event.js";
+import { GameEvent } from "../../src/core/event.ts";
 
 // ── One-time setup ────────────────────────────────────────────────────────────
 

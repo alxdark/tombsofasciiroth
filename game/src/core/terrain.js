@@ -1,4 +1,4 @@
-import { Piece } from "./piece.js";
+import { Piece } from "./piece.ts";
 import {
   TRAVERSABLE,
   AQUATIC,
@@ -69,13 +69,13 @@ export class Terrain extends Piece {
    * @param {Cell} cell    - destination cell
    * @param {Direction} dir
    */
-  onEnter(event, player, cell, dir) {}
+  onEnter(event, player, cell, dir) { }
 
   /**
    * The player is exiting this terrain.
    * Cancel event to prevent the move.
    */
-  onExit(event, player, cell, dir) {}
+  onExit(event, player, cell, dir) { }
 
   /**
    * A non-player agent is entering this terrain.
@@ -90,7 +90,7 @@ export class Terrain extends Piece {
   /**
    * A non-player agent is exiting this terrain.
    */
-  onAgentExit(event, agent, cell, dir) {}
+  onAgentExit(event, agent, cell, dir) { }
 
   /**
    * An in-flight item is leaving this terrain (about to enter the next cell).
@@ -99,7 +99,7 @@ export class Terrain extends Piece {
    * @param {Cell} cell
    * @param {InFlightItem} flier
    */
-  onFlyOut(event, _cell, _flier) {}
+  onFlyOut(event, _cell, _flier) { }
 
   /**
    * An in-flight item is passing over this terrain.
@@ -116,13 +116,13 @@ export class Terrain extends Piece {
    * An item is being dropped onto this terrain.
    * Cancel event to make the item disappear (e.g., dropping into lava).
    */
-  onDrop(event, cell, item) {}
+  onDrop(event, cell, item) { }
 
   /**
    * An agent is picking up an item from this terrain.
    * Cancel event to prevent the pickup.
    */
-  onPickup(event, cell, agent, item) {}
+  onPickup(event, cell, agent, item) { }
 
   /**
    * This terrain is now adjacent to the player. Called after each move.
@@ -130,12 +130,12 @@ export class Terrain extends Piece {
    * @param {GameEvent} event
    * @param {Cell} cell
    */
-  onAdjacentTo(event, cell) {}
+  onAdjacentTo(event, cell) { }
 
   /**
    * This terrain is no longer adjacent to the player.
    */
-  onNotAdjacentTo(event, cell) {}
+  onNotAdjacentTo(event, cell) { }
 
   /**
    * A color event is being broadcast on this board.
@@ -145,5 +145,5 @@ export class Terrain extends Piece {
    * @param {string} color   CSS color string of the event
    * @param {Cell} cell   the cell holding this terrain
    */
-  onColorEvent(event, color, cell) {}
+  onColorEvent(event, color, cell) { }
 }

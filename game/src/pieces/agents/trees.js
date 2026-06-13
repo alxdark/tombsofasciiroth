@@ -8,7 +8,7 @@ import {
   FOREST,
   GRASS,
   SADDLEBROWN,
-} from "../../core/color.js";
+} from "../../core/color.ts";
 import { Sym } from "../../core/sym.js";
 import { TypeOnlySerializer } from "../../core/serializer.js";
 import { Tree } from "./creatures.js";

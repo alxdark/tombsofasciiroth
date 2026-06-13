@@ -10,19 +10,19 @@ import {
 import { Board, COLUMNS, ROWS } from "../../src/core/board.js";
 import { Registry } from "../../src/core/registry.js";
 import { Terrain } from "../../src/core/terrain.js";
-import { Agent } from "../../src/core/agent.js";
+import { Agent } from "../../src/core/agent.ts";
 import { Item } from "../../src/core/item.js";
 import { Sym } from "../../src/core/sym.js";
-import { RED, NONE } from "../../src/core/color.js";
+import { RED, NONE } from "../../src/core/color.ts";
 import { PLAYER, TRAVERSABLE } from "../../src/core/flags.js";
 
 const dot = Sym.of(".", RED);
 
 // ── Minimal concrete subclasses ───────────────────────────────────────────────
 
-class TestTerrain extends Terrain {}
+class TestTerrain extends Terrain { }
 
-class TestAgent extends Agent {}
+class TestAgent extends Agent { }
 
 class PlayerAgent extends Agent {
   constructor() {
@@ -30,7 +30,7 @@ class PlayerAgent extends Agent {
   }
 }
 
-class TestItem extends Item {}
+class TestItem extends Item { }
 
 // ── Minimal bag for player deserialization tests ──────────────────────────────
 

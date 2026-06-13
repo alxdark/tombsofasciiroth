@@ -2,12 +2,12 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { Board, COLUMNS, ROWS } from "../../src/core/board.js";
 import { Cell } from "../../src/core/cell.js";
 import { Terrain } from "../../src/core/terrain.js";
-import { Agent } from "../../src/core/agent.js";
+import { Agent } from "../../src/core/agent.ts";
 import { Item } from "../../src/core/item.js";
-import { Effect } from "../../src/core/effect.js";
-import { Piece } from "../../src/core/piece.js";
+import { Effect } from "../../src/core/effect.ts";
+import { Piece } from "../../src/core/piece.ts";
 import { Sym } from "../../src/core/sym.js";
-import { RED, NONE } from "../../src/core/color.js";
+import { RED, NONE } from "../../src/core/color.ts";
 import { PLAYER, TRAVERSABLE, TRANSIENT } from "../../src/core/flags.js";
 import { NORTH, SOUTH, EAST, UP } from "../../src/core/direction.ts";
 
