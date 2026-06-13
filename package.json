@@ -22,7 +22,7 @@
     "start": "vite",
     "dev": "vite",
     "docs": "node_modules/.bin/jsdoc -c jsdoc.json --readme ./README.md",
-    "build": "vite build",
+    "build": "vite build --base=/asciiroth/",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "coverage": "vitest run --coverage",
