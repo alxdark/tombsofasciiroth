@@ -24,6 +24,8 @@ import {
 } from "../../core/color.js";
 import { Sym } from "../../core/sym.js";
 
+/** @typedef {import('../../core/animatable.js').Animatable} Animatable */
+
 // ── Water ─────────────────────────────────────────────────────────────────────
 
 /**
@@ -259,6 +261,7 @@ class Lava extends Terrain {
  * Java: cycles every 4 ticks, full period = 36 (8 symbols + 1 move tick).
  * At t=8 (frame%36===32) it swaps cells with an adjacent lava cell twice
  * to "flow" in a random direction.
+ * @implements {Animatable}
  */
 class BubblingLava extends Terrain {
   static SYMBOLS = [
@@ -401,6 +404,7 @@ class Raft extends Terrain {
  *
  * Java: 5 symbols, cycles every 3 ticks, full period = 15.
  * Uses randomSeed so multiple fountains animate independently.
+ * @implements {Animatable}
  */
 class Fountain extends Terrain {
   static SYMBOLS = [

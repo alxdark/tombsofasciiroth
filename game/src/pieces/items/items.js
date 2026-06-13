@@ -71,6 +71,8 @@ import { Sym } from "../../core/sym.js";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
 import { oscillate } from "../effects/effects.js";
 
+/** @typedef {import('../../core/animatable.js').Animatable} Animatable */
+
 // ── Keys ─────────────────────────────────────────────────────────────────────
 
 export class Key extends Item {
@@ -406,6 +408,7 @@ export class CopperPill extends Item {
 
 // ── Weapons ───────────────────────────────────────────────────────────────────
 
+/** @implements {Animatable} */
 export class TerminusEst extends Item {
   constructor() {
     super("Terminus Est", MELEE_WEAPON, Sym.of("†", RED, null, DARKRED, null));
@@ -947,6 +950,7 @@ export class SilverAnkh extends Item {
   })();
 }
 
+/** @implements {Animatable} */
 export class Chalice extends Item {
   static SYMBOLS = [
     Sym.of("Y", GOLD),
@@ -978,6 +982,7 @@ export class Chalice extends Item {
   })();
 }
 
+/** @implements {Animatable} */
 export class HelmOfTheAsciiroth extends Item {
   constructor() {
     super("Helm of the Asciiroth", Sym.of("Ω", WHITE, null, BLACK, null));

@@ -1,8 +1,20 @@
-import { PLAYER, HIDES_ITEMS, MEAT } from "./flags.js";
 import { ADJ_DIRECTIONS } from "./direction.js";
-import { Registry } from "./registry.js";
+import { Agent } from "./agent.js";
+import { AgentProxy } from "./agent-proxy.js";
+import { Board } from "./board.js";
+import { Color } from "./color.js";
+import { Direction } from "./direction.js";
+import { Effect } from "./effect.js";
 import { events } from "./events.js";
+import { GameEvent } from "./event.js";
+import { isAnimatable } from "./animatable.js";
+import { Item } from "./item.js";
 import { Open, Fire } from "../pieces/effects/effects.js";
+import { Player } from "./player.js";
+import { PLAYER, HIDES_ITEMS, MEAT } from "./flags.js";
+import { Registry } from "./registry.js";
+import { Sym } from "./sym.js";
+import { Terrain } from "./terrain.js";
 
 /**
  * A single cell on the board. Holds terrain, one optional agent, a list of
@@ -12,41 +24,42 @@ import { Open, Fire } from "../pieces/effects/effects.js";
  * out to any registered change listeners (e.g. the renderer).
  */
 export class Cell {
-  /**
-   * @param {Board} board
-   * @param {number} x  column (0-based)
-   * @param {number} y  row (0-based)
-   */
-  constructor(board, x, y) {
+  board: Board;
+  x: number;
+  y: number;
+  terrain: Terrain | null;
+  agent: Agent | null;
+  items: Item[];
+  effects: Effect[];
+  _animTerrainSymbol: Sym | null;
+  _animItemSymbol: Sym | null;
+  _animAgentSymbol: Sym | null;
+  visited: number;
+  _meatCount: number;
+
+  constructor(board: Board, x: number, y: number) {
     this.board = board;
     this.x = x;
     this.y = y;
-    /** @type {Terrain|null} */
     this.terrain = null;
-    /** @type {Agent|null} */
     this.agent = null;
-    /** @type {Item[]} */
     this.items = [];
-    /** @type {Effect[]} */
     this.effects = [];
     /**
      * Per-cell animated terrain symbol set by onFrame. Equivalent to Java's
      * fireRerender(cell, piece, symbol) — lets singleton terrain pieces render
      * different symbols at different positions without lock-step.
-     * @type {Sym|null}
      */
     this._animTerrainSymbol = null;
     /**
      * Per-cell animated item symbol set by onFrame. Same mechanism as
      * _animTerrainSymbol but for the topmost item.
-     * @type {Sym|null}
      */
     this._animItemSymbol = null;
     /**
      * Per-cell animated agent symbol set by onFrame. Same mechanism as
      * _animTerrainSymbol but for the agent layer, allowing singleton agents
      * to animate independently on each cell.
-     * @type {Sym|null}
      */
     this._animAgentSymbol = null;
     /**
@@ -66,10 +79,8 @@ export class Cell {
   /**
    * The adjacent cell in the given direction, or null for vertical directions
    * (UP/DOWN cross board boundaries, handled at a higher level).
-   * @param {Direction} direction
-   * @returns {Cell|null}
    */
-  getAdjacentCell(direction) {
+  getAdjacentCell(direction: Direction): Cell | null {
     if (direction == null || direction.isVertical()) {
       return null;
     }
@@ -79,19 +90,16 @@ export class Cell {
     );
   }
 
-  // ── Terrain ──────────────────────────────────────────────────────────────
-
   /**
    * Replace the terrain on this cell. Fires a cell-change notification.
-   * @param {Terrain} terrain
    */
-  setTerrain(terrain) {
-    if (this.terrain?.onFrame) {
+  setTerrain(terrain: Terrain) {
+    if (isAnimatable(this.terrain)) {
       this.board.removeAnimated(this.x, this.y, this.terrain);
     }
     this._animTerrainSymbol = null;
     this.terrain = terrain;
-    if (terrain?.onFrame) {
+    if (isAnimatable(terrain)) {
       this.board.addAnimated(this.x, this.y, terrain);
     }
     this.board.notifyCellChange(this);
@@ -100,20 +108,16 @@ export class Cell {
   /**
    * The terrain as it should appear to the player. Subclasses that implement
    * a TerrainProxy decorator should override this to return the wrapped terrain.
-   * @returns {Terrain}
    */
   getApparentTerrain() {
     return this.terrain;
   }
 
-  // ── Agent ─────────────────────────────────────────────────────────────────
-
   /**
    * Place an agent on this cell. Any previously present agent is cleared first.
    * Do NOT pass null — use removeAgent() to clear.
-   * @param {Agent} agent
    */
-  setAgent(agent) {
+  setAgent(agent: Agent) {
     if (agent == null) {
       throw new Error("Use removeAgent() to clear an agent");
     }
@@ -127,10 +131,10 @@ export class Cell {
       this.visited = this.board.visitCount++;
       // If this is a proxy-wrapped player (e.g. Paralyzed), register its
       // onFrame countdown in the animation system.
-      if (agent.isAgentProxy && agent.onFrame) {
+      if (agent instanceof AgentProxy) {
         this.board.addAnimated(this.x, this.y, agent);
       }
-    } else if (agent.onFrame) {
+    } else if (isAnimatable(agent)) {
       this.board.addAnimated(this.x, this.y, agent);
     }
     this.board.notifyCellChange(this);
@@ -138,9 +142,8 @@ export class Cell {
 
   /**
    * Remove the given agent from this cell (no-op if agent is null or differs).
-   * @param {Agent} agent
    */
-  removeAgent(agent) {
+  removeAgent(agent: Agent | null) {
     if (agent != null && this.agent === agent) {
       this._clearAgent(agent);
       this.agent = null;
@@ -151,12 +154,11 @@ export class Cell {
   /**
    * Move an agent from this cell to another cell in one operation (more
    * efficient than remove + set, avoids creating an intermediate state).
-   * @param {Cell} next
-   * @param {Agent} agent
    */
-  moveAgentTo(next, agent) {
+  moveAgentTo(next: Cell, agent: Agent | null) {
+    // TODO: verify if "| null" is necessary
     if (agent != null) {
-      if (agent.onFrame && !agent.is(PLAYER)) {
+      if (isAnimatable(agent) && !agent.is(PLAYER)) {
         this.board.moveAnimated(this.x, this.y, next.x, next.y, agent);
       }
       this.agent = null;
@@ -173,12 +175,12 @@ export class Cell {
   }
 
   /** @private */
-  _clearAgent(agent) {
+  _clearAgent(agent: Agent) {
     // Deregister from animation if it was ever registered. Regular players are
     // not in the animated list (their onFrame has a different signature and is
     // called separately). Proxy-wrapped players (isAgentProxy) ARE registered,
     // so include them here.
-    if (agent.onFrame && (!agent.is(PLAYER) || agent.isAgentProxy)) {
+    if (isAnimatable(agent) && (!agent.is(PLAYER) || agent instanceof AgentProxy)) {
       this.board.removeAnimated(this.x, this.y, agent);
     }
     this._animAgentSymbol = null;
@@ -199,28 +201,32 @@ export class Cell {
     return this.items.length > 0 ? this.items[this.items.length - 1] : null;
   }
 
-  /** @param {Item} item */
-  addItem(item) {
-    if (item.onFrame) {
+  addItem(item: Item) {
+    if (isAnimatable(item)) {
       this.board.addAnimated(this.x, this.y, item);
     }
     this._animItemSymbol = null;
     this.items.push(item);
-    if (item.is?.(MEAT)) this._meatCount++;
+    if (item.is(MEAT)) {
+      this._meatCount++;
+    }
     this.board.notifyCellChange(this);
   }
 
   /**
    * Remove the last occurrence of the given item from this cell.
-   * @param {Item} item
    */
-  removeItem(item) {
-    if (item.onFrame) this.board.removeAnimated(this.x, this.y, item);
+  removeItem(item: Item) {
+    if (isAnimatable(item)) {
+      this.board.removeAnimated(this.x, this.y, item);
+    }
     this._animItemSymbol = null;
     const i = this.items.lastIndexOf(item);
     if (i !== -1) {
       this.items.splice(i, 1);
-      if (item.is?.(MEAT)) this._meatCount--;
+      if (item.is(MEAT)) {
+        this._meatCount--;
+      }
     }
     this.board.notifyCellChange(this);
   }
@@ -237,20 +243,14 @@ export class Cell {
       : null;
   }
 
-  /** @param {Effect} effect */
-  addEffect(effect) {
-    if (effect.onFrame) {
-      this.board.addAnimated(this.x, this.y, effect);
-    }
+  addEffect(effect: Effect) {
+    this.board.addAnimated(this.x, this.y, effect);
     this.effects.push(effect);
     this.board.notifyCellChange(this);
   }
 
-  /** @param {Effect} effect */
-  removeEffect(effect) {
-    if (effect.onFrame) {
-      this.board.removeAnimated(this.x, this.y, effect);
-    }
+  removeEffect(effect: Effect) {
+    this.board.removeAnimated(this.x, this.y, effect);
     const i = this.effects.indexOf(effect);
     if (i !== -1) {
       this.effects.splice(i, 1);
@@ -258,33 +258,25 @@ export class Cell {
     this.board.notifyCellChange(this);
   }
 
-  // ── Movement / game logic ─────────────────────────────────────────────────
-
   /**
    * Can an agent enter this cell from agentLoc in direction dir?
-   * @param {Cell} agentLoc         current cell of the moving agent
-   * @param {Agent} agent
-   * @param {Direction} dir
-   * @param {boolean} [targetPlayer=false]  true if the agent intends to attack the player
-   * @returns {boolean}
    */
-  canEnter(agentLoc, agent, dir, targetPlayer = false) {
+  canEnter(agentLoc: Cell, agent: Agent, dir: Direction, targetPlayer = false) {
     if (!agent.canEnter(dir, agentLoc, this)) {
       return false;
     }
     if (this.agent !== null && !(this.agent.is(PLAYER) && targetPlayer)) {
       return false;
     }
-    return !!this.terrain && this.terrain.canEnter(agent, this, dir);
+    return this.terrain instanceof Terrain
+      ? this.terrain.canEnter(agent, this, dir)
+      : false;
   }
 
   /**
    * Notify items on this cell that an agent has stepped onto it.
-   * @param {GameEvent} event
-   * @param {Cell} agentLoc
-   * @param {Agent} agent
    */
-  onSteppedOn(event, agentLoc, agent) {
+  onSteppedOn(event: GameEvent, agentLoc: Cell, agent: Agent) {
     // Iterate a copy in case an item removes itself during iteration
     for (const item of [...this.items]) {
       item.onSteppedOn(event, agentLoc, agent);
@@ -294,13 +286,14 @@ export class Cell {
   /**
    * Trigger a fire explosion at this cell, spreading to all adjacent cells
    * whose terrain can be entered. Mirrors Java Cell.explosion().
-   * @param {Player} player
    */
-  explosion(player) {
+  explosion(player: Player) {
     for (const dir of ADJ_DIRECTIONS) {
       const adj = this.board.getAdjacentCell(this.x, this.y, dir);
-      if (adj && adj.terrain?.canEnter(player, adj, dir)) {
-        adj.addEffect(new Fire());
+      if (adj && adj.terrain instanceof Terrain) {
+        if (adj.terrain.canEnter(player, adj, dir)) {
+          adj.addEffect(new Fire());
+        }
       }
     }
     this.addEffect(new Fire());
@@ -311,14 +304,8 @@ export class Cell {
   /**
    * Open a container (Chest, Crate, etc.): change the terrain to the empty
    * state, add items to the player's bag, and fire a message.
-   *
-   * @param {string} containerName  e.g. "chest" or "crate"
-   * @param {Item|null} item  item inside (null if empty)
-   * @param {number} count          how many to give
-   * @param {string} emptyTerrainKey  Registry key for the empty terrain
-   * @param {Player} player
    */
-  openContainer(containerName, item, count, emptyTerrainKey, player) {
+  openContainer(containerName: string, item: Item | null, count: number, emptyTerrainKey: string, player: Player) {
     // Swap terrain immediately so the container can't be triggered again
     // while the animation plays (mirrors Java Cell.openContainer).
     this.setTerrain(Registry.get(emptyTerrainKey));
@@ -347,11 +334,8 @@ export class Cell {
    *   3. under-effects (isAboveAgent === false)
    *   4. agent
    *   5. above-effects (isAboveAgent === true)
-   *
-   * @param {boolean} outside  whether the board is in outside (daylight) mode
-   * @returns {{ entity: string, fg: string|null, bg: string|null }}
    */
-  getDisplaySymbol(outside) {
+  getDisplaySymbol(outside: boolean): { entity: string, fg: Color | null, bg: Color | null } {
     const t = this.getApparentTerrain();
     const tSym = this._animTerrainSymbol ?? t?.symbol;
 
@@ -359,7 +343,7 @@ export class Cell {
     let fg = tSym?.getColor(outside) ?? null;
     let bg = tSym?.getBackground(outside) ?? null;
 
-    const layer = (sym) => {
+    const layer = (sym: Sym | null | undefined) => {
       if (!sym) return;
       if (sym.entity && sym.entity !== " ") entity = sym.entity;
       const c = sym.getColor(outside);
@@ -369,7 +353,11 @@ export class Cell {
     };
 
     if (t && !t.is(HIDES_ITEMS)) {
-      layer(this._animItemSymbol ?? this.topItem?.symbol);
+      if (this._animItemSymbol) {
+        layer(this._animItemSymbol);
+      } else {
+        layer(this.topItem?.symbol as Sym);
+      }
     }
 
     const topFx = this.topEffect;
@@ -377,7 +365,11 @@ export class Cell {
       layer(topFx.currentSymbol);
     }
 
-    layer(this._animAgentSymbol ?? this.agent?.symbol);
+    if (this._animAgentSymbol) {
+      layer(this._animAgentSymbol);
+    } else {
+      layer(this.agent?.symbol as Sym);
+    }
 
     if (topFx && topFx.isAboveAgent()) {
       layer(topFx.currentSymbol);

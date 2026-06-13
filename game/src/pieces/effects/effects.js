@@ -33,6 +33,8 @@ import {
 import { events } from "../../core/events.js";
 import { GameEvent } from "../../core/event.js";
 
+/** @typedef {import('../../core/animatable.js').Animatable} Animatable */
+
 // ── Color oscillation (mirrors Util.java#oscillate) ───────────────────────────
 
 function hexToRgb(hex) {
@@ -80,6 +82,7 @@ export function oscillate(from, to, rate, frame) {
  */
 const FIRE_DAMAGE = 30;
 
+/** @implements {Animatable} */
 export class Fire extends Effect {
   static SYMBOLS = [
     Sym.of("ω", RED),
@@ -138,6 +141,7 @@ export class Fire extends Effect {
 /**
  * A cloud of poison that applies the POISONED flag to non-resistant players.
  * Fades over 5 frames using a purple background fill.
+ * @implements {Animatable}
  */
 export class PoisonCloud extends Effect {
   constructor() {
@@ -182,6 +186,7 @@ export class PoisonCloud extends Effect {
  * An energy field that will weaken the player.
  * Oscillates from the terrain background to yellowgreen over 7 frames,
  * then removes itself. Weakens the player each tick they stand in it.
+ * @implements {Animatable}
  */
 export class EnergyCloud extends Effect {
   constructor() {
@@ -223,6 +228,7 @@ export class EnergyCloud extends Effect {
 /**
  * A cloud that removes resistances from the player.
  * Rendered as a coral background fill.
+ * @implements {Animatable}
  */
 export class ResistancesCloud extends Effect {
   constructor() {
@@ -280,6 +286,7 @@ export class ResistancesCloud extends Effect {
 /**
  * A single-frame hit indicator — shows an agent's glyph with a red background.
  * Created dynamically when an agent dies.
+ * @implements {Animatable}
  */
 export class Hit extends Effect {
   constructor(agent) {
@@ -302,6 +309,7 @@ export class Hit extends Effect {
 /**
  * 3-frame open/unlock animation (e.g., for opening a door or chest).
  * An optional `onComplete` callback is invoked once all frames have played.
+ * @implements {Animatable}
  */
 export class Open extends Effect {
   static SYMBOLS = [
@@ -339,6 +347,7 @@ export class Open extends Effect {
 
 /**
  * 5-frame smash/destroy animation (e.g., for breaking an urn or crate).
+ * @implements {Animatable}
  */
 export class Smash extends Effect {
   static SYMBOLS = [
@@ -376,6 +385,7 @@ export class Smash extends Effect {
  * Generic fade effect — takes a symbol and fades it from white to black.
  * Used for death animations and teleportation.
  * An optional `onComplete` callback is invoked when the animation finishes.
+ * @implements {Animatable}
  */
 export class Fade extends Effect {
   constructor(symbol, onComplete) {
@@ -411,6 +421,7 @@ export class Fade extends Effect {
  * a map file.
  *
  * Wraps an Item and a Direction; the game loop moves it one cell per tick.
+ * @implements {Animatable}
  */
 export class InFlightItem extends Effect {
   constructor(item, direction, originator) {

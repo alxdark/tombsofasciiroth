@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { Board } from "../../src/core/board.js";
 import { Terrain } from "../../src/core/terrain.js";
 import { Agent } from "../../src/core/agent.js";
+import { AgentProxy } from "../../src/core/agent-proxy.js";
 import { Item } from "../../src/core/item.js";
 import { Effect } from "../../src/core/effect.js";
 import { Sym } from "../../src/core/sym.js";
@@ -24,24 +25,24 @@ const star = Sym.of("*", RED);
 
 // ── Minimal concrete subclasses ───────────────────────────────────────────────
 
-class Floor extends Terrain {}
+class Floor extends Terrain { }
 class Wall extends Terrain {
   canEnter() {
     return false;
   }
 }
 class AnimTerrain extends Terrain {
-  onFrame() {}
+  onFrame() { }
 }
 
-class TestAgent extends Agent {}
+class TestAgent extends Agent { }
 class PlayerAgent extends Agent {
   constructor() {
     super("Player", PLAYER, NONE, at);
   }
 }
 class AnimAgent extends Agent {
-  onFrame() {}
+  onFrame() { }
 }
 class AgentCannotEnter extends Agent {
   canEnter() {
@@ -49,17 +50,17 @@ class AgentCannotEnter extends Agent {
   }
 }
 
-class TestItem extends Item {}
+class TestItem extends Item { }
 class MeatItem extends Item {
   constructor() {
     super("Meat", MEAT, NONE, dot);
   }
 }
 class AnimItem extends Item {
-  onFrame() {}
+  onFrame() { }
 }
 
-class TestEffect extends Effect {}
+class TestEffect extends Effect { }
 class AboveEffect extends Effect {
   isAboveAgent() {
     return true;
@@ -149,8 +150,7 @@ describe("Cell", () => {
 
     it("registers a proxy-wrapped player (isAgentProxy + onFrame) in animation", () => {
       const cell = board.getCellAt(0, 0);
-      const proxyPlayer = new AnimAgent("ProxyPlayer", PLAYER, NONE, at);
-      proxyPlayer.isAgentProxy = true;
+      const proxyPlayer = new AgentProxy(new AnimAgent("ProxyPlayer", PLAYER, NONE, at), 0);
       cell.setAgent(proxyPlayer);
       expect(board._animated.length).toBe(1);
     });

@@ -15,7 +15,7 @@ class TestAgent extends Agent {
 }
 
 // Minimal concrete AgentProxy subclass (AgentProxy is abstract)
-class TestProxy extends AgentProxy {}
+class TestProxy extends AgentProxy { }
 
 // ── Constructor ───────────────────────────────────────────────────────────────
 
@@ -42,12 +42,6 @@ describe("AgentProxy constructor", () => {
     const agent = new TestAgent();
     const proxy = new TestProxy(agent, 0);
     expect(proxy.agent).toBe(agent);
-  });
-
-  it("sets isAgentProxy to true", () => {
-    const agent = new TestAgent();
-    const proxy = new TestProxy(agent, 0);
-    expect(proxy.isAgentProxy).toBe(true);
   });
 
   it("stores additional proxy flags", () => {

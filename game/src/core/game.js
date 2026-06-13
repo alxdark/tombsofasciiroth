@@ -354,7 +354,9 @@ class Game {
     }
 
     // Physical traversability check
-    if (!toCell.canEnter(fromCell, player, dir)) return;
+    if (!toCell.canEnter(fromCell, player, dir)) {
+      return;
+    }
 
     // Notify terrain that is no longer adjacent
     this._notifyNotAdjacent(fromCell);

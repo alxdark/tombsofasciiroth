@@ -84,6 +84,8 @@ import {
 import { game } from "../../core/game.js";
 import { getRandomDirection } from "../agents/targeting.js";
 
+/** @typedef {import('../../core/animatable.js').Animatable} Animatable */
+
 const EMPTY_HANDED = "Empty-handed";
 
 // ── Basic / Stateless Terrain ─────────────────────────────────────────────────
@@ -884,6 +886,7 @@ function _wishingWellHeal(player, cell, well, state) {
 /**
  * Teleporter — transports the player to a specific board/x/y on entry.
  * Animates through RED→SALMON→ORANGE→WHITE cycling (mirrors Java Animated impl).
+ * @implements {Animatable}
  */
 export class Teleporter extends Terrain {
   static SYMBOLS = [
@@ -927,6 +930,7 @@ export class Teleporter extends Terrain {
 /**
  * ForceField — when ON, strips all carried items on entry.
  * When OFF, behaves like the wrapped terrain.
+ * @implements {Animatable}
  */
 export class ForceField extends Terrain {
   static COLORS = [RED, YELLOW, ORANGE, VIOLET];
@@ -1249,6 +1253,7 @@ export class FarthapodNest extends Terrain {
 /**
  * Turnstile — one-way passage (east or west only).
  * A color event reverses the direction.
+ * @implements {Animatable}
  */
 export class Turnstile extends Terrain {
   #coloredSymbol;
@@ -1345,6 +1350,7 @@ export class Turnstile extends Terrain {
 
 /**
  * Shooter — fires an ammo item in a direction (animated via board's turn cycle).
+ * @implements {Animatable}
  */
 export class Shooter extends Terrain {
   constructor(ammo, direction, color, state) {
@@ -1411,6 +1417,7 @@ export class Shooter extends Terrain {
   })();
 }
 
+/** @implements {Animatable} */
 export class FishPool extends Terrain {
   #terrain;
   #state;
@@ -1502,6 +1509,7 @@ export class FishPool extends Terrain {
 
 /**
  * EuclideanEngine — accepts a matching-color EuclideanShard to power up.
+ * @implements {Animatable}
  */
 export class EuclideanEngine extends Terrain {
   constructor(color, state) {
@@ -1606,6 +1614,7 @@ function _checkAllEnginesOn(event) {
 
 /**
  * EuclideanTransporter — teleports to another board when ON.
+ * @implements {Animatable}
  */
 export class EuclideanTransporter extends Terrain {
   static SYMBOLS = [

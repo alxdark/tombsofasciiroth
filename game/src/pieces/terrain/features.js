@@ -49,6 +49,8 @@ import {
 import { Sym } from "../../core/sym.js";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
 import { ON, OFF, stateFromString } from "../../core/state.js";
+
+/** @typedef {import('../../core/animatable.js').Animatable} Animatable */
 import {
   directionByName,
   NONE as DIR_NONE,
@@ -859,6 +861,7 @@ class Pit extends Terrain {
  * consuming a matching Crystal. When ON, teleports the player to the
  * configured destination. Stepping off an inactive pylon auto-activates it,
  * enabling two-way travel with a single crystal.
+ * @implements {Animatable}
  */
 export class Pylon extends Terrain {
   constructor(color, state, boardID, x, y) {

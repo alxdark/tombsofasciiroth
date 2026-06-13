@@ -22,11 +22,6 @@ export class AgentProxy extends Agent {
     super(agent.name, flags, agent.color, agent.symbol);
     /** @type {Agent} */
     this.agent = agent;
-    /**
-     * Marker used by Cell.setAgent / _clearAgent to detect proxy-wrapped
-     * players without creating a circular import to the AgentProxy class.
-     */
-    this.isAgentProxy = true;
   }
 
   /**

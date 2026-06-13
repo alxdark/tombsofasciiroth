@@ -22,6 +22,8 @@ import { stateFromString } from "../../core/state.js";
 import { Targeting, getDistance } from "./targeting.js";
 import { AbstractAgent } from "./creatures.js";
 
+/** @typedef {import('../../core/animatable.js').Animatable} Animatable */
+
 // ── Combat stats for NPCs ─────────────────────────────────────────────────────
 
 const CTBH = {
@@ -46,6 +48,7 @@ const DAMAGE = {
  * Base class for human/NPC agents. NPCs can be friendly (off) or hostile (on).
  * In friendly mode they wander; in hostile mode they attack.
  * Quest NPCs can assign and complete quests by firing color events.
+ * @implements {Animatable}
  */
 export class NPC extends AbstractAgent {
   static #ENCOUNTER_TARGETING = new Targeting().attackPlayer(10);

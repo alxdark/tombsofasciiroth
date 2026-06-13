@@ -65,6 +65,8 @@ import {
 import { Sym } from "../../core/sym.js";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
 import { stateFromString } from "../../core/state.js";
+
+/** @typedef {import('../../core/animatable.js').Animatable} Animatable */
 import {
   directionByName,
   ADJ_DIRECTIONS,
@@ -232,6 +234,7 @@ export class Boulder extends AbstractBoulder {
   })();
 }
 
+/** @implements {Animatable} */
 export class RollingBoulder extends AbstractBoulder {
   constructor(direction, color, state) {
     super("Rolling Boulder", 0, color, INDESTRUCTIBLE, Sym.of("O", BROWN));
@@ -291,6 +294,7 @@ export class RollingBoulder extends AbstractBoulder {
   })();
 }
 
+/** @implements {Animatable} */
 export class Pusher extends AbstractAgent {
   static SYMBOLS = {
     [NORTH.name]: "▲",
@@ -406,6 +410,7 @@ export class Slider extends AbstractAgent {
 
 /**
  * A campfire. It blocks movement but projectiles can be thrown across it.
+ * @implements {Animatable}
  */
 export class Campfire extends AbstractAgent {
   static SYMBOLS = [
@@ -470,6 +475,7 @@ export class Pillar extends ImmobileAgent {
 
 // ── Animated creatures ────────────────────────────────────────────────────────
 
+/** @implements {Animatable} */
 export class Asciiroth extends AbstractAgent {
   constructor(color) {
     super("Asciiroth", 0, color, CTBH.ASCIIROTH, Sym.of("א", CYAN));
@@ -497,6 +503,7 @@ export class Asciiroth extends AbstractAgent {
   static SERIALIZER = colorSerializer("Asciiroth", Asciiroth);
 }
 
+/** @implements {Animatable} */
 export class Cephalid extends AbstractAgent {
   constructor(color) {
     super(
@@ -528,6 +535,7 @@ export class Cephalid extends AbstractAgent {
   static SERIALIZER = colorSerializer("Cephalid", Cephalid);
 }
 
+/** @implements {Animatable} */
 export class Corvid extends AbstractAgent {
   static SYMBOLS = [
     Sym.of("∧", POWDERBLUE, null, MIDNIGHTBLUE, null),
@@ -611,6 +619,7 @@ export class Corvid extends AbstractAgent {
   })();
 }
 
+/** @implements {Animatable} */
 export class Farthapod extends AbstractAgent {
   constructor(color) {
     super(
@@ -637,6 +646,7 @@ export class Farthapod extends AbstractAgent {
   static SERIALIZER = colorSerializer("Farthapod", Farthapod);
 }
 
+/** @implements {Animatable} */
 export class GreatOldOne extends AbstractAgent {
   static SYMBOLS = [
     Sym.of("Ⲝ", WHITE, null, BLACK, null),
@@ -669,6 +679,7 @@ export class GreatOldOne extends AbstractAgent {
   static SERIALIZER = colorSerializer("GreatOldOne", GreatOldOne);
 }
 
+/** @implements {Animatable} */
 export class Hooloovoo extends AbstractAgent {
   constructor() {
     super(
@@ -731,6 +742,7 @@ export class Hooloovoo extends AbstractAgent {
   })();
 }
 
+/** @implements {Animatable} */
 export class KillerBee extends AbstractAgent {
   constructor(color) {
     super(
@@ -756,6 +768,7 @@ export class KillerBee extends AbstractAgent {
   static SERIALIZER = colorSerializer("KillerBee", KillerBee);
 }
 
+/** @implements {Animatable} */
 export class LavaWorm extends AbstractAgent {
   constructor(color) {
     super(
@@ -784,6 +797,7 @@ export class LavaWorm extends AbstractAgent {
   static SERIALIZER = colorSerializer("LavaWorm", LavaWorm);
 }
 
+/** @implements {Animatable} */
 export class LightningLizard extends AbstractAgent {
   constructor(color) {
     super(
@@ -804,6 +818,7 @@ export class LightningLizard extends AbstractAgent {
   static SERIALIZER = colorSerializer("LightningLizard", LightningLizard);
 }
 
+/** @implements {Animatable} */
 export class Optilisk extends AbstractAgent {
   constructor(color) {
     super(
@@ -839,6 +854,7 @@ export class Optilisk extends AbstractAgent {
   static SERIALIZER = colorSerializer("Optilisk", Optilisk);
 }
 
+/** @implements {Animatable} */
 export class Rhindle extends AbstractAgent {
   constructor(color) {
     super(
@@ -863,6 +879,7 @@ export class Rhindle extends AbstractAgent {
   static SERIALIZER = colorSerializer("Rhindle", Rhindle);
 }
 
+/** @implements {Animatable} */
 export class Sleestak extends AbstractAgent {
   constructor(color) {
     super(
@@ -892,6 +909,7 @@ export class Sleestak extends AbstractAgent {
   static SERIALIZER = colorSerializer("Sleestak", Sleestak);
 }
 
+/** @implements {Animatable} */
 export class Tetrite extends AbstractAgent {
   constructor(generation) {
     const g = generation ?? 0;
@@ -957,6 +975,7 @@ export class Tetrite extends AbstractAgent {
   })();
 }
 
+/** @implements {Animatable} */
 export class Thermadon extends AbstractAgent {
   constructor(color) {
     super(
@@ -991,6 +1010,7 @@ export class Thermadon extends AbstractAgent {
   static SERIALIZER = colorSerializer("Thermadon", Thermadon);
 }
 
+/** @implements {Animatable} */
 export class Triffid extends AbstractAgent {
   constructor(color) {
     super("A Triffid", ORGANIC, color, CTBH.TRIFFID, Sym.of("¥", DARKGREEN));
@@ -1015,6 +1035,7 @@ export class Triffid extends AbstractAgent {
   static SERIALIZER = colorSerializer("Triffid", Triffid);
 }
 
+/** @implements {Animatable} */
 export class Tumbleweed extends AbstractAgent {
   constructor(direction) {
     super(
@@ -1111,6 +1132,7 @@ export class Tumbleweed extends AbstractAgent {
  * Statue — an indestructible agent-proxy that wraps another agent.
  * On a color event it transforms back into the wrapped agent.
  * Visually it appears stone-grey; it cannot be destroyed.
+ * @implements {Animatable}
  */
 export class Statue extends AgentProxy {
   constructor(agent, color) {
@@ -1170,6 +1192,7 @@ export class Statue extends AgentProxy {
  * Visually the wrapped agent's symbol is tinted with a DARKVIOLET background.
  * `onFrame` is suppressed by AgentProxy for the duration. If wrapping the player,
  * the PARALYZED flag is removed on restoration.
+ * @implements {Animatable}
  */
 export class Paralyzed extends AgentProxy {
   constructor(agent) {

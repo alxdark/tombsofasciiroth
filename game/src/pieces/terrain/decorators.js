@@ -31,6 +31,8 @@ import { game } from "../../core/game.js";
 import { stateFromString } from "../../core/state.js";
 import { DOWN } from "../../core/direction.js";
 
+/** @typedef {import('../../core/animatable.js').Animatable} Animatable */
+
 // ── Decorator base class ──────────────────────────────────────────────────────
 
 /**
@@ -1334,6 +1336,7 @@ export class Cliff extends Decorator {
  * 20 frames, or spawn an agent at regular intervals.
  *
  * @extends Decorator
+ * @implements {Animatable}
  */
 export class Timer extends Decorator {
   /**

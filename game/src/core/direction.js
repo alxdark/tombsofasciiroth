@@ -3,7 +3,7 @@
  * Mirrors Direction.java exactly, including xDelta/yDelta and reverse lookup.
  */
 
-class Direction {
+export class Direction {
   constructor(name, xDelta, yDelta, reverseName) {
     this.name = name;
     this.xDelta = xDelta;
