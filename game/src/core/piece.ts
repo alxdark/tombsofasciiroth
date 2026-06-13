@@ -41,12 +41,12 @@ export class Piece {
   }
 
   /** True if this piece has the given flag set. */
-  is(flag: number) {
+  is(flag: number): boolean {
     return is(flag, this.flags);
   }
 
   /** True if this piece does NOT have the given flag set. */
-  not(flag: number) {
+  not(flag: number): boolean {
     return not(flag, this.flags);
   }
 }

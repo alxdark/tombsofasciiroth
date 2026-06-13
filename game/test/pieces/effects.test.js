@@ -40,7 +40,7 @@ import {
   AMMUNITION,
   PENETRABLE,
 } from "../../src/core/flags.js";
-import { NORTH, EAST } from "../../src/core/direction.js";
+import { NORTH, EAST } from "../../src/core/direction.ts";
 import { GameEvent } from "../../src/core/event.js";
 
 // ── One-time setup ────────────────────────────────────────────────────────────

@@ -250,7 +250,7 @@ export const editorState = {
    * or a prior auto-fetch navigation), the adjacent board is fetched
    * automatically. Otherwise the user is prompted with a file-picker as a
    * fallback.
-   * @param {import('../src/core/direction.js').Direction} direction
+   * @param {import('../src/core/direction.ts').Direction} direction
    */
   async navigateTo(direction) {
     const adjacentPath = this.board._adjacentBoards.get(direction.name);
@@ -264,7 +264,7 @@ export const editorState = {
       const { showError } = await import("./dialogs.js");
       showError(
         "This board has no Scenario Folder set. " +
-          "Open Board Metadata and set the Scenario Folder field before navigating.",
+        "Open Board Metadata and set the Scenario Folder field before navigating.",
       );
       return;
     }

@@ -202,7 +202,7 @@ public void onFrame(Context ctx, Cell cell, int frame) {
 
 1. **Each `onFrame(event, cell, frame)` call must call `cell.board._notifyCellChange(cell)` itself** if it changes what the cell looks like. The animation manager does not call it automatically after each proxy tick. This is equivalent to Java's `Events.get().fireRerender(...)`.
 
-2. **Non-looping effects (Open, Smash, Fade, Fire) must remove themselves** by calling `cell.removeEffect(this)` from inside `onFrame`. In the JS port this is equivalent to setting `this.done = true` _and_ having the AnimationManager call `cell.removeEffect(effect)` when `effect.isExpired` is true — which is already how the JS `_tick()` loop works. TODO: The JavaScript port should behave the same way as the Java code for continuity. Having the AnimationManager remove the cell needs to be adjusted and that behavior needs to be moved into the pieces.
+2. **Non-looping effects (Open, Smash, Fade, Fire) must remove themselves** by calling `cell.removeEffect(this)` from inside `onFrame`. In the JS port this is equivalent to setting `this.done = true` _and_ having the AnimationManager call `cell.removeEffect(effect)` when `effect.isExpired` is true — which is already how the JS `tick()` loop works. TODO: The JavaScript port should behave the same way as the Java code for continuity. Having the AnimationManager remove the cell needs to be adjusted and that behavior needs to be moved into the pieces.
 
 3. **`randomSeed`** — the `AnimationProxy` constructor already handles this correctly in the JS port (`randomSeed = true` starts the proxy at `Math.floor(Math.random() * 100)`). Any terrain or agent that should not animate in lock-step must be constructed with `randomSeed = true` (the default).
 

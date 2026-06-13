@@ -10,7 +10,7 @@ import {
   WEST,
   UP,
   DOWN,
-} from "../game/src/core/direction.js";
+} from "../game/src/core/direction.ts";
 import { nameGenerator } from "./name-generator.js";
 import { openDocs } from "./piece-library.js";
 

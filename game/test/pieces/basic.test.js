@@ -46,7 +46,7 @@ import {
   SOUTHEAST,
   SOUTHWEST,
   NONE as DIR_NONE,
-} from "../../src/core/direction.js";
+} from "../../src/core/direction.ts";
 import { ON, OFF } from "../../src/core/state.js";
 import {
   GoldCoin,
@@ -1152,7 +1152,7 @@ describe("BeeHive", () => {
     expect(cell.setAgent).not.toHaveBeenCalled();
   });
 
-  it("serializer roundtrips", () => {});
+  it("serializer roundtrips", () => { });
 
   it("serializer tag is Agents", () => {
     expect(BeeHive.SERIALIZER.tag()).toBe("Agents");

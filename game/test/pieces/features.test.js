@@ -43,7 +43,7 @@ import {
   SOUTH,
   UP,
   WEST,
-} from "../../src/core/direction.js";
+} from "../../src/core/direction.ts";
 import { ON, OFF } from "../../src/core/state.js";
 import {
   Arrow,

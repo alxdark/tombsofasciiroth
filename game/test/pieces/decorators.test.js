@@ -46,7 +46,7 @@ import {
   DETECT_HIDDEN,
   POISONED,
 } from "../../src/core/flags.js";
-import { NORTH, SOUTH, EAST, WEST } from "../../src/core/direction.js";
+import { NORTH, SOUTH, EAST, WEST } from "../../src/core/direction.ts";
 import { ON, OFF } from "../../src/core/state.js";
 import {
   AbstractBoulder,

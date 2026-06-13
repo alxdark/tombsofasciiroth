@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { AgentProxy } from "../../src/core/agent-proxy.js";
+import { AgentProxy } from "../../src/core/agent-proxy.ts";
 import { Agent } from "../../src/core/agent.js";
 import { Sym } from "../../src/core/sym.js";
 import { RED, NONE } from "../../src/core/color.js";

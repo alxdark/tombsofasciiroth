@@ -55,7 +55,7 @@ import {
   AMMUNITION,
   PLAYER,
 } from "../../src/core/flags.js";
-import { NORTH, SOUTH, EAST, WEST } from "../../src/core/direction.js";
+import { NORTH, SOUTH, EAST, WEST } from "../../src/core/direction.ts";
 import { stateFromString } from "../../src/core/state.js";
 import { Registry } from "../../src/core/registry.js";
 import { EMPTY_HANDED } from "../../src/core/player.js";

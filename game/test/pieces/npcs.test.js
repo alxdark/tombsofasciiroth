@@ -27,7 +27,7 @@ import {
 } from "../../src/core/color.js";
 import { ORGANIC, FIRE_RESISTANT } from "../../src/core/flags.js";
 import { stateFromString } from "../../src/core/state.js";
-import { NORTH } from "../../src/core/direction.js";
+import { NORTH } from "../../src/core/direction.ts";
 
 // ── Shared helpers ─────────────────────────────────────────────────────────────
 

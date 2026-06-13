@@ -2,7 +2,7 @@ import { registerAllPieces } from "./pieces/registry.js";
 import { BoardView } from "./ui/board-view.js";
 import { game, STATE } from "./core/game.js";
 import { GameEvent } from "./core/event.js";
-import { animation } from "./core/animation.js";
+import { animation } from "./core/animation.ts";
 import { initInput, initMouseInput } from "./core/input.js";
 import { initStatsPanel } from "./ui/stats-panel.js";
 import { initMessageLog } from "./ui/message-log.js";
@@ -45,7 +45,7 @@ document.getElementById("btn-save").addEventListener("click", () => {
     try {
       await game.save(slotName);
     } catch (e) {
-      showConfirm(`Failed to save: ${e.message}`, () => {}, { okOnly: true });
+      showConfirm(`Failed to save: ${e.message}`, () => { }, { okOnly: true });
     }
   });
 });
@@ -123,7 +123,7 @@ async function startNewGame() {
     return true;
   } catch (e) {
     console.error("Failed to start game:", e);
-    showConfirm(`Failed to load scenario: ${e.message}`, () => {}, {
+    showConfirm(`Failed to load scenario: ${e.message}`, () => { }, {
       okOnly: true,
     });
     return false;
@@ -139,12 +139,12 @@ async function doLoadGame() {
       setStatus("Game loaded.");
       return true;
     } else {
-      showConfirm("Could not load saved game.", () => {}, { okOnly: true });
+      showConfirm("Could not load saved game.", () => { }, { okOnly: true });
       return false;
     }
   } catch (e) {
     console.error("Failed to load game:", e);
-    showConfirm(`Load failed: ${e.message}`, () => {}, { okOnly: true });
+    showConfirm(`Load failed: ${e.message}`, () => { }, { okOnly: true });
     return false;
   }
 }

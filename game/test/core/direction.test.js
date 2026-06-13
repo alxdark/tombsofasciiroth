@@ -15,7 +15,7 @@ import {
   MAP_DIRECTIONS,
   ADJ_DIRECTIONS,
   directionByName,
-} from "../../src/core/direction.js";
+} from "../../src/core/direction.ts";
 
 describe("Direction properties", () => {
   it("NORTH has correct name and deltas", () => {

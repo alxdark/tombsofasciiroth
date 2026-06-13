@@ -17,7 +17,7 @@ import {
   SOUTHEAST,
   SOUTHWEST,
   ADJ_DIRECTIONS,
-} from "../../src/core/direction.js";
+} from "../../src/core/direction.ts";
 import { PLAYER, CARNIVORE } from "../../src/core/flags.js";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -599,12 +599,12 @@ describe("findPathToTarget", () => {
       const playerCell = makeCell(5, 0);
       // Two adjacent cells with breadcrumbs; NORTH has the fresher trail
       const northCell = makeCell(5, 4, { visited: 5 });
-      const eastCell  = makeCell(6, 5, { visited: 3 });
+      const eastCell = makeCell(6, 5, { visited: 3 });
 
       const board = {
         getAdjacentCell: vi.fn((x, y, dir) => {
           if (dir === NORTH) return northCell;
-          if (dir === EAST)  return eastCell;
+          if (dir === EAST) return eastCell;
           return null;
         }),
         getCurrentCell: vi.fn(() => playerCell),
@@ -650,7 +650,7 @@ describe("findPathToTarget", () => {
     it("does not activate when player is in range and a direct path exists", () => {
       // Player in range — normal attack path fires before tracking is reached
       const playerCell = makeCell(5, 4);
-      const northCell  = makeCell(5, 4, { visited: 0 });
+      const northCell = makeCell(5, 4, { visited: 0 });
 
       const board = {
         getAdjacentCell: vi.fn((x, y, dir) => {

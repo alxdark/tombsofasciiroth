@@ -1,5 +1,5 @@
 import { Agent } from "../../core/agent.js";
-import { AgentProxy } from "../../core/agent-proxy.js";
+import { AgentProxy } from "../../core/agent-proxy.ts";
 import { Registry } from "../../core/registry.js";
 import { game } from "../../core/game.js";
 import { events } from "../../core/events.js";
@@ -74,7 +74,7 @@ import {
   SOUTH,
   EAST,
   WEST,
-} from "../../core/direction.js";
+} from "../../core/direction.ts";
 
 function colorSerializer(typeId, Cls) {
   return new (class extends BaseSerializer {

@@ -4,22 +4,26 @@
  */
 
 export class Direction {
-  constructor(name, xDelta, yDelta, reverseName) {
+  name: string;
+  xDelta: number;
+  yDelta: number;
+  #reverseName: string;
+  constructor(name: string, xDelta: number, yDelta: number, reverseName: string) {
     this.name = name;
     this.xDelta = xDelta;
     this.yDelta = yDelta;
-    this._reverseName = reverseName;
+    this.#reverseName = reverseName;
     // Register by lowercase and capitalized name
     byName.set(name, this);
-    byName.set(name[0] + name.slice(1), this);
+    byName.set(name[0].toUpperCase() + name.slice(1), this);
   }
 
   /** Direction in the opposite direction. */
-  get reverse() {
-    return byName.get(this._reverseName);
+  get reverse(): Direction | null {
+    return byName.get(this.#reverseName) ?? null;
   }
 
-  isDiagonal() {
+  isDiagonal(): boolean {
     return (
       this === NORTHEAST ||
       this === NORTHWEST ||
@@ -27,36 +31,35 @@ export class Direction {
       this === SOUTHWEST
     );
   }
-  isVertical() {
+  isVertical(): boolean {
     return this === UP || this === DOWN;
   }
-  isNorthSouth() {
+  isNorthSouth(): boolean {
     return this === NORTH || this === SOUTH;
   }
-  isEastWest() {
+  isEastWest(): boolean {
     return this === EAST || this === WEST;
   }
-  isNortherly() {
+  isNortherly(): boolean {
     return this === NORTHWEST || this === NORTH || this === NORTHEAST;
   }
-  isSoutherly() {
+  isSoutherly(): boolean {
     return this === SOUTHWEST || this === SOUTH || this === SOUTHEAST;
   }
-  isWesterly() {
+  isWesterly(): boolean {
     return this === NORTHWEST || this === WEST || this === SOUTHWEST;
   }
-  isEasterly() {
+  isEasterly(): boolean {
     return this === NORTHEAST || this === EAST || this === SOUTHEAST;
   }
 
-  toString() {
+  toString(): string {
     return this.name;
   }
 }
 
-const byName = new Map();
+const byName = new Map<string, Direction>();
 
-export const NO_DIRECTION = new Direction("none", 0, 0, "none");
 export const NONE = new Direction("none", 0, 0, "none");
 export const NORTH = new Direction("north", 0, -1, "south");
 export const SOUTH = new Direction("south", 0, 1, "north");
@@ -85,6 +88,6 @@ export const ADJ_DIRECTIONS = [
 ];
 
 /** Look up a Direction by name (case-insensitive). Returns null if not found. */
-export function directionByName(name) {
+export function directionByName(name: string): Direction | null {
   return byName.get(name) ?? null;
 }

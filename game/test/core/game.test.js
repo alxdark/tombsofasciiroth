@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 // Mock animation before game.js imports it to avoid requestAnimationFrame
-vi.mock("../../src/core/animation.js", () => ({
+vi.mock("../../src/core/animation.ts", () => ({
   animation: {
     setContext: vi.fn(),
     start: vi.fn(),
@@ -44,7 +44,7 @@ import {
   WEST,
   UP,
   DOWN,
-} from "../../src/core/direction.js";
+} from "../../src/core/direction.ts";
 import {
   PLAYER as PLAYER_FLAG,
   PARALYZED,
@@ -72,7 +72,7 @@ function makeBoard(overrides = {}) {
     getAdjacentCell: vi.fn(() => null),
     getCurrentCell: vi.fn(() => null),
     getAdjacentBoard: vi.fn(() => null),
-    visit: vi.fn((_fn) => {}),
+    visit: vi.fn((_fn) => { }),
     fireColorEvent: vi.fn(),
     findRandomCell: vi.fn(() => null),
     boardID: "test/board",

@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { Board } from "../../src/core/board.js";
 import { Terrain } from "../../src/core/terrain.js";
 import { Agent } from "../../src/core/agent.js";
-import { AgentProxy } from "../../src/core/agent-proxy.js";
+import { AgentProxy } from "../../src/core/agent-proxy.ts";
 import { Item } from "../../src/core/item.js";
 import { Effect } from "../../src/core/effect.js";
 import { Sym } from "../../src/core/sym.js";
@@ -13,7 +13,7 @@ import {
   MEAT,
   HIDES_ITEMS,
 } from "../../src/core/flags.js";
-import { NORTH, SOUTH, EAST, WEST } from "../../src/core/direction.js";
+import { NORTH, SOUTH, EAST, WEST } from "../../src/core/direction.ts";
 import { Registry } from "../../src/core/registry.js";
 import { Fire, Open } from "../../src/pieces/effects/effects.js";
 

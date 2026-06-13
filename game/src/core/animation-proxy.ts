@@ -1,3 +1,8 @@
+import { isAnimatable } from "./animatable.ts";
+import { Board } from "./board.js";
+import { GameEvent } from "./event.js";
+import { Piece } from "./piece.ts";
+
 /**
  * AnimationProxy — bridges immutable piece singletons and their per-position
  * animation state (frame counter).
@@ -10,13 +15,11 @@
  * tick instead of scanning every cell.
  */
 export class AnimationProxy {
-  /**
-   * @param {number} x
-   * @param {number} y
-   * @param {object} piece  - an agent or terrain with an `onFrame` method
-   * @param {boolean} randomSeed  - if true, start at a random frame offset
-   */
-  constructor(x, y, piece, randomSeed = true) {
+  x: number;
+  y: number;
+  piece: Piece;
+  frame: number;
+  constructor(x: number, y: number, piece: Piece, randomSeed = true) {
     this.x = x;
     this.y = y;
     this.piece = piece;
@@ -24,7 +27,7 @@ export class AnimationProxy {
   }
 
   /** True if this proxy represents the given piece at the given position. */
-  proxyFor(x, y, piece) {
+  proxyFor(x: number, y: number, piece: Piece): boolean {
     return this.x === x && this.y === y && this.piece === piece;
   }
 
@@ -32,7 +35,7 @@ export class AnimationProxy {
    * Update position without destroying/recreating the proxy (used when an
    * agent moves to an adjacent cell).
    */
-  setXY(x, y) {
+  setXY(x: number, y: number) {
     this.x = x;
     this.y = y;
   }
@@ -40,13 +43,13 @@ export class AnimationProxy {
   /**
    * Execute one animation frame: call piece.onFrame with the current counter,
    * then increment it.
-   * @param {GameEvent} event
-   * @param {Board} board
    */
-  tick(event, board) {
+  tick(event: GameEvent, board: Board) {
     const cell = board.getCellAt(this.x, this.y);
     if (cell) {
-      this.piece.onFrame(event, cell, this.frame);
+      if (isAnimatable(this.piece)) {
+        this.piece.onFrame(event, cell, this.frame);
+      }
       this.frame++;
     }
   }

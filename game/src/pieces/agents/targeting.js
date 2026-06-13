@@ -8,7 +8,7 @@ import {
   SOUTHEAST,
   SOUTHWEST,
   WEST,
-} from "../../core/direction.js";
+} from "../../core/direction.ts";
 import { CARNIVORE, PLAYER } from "../../core/flags.js";
 
 const LEFT_FIRST = [-1, 1, -2, 2, -3, 3];

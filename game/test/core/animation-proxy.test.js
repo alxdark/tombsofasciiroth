@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { AnimationProxy } from "../../src/core/animation-proxy.js";
+import { AnimationProxy } from "../../src/core/animation-proxy.ts";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 

@@ -80,7 +80,7 @@ import {
   SOUTHEAST,
   SOUTHWEST,
   NONE as DIR_NONE,
-} from "../../core/direction.js";
+} from "../../core/direction.ts";
 import { game } from "../../core/game.js";
 import { getRandomDirection } from "../agents/targeting.js";
 

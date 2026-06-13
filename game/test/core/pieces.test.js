@@ -15,7 +15,7 @@ import {
   AQUATIC,
   WATER_RESISTANT,
 } from "../../src/core/flags.js";
-import { NORTH, NORTHEAST, EAST } from "../../src/core/direction.js";
+import { NORTH, NORTHEAST, EAST } from "../../src/core/direction.ts";
 const testSymbol = Sym.of("@", RED);
 
 describe("Piece", () => {
@@ -47,7 +47,7 @@ describe("Piece", () => {
 });
 
 describe("Terrain", () => {
-  class TestTerrain extends Terrain {}
+  class TestTerrain extends Terrain { }
 
   it("extends Piece", () => {
     const t = new TestTerrain("Floor", 0, NONE, testSymbol);
@@ -106,7 +106,7 @@ describe("Terrain", () => {
 });
 
 describe("Item", () => {
-  class TestItem extends Item {}
+  class TestItem extends Item { }
 
   it("extends Piece", () => {
     const i = new TestItem("Rock", 0, NONE, testSymbol);
@@ -133,7 +133,7 @@ describe("Item", () => {
 });
 
 describe("Agent", () => {
-  class TestAgent extends Agent {}
+  class TestAgent extends Agent { }
 
   it("extends Piece", () => {
     const a = new TestAgent("Monster", 0, NONE, testSymbol);

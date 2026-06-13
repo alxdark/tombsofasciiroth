@@ -12,7 +12,7 @@ import {
   NORTHEAST,
   SOUTHWEST,
   UP,
-} from "../../src/core/direction.js";
+} from "../../src/core/direction.ts";
 import { TRAVERSABLE } from "../../src/core/flags.js";
 import { Sym } from "../../src/core/sym.js";
 import { RED, NONE } from "../../src/core/color.js";
@@ -21,7 +21,7 @@ import { RED, NONE } from "../../src/core/color.js";
 
 const sym = Sym.of(".", RED);
 
-class TestTerrain extends Terrain {}
+class TestTerrain extends Terrain { }
 
 /** Register a TestTerrain factory for the given typeId. */
 function registerTerrain(typeId) {

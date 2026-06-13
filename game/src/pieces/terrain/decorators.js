@@ -29,7 +29,7 @@ import { Sym } from "../../core/sym.js";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
 import { game } from "../../core/game.js";
 import { stateFromString } from "../../core/state.js";
-import { DOWN } from "../../core/direction.js";
+import { DOWN } from "../../core/direction.ts";
 
 /** @typedef {import('../../core/animatable.js').Animatable} Animatable */
 
@@ -126,16 +126,16 @@ export class Decorator extends Terrain {
 
   // ── Internal hooks (no-ops; override in subclasses) ───────────────────────
 
-  onEnterInternal(_event, _player, _cell, _dir) {}
-  onExitInternal(_event, _player, _cell, _dir) {}
-  onAgentEnterInternal(_event, _agent, _cell, _dir) {}
-  onAgentExitInternal(_event, _agent, _cell, _dir) {}
-  onFlyOverInternal(_event, _cell, _flier) {}
-  onDropInternal(_event, _cell, _item) {}
-  onPickupInternal(_event, _loc, _agent, _item) {}
-  onAdjacentToInternal(_event, _cell) {}
-  onNotAdjacentToInternal(_event, _cell) {}
-  onColorEventInternal(_event, _color, _cell) {}
+  onEnterInternal(_event, _player, _cell, _dir) { }
+  onExitInternal(_event, _player, _cell, _dir) { }
+  onAgentEnterInternal(_event, _agent, _cell, _dir) { }
+  onAgentExitInternal(_event, _agent, _cell, _dir) { }
+  onFlyOverInternal(_event, _cell, _flier) { }
+  onDropInternal(_event, _cell, _item) { }
+  onPickupInternal(_event, _loc, _agent, _item) { }
+  onAdjacentToInternal(_event, _cell) { }
+  onNotAdjacentToInternal(_event, _cell) { }
+  onColorEventInternal(_event, _color, _cell) { }
 }
 
 // ── DualTerrain ───────────────────────────────────────────────────────────────
@@ -170,11 +170,11 @@ export class DualTerrain extends Terrain {
   get name() {
     return this._activeTerrain.name;
   }
-  set name(_) {}
+  set name(_) { }
   get symbol() {
     return this._activeTerrain.symbol;
   }
-  set symbol(_) {}
+  set symbol(_) { }
 
   onColorEvent(event, color, cell) {
     if (color === this._color) {

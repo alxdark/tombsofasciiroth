@@ -1,6 +1,6 @@
 import { Cell } from "./cell.js";
 import { TRANSIENT, TRAVERSABLE } from "./flags.js";
-import { AnimationProxy } from "./animation-proxy.js";
+import { AnimationProxy } from "./animation-proxy.ts";
 import { NONE } from "./color.js";
 
 export const COLUMNS = 40;

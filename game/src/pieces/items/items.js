@@ -2,8 +2,8 @@ import { Item } from "../../core/item.js";
 import { Registry } from "../../core/registry.js";
 import { events } from "../../core/events.js";
 import { game } from "../../core/game.js";
-import { ADJ_DIRECTIONS } from "../../core/direction.js";
-import { AgentProxy } from "../../core/agent-proxy.js";
+import { ADJ_DIRECTIONS } from "../../core/direction.ts";
+import { AgentProxy } from "../../core/agent-proxy.ts";
 import { Paralyzed, Pusher, Slider, Statue } from "../agents/creatures.js";
 import {
   MELEE_WEAPON,

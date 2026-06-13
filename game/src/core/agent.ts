@@ -1,6 +1,6 @@
 import { Board } from "./board.js";
 import { Cell } from "./cell.js";
-import { Direction } from "./direction.js";
+import { Direction } from "./direction.ts";
 import { GameEvent } from "./event.js";
 import { Item } from "./item.js";
 import { Piece } from "./piece.js";

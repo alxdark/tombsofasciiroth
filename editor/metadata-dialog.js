@@ -11,7 +11,7 @@ import {
   WEST,
   UP,
   DOWN,
-} from "../game/src/core/direction.js";
+} from "../game/src/core/direction.ts";
 
 let _dialog = null;
 

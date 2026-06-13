@@ -79,7 +79,7 @@ Each piece type has a `Serializer` (from `game/src/core/serializer.js`) that imp
 
 - **Flags** are bitmasks. Use `piece.is(FLAG)` / `piece.not(FLAG)` rather than manual `&` checks.
 - **Colors** are singleton `Color` instances. `NONE` is the null-object (renders as `#000000`). Color instances stringify to hex, so they can be used directly in CSS.
-- **Directions** (`NORTH`, `SOUTH`, `EAST`, `WEST`, `UP`, `DOWN`, etc.) are imported from `direction.js`. `UP`/`DOWN` are vertical board transitions, not movement.
+- **Directions** (`NORTH`, `SOUTH`, `EAST`, `WEST`, `UP`, `DOWN`, etc.) are imported from `direction.ts`. `UP`/`DOWN` are vertical board transitions, not movement.
 - **State** (`ON`/`OFF`) is used by stateful terrain (doors, toggles).
 - **Test helpers**: tests construct mock boards and cells using plain objects with `vi.fn()` methods — not real `Board`/`Cell` instances. The `game.test.js` and `store.test.js` files use real instances backed by `fake-indexeddb`.
 

@@ -1,4 +1,7 @@
+import { Board } from "./board.js";
 import { GameEvent } from "./event.js";
+import { Game } from "./game.js";
+import { Player } from "./player.js";
 
 const FRAME_MS = 80; // ~12.5 fps, matching Java's 80 ms period
 
@@ -14,60 +17,61 @@ const FRAME_MS = 80; // ~12.5 fps, matching Java's 80 ms period
  * the game loop starts via setContext().
  */
 export class AnimationManager {
-  /** @type {Board|null} */
-  #board = null;
-  /** @type {Player|null} */
-  #player = null;
-  /** @type {Game|null} */
-  #game = null;
+  #board: Board | null = null;
+  #player: Player | null = null;
+  #game: Game | null = null;
+  #running: boolean = false;
+  #rafId: number | null = null;
+  lastTime: number = 0;
 
   constructor() {
-    this._running = false;
-    this._rafId = null;
-    this._lastTime = 0;
-    this._loop = this._loop.bind(this);
+    this.loop = this.loop.bind(this);
+  }
+
+  loop(now: number) {
+    if (!this.#running) {
+      return;
+    }
+    this.#rafId = requestAnimationFrame(this.loop);
+
+    if (now - this.lastTime < FRAME_MS) {
+      return;
+    }
+    this.lastTime = now;
+    this.tick();
   }
 
   /**
    * Inject game context. Called by the Game controller before start().
-   * @param {Board} board
-   * @param {Player} player
-   * @param {Game} game
    */
-  setContext(board, player, game) {
+  setContext(board: Board, player: Player, game: Game) {
     this.#board = board;
     this.#player = player;
     this.#game = game;
   }
 
   start() {
-    if (this._running) return;
-    this._running = true;
-    this._lastTime = performance.now();
-    this._rafId = requestAnimationFrame(this._loop);
+    if (this.#running) {
+      return;
+    }
+    this.#running = true;
+    this.lastTime = performance.now();
+    this.#rafId = requestAnimationFrame(this.loop);
   }
 
   stop() {
-    this._running = false;
-    if (this._rafId !== null) {
-      cancelAnimationFrame(this._rafId);
-      this._rafId = null;
+    this.#running = false;
+    if (this.#rafId !== null) {
+      cancelAnimationFrame(this.#rafId);
+      this.#rafId = null;
     }
   }
 
-  /** @private */
-  _loop(now) {
-    if (!this._running) return;
-    this._rafId = requestAnimationFrame(this._loop);
-
-    if (now - this._lastTime < FRAME_MS) return;
-    this._lastTime = now;
-
-    this._tick();
+  isRunning(): boolean {
+    return this.#rafId != null;
   }
 
-  /** @private */
-  _tick() {
+  tick() {
     const board = this.#board;
     const player = this.#player;
     if (!board || !player) return;

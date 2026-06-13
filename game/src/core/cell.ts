@@ -1,9 +1,9 @@
-import { ADJ_DIRECTIONS } from "./direction.js";
+import { ADJ_DIRECTIONS } from "./direction.ts";
 import { Agent } from "./agent.js";
-import { AgentProxy } from "./agent-proxy.js";
+import { AgentProxy } from "./agent-proxy.ts";
 import { Board } from "./board.js";
 import { Color } from "./color.js";
-import { Direction } from "./direction.js";
+import { Direction } from "./direction.ts";
 import { Effect } from "./effect.js";
 import { events } from "./events.js";
 import { GameEvent } from "./event.js";

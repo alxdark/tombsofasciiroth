@@ -56,7 +56,7 @@ import {
   NONE as DIR_NONE,
   WEST,
   EAST,
-} from "../../core/direction.js";
+} from "../../core/direction.ts";
 
 /**
  * A door that is either open (ON) or locked (OFF). A matching color key

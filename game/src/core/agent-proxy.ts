@@ -1,4 +1,9 @@
-import { Agent } from "./agent.js";
+import { Agent } from "./agent.ts";
+import { Cell } from "./cell.ts";
+import { Direction } from "./direction.ts";
+import { GameEvent } from "./event.js";
+import { isAnimatable } from "./animatable.ts";
+import { Item } from "./item.js";
 
 /**
  * Abstract base class for agent decorators (proxies).
@@ -14,13 +19,9 @@ import { Agent } from "./agent.js";
  * Mirrors Java's `AgentProxy` abstract class.
  */
 export class AgentProxy extends Agent {
-  /**
-   * @param {Agent} agent  The agent being wrapped.
-   * @param {number} flags  Additional flags added by this proxy.
-   */
-  constructor(agent, flags) {
+  protected agent: Agent;
+  constructor(agent: Agent, flags: number) {
     super(agent.name, flags, agent.color, agent.symbol);
-    /** @type {Agent} */
     this.agent = agent;
   }
 
@@ -29,42 +30,42 @@ export class AgentProxy extends Agent {
    * given flag. This is critical so that `PLAYER` propagates through
    * a `Paralyzed` wrapper.
    */
-  is(flag) {
+  is(flag: number): boolean {
     return this.agent?.is(flag) || (this.flags & flag) === flag;
   }
 
   /** Returns true only if neither the proxy flags nor the wrapped agent has the given flag. */
-  not(flag) {
+  not(flag: number): boolean {
     return this.agent?.not(flag) && (this.flags & flag) !== flag;
   }
 
-  changeHealth(value) {
+  changeHealth(value: number): number {
     return this.agent.changeHealth(value);
   }
 
-  canEnter(direction, from, to) {
+  canEnter(direction: Direction, from: Cell, to: Cell): boolean {
     return this.agent.canEnter(direction, from, to);
   }
 
-  onDie(event, cell) {
+  onDie(event: GameEvent, cell: Cell) {
     this.agent.onDie(event, cell);
   }
 
-  onHit(event, attackerCell, agentLoc, agent) {
+  onHit(event: GameEvent, attackerCell: Cell, agentLoc: Cell, agent: Agent) {
     this.agent.onHit(event, attackerCell, agentLoc, agent);
   }
 
-  onHitBy(event, agentLoc, agent, dir) {
+  onHitBy(event: GameEvent, agentLoc: Cell, agent: Agent, dir: Direction) {
     this.agent.onHitBy(event, agentLoc, agent, dir);
   }
 
-  onHitByItem(event, itemLoc, item, dir) {
+  onHitByItem(event: GameEvent, itemLoc: Cell, item: Item, dir: Direction) {
     this.agent.onHitByItem(event, itemLoc, item, dir);
   }
 
   /** Delegates to the wrapped agent's onFrame if it defines one. */
-  onFrame(event, cell, frame) {
-    if (this.agent?.onFrame) {
+  onFrame(event: GameEvent, cell: Cell, frame: number) {
+    if (isAnimatable(this.agent)) {
       this.agent.onFrame(event, cell, frame);
     }
   }

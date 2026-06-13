@@ -9,26 +9,26 @@ import { Piece } from "../../src/core/piece.js";
 import { Sym } from "../../src/core/sym.js";
 import { RED, NONE } from "../../src/core/color.js";
 import { PLAYER, TRAVERSABLE, TRANSIENT } from "../../src/core/flags.js";
-import { NORTH, SOUTH, EAST, UP } from "../../src/core/direction.js";
+import { NORTH, SOUTH, EAST, UP } from "../../src/core/direction.ts";
 
 const dot = Sym.of(".", RED);
 const at = Sym.of("@", RED);
 const star = Sym.of("*", RED);
 
-class Floor extends Terrain {}
+class Floor extends Terrain { }
 class Wall extends Terrain {
   canEnter() {
     return false;
   }
 }
-class TestAgent extends Agent {}
+class TestAgent extends Agent { }
 class PlayerAgent extends Agent {
   constructor() {
     super("Player", PLAYER, NONE, at);
   }
 }
-class TestItem extends Item {}
-class TestEffect extends Effect {}
+class TestItem extends Item { }
+class TestEffect extends Effect { }
 
 // ── Board ─────────────────────────────────────────────────────────────────────
 
@@ -157,7 +157,7 @@ describe("Board", () => {
   });
 
   it("addAnimated registers an animation proxy", () => {
-    const piece = { onFrame: () => {} };
+    const piece = { onFrame: () => { } };
     board.addAnimated(3, 4, piece);
     expect(board._animated.length).toBe(1);
     expect(board._animated[0].x).toBe(3);
@@ -166,26 +166,26 @@ describe("Board", () => {
   });
 
   it("addAnimated uses piece.randomSeed when provided", () => {
-    const piece = { onFrame: () => {}, randomSeed: () => false };
+    const piece = { onFrame: () => { }, randomSeed: () => false };
     board.addAnimated(1, 2, piece);
     expect(board._animated[0].frame).toBe(0);
   });
 
   it("removeAnimated removes the proxy for the given piece", () => {
-    const piece = { onFrame: () => {} };
+    const piece = { onFrame: () => { } };
     board.addAnimated(3, 4, piece);
     board.removeAnimated(3, 4, piece);
     expect(board._animated.length).toBe(0);
   });
 
   it("removeAnimated does nothing when piece is not found", () => {
-    const piece = { onFrame: () => {} };
+    const piece = { onFrame: () => { } };
     board.removeAnimated(3, 4, piece);
     expect(board._animated.length).toBe(0);
   });
 
   it("moveAnimated updates the proxy position", () => {
-    const piece = { onFrame: () => {} };
+    const piece = { onFrame: () => { } };
     board.addAnimated(3, 4, piece);
     board.moveAnimated(3, 4, 5, 6, piece);
     expect(board._animated[0].x).toBe(5);
@@ -193,7 +193,7 @@ describe("Board", () => {
   });
 
   it("moveAnimated does nothing when proxy is not found", () => {
-    const piece = { onFrame: () => {} };
+    const piece = { onFrame: () => { } };
     board.moveAnimated(3, 4, 5, 6, piece);
     expect(board._animated.length).toBe(0);
   });

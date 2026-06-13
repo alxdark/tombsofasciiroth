@@ -12,7 +12,7 @@ import {
   SOUTHEAST,
   UP,
   DOWN,
-} from "./direction.js";
+} from "./direction.ts";
 import { findPathInDirection, Targeting } from "../pieces/agents/targeting.js";
 
 /**

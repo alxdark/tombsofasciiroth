@@ -3,7 +3,7 @@ import { Player } from "./player.js";
 import { GameEvent } from "./event.js";
 import { events } from "./events.js";
 import { store, serializeBoard, deserializeBoard } from "./store.js";
-import { animation } from "./animation.js";
+import { animation } from "./animation.ts";
 import { loadBoard } from "../scenarios/loader.js";
 import { Registry } from "./registry.js";
 import { Item } from "./item.js";
@@ -23,7 +23,7 @@ import {
   UP,
   DOWN,
   ADJ_DIRECTIONS,
-} from "./direction.js";
+} from "./direction.ts";
 import { InFlightItem, Hit } from "../pieces/effects/effects.js";
 import {
   findPathToTarget,
@@ -40,7 +40,7 @@ export const STATE = {
   WON: "won",
 };
 
-class Game {
+export class Game {
   constructor() {
     /** @type {Player|null} */
     this.player = null;
