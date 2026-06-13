@@ -61,7 +61,6 @@ import { Registry } from "../../src/core/registry.js";
 import { EMPTY_HANDED } from "../../src/core/player.js";
 import { events } from "../../src/core/events.js";
 import { TerrainUtils } from "../../src/core/terrain-utils.js";
-import { VendingMachine } from "../../src/pieces/terrain/basic.js";
 
 // ── Shared helpers ────────────────────────────────────────────────────────────
 

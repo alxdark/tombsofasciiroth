@@ -1,5 +1,4 @@
 import { Agent } from "./agent.js";
-import { NONE } from "./color.js";
 
 /**
  * Abstract base class for agent decorators (proxies).
