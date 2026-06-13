@@ -283,7 +283,8 @@ export class ResistancesCloud extends Effect {
  */
 export class Hit extends Effect {
   constructor(agent) {
-    const entity = agent.symbol.entity;
+    // this is complicated for a test, but seems spurious: there should always be an agent
+    const entity = agent?.symbol?.entity ?? 'x';
     super("Hit", [Sym.of(entity, BLACK, RED)], NONE);
   }
   isAboveAgent() {

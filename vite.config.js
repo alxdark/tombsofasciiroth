@@ -15,7 +15,7 @@ export default defineConfig({
     globals: true,
     coverage: {
       provider: "v8",
-      include: ["game/src/**/*.js"],
+      include: ["game/src/**/*.{js,ts}"],
       reporter: ["text", "html"],
       reportsDirectory: "./coverage",
     },

@@ -20,12 +20,7 @@ export class AgentProxy extends Agent {
    * @param {number} flags  Additional flags added by this proxy.
    */
   constructor(agent, flags) {
-    super(
-      agent?.name ?? "Unknown",
-      flags,
-      agent?.color ?? NONE,
-      agent?.symbol ?? null,
-    );
+    super(agent.name, flags, agent.color, agent.symbol);
     /** @type {Agent} */
     this.agent = agent;
     /**
