@@ -4,6 +4,7 @@ import { resolve } from "path";
 export default defineConfig({
   publicDir: "public",
   build: {
+    target: "esnext",
     rollupOptions: {
       input: {
         main: resolve(__dirname, "game/index.html"),
