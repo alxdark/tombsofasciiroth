@@ -921,6 +921,7 @@ describe("InFlightItem", () => {
 
   function makeFlightAgent(flags = 0) {
     return {
+      symbol: Sym.of("→", WHITE),
       is: vi.fn((f) => (flags & f) === f),
       onHitByItem: vi.fn(),
       onDie: vi.fn(),

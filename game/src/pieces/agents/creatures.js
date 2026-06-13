@@ -1030,6 +1030,9 @@ export class Tumbleweed extends AbstractAgent {
     this.direction = direction;
     this._targeting = new Targeting();
   }
+  changeHealth(_delta) {
+    return 100;
+  }
   onFrame(_event, cell, frame) {
     if (frame % 20 === 0) {
       const next = cell.board.getAdjacentCell(cell.x, cell.y, this.direction);

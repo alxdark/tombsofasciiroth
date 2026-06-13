@@ -13,7 +13,9 @@ const byHex = new Map();
  * `toString()` returns the hex string so Color instances can be used in CSS contexts.
  */
 export class Color {
-  constructor(name, hex) {
+  hex: string;
+  name: string;
+  constructor(name: string, hex: string) {
     this.name = name;
     this.hex = hex;
     byName.set(name, this);
@@ -207,7 +209,7 @@ export const WOOD_PILING = new Color("Wood Piling", "#543C1C");
  * @param {string} name
  * @returns {Color|null}
  */
-export function colorByName(name) {
+export function colorByName(name: string): Color | null {
   let color = byName.get(name) ?? null;
   if (color === null && name) {
     const titleName = name
@@ -225,7 +227,7 @@ export function colorByName(name) {
  * @param {string} hex
  * @returns {string|null}
  */
-export function nameByColor(hex) {
+export function nameByColor(hex: string): Color | null {
   if (hex) {
     return byHex.get(hex);
   }
@@ -242,7 +244,7 @@ export function allColors() {
  * @param {Color} color
  * @returns {string}
  */
-export function frozenColor(color) {
+export function frozenColor(color: Color): string {
   const hex = color.hex;
   const r = parseInt(hex.slice(1, 3), 16);
   const g = parseInt(hex.slice(3, 5), 16);
@@ -256,7 +258,7 @@ export function frozenColor(color) {
  * @param {Color} color
  * @returns {string}
  */
-export function burntColor(color) {
+export function burntColor(color: Color): string {
   const hex = color.hex;
   const r = parseInt(hex.slice(1, 3), 16);
   const g = parseInt(hex.slice(3, 5), 16);
@@ -265,7 +267,7 @@ export function burntColor(color) {
 }
 
 /** Return a random color hex string (used by win-game animation). */
-export function randomColor() {
+export function randomColor(): Color {
   const values = [...byName.values()];
   return values[Math.floor(Math.random() * values.length)];
 }

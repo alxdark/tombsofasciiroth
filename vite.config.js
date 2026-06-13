@@ -4,6 +4,7 @@ import { resolve } from "path";
 export default defineConfig({
   publicDir: "public",
   build: {
+    target: "esnext",
     rollupOptions: {
       input: {
         main: resolve(__dirname, "game/index.html"),
@@ -15,7 +16,7 @@ export default defineConfig({
     globals: true,
     coverage: {
       provider: "v8",
-      include: ["game/src/**/*.js"],
+      include: ["game/src/**/*.{js,ts}"],
       reporter: ["text", "html"],
       reportsDirectory: "./coverage",
     },

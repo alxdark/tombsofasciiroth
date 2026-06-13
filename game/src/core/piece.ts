@@ -1,5 +1,5 @@
 import { is, not } from "./flags.js";
-import { NONE } from "./color.js";
+import { Color, NONE } from "./color.js";
 import { Sym } from "./sym.js";
 
 /**
@@ -8,47 +8,45 @@ import { Sym } from "./sym.js";
  * The Registry ensures that identical pieces are the same object instance.
  */
 export class Piece {
+  name: string;
+  flags: number;
+  color: Color;
+  symbol: Sym;
   /**
    * @param {string} name - Display name shown to the player
    * @param {number} flags - Bitmask of Flags constants
    * @param {string} color - CSS color string (use Color.NONE for no color)
    * @param {Sym} symbol - Visual representation
    */
-  constructor(name, flags, color, symbol) {
-    if (arguments.length === 3) {
+  constructor(name: string, flags: number | Sym, color: Color | Sym, symbol: Sym) {
+    if (symbol instanceof Sym && (color == null || color instanceof Color) && typeof flags === "number") {
+      this.name = name;
+      this.flags = flags;
+      this.color = color;
+      this.symbol = symbol;
+    } else if (color instanceof Sym && typeof flags === "number") {
       // name, flags, symbol
-      console.assert(typeof name === "string", `not a string ${name}`);
-      console.assert(typeof flags === "number", `not a number: ${flags}`);
-      console.assert(color instanceof Sym, `not a Sym: ${color}`);
       this.name = name;
       this.flags = flags;
       this.color = NONE;
       this.symbol = color; // actually symbol
-    } else if (arguments.length === 2) {
-      // name, symbol
-      console.assert(typeof name === "string", `not a string ${name}`);
-      console.assert(flags instanceof Sym, `not a Sym: ${flags}`);
+    } else if (flags instanceof Sym) {
       this.name = name;
       this.flags = 0;
       this.color = NONE;
       this.symbol = flags;
     } else {
-      console.assert(name);
-      console.assert(symbol);
-      this.name = name;
-      this.flags = flags;
-      this.color = color;
-      this.symbol = symbol;
+      throw Error(`invalid constructor args ${name} ${flags} ${color} ${symbol}`);
     }
   }
 
   /** True if this piece has the given flag set. */
-  is(flag) {
+  is(flag: number) {
     return is(flag, this.flags);
   }
 
   /** True if this piece does NOT have the given flag set. */
-  not(flag) {
+  not(flag: number) {
     return not(flag, this.flags);
   }
 }

@@ -1,5 +1,4 @@
 import { Agent } from "./agent.js";
-import { NONE } from "./color.js";
 
 /**
  * Abstract base class for agent decorators (proxies).
@@ -20,12 +19,7 @@ export class AgentProxy extends Agent {
    * @param {number} flags  Additional flags added by this proxy.
    */
   constructor(agent, flags) {
-    super(
-      agent?.name ?? "Unknown",
-      flags,
-      agent?.color ?? NONE,
-      agent?.symbol ?? null,
-    );
+    super(agent.name, flags, agent.color, agent.symbol);
     /** @type {Agent} */
     this.agent = agent;
     /**

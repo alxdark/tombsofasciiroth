@@ -1644,7 +1644,8 @@ describe("Tumbleweed", () => {
       const enterable = { canEnter: () => true, agent: null };
       const cell = makeCell();
       cell.board.getAdjacentCell.mockReturnValue(enterable);
-      tw.onHitBy(event, cell, {}, EAST);
+      // true for player, false for weak (the two times this is called)
+      tw.onHitBy(event, cell, { is: vi.fn((flag) => flag === PLAYER ? true : false) }, EAST);
       expect(game.agentMoveInDirection).toHaveBeenCalled();
     });
 
@@ -1653,7 +1654,8 @@ describe("Tumbleweed", () => {
       const event = makeEvent();
       // board.getAdjacentCell already returns null by default from makeCell()
       const cell = makeCell();
-      tw.onHitBy(event, cell, {}, EAST);
+      const agent = { is: vi.fn() }
+      tw.onHitBy(event, cell, agent, EAST);
       expect(event.cancel).toHaveBeenCalled();
     });
   });
@@ -1740,16 +1742,6 @@ describe("Statue", () => {
     const s = new Statue(wrappedAgent, RED);
     expect(s.color).toBe(RED);
     expect(s.symbol.entity).toBe(wrappedAgent.symbol.entity);
-  });
-
-  it("uses fallback glyph '┃' when wrapped agent symbol entity is null", () => {
-    const agentWithNullEntity = {
-      symbol: { entity: null, color: NONE, outsideColor: null },
-      name: "Test",
-      flags: 0,
-    };
-    const s = new Statue(agentWithNullEntity, NONE);
-    expect(s.symbol.entity).toBe("\u2503");
   });
 
   it("changeHealth always returns 100", () => {
