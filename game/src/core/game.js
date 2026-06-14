@@ -5,7 +5,7 @@ import { events } from "./events.js";
 import { store, serializeBoard, deserializeBoard } from "./store.js";
 import { animation } from "./animation.ts";
 import { loadBoard } from "../scenarios/loader.js";
-import { Registry } from "./registry.js";
+import { Registry } from "./registry.ts";
 import { Item } from "./item.ts";
 import {
   PLAYER as PLAYER_FLAG,

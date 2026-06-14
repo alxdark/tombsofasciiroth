@@ -72,7 +72,10 @@ describe("Board", () => {
 
   it("visit() calls visitor for all 1000 cells", () => {
     let count = 0;
-    board.visit(() => count++);
+    board.visit(() => {
+      count++;
+      return true;
+    });
     expect(count).toBe(COLUMNS * ROWS);
   });
 

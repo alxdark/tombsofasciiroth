@@ -1,11 +1,11 @@
 import { Agent } from "../../core/agent.ts";
 import { AgentProxy } from "../../core/agent-proxy.ts";
-import { Registry } from "../../core/registry.js";
+import { Registry } from "../../core/registry.ts";
 import { game } from "../../core/game.js";
 import { events } from "../../core/events.js";
 import { EMPTY_HANDED } from "../../core/player.js";
 import { Targeting, findPathInDirection } from "./targeting.js";
-import { TerrainUtils } from "../../core/terrain-utils.js";
+import { TerrainUtils } from "../../core/terrain-utils.ts";
 import {
   ORGANIC,
   PENETRABLE,
@@ -63,7 +63,7 @@ import {
   colorByName,
 } from "../../core/color.ts";
 import { Sym } from "../../core/sym.ts";
-import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
+import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.ts";
 import { stateFromString } from "../../core/state.ts";
 
 /** @typedef {import('../../core/animatable.ts').Animatable} Animatable */

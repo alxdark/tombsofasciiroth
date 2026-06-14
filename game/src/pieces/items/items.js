@@ -1,5 +1,5 @@
 import { Item } from "../../core/item.ts";
-import { Registry } from "../../core/registry.js";
+import { Registry } from "../../core/registry.ts";
 import { events } from "../../core/events.js";
 import { game } from "../../core/game.js";
 import { ADJ_DIRECTIONS } from "../../core/direction.ts";
@@ -68,7 +68,7 @@ import {
   colorByName,
 } from "../../core/color.ts";
 import { Sym } from "../../core/sym.ts";
-import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
+import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.ts";
 import { oscillate } from "../effects/effects.js";
 
 /** @typedef {import('../../core/animatable.ts').Animatable} Animatable */

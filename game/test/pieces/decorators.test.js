@@ -34,9 +34,9 @@ import {
 } from "../../src/pieces/terrain/decorators.js";
 import { registerBasicTerrain } from "../../src/pieces/terrain/basic.js";
 import { registerFeaturesTerrain } from "../../src/pieces/terrain/features.js";
-import { Registry } from "../../src/core/registry.js";
+import { Registry } from "../../src/core/registry.ts";
 import { events } from "../../src/core/events.js";
-import { TerrainUtils } from "../../src/core/terrain-utils.js";
+import { TerrainUtils } from "../../src/core/terrain-utils.ts";
 import { game } from "../../src/core/game.js";
 import { NONE, RED, BLUE, colorByName } from "../../src/core/color.ts";
 import {

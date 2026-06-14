@@ -1,5 +1,11 @@
-import { Registry } from "./registry.js";
-import { ON } from "./state.ts";
+import { Decorator } from "../pieces/terrain/decorators.js";
+import { Cell } from "./cell.ts";
+import { Direction } from "./direction.ts";
+import { GameEvent } from "./event.ts";
+import { Registry } from "./registry.ts";
+import { State } from "./state.ts";
+import { Terrain } from "./terrain.ts";
+import { COLUMNS, ROWS } from "./board.js";
 
 /**
  * Utility helpers for terrain manipulation.
@@ -11,29 +17,22 @@ export const TerrainUtils = {
    * replacing it with the decorator's proxied (wrapped) terrain.
    *
    * Used by TriggerOnce and similar one-shot decorators.
-   *
-   * @param {GameEvent} event
-   * @param {Terrain} terrain  the decorator instance to remove
    */
-  removeDecorator(event, terrain) {
+  removeDecorator(event: GameEvent, terrain: Terrain) {
     event.board.visit((cell) => {
-      if (cell.terrain === terrain) {
+      if (cell.terrain === terrain && terrain instanceof Decorator) {
         // terrain is a Decorator — replace it with the proxied terrain
         cell.setTerrain(terrain.getProxiedTerrain());
       }
-      return false; // keep visiting
+      return true; // keep visiting
     });
   },
 
   /**
    * Toggle the state of the terrain in `cell` (ON→OFF or OFF→ON).
    * Does nothing if an agent occupies the cell.
-   *
-   * @param {Cell} cell
-   * @param {Terrain} terrain
-   * @param {State} state  current state of the terrain
    */
-  toggleCellState(cell, terrain, state) {
+  toggleCellState(cell: Cell, terrain: Terrain, state: State): Terrain | null {
     if (cell.agent == null) {
       const other = this.getTerrainOtherState(terrain, state);
       cell.setTerrain(other);
@@ -46,12 +45,8 @@ export const TerrainUtils = {
    * Return the same terrain type but with its state toggled (ON↔OFF).
    * Works by manipulating the Registry serialization key: replaces the
    * word "on" with "off" (or vice-versa) then looks up the new key.
-   *
-   * @param {Terrain} terrain
-   * @param {State} state  current state
-   * @returns {Terrain}
    */
-  getTerrainOtherState(terrain, state) {
+  getTerrainOtherState(terrain: Terrain, state: State): Terrain {
     let key = Registry.serialize(terrain);
     if (state.isOn()) {
       key = key.replace(/\bon\b/g, "off");
@@ -64,13 +59,8 @@ export const TerrainUtils = {
   /**
    * Return the cell on the opposite side of the board from `cell`
    * when traveling in `direction`. Used by rolling-boulder wrap-around.
-   *
-   * @param {Cell} cell
-   * @param {Direction} direction
-   * @returns {Cell|null}
    */
-  getCellOnOppositeSide(cell, direction) {
-    const { ROWS, COLUMNS } = /** @type {any} */ (cell.board);
+  getCellOnOppositeSide(cell: Cell, direction: Direction): Cell | null {
     if (cell.y === 0 || cell.y === ROWS - 1) {
       if (direction.isNortherly()) {
         return cell.board.getCellAt(cell.x, ROWS - 1);

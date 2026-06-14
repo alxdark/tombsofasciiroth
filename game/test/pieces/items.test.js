@@ -54,7 +54,7 @@ import {
   EuclideanShard,
   registerItems,
 } from "../../src/pieces/items/items.js";
-import { Registry } from "../../src/core/registry.js";
+import { Registry } from "../../src/core/registry.ts";
 import { events } from "../../src/core/events.js";
 import { game } from "../../src/core/game.js";
 import { registerBasicTerrain } from "../../src/pieces/terrain/basic.js";

@@ -3,7 +3,7 @@
  * Mirrors InstancePalette.java.
  */
 
-import { Registry } from "../game/src/core/registry.js";
+import { Registry } from "../game/src/core/registry.ts";
 import { InstanceEditor } from "./instance-editor.js";
 import { Terrain } from "../game/src/core/terrain.ts";
 import { Agent } from "../game/src/core/agent.ts";

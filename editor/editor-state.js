@@ -7,8 +7,8 @@
 
 import { Board } from "../game/src/core/board.js";
 import { buildBoard } from "../game/src/scenarios/loader.js";
-import { serializeBoardForScenario } from "./scenario-serializer.js";
-import { Registry } from "../game/src/core/registry.js";
+import { serializeBoardForScenario } from "./scenario-serializer.ts";
+import { Registry } from "../game/src/core/registry.ts";
 
 export const editorState = {
   /** @type {Board|null} */

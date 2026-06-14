@@ -13,8 +13,8 @@ import {
   Pusher,
 } from "../../pieces/agents/creatures.js";
 import { Terrain } from "../../core/terrain.ts";
-import { Registry } from "../../core/registry.js";
-import { TerrainUtils } from "../../core/terrain-utils.js";
+import { Registry } from "../../core/registry.ts";
+import { TerrainUtils } from "../../core/terrain-utils.ts";
 import { events } from "../../core/events.js";
 import {
   TRAVERSABLE,
@@ -47,7 +47,7 @@ import {
   NONE,
 } from "../../core/color.ts";
 import { Sym } from "../../core/sym.ts";
-import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
+import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.ts";
 import { ON, OFF, stateFromString } from "../../core/state.ts";
 
 /** @typedef {import('../../core/animatable.ts').Animatable} Animatable */

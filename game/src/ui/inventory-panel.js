@@ -1,5 +1,5 @@
 import { events } from "../core/events.js";
-import { Registry } from "../core/registry.js";
+import { Registry } from "../core/registry.ts";
 
 /**
  * Inventory panel — renders the player's bag as a list of clickable items.

@@ -3,7 +3,7 @@
  * Mirrors TypePalette.java.
  */
 
-import { Registry } from "../game/src/core/registry.js";
+import { Registry } from "../game/src/core/registry.ts";
 import {
   Decorator,
   DualTerrain,

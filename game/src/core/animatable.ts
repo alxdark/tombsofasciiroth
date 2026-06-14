@@ -3,6 +3,7 @@ import type { GameEvent } from "./event.ts";
 
 export interface Animatable {
     onFrame(event: GameEvent, cell: Cell, frame: number): void;
+    randomSeed(): boolean;
 }
 
 export function isAnimatable(p: unknown): p is Animatable {

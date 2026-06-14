@@ -15,9 +15,9 @@ import {
 } from "../../src/pieces/terrain/features.js";
 import { registerBasicTerrain } from "../../src/pieces/terrain/basic.js";
 import { registerDecorators } from "../../src/pieces/terrain/decorators.js";
-import { Registry } from "../../src/core/registry.js";
+import { Registry } from "../../src/core/registry.ts";
 import { events } from "../../src/core/events.js";
-import { TerrainUtils } from "../../src/core/terrain-utils.js";
+import { TerrainUtils } from "../../src/core/terrain-utils.ts";
 import {
   BLUE,
   NONE,

@@ -5,7 +5,7 @@
  * Mirrors State.java exactly. Serialized to lowercase strings "on"/"off"/"unknown".
  */
 
-class State {
+export class State {
   name: string;
   constructor(name: string) {
     this.name = name;

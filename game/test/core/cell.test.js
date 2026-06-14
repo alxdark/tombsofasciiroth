@@ -14,7 +14,8 @@ import {
   HIDES_ITEMS,
 } from "../../src/core/flags.ts";
 import { NORTH, SOUTH, EAST, WEST } from "../../src/core/direction.ts";
-import { Registry } from "../../src/core/registry.js";
+import { Registry } from "../../src/core/registry.ts";
+import { Serializer } from "../../src/core/serializer.ts";
 import { Fire, Open } from "../../src/pieces/effects/effects.js";
 
 // ── Minimal symbols ───────────────────────────────────────────────────────────
@@ -547,7 +548,13 @@ describe("Cell", () => {
       Registry.reset();
       Registry.register(
         "EmptyChest",
-        () => new Floor("Empty Chest", TRAVERSABLE, NONE, dot),
+        new (class extends Serializer {
+          create(_args) { return new Floor("Empty Chest", TRAVERSABLE, NONE, dot); }
+          store(_piece) { return "EmptyChest"; }
+          example() { return this.create([]); }
+          template(id) { return id; }
+          tag() { return ""; }
+        })(),
       );
     });
 

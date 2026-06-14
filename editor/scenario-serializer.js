@@ -12,7 +12,7 @@
  *   scenarioName/creator/description/startInv – omitted if null
  */
 
-import { Registry } from "../game/src/core/registry.js";
+import { Registry } from "../game/src/core/registry.ts";
 import { PLAYER } from "../game/src/core/flags.ts";
 import { ROWS, COLUMNS } from "../game/src/core/board.js";
 

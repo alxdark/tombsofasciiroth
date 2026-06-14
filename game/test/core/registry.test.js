@@ -1,10 +1,11 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { Registry } from "../../src/core/registry.js";
+import { Registry } from "../../src/core/registry.ts";
 import { Piece } from "../../src/core/piece.ts";
 import { Sym } from "../../src/core/sym.ts";
-import { RED, NONE } from "../../src/core/color.ts";
+import { RED, NONE, Color } from "../../src/core/color.ts";
 import { PLAYER, NOT_EDITABLE } from "../../src/core/flags.ts";
 import { Effect } from "../../src/core/effect.ts";
+import { Serializer, TypeOnlySerializer } from "../../src/core/serializer.ts";
 
 const testSym = Sym.of(".", RED);
 
@@ -18,21 +19,30 @@ class FakeEffect extends Effect {
   }
 }
 
+/** Wrap a factory function in a minimal Serializer. */
+function makeFakeSerializer(factory) {
+  return new (class extends Serializer {
+    create(args) { return factory(args); }
+    store(piece) { return piece.name; }
+    example() { return factory(["example"]); }
+    template(id) { return id; }
+    tag() { return "Test"; }
+  })();
+}
+
 // Helper: build a minimal proper serializer for getSerializersByTag tests
 function makeSerializer({
   exampleFn,
   tagFn = () => "TestTag",
   templateFn = (id) => id,
 }) {
-  return {
-    create: ([name]) => new FakePiece(name, 0, NONE, testSym),
-    example: exampleFn,
-    tag: tagFn,
-    template: templateFn,
-    store() {
-      throw new Error("not implemented");
-    },
-  };
+  return new (class extends Serializer {
+    create([name]) { return new FakePiece(name, 0, NONE, testSym); }
+    example() { return exampleFn(); }
+    tag() { return tagFn(); }
+    template(id) { return templateFn(id); }
+    store() { throw new Error("not implemented"); }
+  })();
 }
 
 beforeEach(() => {
@@ -43,7 +53,7 @@ describe("Registry", () => {
   it("register and get creates a piece", () => {
     Registry.register(
       "FakePiece",
-      ([name]) => new FakePiece(name, 0, NONE, testSym),
+      makeFakeSerializer(([name]) => new FakePiece(name, 0, NONE, testSym)),
     );
     const p = Registry.get("FakePiece|Floor");
     expect(p).toBeInstanceOf(FakePiece);
@@ -53,7 +63,7 @@ describe("Registry", () => {
   it("same key returns the same instance (singleton)", () => {
     Registry.register(
       "FakePiece",
-      ([name]) => new FakePiece(name, 0, NONE, testSym),
+      makeFakeSerializer(([name]) => new FakePiece(name, 0, NONE, testSym)),
     );
     const a = Registry.get("FakePiece|Rock");
     const b = Registry.get("FakePiece|Rock");
@@ -63,7 +73,7 @@ describe("Registry", () => {
   it("different keys return different instances", () => {
     Registry.register(
       "FakePiece",
-      ([name]) => new FakePiece(name, 0, NONE, testSym),
+      makeFakeSerializer(([name]) => new FakePiece(name, 0, NONE, testSym)),
     );
     const a = Registry.get("FakePiece|Rock");
     const b = Registry.get("FakePiece|Stone");
@@ -77,7 +87,7 @@ describe("Registry", () => {
   it("serialize returns the original key", () => {
     Registry.register(
       "FakePiece",
-      ([name]) => new FakePiece(name, 0, NONE, testSym),
+      makeFakeSerializer(([name]) => new FakePiece(name, 0, NONE, testSym)),
     );
     const p = Registry.get("FakePiece|Altar");
     expect(Registry.serialize(p)).toBe("FakePiece|Altar");
@@ -91,7 +101,7 @@ describe("Registry", () => {
   it("deserialize is an alias for get", () => {
     Registry.register(
       "FakePiece",
-      ([name]) => new FakePiece(name, 0, NONE, testSym),
+      makeFakeSerializer(([name]) => new FakePiece(name, 0, NONE, testSym)),
     );
     const a = Registry.get("FakePiece|Wall");
     const b = Registry.deserialize("FakePiece|Wall");
@@ -101,13 +111,15 @@ describe("Registry", () => {
   it("nested ^ arg resolves to a piece", () => {
     Registry.register(
       "Inner",
-      ([name]) => new FakePiece(name, 0, NONE, testSym),
+      makeFakeSerializer(([name]) => new FakePiece(name, 0, NONE, testSym)),
     );
-    Registry.register("Outer", ([inner, label]) => {
-      // inner should already be a FakePiece instance
-      expect(inner).toBeInstanceOf(FakePiece);
-      return new FakePiece(label + "+" + inner.name, 0, NONE, testSym);
-    });
+    Registry.register(
+      "Outer",
+      makeFakeSerializer(([inner, label]) => {
+        expect(inner).toBeInstanceOf(FakePiece);
+        return new FakePiece(label + "+" + inner.name, 0, NONE, testSym);
+      }),
+    );
     const p = Registry.get("Outer|Inner^altar|chalice");
     expect(p.name).toBe("chalice+altar");
   });
@@ -115,11 +127,11 @@ describe("Registry", () => {
   it("nested ^ piece is also cached as a singleton", () => {
     Registry.register(
       "Inner",
-      ([name]) => new FakePiece(name, 0, NONE, testSym),
+      makeFakeSerializer(([name]) => new FakePiece(name, 0, NONE, testSym)),
     );
     Registry.register(
       "Outer",
-      ([inner]) => new FakePiece("outer", 0, NONE, testSym),
+      makeFakeSerializer(([_inner]) => new FakePiece("outer", 0, NONE, testSym)),
     );
 
     Registry.get("Outer|Inner^rock");
@@ -129,21 +141,21 @@ describe("Registry", () => {
 
   it("multiple plain args are passed correctly", () => {
     Registry.register(
-      "FakePiece",
-      ([name, flag, color]) => new FakePiece(name, Number(flag), NONE, testSym),
+      "Multi",
+      makeFakeSerializer(([a, b]) => new FakePiece(`${a}+${b}`, 0, NONE, testSym)),
     );
-    const p = Registry.get("FakePiece|Sword|0|red");
-    expect(p.name).toBe("Sword");
+    const p = Registry.get("Multi|hello|world");
+    expect(p.name).toBe("hello+world");
   });
 
   it("reset clears cache and factories", () => {
     Registry.register(
       "FakePiece",
-      ([name]) => new FakePiece(name, 0, NONE, testSym),
+      makeFakeSerializer(() => new FakePiece("FakePiece", 0, NONE, testSym)),
     );
-    Registry.get("FakePiece|Foo");
+    Registry.get("FakePiece");
     Registry.reset();
-    expect(() => Registry.get("FakePiece|Foo")).toThrow(/Unknown piece type/);
+    expect(() => Registry.get("FakePiece")).toThrow(/Unknown piece type/);
   });
 });
 
@@ -161,25 +173,12 @@ describe("Registry.getExample", () => {
       /Unknown piece type/,
     );
   });
-
-  it("propagates the throw from a legacy factory example()", () => {
-    Registry.register(
-      "Legacy",
-      ([name]) => new FakePiece(name, 0, NONE, testSym),
-    );
-    expect(() => Registry.getExample("Legacy")).toThrow(/no Serializer/);
-  });
 });
 
 describe("Registry.getSerializersByTag", () => {
   beforeEach(() => Registry.reset());
 
   it("returns an empty map when nothing is registered", () => {
-    expect(Registry.getSerializersByTag().size).toBe(0);
-  });
-
-  it("excludes legacy factory types whose example() throws", () => {
-    Registry.register("Legacy", ([n]) => new FakePiece(n, 0, NONE, testSym));
     expect(Registry.getSerializersByTag().size).toBe(0);
   });
 

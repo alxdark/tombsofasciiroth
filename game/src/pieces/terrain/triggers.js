@@ -1,9 +1,9 @@
 import { Decorator } from "./decorators.js";
-import { Registry } from "../../core/registry.js";
-import { TerrainUtils } from "../../core/terrain-utils.js";
+import { Registry } from "../../core/registry.ts";
+import { TerrainUtils } from "../../core/terrain-utils.ts";
 import { events } from "../../core/events.js";
 import { NONE, STEELBLUE, colorByName } from "../../core/color.ts";
-import { BaseSerializer } from "../../core/serializer.js";
+import { BaseSerializer } from "../../core/serializer.ts";
 import { getFlag } from "../../core/flags.ts";
 
 // ── Trigger base ──────────────────────────────────────────────────────────────

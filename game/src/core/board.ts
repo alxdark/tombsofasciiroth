@@ -1,7 +1,11 @@
 import { Cell } from "./cell.ts";
 import { TRANSIENT, TRAVERSABLE } from "./flags.ts";
 import { AnimationProxy } from "./animation-proxy.ts";
-import { NONE } from "./color.ts";
+import { Color, NONE } from "./color.ts";
+import { Piece } from "./piece.ts";
+import { isAnimatable } from "./animatable.ts";
+import { Direction } from "./direction.ts";
+import { GameEvent } from "./event.ts";
 
 export const COLUMNS = 40;
 export const ROWS = 25;
@@ -18,6 +22,22 @@ export const ROWS = 25;
  * a cell's state is mutated.
  */
 export class Board {
+  boardID: string;
+  cells: Cell[][];
+  creator: string | null;
+  description: string | null;
+  folder: string | null;
+  outside: boolean;
+  playerX: number;
+  playerY: number;
+  scenarioName: string | null;
+  startInv: string | null;
+  startX: number;
+  startY: number;
+  visitCount: number;
+  _adjacentBoards: Map<any, any>;
+  _animated: AnimationProxy[];
+  _changeListeners: Array<(c: Cell) => void>;
   constructor() {
     this.cells = Array.from({ length: COLUMNS }, (_, x) =>
       Array.from({ length: ROWS }, (_, y) => new Cell(this, x, y)),
@@ -44,7 +64,6 @@ export class Board {
      * visits. Used for breadcrumb-style pathfinding.
      */
     this.visitCount = 0;
-
     this.scenarioName = null;
     this.creator = null;
     this.description = null;
@@ -52,7 +71,6 @@ export class Board {
     /**
      * Scenario folder name (e.g. "malloc-wizard"). Used by the editor to
      * resolve adjacent board paths without needing the full server path.
-     * @type {string|null}
      */
     this.folder = null;
     /** Path stem identifying this board, e.g. "tutorial/start". */
@@ -71,107 +89,87 @@ export class Board {
 
   /**
    * Register a callback invoked whenever a cell's state changes.
-   * @param {function(Cell): void} fn
    */
-  onCellChange(fn) {
+  onCellChange(fn: (c: Cell) => void) {
     this._changeListeners.push(fn);
   }
 
-  /** @param {Cell} cell */
-  notifyCellChange(cell) {
-    for (const fn of this._changeListeners) fn(cell);
+  notifyCellChange(cell: Cell) {
+    for (const fn of this._changeListeners) {
+      fn(cell);
+    }
   }
 
   /**
    * Register an animated piece at (x, y). Called by Cell when an agent or
    * terrain with an onFrame method is placed.
-   * @param {number} x
-   * @param {number} y
-   * @param {object} piece
    */
-  addAnimated(x, y, piece) {
+  addAnimated(x: number, y: number, piece: Piece) {
     this._animated.push(
-      new AnimationProxy(x, y, piece, piece.randomSeed?.() ?? true),
+      new AnimationProxy(x, y, piece, isAnimatable(piece) && piece.randomSeed ? piece.randomSeed() : true),
     );
   }
 
   /**
    * Deregister the proxy for piece at (x, y). Called by Cell when an agent
    * or animated terrain is removed.
-   * @param {number} x
-   * @param {number} y
-   * @param {object} piece
    */
-  removeAnimated(x, y, piece) {
+  removeAnimated(x: number, y: number, piece: Piece) {
     const i = this._animated.findIndex((p) => p.proxyFor(x, y, piece));
-    if (i !== -1) this._animated.splice(i, 1);
+    if (i !== -1) {
+      this._animated.splice(i, 1);
+    }
   }
 
   /**
    * Update the (x, y) of the proxy for piece when it moves to an adjacent
    * cell without being removed and re-added. Called by Cell.moveAgentTo.
-   * @param {number} fromX
-   * @param {number} fromY
-   * @param {number} toX
-   * @param {number} toY
-   * @param {object} piece
    */
-  moveAnimated(fromX, fromY, toX, toY, piece) {
+  moveAnimated(fromX: number, fromY: number, toX: number, toY: number, piece: Piece) {
     const proxy = this._animated.find((p) => p.proxyFor(fromX, fromY, piece));
-    if (proxy) proxy.setXY(toX, toY);
+    if (proxy) {
+      proxy.setXY(toX, toY);
+    }
   }
 
   /**
    * Return the cell at (x, y), or null if out-of-bounds.
-   * @param {number} x
-   * @param {number} y
-   * @returns {Cell|null}
    */
-  getCellAt(x, y) {
+  getCellAt(x: number, y: number): Cell | null {
     if (x < 0 || x >= COLUMNS || y < 0 || y >= ROWS) return null;
     return this.cells[x][y];
   }
 
   /**
    * Return the cell adjacent to (x, y) in dir, or null.
-   * @param {number} x
-   * @param {number} y
-   * @param {Direction} dir
-   * @returns {Cell|null}
    */
-  getAdjacentCell(x, y, dir) {
+  getAdjacentCell(x: number, y: number, dir: Direction): Cell | null {
     return this.getCellAt(x + dir.xDelta, y + dir.yDelta);
   }
 
   /** Return the cell currently occupied by the player. */
-  getCurrentCell() {
+  getCurrentCell(): Cell | null {
     return this.getCellAt(this.playerX, this.playerY);
   }
 
-  /**
-   * @param {string} directionName  e.g. "north"
-   * @param {string} boardPath      path stem, e.g. "desert.rimmos"
-   */
-  setAdjacentBoard(directionName, boardPath) {
+  setAdjacentBoard(directionName: string, boardPath: string) {
     this._adjacentBoards.set(directionName, boardPath);
   }
 
-  /**
-   * @param {Direction} direction
-   * @returns {string|null}
-   */
-  getAdjacentBoard(direction) {
+  getAdjacentBoard(direction: Direction): string | null {
     return this._adjacentBoards.get(direction.name) ?? null;
   }
 
   /**
-   * Call visitor(cell) for every cell on the board.
-   * @param {function(Cell, number): void} visitor
+   * Call visitor(cell) for every cell on the board. Function should
+   * return false to short-circuit the visitor
    */
-  visit(visitor) {
+  visit(visitor: (c: Cell, n: number) => boolean) {
     for (let x = 0; x < COLUMNS; x++) {
       for (let y = 0; y < ROWS; y++) {
-        visitor(this.cells[x][y]);
+        if (!visitor(this.cells[x][y], 0)) {
+          return;
+        };
       }
     }
   }
@@ -184,7 +182,7 @@ export class Board {
    * @param {boolean} includeCenter
    * @param {function(Cell, number): boolean} visitor
    */
-  visitRange(center, range, includeCenter, visitor) {
+  visitRange(center: Cell, range: number, includeCenter: boolean, visitor: (c: Cell, n: number) => boolean) {
     const sx = center.x;
     const sy = center.y;
     if (includeCenter && !visitor(center, 0)) {
@@ -214,14 +212,12 @@ export class Board {
   }
 
   /**
-   * Find the first cell matching filter(cell, null), or null.
-   * @param {function(Cell, null): boolean} filter
-   * @returns {Cell|null}
+   * Find the first cell matching filter(cell)
    */
-  find(filter) {
+  find(filter: (c: Cell) => boolean): Cell | null {
     for (let x = 0; x < COLUMNS; x++) {
       for (let y = 0; y < ROWS; y++) {
-        if (filter(this.cells[x][y], null)) {
+        if (filter(this.cells[x][y])) {
           return this.cells[x][y];
         }
       }
@@ -231,9 +227,8 @@ export class Board {
 
   /**
    * Find a random traversable cell with no agent present.
-   * @returns {Cell}
    */
-  findRandomCell() {
+  findRandomCell(): Cell {
     let found = null;
     do {
       const x = Math.floor(Math.random() * COLUMNS);
@@ -247,13 +242,10 @@ export class Board {
     return found;
   }
 
-  // ── Effect state queries ──────────────────────────────────────────────────
-
   /**
    * True if any cell has a non-transient effect (used to delay saving).
-   * @returns {boolean}
    */
-  hasNonTransientEffect() {
+  hasNonTransientEffect(): boolean {
     for (let x = 0; x < COLUMNS; x++) {
       for (let y = 0; y < ROWS; y++) {
         const cell = this.cells[x][y];
@@ -267,17 +259,12 @@ export class Board {
     return false;
   }
 
-  // ── Color events ──────────────────────────────────────────────────────────
-
   /**
    * Broadcast a color event to all terrain and agents on the board.
    * Each piece's onColorEvent() is called; pieces compare their own color
    * to decide whether to react.
-   * @param {GameEvent} event
-   * @param {string} color   CSS color hex string
-   * @param {Cell} _origin   cell that originated the event (informational)
    */
-  fireColorEvent(event, color, _origin) {
+  fireColorEvent(event: GameEvent, color: Color, _origin: Cell) {
     if (color === NONE) {
       return;
     }

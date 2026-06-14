@@ -11,9 +11,9 @@ import {
   registerTriggers,
 } from "../../src/pieces/terrain/triggers.js";
 import { registerBasicTerrain } from "../../src/pieces/terrain/basic.js";
-import { Registry } from "../../src/core/registry.js";
+import { Registry } from "../../src/core/registry.ts";
 import { events } from "../../src/core/events.js";
-import { TerrainUtils } from "../../src/core/terrain-utils.js";
+import { TerrainUtils } from "../../src/core/terrain-utils.ts";
 import { NONE, STEELBLUE, colorByName } from "../../src/core/color.ts";
 import { TRAVERSABLE, PENETRABLE, POISONED } from "../../src/core/flags.ts";
 import { Terrain } from "../../src/core/terrain.ts";

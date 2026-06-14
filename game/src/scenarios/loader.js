@@ -1,5 +1,5 @@
 import { Board } from "../core/board.js";
-import { Registry } from "../core/registry.js";
+import { Registry } from "../core/registry.ts";
 import { Terrain } from "../core/terrain.ts";
 import { Agent } from "../core/agent.ts";
 import { Item } from "../core/item.ts";

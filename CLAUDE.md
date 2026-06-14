@@ -57,7 +57,7 @@ Concrete pieces live in `game/src/pieces/`:
 "TriggerOnceOnDrop|Altar^none|Blue|Chalice"  → nested piece ref (^ instead of | for nesting)
 ```
 
-Each piece type has a `Serializer` (from `game/src/core/serializer.js`) that implements `create(args)`, `store(piece)`, `example()`, `template(typeId)`, and `tag()`. The serializer is registered at module load time via `Registry.register("TypeId", MyType.SERIALIZER)`. Registration functions (e.g. `registerBasicTerrain()`) must be called before using those piece types — tests call these in `beforeAll`.
+Each piece type has a `Serializer` (from `game/src/core/serializer.ts`) that implements `create(args)`, `store(piece)`, `example()`, `template(typeId)`, and `tag()`. The serializer is registered at module load time via `Registry.register("TypeId", MyType.SERIALIZER)`. Registration functions (e.g. `registerBasicTerrain()`) must be called before using those piece types — tests call these in `beforeAll`.
 
 ### Event System
 

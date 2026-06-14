@@ -1,4 +1,4 @@
-import { Registry } from "../../core/registry.js";
+import { Registry } from "../../core/registry.ts";
 import { ORGANIC, PENETRABLE } from "../../core/flags.ts";
 import {
   BURNTWOOD,
@@ -10,7 +10,7 @@ import {
   SADDLEBROWN,
 } from "../../core/color.ts";
 import { Sym } from "../../core/sym.ts";
-import { TypeOnlySerializer } from "../../core/serializer.js";
+import { TypeOnlySerializer } from "../../core/serializer.ts";
 import { Tree } from "./creatures.js";
 
 // ── Tree variants ─────────────────────────────────────────────────────────────

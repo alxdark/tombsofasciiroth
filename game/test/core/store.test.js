@@ -8,7 +8,7 @@ import {
   store,
 } from "../../src/core/store.js";
 import { Board, COLUMNS, ROWS } from "../../src/core/board.js";
-import { Registry } from "../../src/core/registry.js";
+import { Registry } from "../../src/core/registry.ts";
 import { Terrain } from "../../src/core/terrain.ts";
 import { Agent } from "../../src/core/agent.ts";
 import { Item } from "../../src/core/item.ts";

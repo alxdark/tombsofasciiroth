@@ -1,8 +1,8 @@
 import { BlueRing } from "../../pieces/items/items.js";
 import { FishPool } from "../../pieces/terrain/basic.js";
 import { Terrain } from "../../core/terrain.ts";
-import { Registry } from "../../core/registry.js";
-import { TypeOnlySerializer } from "../../core/serializer.js";
+import { Registry } from "../../core/registry.ts";
+import { TypeOnlySerializer } from "../../core/serializer.ts";
 import { events } from "../../core/events.js";
 import {
   TRAVERSABLE,

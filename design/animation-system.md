@@ -11,10 +11,10 @@ The animation system drives two separate categories of animated thing:
 
 ---
 
-## The `Animated` Interface
+## The `Animatable` Interface
 
 ```java
-public interface Animated {
+public interface Animatable {
     void onFrame(Context ctx, Cell cell, int frame);
     boolean randomSeed();
 }

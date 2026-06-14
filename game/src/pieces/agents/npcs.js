@@ -1,4 +1,4 @@
-import { Registry } from "../../core/registry.js";
+import { Registry } from "../../core/registry.ts";
 import { game } from "../../core/game.js";
 import { events } from "../../core/events.js";
 import {
@@ -17,7 +17,7 @@ import {
   colorByName,
 } from "../../core/color.ts";
 import { Sym } from "../../core/sym.ts";
-import { BaseSerializer } from "../../core/serializer.js";
+import { BaseSerializer } from "../../core/serializer.ts";
 import { stateFromString } from "../../core/state.ts";
 import { Targeting, getDistance } from "./targeting.js";
 import { AbstractAgent } from "./creatures.js";

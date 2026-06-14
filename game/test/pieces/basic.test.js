@@ -22,9 +22,9 @@ import {
   Fence,
   registerBasicTerrain,
 } from "../../src/pieces/terrain/basic.js";
-import { Registry } from "../../src/core/registry.js";
+import { Registry } from "../../src/core/registry.ts";
 import { events } from "../../src/core/events.js";
-import { TerrainUtils } from "../../src/core/terrain-utils.js";
+import { TerrainUtils } from "../../src/core/terrain-utils.ts";
 import { game } from "../../src/core/game.js";
 import { NONE, RED, BLUE, GOLD } from "../../src/core/color.ts";
 import {

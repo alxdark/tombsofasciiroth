@@ -1,4 +1,4 @@
-import { Registry } from "./registry.js";
+import { Registry } from "./registry.ts";
 import { Terrain } from "./terrain.ts";
 import { Agent } from "./agent.ts";
 import { Item } from "./item.ts";

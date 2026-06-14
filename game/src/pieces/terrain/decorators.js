@@ -4,8 +4,8 @@ import {
   Slider,
 } from "../../pieces/agents/creatures.js";
 import { Terrain } from "../../core/terrain.ts";
-import { Registry } from "../../core/registry.js";
-import { TerrainUtils } from "../../core/terrain-utils.js";
+import { Registry } from "../../core/registry.ts";
+import { TerrainUtils } from "../../core/terrain-utils.ts";
 import { events } from "../../core/events.js";
 import {
   is,
@@ -26,7 +26,7 @@ import {
   BARELY_BUILDING_WALL,
 } from "../../core/color.ts";
 import { Sym } from "../../core/sym.ts";
-import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.js";
+import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.ts";
 import { game } from "../../core/game.js";
 import { stateFromString } from "../../core/state.ts";
 import { DOWN } from "../../core/direction.ts";

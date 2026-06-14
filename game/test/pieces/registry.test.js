@@ -1,7 +1,7 @@
 import { AbstractBoulder } from "../../src/pieces/agents/creatures.js";
 import { describe, it, expect, beforeAll } from "vitest";
 import { registerAllPieces } from "../../src/pieces/registry.js";
-import { Registry } from "../../src/core/registry.js";
+import { Registry } from "../../src/core/registry.ts";
 import { DETECT_HIDDEN } from "../../src/core/flags.ts";
 
 describe("registerAllPieces()", () => {

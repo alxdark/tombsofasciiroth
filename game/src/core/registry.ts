@@ -1,5 +1,7 @@
 import { NOT_EDITABLE } from "./flags.ts";
 import { Effect } from "./effect.ts";
+import { Serializer } from "./serializer.ts";
+import { Piece } from "./piece.ts";
 
 /**
  * Registry — singleton cache for all piece instances.
@@ -15,45 +17,34 @@ import { Effect } from "./effect.ts";
  *   Registry.serialize(floor); // → "Floor"
  */
 
-const _serializers = new Map(); // typeId → Serializer
-const _cache = new Map(); // serialized key → Piece
-const _reverse = new Map(); // Piece → serialized key
+const _serializers = new Map<string, Serializer>(); // typeId → Serializer
+const _cache = new Map<string, Piece>(); // serialized key → Piece
+const _reverse = new Map<Piece, string>(); // Piece → serialized key
 
 export const Registry = {
-  /**
-   * Register a Serializer for a type ID.
-   * Also accepts a bare factory function for backward compatibility during
-   * migration — these are wrapped in a minimal shim.
-   * @param {string} typeId
-   * @param {Serializer|function} serializerOrFactory
-   */
-  register(typeId, serializerOrFactory) {
-    if (typeof serializerOrFactory === "function") {
-      // Legacy bare factory — wrap automatically
-      _serializers.set(typeId, _wrapFactory(typeId, serializerOrFactory));
-    } else {
-      _serializers.set(typeId, serializerOrFactory);
-    }
+  /** Register a Serializer for a type ID. */
+  register(typeId: string, serializer: Serializer) {
+    _serializers.set(typeId, serializer);
   },
 
   /**
    * Get (or create and cache) a piece by its serialized key.
-   * @param {string} key  e.g. "Floor" or "TriggerOnceOnDrop|Altar^none|Blue|Chalice"
-   * @returns {Piece}
    */
-  get(key) {
-    if (_cache.has(key)) return _cache.get(key);
-
+  get(key: string): Piece | undefined {
+    if (_cache.has(key)) {
+      return _cache.get(key);
+    }
     const parts = key.split("|");
     const typeId = parts[0];
     const rawArgs = parts.slice(1);
 
     const serializer = _serializers.get(typeId);
-    if (!serializer) throw new Error(`Unknown piece type: "${typeId}"`);
-
+    if (!serializer) {
+      throw new Error(`Unknown piece type: "${typeId}"`);
+    }
     // Resolve nested piece references: "Altar^none" → Registry.get("Altar|none")
-    const args = rawArgs.map((arg) =>
-      arg.includes("^") ? this.get(arg.replace(/\^/g, "|")) : arg,
+    const args: Array<string | Piece> = rawArgs.map((arg) =>
+      arg.includes("^") ? this.get(arg.replace(/\^/g, "|")) ?? arg : arg,
     );
 
     const piece = serializer.create(args);
@@ -67,23 +58,23 @@ export const Registry = {
    * Prefers the cached reverse-lookup for pieces created via Registry.get().
    * Falls back to piece.constructor.SERIALIZER.store() for pieces that were
    * constructed directly (e.g. Statue wrappers applied at runtime).
-   * @param {Piece} piece
-   * @returns {string}
    */
-  serialize(piece) {
+  serialize(piece: Piece): string {
     const key = _reverse.get(piece);
-    if (key !== undefined) return key;
-    const serializer = piece?.constructor?.SERIALIZER;
-    if (!serializer) throw new Error("Piece was not created via Registry");
+    if (key !== undefined) {
+      return key;
+    }
+    const serializer = (piece.constructor as { SERIALIZER?: Serializer }).SERIALIZER;
+    if (!serializer) {
+      throw new Error("Piece was not created via Registry");
+    }
     return serializer.store(piece);
   },
 
   /**
    * Parse a serialized key and return the piece. Alias for get().
-   * @param {string} str
-   * @returns {Piece}
    */
-  deserialize(str) {
+  deserialize(str: string): Piece | undefined {
     return this.get(str);
   },
 
@@ -91,9 +82,8 @@ export const Registry = {
    * Return a Map of tag → Map<typeId, template> for all registered types.
    * Excludes types whose example piece has the NOT_EDITABLE flag or is an Effect.
    * Mirrors Java's Registry.getSerializersByTags().
-   * @returns {Map<string, Map<string, string>>}
    */
-  getSerializersByTag() {
+  getSerializersByTag(): Map<string, Map<string, string>> {
     const result = new Map();
     for (const [typeId, ser] of _serializers) {
       let ex;
@@ -119,10 +109,8 @@ export const Registry = {
   /**
    * Return an example piece for the given typeId.
    * Used by the editor to render a preview of each type.
-   * @param {string} typeId
-   * @returns {Piece}
    */
-  getExample(typeId) {
+  getExample(typeId: string): Piece {
     const ser = _serializers.get(typeId);
     if (!ser) throw new Error(`Unknown piece type: "${typeId}"`);
     return ser.example();
@@ -135,29 +123,3 @@ export const Registry = {
     _reverse.clear();
   },
 };
-
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
-/**
- * Wrap a legacy bare factory function in a minimal Serializer-shaped object.
- * Provides create() only; tag/example/template/store throw (Uncategorised).
- * @param {string} typeId
- * @param {function} factory
- */
-function _wrapFactory(typeId, factory) {
-  return {
-    create: factory,
-    store() {
-      throw new Error(`${typeId}: no Serializer (legacy factory)`);
-    },
-    example() {
-      throw new Error(`${typeId}: no Serializer (legacy factory)`);
-    },
-    template() {
-      return typeId;
-    },
-    tag() {
-      return "Uncategorised";
-    },
-  };
-}

@@ -1,9 +1,11 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { TerrainUtils } from "../../src/core/terrain-utils.js";
-import { Registry } from "../../src/core/registry.js";
+import { TerrainUtils } from "../../src/core/terrain-utils.ts";
+import { Registry } from "../../src/core/registry.ts";
+import { Serializer } from "../../src/core/serializer.ts";
 import { Board, ROWS, COLUMNS } from "../../src/core/board.js";
 import { Terrain } from "../../src/core/terrain.ts";
 import { ON, OFF } from "../../src/core/state.ts";
+import { Decorator } from "../../src/pieces/terrain/decorators.js";
 import {
   NORTH,
   SOUTH,
@@ -23,19 +25,20 @@ const sym = Sym.of(".", RED);
 
 class TestTerrain extends Terrain { }
 
-/** Register a TestTerrain factory for the given typeId. */
+/** Register a TestTerrain Serializer for the given typeId. */
 function registerTerrain(typeId) {
-  Registry.register(
-    typeId,
-    () => new TestTerrain(typeId, TRAVERSABLE, NONE, sym),
-  );
+  Registry.register(typeId, new (class extends Serializer {
+    create(_args) { return new TestTerrain(typeId, TRAVERSABLE, NONE, sym); }
+    store(_piece) { return typeId; }
+    example() { return this.create([]); }
+    template(_id) { return typeId; }
+    tag() { return ""; }
+  })());
 }
 
 /** Create a minimal decorator stub wrapping a proxied terrain. */
 function makeDecorator(proxied) {
-  return {
-    getProxiedTerrain: () => proxied,
-  };
+  return new Decorator(proxied, proxied.name, proxied.flags, proxied.color, proxied.symbol);
 }
 
 // ── Setup ─────────────────────────────────────────────────────────────────────
@@ -139,10 +142,7 @@ describe("TerrainUtils.getTerrainOtherState", () => {
   });
 
   it("handles multi-part keys with 'on' only in the state segment", () => {
-    Registry.register(
-      "Door",
-      () => new TestTerrain("Door", TRAVERSABLE, NONE, sym),
-    );
+    registerTerrain("Door");
     const doorOn = Registry.get("Door|Blue|on");
     const doorOff = Registry.get("Door|Blue|off");
 
