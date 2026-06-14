@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { events } from "../../src/core/events.js";
+import { events } from "../../src/core/events.ts";
 
 beforeEach(() => {
   events.reset();

@@ -35,7 +35,7 @@ import {
 import { registerBasicTerrain } from "../../src/pieces/terrain/basic.js";
 import { registerFeaturesTerrain } from "../../src/pieces/terrain/features.js";
 import { Registry } from "../../src/core/registry.ts";
-import { events } from "../../src/core/events.js";
+import { events } from "../../src/core/events.ts";
 import { TerrainUtils } from "../../src/core/terrain-utils.ts";
 import { game } from "../../src/core/game.js";
 import { NONE, RED, BLUE, colorByName } from "../../src/core/color.ts";

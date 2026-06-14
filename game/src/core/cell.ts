@@ -5,7 +5,7 @@ import { Board } from "./board.js";
 import { Color } from "./color.ts";
 import { Direction } from "./direction.ts";
 import { Effect } from "./effect.ts";
-import { events } from "./events.js";
+import { events } from "./events.ts";
 import { GameEvent } from "./event.ts";
 import { isAnimatable } from "./animatable.ts";
 import { Item } from "./item.ts";

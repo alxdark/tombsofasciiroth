@@ -13,7 +13,7 @@ import {
   registerEffects,
 } from "../../src/pieces/effects/effects.js";
 import { Registry } from "../../src/core/registry.ts";
-import { events } from "../../src/core/events.js";
+import { events } from "../../src/core/events.ts";
 import { Sym } from "../../src/core/sym.ts";
 import { Alder } from "../../src/pieces/agents/trees.js";
 import {

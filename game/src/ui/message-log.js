@@ -1,4 +1,4 @@
-import { events } from "../core/events.js";
+import { events } from "../core/events.ts";
 
 const MAX_MESSAGES = 50;
 

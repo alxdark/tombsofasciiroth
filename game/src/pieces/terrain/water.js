@@ -3,7 +3,7 @@ import { FishPool } from "../../pieces/terrain/basic.js";
 import { Terrain } from "../../core/terrain.ts";
 import { Registry } from "../../core/registry.ts";
 import { TypeOnlySerializer } from "../../core/serializer.ts";
-import { events } from "../../core/events.js";
+import { events } from "../../core/events.ts";
 import {
   TRAVERSABLE,
   PENETRABLE,
@@ -23,7 +23,6 @@ import {
   LIGHTPINK,
 } from "../../core/color.ts";
 import { Sym } from "../../core/sym.ts";
-import { Animatable } from "../../core/animatable.js";
 
 // ── Water ─────────────────────────────────────────────────────────────────────
 

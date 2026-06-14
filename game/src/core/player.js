@@ -1,7 +1,7 @@
 import { Agent } from "./agent.ts";
 import { Item } from "./item.ts";
 import { GameEvent } from "./event.ts";
-import { events } from "./events.js";
+import { events } from "./events.ts";
 import { Color, GREEN, RED, NONE } from "./color.ts";
 import { Sym } from "./sym.ts";
 import { MirrorShield, Parabullet, Stoneray } from "../pieces/items/items.js";

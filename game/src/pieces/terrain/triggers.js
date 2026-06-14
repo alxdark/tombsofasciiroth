@@ -1,7 +1,7 @@
 import { Decorator } from "./decorators.js";
 import { Registry } from "../../core/registry.ts";
 import { TerrainUtils } from "../../core/terrain-utils.ts";
-import { events } from "../../core/events.js";
+import { events } from "../../core/events.ts";
 import { NONE, STEELBLUE, colorByName } from "../../core/color.ts";
 import { BaseSerializer } from "../../core/serializer.ts";
 import { getFlag } from "../../core/flags.ts";
@@ -433,10 +433,9 @@ export class TriggerOnceOnDrop extends Decorator {
     if (event.isCancelled) {
       return;
     }
-    if (
-      item.name === this.itemName ||
-      item.constructor.name === this.itemName
-    ) {
+    let typeId = "";
+    try { typeId = Registry.serialize(item).split("|")[0]; } catch (_) { }
+    if (item.name === this.itemName || typeId === this.itemName) {
       event.board.fireColorEvent(event, this.color, cell);
       TerrainUtils.removeDecorator(event, this);
     }

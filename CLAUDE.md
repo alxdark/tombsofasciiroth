@@ -61,7 +61,7 @@ Each piece type has a `Serializer` (from `game/src/core/serializer.ts`) that imp
 
 ### Event System
 
-`events` (singleton in `game/src/core/events.js`) is a publish/subscribe bus with typed channels: `game`, `player`, `inventory`, `flags`, `cell`, `message`. The view layer subscribes; the model fires. `GameEvent` (from `event.ts`) is the per-callback object passed to terrain/agent callbacks — it can be cancelled to veto a move.
+`events` (singleton in `game/src/core/events.ts`) is a publish/subscribe bus with typed channels: `game`, `player`, `inventory`, `flags`, `cell`, `message`. The view layer subscribes; the model fires. `GameEvent` (from `event.ts`) is the per-callback object passed to terrain/agent callbacks — it can be cancelled to veto a move.
 
 ### Animation
 

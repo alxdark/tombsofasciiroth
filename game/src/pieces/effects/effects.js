@@ -30,9 +30,8 @@ import {
   AMMUNITION,
   PENETRABLE,
 } from "../../core/flags.ts";
-import { events } from "../../core/events.js";
+import { events } from "../../core/events.ts";
 import { GameEvent } from "../../core/event.ts";
-import { Animatable } from "../../core/animatable.js";
 
 // ── Color oscillation (mirrors Util.java#oscillate) ───────────────────────────
 

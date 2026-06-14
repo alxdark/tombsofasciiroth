@@ -23,7 +23,7 @@ import {
   registerBasicTerrain,
 } from "../../src/pieces/terrain/basic.js";
 import { Registry } from "../../src/core/registry.ts";
-import { events } from "../../src/core/events.js";
+import { events } from "../../src/core/events.ts";
 import { TerrainUtils } from "../../src/core/terrain-utils.ts";
 import { game } from "../../src/core/game.js";
 import { NONE, RED, BLUE, GOLD } from "../../src/core/color.ts";

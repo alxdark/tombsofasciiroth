@@ -1,4 +1,4 @@
-import { events } from "../core/events.js";
+import { events } from "../core/events.ts";
 import { MAX_HEALTH } from "../core/player.js";
 import {
   MELEE_WEAPON,

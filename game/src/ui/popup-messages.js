@@ -1,4 +1,4 @@
-import { events } from "../core/events.js";
+import { events } from "../core/events.ts";
 import { COLUMNS } from "../core/board.js";
 import { game, STATE } from "../core/game.js";
 import { HIDES_ITEMS, PLAYER } from "../core/flags.ts";

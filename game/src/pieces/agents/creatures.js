@@ -2,7 +2,7 @@ import { Agent } from "../../core/agent.ts";
 import { AgentProxy } from "../../core/agent-proxy.ts";
 import { Registry } from "../../core/registry.ts";
 import { game } from "../../core/game.js";
-import { events } from "../../core/events.js";
+import { events } from "../../core/events.ts";
 import { EMPTY_HANDED } from "../../core/player.js";
 import { Targeting, findPathInDirection } from "./targeting.js";
 import { TerrainUtils } from "../../core/terrain-utils.ts";
@@ -65,7 +65,6 @@ import {
 import { Sym } from "../../core/sym.ts";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.ts";
 import { stateFromString } from "../../core/state.ts";
-import { Animatable } from "../../core/animatable.js";
 
 import {
   directionByName,

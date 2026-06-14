@@ -6,7 +6,7 @@ import {
 import { Terrain } from "../../core/terrain.ts";
 import { Registry } from "../../core/registry.ts";
 import { TerrainUtils } from "../../core/terrain-utils.ts";
-import { events } from "../../core/events.js";
+import { events } from "../../core/events.ts";
 import {
   is,
   not,
@@ -30,7 +30,6 @@ import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.ts";
 import { game } from "../../core/game.js";
 import { stateFromString } from "../../core/state.ts";
 import { DOWN } from "../../core/direction.ts";
-import { Animatable } from "../../core/animatable.js";
 
 // ── Decorator base class ──────────────────────────────────────────────────────
 

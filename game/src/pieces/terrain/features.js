@@ -15,7 +15,7 @@ import {
 import { Terrain } from "../../core/terrain.ts";
 import { Registry } from "../../core/registry.ts";
 import { TerrainUtils } from "../../core/terrain-utils.ts";
-import { events } from "../../core/events.js";
+import { events } from "../../core/events.ts";
 import {
   TRAVERSABLE,
   PENETRABLE,
@@ -49,7 +49,6 @@ import {
 import { Sym } from "../../core/sym.ts";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.ts";
 import { ON, OFF, stateFromString } from "../../core/state.ts";
-import { Animatable } from "../../core/animatable.js";
 
 import {
   directionByName,

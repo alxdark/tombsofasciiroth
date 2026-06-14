@@ -1,6 +1,6 @@
 import { Item } from "../../core/item.ts";
 import { Registry } from "../../core/registry.ts";
-import { events } from "../../core/events.js";
+import { events } from "../../core/events.ts";
 import { game } from "../../core/game.js";
 import { ADJ_DIRECTIONS } from "../../core/direction.ts";
 import { AgentProxy } from "../../core/agent-proxy.ts";
@@ -70,7 +70,6 @@ import {
 import { Sym } from "../../core/sym.ts";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.ts";
 import { oscillate } from "../effects/effects.js";
-import { Animatable } from "../../core/animatable.js";
 
 // ── Keys ─────────────────────────────────────────────────────────────────────
 

@@ -13,6 +13,10 @@
  * All channels support multiple subscribers.
  */
 
+import { Agent } from "./agent";
+import { Cell } from "./cell";
+import { Player, PlayerBag } from "./player";
+
 /** @typedef {function(): void} VoidFn */
 /** @typedef {function(Player): void} PlayerFn */
 /** @typedef {function(Player): void} InventoryFn */
@@ -22,182 +26,128 @@
 /** @typedef {function(string): void} ModalFn */
 
 class Events {
+  _gamePaused: Array<() => void>;
+  _gameResumed: Array<() => void>;
+  _playerChanged: Array<(p: Player) => void>;
+  _inventoryChanged: Array<(p: PlayerBag) => void>;
+  _flagsChanged: Array<(a: Agent) => void>;
+  _cellChanged: Array<(c: Cell) => void>;
+  _message: Array<(c: Cell, s: string) => void>;
+  _modalMessage: Array<(s: string) => void>;
+  _clearCell: Array<(c: Cell) => void>;
+  _clearCurrentCell: Array<() => void>;
+  _clearAllCells: Array<() => void>;
+  _handleInventoryMessaging: Array<() => void>;
+  _handleModalMessage: Array<() => void>;
+  _fallThrough: Array<(n1: number, n2: number) => void>;
+  _scrollPage: Array<(s1: string, s2: string) => void>;
   constructor() {
-    /** @type {VoidFn[]} */
     this._gamePaused = [];
-    /** @type {VoidFn[]} */
     this._gameResumed = [];
-    /** @type {PlayerFn[]} */
     this._playerChanged = [];
-    /** @type {InventoryFn[]} */
     this._inventoryChanged = [];
-    /** @type {FlagsFn[]} */
     this._flagsChanged = [];
-    /** @type {CellFn[]} */
     this._cellChanged = [];
-    /** @type {MessageFn[]} */
     this._message = [];
-    /** @type {ModalFn[]} */
     this._modalMessage = [];
-    /** @type {CellFn[]} */
     this._clearCell = [];
-    /** @type {VoidFn[]} */
     this._clearCurrentCell = [];
-    /** @type {VoidFn[]} */
     this._clearAllCells = [];
-    /** @type {VoidFn[]} */
     this._handleInventoryMessaging = [];
-    /** @type {VoidFn[]} */
     this._handleModalMessage = [];
-    /** @type {function(number, number): void[]} */
     this._fallThrough = [];
-    /** @type {function(string, string): void[]} */
     this._scrollPage = [];
   }
 
   // ── Registration ──────────────────────────────────────────────────────────
 
-  /** @param {VoidFn} fn */
-  onGamePaused(fn) {
+  onGamePaused(fn: () => void) {
     this._gamePaused.push(fn);
   }
-  /** @param {VoidFn} fn */
-  onGameResumed(fn) {
+  onGameResumed(fn: () => void) {
     this._gameResumed.push(fn);
   }
-  /** @param {PlayerFn} fn */
-  onPlayerChanged(fn) {
+  onPlayerChanged(fn: (p: Player) => void) {
     this._playerChanged.push(fn);
   }
-  /** @param {InventoryFn} fn */
-  onInventoryChanged(fn) {
+  onInventoryChanged(fn: (p: PlayerBag) => void) {
     this._inventoryChanged.push(fn);
   }
-  /** @param {FlagsFn} fn */
-  onFlagsChanged(fn) {
+  onFlagsChanged(fn: (a: Agent) => void) {
     this._flagsChanged.push(fn);
   }
-  /** @param {CellFn} fn */
-  onCellChanged(fn) {
+  onCellChanged(fn: (c: Cell) => void) {
     this._cellChanged.push(fn);
   }
-  /** @param {MessageFn} fn */
-  onMessage(fn) {
+  onMessage(fn: (c: Cell, s: string) => void) {
     this._message.push(fn);
   }
-  /** @param {ModalFn} fn */
-  onModalMessage(fn) {
+  onModalMessage(fn: (s: string) => void) {
     this._modalMessage.push(fn);
   }
-  /** @param {function(string, string): void} fn */
-  onScrollPage(fn) {
+  onScrollPage(fn: (s1: string, s2: string) => void) {
     this._scrollPage.push(fn);
   }
-  /** @param {CellFn} fn */
-  onClearCell(fn) {
+  onClearCell(fn: (c: Cell) => void) {
     this._clearCell.push(fn);
   }
-  /** @param {VoidFn} fn */
-  onClearCurrentCell(fn) {
+  onClearCurrentCell(fn: () => void) {
     this._clearCurrentCell.push(fn);
   }
-  /** @param {VoidFn} fn */
-  onClearAllCells(fn) {
+  onClearAllCells(fn: () => void) {
     this._clearAllCells.push(fn);
   }
-  /** @param {VoidFn} fn */
-  onHandleInventoryMessaging(fn) {
+  onHandleInventoryMessaging(fn: () => void) {
     this._handleInventoryMessaging.push(fn);
   }
-  /** @param {VoidFn} fn */
-  onHandleModalMessage(fn) {
+  onHandleModalMessage(fn: () => void) {
     this._handleModalMessage.push(fn);
   }
-  /** @param {function(number, number): void} fn */
-  onFallThrough(fn) {
+  onFallThrough(fn: (n1: number, n2: number) => void) {
     this._fallThrough.push(fn);
   }
-
-  // ── Firing ────────────────────────────────────────────────────────────────
-
   fireGamePaused() {
     for (const fn of this._gamePaused) fn();
   }
-
   fireGameResumed() {
     for (const fn of this._gameResumed) fn();
   }
-
-  /** @param {Player} player */
-  firePlayerChanged(player) {
+  firePlayerChanged(player: Player) {
     for (const fn of this._playerChanged) fn(player);
   }
-
-  /** @param {Player} bag */
-  fireInventoryChanged(bag) {
+  fireInventoryChanged(bag: PlayerBag) {
     for (const fn of this._inventoryChanged) fn(bag);
   }
-
-  /** @param {Agent} agent */
-  fireFlagsChanged(agent) {
+  fireFlagsChanged(agent: Agent) {
     for (const fn of this._flagsChanged) fn(agent);
   }
-
-  /**
-   * @param {Cell} cell
-   * @param {string} message
-   */
-  fireMessage(cell, message) {
+  fireMessage(cell: Cell, message: string) {
     for (const fn of this._message) fn(cell, message);
   }
-
-  /** @param {string} message */
-  fireModalMessage(message) {
+  fireModalMessage(message: string) {
     for (const fn of this._modalMessage) fn(message);
   }
-
-  /**
-   * @param {string} url   full URL to the HTML page
-   * @param {string} title display title for the dialog header
-   */
-  fireScrollPage(url, title) {
+  fireScrollPage(url: string, title: string) {
     for (const fn of this._scrollPage) fn(url, title);
   }
-
   fireHandleInventoryMessaging() {
     for (const fn of this._handleInventoryMessaging) fn();
   }
-
   fireClearCurrentCell() {
     for (const fn of this._clearCurrentCell) fn();
   }
-
-  /** @param {Cell} cell */
-  fireClearCell(cell) {
+  fireClearCell(cell: Cell) {
     for (const fn of this._clearCell) fn(cell);
   }
-
   fireHideAllMessages() {
     for (const fn of this._clearAllCells) fn();
   }
-
   fireHandleModalMessage() {
     for (const fn of this._handleModalMessage) fn();
   }
-
-  /**
-   * @param {string} boardId
-   * @param {number} x
-   * @param {number} y
-   */
-  /**
-   * @param {number} x
-   * @param {number} y
-   */
-  fireFallThrough(x, y) {
+  fireFallThrough(x: number, y: number) {
     for (const fn of this._fallThrough) fn(x, y);
   }
-
   /** Remove all listeners. Useful in tests and on game teardown. */
   reset() {
     this._gamePaused = [];

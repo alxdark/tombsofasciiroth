@@ -15,7 +15,7 @@ import {
   WEAPON,
   FIRE_RESISTANT,
 } from "../../src/core/flags.ts";
-import { events } from "../../src/core/events.js";
+import { events } from "../../src/core/events.ts";
 
 const dot = Sym.of(".", RED);
 

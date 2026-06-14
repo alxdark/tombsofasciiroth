@@ -8,7 +8,7 @@ import {
   Rock,
 } from "../../pieces/items/items.js";
 import { TerrainUtils } from "../../core/terrain-utils.ts";
-import { events } from "../../core/events.js";
+import { events } from "../../core/events.ts";
 import { ImmobileAgent } from "../../pieces/agents/creatures.js";
 import {
   TRAVERSABLE,
@@ -83,7 +83,6 @@ import {
 } from "../../core/direction.ts";
 import { game } from "../../core/game.js";
 import { getRandomDirection } from "../agents/targeting.js";
-import { Animatable } from "../../core/animatable.js";
 
 const EMPTY_HANDED = "Empty-handed";
 

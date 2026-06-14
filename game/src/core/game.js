@@ -1,7 +1,7 @@
 import { Board, ROWS, COLUMNS } from "./board.js";
 import { Player } from "./player.js";
 import { GameEvent } from "./event.ts";
-import { events } from "./events.js";
+import { events } from "./events.ts";
 import { store, serializeBoard, deserializeBoard } from "./store.js";
 import { animation } from "./animation.ts";
 import { loadBoard } from "../scenarios/loader.js";

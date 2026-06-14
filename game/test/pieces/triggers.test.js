@@ -12,7 +12,8 @@ import {
 } from "../../src/pieces/terrain/triggers.js";
 import { registerBasicTerrain } from "../../src/pieces/terrain/basic.js";
 import { Registry } from "../../src/core/registry.ts";
-import { events } from "../../src/core/events.js";
+import { Serializer } from "../../src/core/serializer.ts";
+import { events } from "../../src/core/events.ts";
 import { TerrainUtils } from "../../src/core/terrain-utils.ts";
 import { NONE, STEELBLUE, colorByName } from "../../src/core/color.ts";
 import { TRAVERSABLE, PENETRABLE, POISONED } from "../../src/core/flags.ts";
@@ -696,16 +697,22 @@ describe("TriggerOnceOnDrop", () => {
     expect(TerrainUtils.removeDecorator).toHaveBeenCalledWith(event, t);
   });
 
-  it("fires when item class name matches (display name differs)", () => {
+  it("fires when Registry type ID matches even if display name differs", () => {
+    // Register "Chalice" with display name "The Chalice" — mirrors the real Chalice item.
+    Registry.register("Chalice", new (class extends Serializer {
+      create(_args) { return { name: "The Chalice" }; }
+      store(_p) { return "Chalice"; }
+      example() { return { name: "The Chalice" }; }
+      template(id) { return id; }
+      tag() { return ""; }
+    })());
+    const item = Registry.get("Chalice");
     const floor = Registry.get("Floor");
     const t = new TriggerOnceOnDrop(floor, STEELBLUE, "Chalice");
     const cell = makeCell();
-    const board = cell.board;
-    const event = makeEvent({ board });
-    class Chalice { constructor() { this.name = "The Chalice"; } }
-    const item = new Chalice();
+    const event = makeEvent({ board: cell.board });
     t.onDropInternal(event, cell, item);
-    expect(board.fireColorEvent).toHaveBeenCalledWith(event, STEELBLUE, cell);
+    expect(cell.board.fireColorEvent).toHaveBeenCalledWith(event, STEELBLUE, cell);
     expect(TerrainUtils.removeDecorator).toHaveBeenCalledWith(event, t);
   });
 

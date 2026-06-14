@@ -1,4 +1,4 @@
-import { events } from "../core/events.js";
+import { events } from "../core/events.ts";
 import { store } from "../core/store.js";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -181,7 +181,7 @@ export async function showSaveDialog(onSave) {
 export async function showLoadDialog() {
   const saves = await store.listSaves();
   if (saves.length === 0) {
-    showConfirm("No saved games found.", () => {}, { okOnly: true });
+    showConfirm("No saved games found.", () => { }, { okOnly: true });
     return null;
   }
 
@@ -374,7 +374,7 @@ export function showModalMessage(message, onClose) {
   if (message && message.endsWith(".html")) {
     showWinDialog(message, onClose);
   } else {
-    showConfirm(message, () => {}, { okOnly: true });
+    showConfirm(message, () => { }, { okOnly: true });
   }
 }
 

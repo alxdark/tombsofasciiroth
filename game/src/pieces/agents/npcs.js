@@ -1,6 +1,6 @@
 import { Registry } from "../../core/registry.ts";
 import { game } from "../../core/game.js";
-import { events } from "../../core/events.js";
+import { events } from "../../core/events.ts";
 import {
   ORGANIC,
   FIRE_RESISTANT,
@@ -21,7 +21,6 @@ import { BaseSerializer } from "../../core/serializer.ts";
 import { stateFromString } from "../../core/state.ts";
 import { Targeting, getDistance } from "./targeting.js";
 import { AbstractAgent } from "./creatures.js";
-import { Animatable } from "../../core/animatable.js";
 
 // ── Combat stats for NPCs ─────────────────────────────────────────────────────
 
