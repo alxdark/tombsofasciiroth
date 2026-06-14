@@ -1,7 +1,7 @@
 import { Agent } from "../../core/agent.ts";
 import { AgentProxy } from "../../core/agent-proxy.ts";
 import { Registry } from "../../core/registry.ts";
-import { game } from "../../core/game.js";
+import { game } from "../../core/game.ts";
 import { events } from "../../core/events.ts";
 import { EMPTY_HANDED } from "../../core/player.js";
 import { Targeting, findPathInDirection } from "./targeting.js";

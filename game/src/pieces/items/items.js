@@ -1,7 +1,7 @@
 import { Item } from "../../core/item.ts";
 import { Registry } from "../../core/registry.ts";
 import { events } from "../../core/events.ts";
-import { game } from "../../core/game.js";
+import { game } from "../../core/game.ts";
 import { ADJ_DIRECTIONS } from "../../core/direction.ts";
 import { AgentProxy } from "../../core/agent-proxy.ts";
 import { Paralyzed, Pusher, Slider, Statue } from "../agents/creatures.js";

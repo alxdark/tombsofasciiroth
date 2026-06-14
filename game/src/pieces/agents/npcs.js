@@ -1,5 +1,5 @@
 import { Registry } from "../../core/registry.ts";
-import { game } from "../../core/game.js";
+import { game } from "../../core/game.ts";
 import { events } from "../../core/events.ts";
 import {
   ORGANIC,

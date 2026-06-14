@@ -26,7 +26,7 @@ File | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
 **Gotcha — truncated line numbers:** The "Uncovered Line #s" column is cut off by terminal width. The hint `...82-483,814-815` means there are more ranges before the visible part. To see exact source context for those lines:
 
 ```bash
-awk 'NR>=480 && NR<=490 {print NR": "$0}' game/src/core/game.js
+awk 'NR>=480 && NR<=490 {print NR": "$0}' game/src/core/game.ts
 ```
 
 **Gotcha — HTML report is unreliable:** The game.js.html file reports far fewer uncovered lines than the text summary (V8 coverage vs. Istanbul model mismatch). Ignore it; use the terminal text table.

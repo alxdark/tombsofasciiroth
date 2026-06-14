@@ -1,7 +1,7 @@
 import { Agent } from "./agent.ts";
 import { Board } from "./board.js";
 import { Cell } from "./cell.ts";
-import { Game } from "./game.js";
+import { Game } from "./game.ts";
 import { Player } from "./player.js";
 
 /**
@@ -14,8 +14,8 @@ export class GameEvent {
   board: Board;
   game: Game;
   _cancelled: boolean;
-  _cancelMessage: string | Cell | null;
-  _cancelCell: string | Cell | null;
+  _cancelMessage: string | null;
+  _cancelCell: Cell | null;
   _kills: Array<{ cell: Cell, agent: Agent }> | null;
   constructor(player: Player, board: Board, game: Game) {
     this.player = player;

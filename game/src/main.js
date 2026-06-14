@@ -1,6 +1,6 @@
 import { registerAllPieces } from "./pieces/registry.js";
 import { BoardView } from "./ui/board-view.js";
-import { game, STATE } from "./core/game.js";
+import { game, STATE } from "./core/game.ts";
 import { GameEvent } from "./core/event.ts";
 import { animation } from "./core/animation.ts";
 import { initInput, initMouseInput } from "./core/input.js";

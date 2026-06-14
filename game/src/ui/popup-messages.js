@@ -1,6 +1,6 @@
 import { events } from "../core/events.ts";
 import { COLUMNS } from "../core/board.js";
-import { game, STATE } from "../core/game.js";
+import { game, STATE } from "../core/game.ts";
 import { HIDES_ITEMS, PLAYER } from "../core/flags.ts";
 
 const POPUP_DURATION_MS = 2000;

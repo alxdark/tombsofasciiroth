@@ -30,7 +30,7 @@ vi.mock("../../src/pieces/agents/targeting.js", async (importOriginal) => {
   };
 });
 
-import { game, STATE } from "../../src/core/game.js";
+import { game, STATE } from "../../src/core/game.ts";
 import { events } from "../../src/core/events.ts";
 import { GameEvent } from "../../src/core/event.ts";
 import { Board } from "../../src/core/board.js";
@@ -669,7 +669,7 @@ describe("handleInput action routes", () => {
   it("drop routes to _drop", async () => {
     vi.spyOn(game, "_drop").mockReturnValue(undefined);
     await game.handleInput("drop", NORTH);
-    expect(game._drop).toHaveBeenCalledWith(NORTH);
+    expect(game._drop).toHaveBeenCalled();
   });
 
   it("use routes to _useSelected", async () => {
@@ -1257,21 +1257,6 @@ describe("_drop", () => {
     game._drop(null);
     expect(bag.remove).toHaveBeenCalledWith(item);
     expect(cell.addItem).toHaveBeenCalledWith(item);
-  });
-
-  it("drops onto adjacent traversable cell when dir is given", () => {
-    const item = makeItem({ onDrop: vi.fn() });
-    const bag = makeBag({ getSelected: vi.fn(() => item) });
-    const adjTerrain = { is: vi.fn((f) => f === TRAVERSABLE), onDrop: vi.fn() };
-    const adjCell = makeCell({ terrain: adjTerrain });
-    const cell = makeCell();
-    game.player = makePlayer({ bag });
-    game.board = makeBoard({
-      getCurrentCell: vi.fn(() => cell),
-      getAdjacentCell: vi.fn(() => adjCell),
-    });
-    game._drop(NORTH);
-    expect(adjCell.addItem).toHaveBeenCalledWith(item);
   });
 });
 

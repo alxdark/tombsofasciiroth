@@ -1,4 +1,4 @@
-import { game, STATE } from "./game.js";
+import { game, STATE } from "./game.ts";
 import { RANGED_WEAPON, VERTICAL } from "./flags.ts";
 import { ROWS, COLUMNS } from "./board.js";
 import {

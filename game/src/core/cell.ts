@@ -308,7 +308,7 @@ export class Cell {
   openContainer(containerName: string, item: Item | null, count: number, emptyTerrainKey: string, player: Player) {
     // Swap terrain immediately so the container can't be triggered again
     // while the animation plays (mirrors Java Cell.openContainer).
-    this.setTerrain(Registry.get(emptyTerrainKey));
+    this.setTerrain(Registry.get(emptyTerrainKey) as Terrain);
 
     // Play the Open animation, then drop items onto the cell floor on completion.
     const cell = this;

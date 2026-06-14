@@ -81,7 +81,7 @@ import {
   SOUTHWEST,
   NONE as DIR_NONE,
 } from "../../core/direction.ts";
-import { game } from "../../core/game.js";
+import { game } from "../../core/game.ts";
 import { getRandomDirection } from "../agents/targeting.js";
 
 const EMPTY_HANDED = "Empty-handed";

@@ -1,3 +1,4 @@
+import { Item } from "./item.ts";
 import { Piece } from "./piece.js";
 import { Registry } from "./registry.ts";
 import { Terrain } from "./terrain.js";
@@ -93,14 +94,10 @@ export class BaseSerializer extends Serializer {
    * manual resolution is needed outside of create().
    */
   unescTerrain(key: string): Terrain {
-    return Registry.get(key.replaceAll("^", "|"));
-  }
-
-  unescItem(key: string): Terrain {
-    return Registry.get(key.replaceAll("^", "|"));
+    return Registry.get(key.replaceAll("^", "|")) as Terrain;
   }
 
   unesc(key: string): Piece {
-    return Registry.get(key.replaceAll("^", "|"));
+    return Registry.get(key.replaceAll("^", "|")) as Piece;
   }
 }

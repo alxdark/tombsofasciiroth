@@ -9,7 +9,6 @@ import { Registry } from "./registry.ts";
 import { Item } from "./item.ts";
 import {
   PLAYER as PLAYER_FLAG,
-  TRAVERSABLE,
   RANGED_WEAPON,
   VERTICAL,
   PARALYZED,
@@ -23,14 +22,21 @@ import {
   UP,
   DOWN,
   ADJ_DIRECTIONS,
+  Direction,
 } from "./direction.ts";
 import { InFlightItem, Hit } from "../pieces/effects/effects.js";
 import {
   findPathToTarget,
   getDirectionToCell,
   getDistance,
+  Targeting,
 } from "../pieces/agents/targeting.js";
 import { randomColor } from "./color.ts";
+import { BoardView } from "../ui/board-view.js";
+import { Cell } from "./cell.ts";
+import { Agent } from "./agent.ts";
+import { Piece } from "./piece.ts";
+import type { SaveSlot } from "./save-format.ts";
 
 export const STATE = {
   MENU: "menu",
@@ -41,16 +47,15 @@ export const STATE = {
 };
 
 export class Game {
+  player!: Player;
+  board!: Board;
+  boardView!: BoardView;
+  state: string = STATE.MENU;
+  private _agentCells: Cell[];
+  onGameOver: Function | null;
+  onWon: ((s: string) => void) | null;
   constructor() {
-    /** @type {Player|null} */
-    this.player = null;
-    /** @type {Board|null} */
-    this.board = null;
-    /** @type {BoardView|null} */
-    this.boardView = null;
-    this.state = STATE.MENU;
     this._agentCells = [];
-
     /** Fired when the game transitions to GAME_OVER. */
     this.onGameOver = null;
     /** Fired when the game transitions to WON. */
@@ -78,7 +83,7 @@ export class Game {
    * @param {string} boardPath  e.g. "tutorial/start"
    * @param {string} scenarioURL  base URL for scenario assets
    */
-  async newGame(boardPath, scenarioURL) {
+  async newGame(boardPath: string, scenarioURL: string) {
     const { board, startX, startY, startInv } = await loadBoard(boardPath);
 
     const player = new Player("Player", scenarioURL, boardPath, startX, startY);
@@ -108,17 +113,17 @@ export class Game {
    * Load a saved game.
    * @returns {boolean} true if loaded successfully
    */
-  async loadGame(slotName) {
-    const save = await store.load(slotName);
+  async loadGame(slotName: string): Promise<boolean> {
+    const save = await store.load(slotName) as SaveSlot | null;
     if (!save) return false;
 
     const pd = save.player;
     const player = new Player(
-      pd.name ?? "Player",
-      pd.scenarioURL ?? "",
-      pd.boardID ?? "",
-      pd.startX ?? 0,
-      pd.startY ?? 0,
+      pd.name,
+      pd.scenarioURL,
+      pd.boardID,
+      pd.startX,
+      pd.startY,
     );
     player.bag.setEventFactory(() => new GameEvent(player, this.board, this));
 
@@ -167,8 +172,7 @@ export class Game {
     return true;
   }
 
-  /** @private */
-  _setContext(player, board) {
+  _setContext(player: Player, board: Board) {
     this.player = player;
     this.board = board;
     animation.setContext(board, player, this);
@@ -183,10 +187,8 @@ export class Game {
   /**
    * End the game: flash the background (if hasWon), then call onWon / onGameOver.
    * Mirrors Java's Game.gameOver(url, hasWon).
-   * @param {string} url  relative URL of the end-game HTML page
-   * @param {boolean} hasWon
    */
-  gameOver(url, hasWon) {
+  gameOver(url: string, hasWon: boolean) {
     this._transitionTo(hasWon ? STATE.WON : STATE.GAME_OVER);
     animation.stop();
     const fullUrl = (this.player?.scenarioURL ?? "") + url;
@@ -199,7 +201,7 @@ export class Game {
     const body = document.body;
     const originalBg = body.style.backgroundColor;
     const timer = setInterval(() => {
-      body.style.backgroundColor = randomColor();
+      body.style.backgroundColor = randomColor().toString();
       if (++flashes >= 20) {
         clearInterval(timer);
         body.style.backgroundColor = originalBg;
@@ -209,7 +211,7 @@ export class Game {
   }
 
   /** @private */
-  _transitionTo(newState) {
+  _transitionTo(newState: string) {
     this.state = newState;
   }
 
@@ -235,12 +237,13 @@ export class Game {
 
   /**
    * Handle a player action.
-   * @param {string} action
-   * @param {Direction} [dir]
    */
-  async handleInput(action, dir) {
+  async handleInput(action: string, dirOrNum: Direction | number) {
     if (this.state !== STATE.PLAYING) return;
     if (this.player?.is(PARALYZED) || this.player?.is(TURNED_TO_STONE)) return;
+
+    const dir = (typeof dirOrNum === "number") ? null : dirOrNum;
+    const index = (typeof dirOrNum === "number") ? dirOrNum : -1;
 
     switch (action) {
       case "move":
@@ -250,7 +253,7 @@ export class Game {
         this._pickup();
         break;
       case "drop":
-        this._drop(dir);
+        this._drop();
         break;
       case "use":
         this._useSelected();
@@ -283,10 +286,10 @@ export class Game {
         this.player.bag.moveSelectedDown();
         break;
       case "pickup-index":
-        this._pickupAtIndex(dir);
+        this._pickupAtIndex(index);
         break;
       case "bag-select":
-        this.player.bag.select(dir);
+        this.player.bag.select(index);
         break;
     }
     events.fireHandleInventoryMessaging();
@@ -295,7 +298,7 @@ export class Game {
   // ── Movement ────────────────────────────────────────────────────────────────
 
   /** @private */
-  async _movePlayer(dir) {
+  async _movePlayer(dir: Direction) {
     const { player, board } = this;
     // Block movement while the player is paralyzed or turned to stone.
     if (player.is(PARALYZED) || player.is(TURNED_TO_STONE)) return;
@@ -375,7 +378,7 @@ export class Game {
   }
 
   /** @private */
-  _notifyAdjacent(cell) {
+  _notifyAdjacent(cell: Cell) {
     const event = new GameEvent(this.player, this.board, this);
     if (cell.terrain) cell.terrain.onAdjacentTo(event, cell);
     for (const dir of ADJ_DIRECTIONS) {
@@ -387,7 +390,7 @@ export class Game {
   }
 
   /** @private */
-  _notifyNotAdjacent(cell) {
+  _notifyNotAdjacent(cell: Cell) {
     const event = new GameEvent(this.player, this.board, this);
     if (cell.terrain) cell.terrain.onNotAdjacentTo(event, cell);
     for (const dir of ADJ_DIRECTIONS) {
@@ -398,10 +401,8 @@ export class Game {
     }
   }
 
-  // ── Board navigation ────────────────────────────────────────────────────────
-
   /** @private */
-  async _loadOrRestoreBoard(boardID) {
+  async _loadOrRestoreBoard(boardID: string) {
     const savedJSON = this.player.unsavedMaps.get(boardID);
     if (savedJSON) {
       const board = new Board();
@@ -418,7 +419,7 @@ export class Game {
   }
 
   /** @private */
-  _switchBoard(newBoardID, newBoard, entryX, entryY) {
+  _switchBoard(newBoardID: string, newBoard: Board, entryX: number, entryY: number) {
     this.player.boardID = newBoardID;
     this._setContext(this.player, newBoard);
     const entryCell = newBoard.getCellAt(entryX, entryY);
@@ -434,7 +435,7 @@ export class Game {
   }
 
   /** @private */
-  async _navigateBoard(dir, fromCell) {
+  async _navigateBoard(dir: Direction, fromCell: Cell) {
     const adjacentPath = this.board.getAdjacentBoard(dir);
     if (!adjacentPath) return;
 
@@ -470,7 +471,6 @@ export class Game {
       entryX = newBoard.startX;
       entryY = newBoard.startY;
     }
-
     this._switchBoard(adjacentPath, newBoard, entryX, entryY);
   }
 
@@ -478,11 +478,8 @@ export class Game {
    * Teleport the player to a specific board and position.
    * Called by Player.teleport() after the fade animation completes.
    * Mirrors Java Game.teleport(): saves current board, loads target, places player.
-   * @param {string} boardID
-   * @param {number} x
-   * @param {number} y
    */
-  async teleportTo(boardID, x, y) {
+  async teleportTo(boardID: string, x: number, y: number) {
     const { player, board: oldBoard } = this;
 
     // Resolve relative boardID using the current board's directory, falling
@@ -534,10 +531,8 @@ export class Game {
   /**
    * Pick up the item at the given display-list index on the current cell.
    * Index 0 = first item in the grouped display list (same as pressing 'p').
-   * @private
-   * @param {number} index
    */
-  _pickupAtIndex(index) {
+  _pickupAtIndex(index: number) {
     const { player, board } = this;
     const cell = board.getCurrentCell();
     if (!cell || cell.isBagEmpty) return;
@@ -564,7 +559,7 @@ export class Game {
   }
 
   /** @private */
-  _drop(dir) {
+  _drop() {
     const { player, board } = this;
     const cell = board.getCurrentCell();
     if (!cell) return;
@@ -572,21 +567,14 @@ export class Game {
     const item = player.bag.getSelected();
     if (!item || item.name === "Empty-handed") return;
 
-    // Drop in direction if dir given, else on current cell
-    let targetCell = cell;
-    if (dir) {
-      const adj = board.getAdjacentCell(cell.x, cell.y, dir);
-      if (adj && adj.terrain?.is?.(TRAVERSABLE)) targetCell = adj;
-    }
-
     const event = new GameEvent(player, board, this);
-    item.onDrop(event, targetCell);
+    item.onDrop(event, cell);
     if (event.isCancelled) {
       this._showCancelMessage(event);
       return;
     }
 
-    targetCell.terrain?.onDrop(event, targetCell, item);
+    cell.terrain?.onDrop(event, cell, item);
     if (event.isCancelled) {
       // Item vanishes into lava etc. — still remove from bag
       player.bag.remove(item);
@@ -594,12 +582,11 @@ export class Game {
     }
 
     player.bag.remove(item);
-    targetCell.addItem(item);
+    cell.addItem(item);
 
     this._runAgentTurns(event);
   }
 
-  /** @private */
   _useSelected() {
     const { player, board } = this;
     const cell = board.getCurrentCell();
@@ -609,7 +596,7 @@ export class Game {
     if (!item || item.name === "Empty-handed") return;
 
     const event = new GameEvent(player, board, this);
-    item.onUse(event, cell, player);
+    item.onUse(event);
     if (event.isCancelled) {
       this._showCancelMessage(event);
       return;
@@ -618,8 +605,7 @@ export class Game {
     this._runAgentTurns(event);
   }
 
-  /** @private */
-  _throwItem(dir) {
+  _throwItem(dir: Direction) {
     const { player, board } = this;
     const cell = board.getCurrentCell();
     if (!cell) return;
@@ -632,8 +618,7 @@ export class Game {
     cell.addEffect(projectile);
   }
 
-  /** @private */
-  _fireRanged(dir) {
+  _fireRanged(dir: Direction) {
     const { player, board } = this;
     if (player.is(PARALYZED) || player.is(TURNED_TO_STONE)) return;
     const cell = board.getCurrentCell();
@@ -660,10 +645,8 @@ export class Game {
     cell.addEffect(projectile);
   }
 
-  // ── Combat ──────────────────────────────────────────────────────────────────
-
   /** @private */
-  _meleeAttack(attackerCell, targetCell, dir) {
+  _meleeAttack(attackerCell: Cell, targetCell: Cell, dir: Direction) {
     const { player, board } = this;
     const event = new GameEvent(player, board, this);
     const target = targetCell.agent;
@@ -672,7 +655,7 @@ export class Game {
     player.onHit(event, attackerCell, targetCell, target);
 
     // Target reacts to being hit — pass attackerCell (Java convention: agentLoc = attacker's cell)
-    target.onHitBy(event, attackerCell, player, dir);
+    if (target) target.onHitBy(event, attackerCell, player, dir);
 
     // Remove any agents killed by the attack
     if (event.kills) {
@@ -689,8 +672,6 @@ export class Game {
     return event;
   }
 
-  // ── Agent movement ──────────────────────────────────────────────────────────
-
   /**
    * Move an agent according to a Targeting specification.
    * Called by agent onFrame handlers.
@@ -699,7 +680,7 @@ export class Game {
     return new GameEvent(this.player, this.board, this);
   }
 
-  agentMove(cell, agent, targeting) {
+  agentMove(cell: Cell, agent: Agent, targeting: Targeting) {
     if (!this.board) return;
     const dir = findPathToTarget(this.board, cell, agent, targeting);
     if (dir != null) {
@@ -711,7 +692,7 @@ export class Game {
   /**
    * Execute an agent move in a specific direction (for RollingBoulder, Pusher, Tumbleweed).
    */
-  agentMoveInDirection(event, cell, agent, dir) {
+  agentMoveInDirection(event: GameEvent, cell: Cell, agent: Agent, dir: Direction) {
     if (!this.board) return;
     const next = this.board.getAdjacentCell(cell.x, cell.y, dir);
 
@@ -738,14 +719,16 @@ export class Game {
     const moving = cell.agent;
     if (moving) {
       cell.moveAgentTo(next, moving);
-      if (!next.isBagEmpty) next.onSteppedOn(event, next, next.agent);
+      if (!next.isBagEmpty && next.agent) {
+        next.onSteppedOn(event, next, next.agent);
+      }
     }
   }
 
   /**
    * Fire a projectile from an agent toward the player if within targeting range.
    */
-  agentShoot(cell, agent, ammo, targeting) {
+  agentShoot(cell: Cell, agent: Agent, ammo: Item, targeting: Targeting) {
     if (!this.board || !ammo) return;
     const playerCell = this.board.getCurrentCell();
     if (!playerCell) return;
@@ -763,13 +746,8 @@ export class Game {
   /**
    * Fire a projectile from a cell in a specific direction (used by terrain
    * like Shooter, and internally by agentShoot).
-   * @param {GameEvent} event
-   * @param {Cell} cell
-   * @param {Piece} originator
-   * @param {Item} ammo
-   * @param {Direction} dir
    */
-  shoot(event, cell, originator, ammo, dir) {
+  shoot(event: GameEvent, cell: Cell, originator: Piece, ammo: Item, dir: Direction) {
     if (!ammo || !dir) return;
     const projectile = new InFlightItem(ammo, dir, originator);
     cell.terrain?.onFlyOver(event, cell, projectile);
@@ -778,20 +756,18 @@ export class Game {
     }
   }
 
-  // ── Agent AI turns ──────────────────────────────────────────────────────────
-
-  /** @private */
-  _runAgentTurns(event) {
+  _runAgentTurns(event: GameEvent) {
     if (!this.board || !this.player) return;
     const board = this.board;
     const baseEvent = event ?? new GameEvent(this.player, board, this);
 
     // Collect all non-player agents
     this._agentCells.length = 0;
-    board.visit((cell) => {
+    board.visit((cell: Cell, n: number) => {
       if (cell.agent && !cell.agent.is(PLAYER_FLAG)) {
         this._agentCells.push(cell);
       }
+      return true;
     });
 
     for (const cell of this._agentCells) {
@@ -802,24 +778,18 @@ export class Game {
     }
   }
 
-  // ── Save ────────────────────────────────────────────────────────────────────
-
-  async save(slotName) {
+  async save(slotName: string) {
     if (this.player && this.board) {
       await store.save(this.player, this.board, slotName);
     }
   }
 
-  // ── Helpers ─────────────────────────────────────────────────────────────────
-
-  /** @private */
-  _showCancelMessage(event) {
+  _showCancelMessage(event: GameEvent) {
     const msg = event._cancelMessage;
     const cell = event._cancelCell ?? this.board?.getCurrentCell();
-    if (msg) events.fireMessage(cell, msg);
+    if (msg && cell) events.fireMessage(cell, msg);
   }
 
-  /** @private */
   _fireFull() {
     if (this.player) {
       events.firePlayerChanged(this.player);
@@ -838,11 +808,8 @@ export const game = new Game();
  * Return the item at visual display index `index` in the grouped item list for
  * the given cell. Groups items by name (matching popup display order).
  * Index 0 = first item shown in the popup (pressing '1' or 'p').
- * @param {Cell} cell
- * @param {number} index
- * @returns {Item|null}
  */
-function _itemAtDisplayIndex(cell, index) {
+function _itemAtDisplayIndex(cell: Cell, index: number): Item | null {
   const seen = new Set();
   let count = 0;
   for (const item of cell.items) {

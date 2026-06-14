@@ -53,7 +53,7 @@ export const TerrainUtils = {
     } else {
       key = key.replace(/\boff\b/g, "on");
     }
-    return Registry.get(key);
+    return Registry.get(key) as Terrain;
   },
 
   /**

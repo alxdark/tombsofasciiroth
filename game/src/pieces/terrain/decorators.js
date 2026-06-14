@@ -27,7 +27,7 @@ import {
 } from "../../core/color.ts";
 import { Sym } from "../../core/sym.ts";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.ts";
-import { game } from "../../core/game.js";
+import { game } from "../../core/game.ts";
 import { stateFromString } from "../../core/state.ts";
 import { DOWN } from "../../core/direction.ts";
 

@@ -30,7 +30,7 @@ import {
   Salmon,
   registerCreatures,
 } from "../../src/pieces/agents/creatures.js";
-import { game } from "../../src/core/game.js";
+import { game } from "../../src/core/game.ts";
 import { Sym } from "../../src/core/sym.ts";
 import {
   NONE,

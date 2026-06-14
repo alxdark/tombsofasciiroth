@@ -1,6 +1,6 @@
 import { Board } from "./board.js";
 import { GameEvent } from "./event.ts";
-import { Game } from "./game.js";
+import { Game } from "./game.ts";
 import { Player } from "./player.js";
 
 const FRAME_MS = 80; // ~12.5 fps, matching Java's 80 ms period
@@ -17,9 +17,9 @@ const FRAME_MS = 80; // ~12.5 fps, matching Java's 80 ms period
  * the game loop starts via setContext().
  */
 export class AnimationManager {
-  #board: Board | null = null;
-  #player: Player | null = null;
-  #game: Game | null = null;
+  #board!: Board;
+  #player!: Player;
+  #game!: Game;
   #running: boolean = false;
   #rafId: number | null = null;
   lastTime: number = 0;
