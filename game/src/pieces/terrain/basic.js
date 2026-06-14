@@ -83,8 +83,7 @@ import {
 } from "../../core/direction.ts";
 import { game } from "../../core/game.js";
 import { getRandomDirection } from "../agents/targeting.js";
-
-/** @typedef {import('../../core/animatable.ts').Animatable} Animatable */
+import { Animatable } from "../../core/animatable.js";
 
 const EMPTY_HANDED = "Empty-handed";
 

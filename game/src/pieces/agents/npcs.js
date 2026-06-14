@@ -21,8 +21,7 @@ import { BaseSerializer } from "../../core/serializer.ts";
 import { stateFromString } from "../../core/state.ts";
 import { Targeting, getDistance } from "./targeting.js";
 import { AbstractAgent } from "./creatures.js";
-
-/** @typedef {import('../../core/animatable.ts').Animatable} Animatable */
+import { Animatable } from "../../core/animatable.js";
 
 // ── Combat stats for NPCs ─────────────────────────────────────────────────────
 

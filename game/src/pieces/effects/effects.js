@@ -32,8 +32,7 @@ import {
 } from "../../core/flags.ts";
 import { events } from "../../core/events.js";
 import { GameEvent } from "../../core/event.ts";
-
-/** @typedef {import('../../core/animatable.ts').Animatable} Animatable */
+import { Animatable } from "../../core/animatable.js";
 
 // ── Color oscillation (mirrors Util.java#oscillate) ───────────────────────────
 

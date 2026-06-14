@@ -49,8 +49,8 @@ import {
 import { Sym } from "../../core/sym.ts";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.ts";
 import { ON, OFF, stateFromString } from "../../core/state.ts";
+import { Animatable } from "../../core/animatable.js";
 
-/** @typedef {import('../../core/animatable.ts').Animatable} Animatable */
 import {
   directionByName,
   NONE as DIR_NONE,

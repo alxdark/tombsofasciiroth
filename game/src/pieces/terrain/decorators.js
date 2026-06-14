@@ -30,8 +30,7 @@ import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.ts";
 import { game } from "../../core/game.js";
 import { stateFromString } from "../../core/state.ts";
 import { DOWN } from "../../core/direction.ts";
-
-/** @typedef {import('../../core/animatable.ts').Animatable} Animatable */
+import { Animatable } from "../../core/animatable.js";
 
 // ── Decorator base class ──────────────────────────────────────────────────────
 

@@ -70,8 +70,7 @@ import {
 import { Sym } from "../../core/sym.ts";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.ts";
 import { oscillate } from "../effects/effects.js";
-
-/** @typedef {import('../../core/animatable.ts').Animatable} Animatable */
+import { Animatable } from "../../core/animatable.js";
 
 // ── Keys ─────────────────────────────────────────────────────────────────────
 

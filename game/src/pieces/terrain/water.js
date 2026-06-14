@@ -23,8 +23,7 @@ import {
   LIGHTPINK,
 } from "../../core/color.ts";
 import { Sym } from "../../core/sym.ts";
-
-/** @typedef {import('../../core/animatable.ts').Animatable} Animatable */
+import { Animatable } from "../../core/animatable.js";
 
 // ── Water ─────────────────────────────────────────────────────────────────────
 
