@@ -13,9 +13,7 @@ import { Piece } from "./piece.ts";
  * no-ops by default.
  */
 export class Agent extends Piece {
-  onColorEvent(event: any, color: any, cell: Cell) {
-    throw new Error("Method not implemented.");
-  }
+  onColorEvent(event: GameEvent, color: any, cell: Cell) { }
   /**
    * Apply a health change to this agent.
    * For the player: adjusts HP and returns current HP.
