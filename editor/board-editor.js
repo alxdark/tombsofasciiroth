@@ -245,7 +245,7 @@ export class BoardEditor extends BoardView {
     selectedEditor.setLastPaintedPiece();
 
     // Import editorState lazily to avoid circular dependency
-    import("./editor-state.ts").then(({ editorState }) => {
+    import("./editor-state.js").then(({ editorState }) => {
       editorState.setDirty(true);
       editorState.userHasPlacedPiece = true;
     });

@@ -3,7 +3,7 @@
  * Uses a <dialog> element created once and reused.
  */
 
-import { editorState } from "./editor-state.ts";
+import { editorState } from "./editor-state.js";
 import {
   NORTH,
   SOUTH,
