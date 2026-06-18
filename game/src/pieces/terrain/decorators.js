@@ -744,7 +744,7 @@ export class PieceCreator extends Decorator {
       return new PieceCreator(
         _rt(terrain),
         colorByName(color) ?? NONE,
-        piece,
+        _rt(piece),
         atOrigin === "true",
       );
     }
