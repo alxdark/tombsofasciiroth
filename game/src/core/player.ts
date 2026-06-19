@@ -4,7 +4,7 @@ import { GameEvent } from "./event.ts";
 import { events } from "./events.ts";
 import { Color, GREEN, RED, NONE } from "./color.ts";
 import { Sym } from "./sym.ts";
-import { MirrorShield, Parabullet, Stoneray } from "../pieces/items/items.js";
+import { hasAmmo, HasAmmo, MirrorShield, Parabullet, Stoneray } from "../pieces/items/items.ts";
 import {
   PLAYER,
   NOT_EDITABLE,
@@ -17,6 +17,10 @@ import {
 // game is imported lazily to avoid circular dep issues at module init time
 import { game } from "./game.ts";
 import { Fade } from "../pieces/effects/effects.js";
+import { Cell } from "./cell.ts";
+import { Direction } from "./direction.ts";
+import { Board } from "./board.ts";
+import { registerFeaturesTerrain } from "../pieces/terrain/features.js";
 
 export const MAX_HEALTH = 255;
 
@@ -34,19 +38,17 @@ class EmptyHanded extends Item {
  */
 export const EMPTY_HANDED = new EmptyHanded();
 
-// ── PlayerSymbol ──────────────────────────────────────────────────────────────
-
-function playerColor(outside, health) {
+function playerColor(outside: boolean, health: number): Color {
   return outside
-    ? `rgb(${MAX_HEALTH - health},0,0)`
-    : `rgb(${MAX_HEALTH},${health},${health})`;
+    ? new Color("", `rgb(${MAX_HEALTH - health},0,0)`)
+    : new Color("", `rgb(${MAX_HEALTH},${health},${health})`);
 }
 
-function playerBg(player) {
+function playerBg(player: Player): Color | null {
   if (player._healCountDown > 0) {
-    return GREEN.hex;
+    return GREEN;
   } else if (player._damageCountDown > 0) {
-    return RED.hex;
+    return RED;
   }
   return null;
 }
@@ -63,8 +65,9 @@ function playerBg(player) {
  *   GREEN during heal flash, RED during damage flash, otherwise none
  */
 class PlayerSymbol extends Sym {
-  /** @param {Player} player */
-  constructor(player) {
+  _player: Player;
+  backgroundColor: Color;
+  constructor(player: Player) {
     super(
       "@",
       playerColor(false, player.health),
@@ -74,26 +77,30 @@ class PlayerSymbol extends Sym {
     );
     this._player = player;
     this.entity = "@";
-    this.color = new Color("", null);
-    this.backgroundColor = new Color("", null);
+    this.color = NONE;
+    this.backgroundColor = NONE;
   }
-  /** @param {boolean} outside */
-  getColor(outside) {
+  getColor(outside: boolean): Color | null {
     const hex = playerColor(outside, this._player.health);
-    if (hex === null) return null;
-    this.color.hex = hex;
+    if (hex === null) {
+      return null;
+    }
+    this.color = hex;
     return this.color;
   }
-  /** @param {boolean} _outside */
-  getBackground(_outside) {
+  getBackground(outside: boolean): Color | null {
     const hex = playerBg(this._player);
     if (hex === null) return null;
-    this.backgroundColor.hex = hex;
+    this.backgroundColor = hex;
     return this.backgroundColor;
   }
 }
 
-// ── PlayerBag ─────────────────────────────────────────────────────────────────
+type Entry = {
+  piece: EmptyHanded;
+  count: number;
+  ammo: number;
+}
 
 /**
  * The player's inventory bag. Always contains EMPTY_HANDED at index 0.
@@ -102,17 +109,13 @@ class PlayerSymbol extends Sym {
  * Entries are {piece, count, ammo} objects (not Piece subclasses).
  */
 export class PlayerBag {
+  _entries: Entry[];
+  _selectedIndex: number;
+  _createEvent: (() => GameEvent) | undefined;
   constructor() {
     /** @type {Array<{piece: Item, count: number, ammo: number}>} */
     this._entries = [{ piece: EMPTY_HANDED, count: 1, ammo: 0 }];
     this._selectedIndex = 0;
-    /**
-     * Injected by the Game controller after creation.
-     * Should return a GameEvent for the current turn.
-     * @type {function(): GameEvent}
-     */
-    // This doesn't get reset by the game when a board is opened from the editor.
-    this._createEvent = () => new GameEvent(null, null, null);
   }
 
   last() {
@@ -123,12 +126,9 @@ export class PlayerBag {
     return item;
   }
 
-  /** @param {function(): GameEvent} fn */
-  setEventFactory(fn) {
+  setEventFactory(fn: () => GameEvent) {
     this._createEvent = fn;
   }
-
-  // ── Selection ─────────────────────────────────────────────────────────────
 
   /** The currently selected item (or EMPTY_HANDED). */
   getSelected() {
@@ -136,7 +136,7 @@ export class PlayerBag {
   }
 
   /** True if this entry is the selected one. */
-  isSelected(entry) {
+  isSelected(entry: any) {
     return this._entries[this._selectedIndex] === entry;
   }
 
@@ -152,7 +152,7 @@ export class PlayerBag {
     this._changeSelection(0);
   }
 
-  select(index) {
+  select(index: number) {
     this._changeSelection(index);
   }
 
@@ -165,10 +165,7 @@ export class PlayerBag {
     }
   }
 
-  // ── Add / remove ──────────────────────────────────────────────────────────
-
-  /** @param {Item} item */
-  add(item) {
+  add(item: Item) {
     const entry = this._findEntry(item);
     if (entry) {
       entry.count++;
@@ -179,8 +176,7 @@ export class PlayerBag {
     events.fireInventoryChanged(this);
   }
 
-  /** @param {Item} item */
-  addAt(index, item) {
+  addAt(index: number, item: Item) {
     const entry = this._findEntry(item);
     if (entry) {
       entry.count++;
@@ -191,8 +187,7 @@ export class PlayerBag {
     events.fireInventoryChanged(this);
   }
 
-  /** @param {Item} item */
-  remove(item) {
+  remove(item: Item) {
     if (item === EMPTY_HANDED) return;
     const entry = this._findEntry(item);
     if (!entry) return;
@@ -212,33 +207,28 @@ export class PlayerBag {
     events.fireInventoryChanged(this);
   }
 
-  // ── Query ─────────────────────────────────────────────────────────────────
-
-  /** @param {Item} item */
-  contains(item) {
+  contains(item: Item) {
     return this._findEntry(item) != null;
   }
 
   /**
    * Returns the first item matching predicate fn, or null.
-   * @param {function(Item): boolean} fn
    */
-  find(fn) {
+  find(fn: (i: Item) => boolean) {
     for (const entry of this._entries) {
       if (fn(entry.piece)) return entry.piece;
     }
     return null;
   }
 
-  /** @param {string} name  item name or type name */
-  getByName(name) {
+  getByName(name: string): Item | null {
     for (const entry of this._entries) {
       if (entry.piece.name === name) return entry.piece;
     }
     return null;
   }
 
-  getCount(item) {
+  getCount(item: Item) {
     const entry = this._findEntry(item);
     return entry ? entry.count : 0;
   }
@@ -247,12 +237,9 @@ export class PlayerBag {
     return this._entries.length;
   }
 
-  /** All entries (read-only view). @returns {Array} */
-  get entries() {
+  get entries(): Entry[] {
     return this._entries;
   }
-
-  // ── Reordering ────────────────────────────────────────────────────────────
 
   moveSelectedUp() {
     const sel = this._entries[this._selectedIndex];
@@ -278,10 +265,8 @@ export class PlayerBag {
 
   /**
    * Exchange the current selection for a new item.
-   * @param {Item} item
-   * @returns {Item|null} the item given up
    */
-  exchange(item) {
+  exchange(item: Item): Item | null {
     const sel = this._entries[this._selectedIndex];
     if (sel.piece === EMPTY_HANDED) return null;
     const old = sel.piece;
@@ -293,36 +278,37 @@ export class PlayerBag {
 
   /**
    * Quietly set the selection index (during deserialization, no events).
-   * @param {number} index
    */
-  setInitialSelection(index) {
+  setInitialSelection(index: number) {
     this._selectedIndex = Math.max(
       0,
       Math.min(index, this._entries.length - 1),
     );
   }
 
-  // ── Private ───────────────────────────────────────────────────────────────
-
-  _findEntry(piece) {
+  _findEntry(piece: Item) {
     return this._entries.find((e) => e.piece === piece) ?? null;
   }
 
-  _getIndex(piece) {
+  _getIndex(piece: Item) {
     return this._entries.findIndex((e) => e.piece === piece);
   }
 
-  _changeIndex(delta) {
+  _changeIndex(delta: number) {
     let i = this._selectedIndex + delta;
     if (i < 0) i = this._entries.length - 1;
     else if (i >= this._entries.length) i = 0;
     this._changeSelection(i);
   }
 
-  _changeSelection(newIndex) {
+  _changeSelection(newIndex: number) {
     if (newIndex < 0 || newIndex >= this._entries.length) return;
+    if (typeof this._createEvent !== "function") {
+      return;
+    }
     const event = this._createEvent();
-    const cell = event.board?.getCurrentCell() ?? null;
+    const cell = event.board?.getCurrentCell()
+    if (!cell) return;
 
     const oldItem = this._entries[this._selectedIndex].piece;
     oldItem.onDeselect(event, cell);
@@ -336,23 +322,20 @@ export class PlayerBag {
     events.fireInventoryChanged(this);
   }
 
-  _combineAmmoIfNecessary(item) {
+  _combineAmmoIfNecessary(item: Item) {
     // Duck-typed ConsumesAmmo: weapon has getAmmoType()
     // Duck-typed ProvidesAmmo: ammo item is AMMUNITION and some weapon in bag has getAmmoType() === item
     let weapon = null;
     let ammo = null;
 
-    if (typeof item.getAmmoType === "function") {
+    if (hasAmmo(item)) {
       // item is the weapon
       weapon = item;
       ammo = item.getAmmoType();
     } else {
       // item might be ammo for a weapon already in the bag
       for (const e of this._entries) {
-        if (
-          typeof e.piece.getAmmoType === "function" &&
-          e.piece.getAmmoType() === item
-        ) {
+        if (hasAmmo(e.piece) && e.piece.getAmmoType() === item) {
           weapon = e.piece;
           ammo = item;
           break;
@@ -376,11 +359,12 @@ export class PlayerBag {
     }
   }
 
-  _splitAmmoIfNecessary(item) {
+  _splitAmmoIfNecessary(item: Item) {
     // When the last copy of a ConsumesAmmo weapon is removed and it has loaded
     // ammo, split that ammo back into individual items at the same position.
-    if (typeof item.getAmmoType !== "function") return;
-
+    if (!hasAmmo(item)) {
+      return;
+    }
     const weaponEntry = this._findEntry(item);
     if (weaponEntry === null) return;
     if (weaponEntry.count !== 1 || weaponEntry.ammo <= 0) return;
@@ -413,14 +397,16 @@ export class PlayerBag {
  *   returns current health after the change
  */
 export class Player extends Agent {
-  /**
-   * @param {string} name
-   * @param {string} scenarioURL   base URL of the current scenario
-   * @param {string} boardID       path stem of the current board
-   * @param {number} startX        default entry column
-   * @param {number} startY        default entry row
-   */
-  constructor(name, scenarioURL, boardID, startX, startY) {
+  _healCountDown: number;
+  _damageCountDown: number;
+  bag: PlayerBag;
+  scenarioURL: string;
+  boardID: string;
+  health: number;
+  startX: number;
+  startY: number;
+  unsavedMaps: Map<any, any>;
+  constructor(name: string, scenarioURL: string, boardID: string, startX: number, startY: number) {
     // Pass a placeholder symbol to satisfy Piece's validation, then replace
     // it with the live PlayerSymbol that closes over this player instance.
     super(name, NOT_EDITABLE | ORGANIC | PLAYER, NONE, Sym.of("@", NONE));
@@ -436,17 +422,17 @@ export class Player extends Agent {
     this._healCountDown = 0;
   }
 
-  add(flag) {
+  add(flag: number) {
     this.flags |= flag;
     events.fireFlagsChanged(this);
   }
 
-  remove(flag) {
+  remove(flag: number) {
     this.flags &= ~flag;
     events.fireFlagsChanged(this);
   }
 
-  setHealth(h) {
+  setHealth(h: number) {
     this.health = h;
     events.firePlayerChanged(this);
   }
@@ -454,10 +440,8 @@ export class Player extends Agent {
   /**
    * Apply a health delta. Positive = damage, negative = heal.
    * Returns current health. If health reaches 0, the game-over callback fires.
-   * @param {number} delta
-   * @returns {number} current health
    */
-  changeHealth(delta) {
+  changeHealth(delta: number): number {
     if (delta === 0) return this.health;
     const old = this.health;
     this.health = Math.max(0, Math.min(MAX_HEALTH, this.health - delta));
@@ -478,20 +462,20 @@ export class Player extends Agent {
     return this.health;
   }
 
-  canEnter(_direction, _from, _to) {
+  canEnter() {
     return true;
   }
 
-  onHit(event, attackerLoc, agentLoc, agent) {
+  onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
     const item = this.bag.getSelected();
     item.onHit(event, agentLoc, agent);
   }
 
-  onHitBy(event, _agentLoc, _agent, _dir) {
+  onHitBy(event: GameEvent, _agentLoc: Cell, _agent: Agent, _dir: Direction) {
     event.cancel();
   }
 
-  onHitByItem(event, itemLoc, item, dir) {
+  onHitByItem(event: GameEvent, itemLoc: Cell, item: Item, dir: Direction) {
     const selected = this.bag.getSelected();
     if (
       (item instanceof Parabullet || item instanceof Stoneray) &&
@@ -507,7 +491,7 @@ export class Player extends Agent {
    * from the current cell, plays a Fade animation on the adjacent cell in the
    * movement direction, then calls Game.teleportTo() when the fade completes.
    */
-  teleport(event, dir, boardID, x, y) {
+  teleport(event: GameEvent, dir: Direction, boardID: string, x: number, y: number) {
     event.cancel();
     const currentCell = event.board?.getCurrentCell?.();
     if (!currentCell) return;
@@ -521,14 +505,11 @@ export class Player extends Agent {
     event.board.notifyCellChange(adjCell);
   }
 
-  // ── Animation frame ───────────────────────────────────────────────────────
-
   /**
    * Called each animation tick. Counts down the damage/heal flash and
    * triggers a re-render when they expire.
-   * @param {Cell} cell
    */
-  onFrame(cell) {
+  onFrame(cell: Cell) {
     if (this._damageCountDown > 0 && --this._damageCountDown === 0) {
       cell.board.notifyCellChange(cell);
     }
@@ -537,14 +518,12 @@ export class Player extends Agent {
     }
   }
 
-  // ── Resistances ───────────────────────────────────────────────────────────
-
   /**
    * Test a resistance flag with a 15% chance of losing it permanently.
    * @param {number} resistance  flag constant (e.g. FIRE_RESISTANT)
    * @returns {boolean}
    */
-  testResistance(resistance) {
+  testResistance(resistance: number) {
     if (this.is(resistance)) {
       if (Math.random() < 0.15) {
         this.remove(resistance);
@@ -554,11 +533,12 @@ export class Player extends Agent {
     return false;
   }
 
-  // ── Inventory helpers ─────────────────────────────────────────────────────
-
-  cureWeakness(event, healer) {
+  cureWeakness(event: GameEvent, healer: Item) {
     if (this.not(WEAK)) {
-      event.cancelWithMessage("You feel pretty good right now, let's save it");
+      const cell = event.board.getCurrentCell();
+      if (cell) {
+        event.cancelWithMessage("You feel pretty good right now, let's save it", cell);
+      }
     } else {
       this.remove(WEAK);
       events.fireModalMessage("Your energy is restored.");
@@ -566,9 +546,12 @@ export class Player extends Agent {
     }
   }
 
-  curePoison(event, healer) {
+  curePoison(event: GameEvent, healer: Item) {
     if (this.not(POISONED)) {
-      event.cancelWithMessage("If you were poisoned, this would have cured it");
+      const cell = event.board.getCurrentCell();
+      if (cell) {
+        event.cancelWithMessage("If you were poisoned, this would have cured it", cell);
+      }
     } else {
       this.remove(POISONED);
       events.fireModalMessage("The sick feeling goes away. ");
@@ -578,37 +561,37 @@ export class Player extends Agent {
 
   /**
    * Heal the player by amount. Consumes healer item if successful.
-   * @param {GameEvent} event
-   * @param {Item} healer
-   * @param {number} amount  positive = healing
-   * @param {Board} board
    */
-  heal(event, healer, amount, board) {
+  heal(event: GameEvent, healer: Item, amount: number, board: Board) {
+    const cell = board.getCurrentCell();
     if (this.is(POISONED)) {
-      event.cancelWithMessage("You can't heal, you're poisoned.");
+      if (cell) {
+        event.cancelWithMessage("You can't heal, you're poisoned.", cell);
+      }
     } else if (this.health === MAX_HEALTH) {
-      event.cancelWithMessage("You're at full health already; let's skip it.");
+      if (cell) {
+        event.cancelWithMessage("You're at full health already; let's skip it.", cell);
+      }
     } else {
       const old = this.health;
       this.changeHealth(-amount); // negative delta = heal
       const gained = this.health - old;
-      events.fireMessage(board.getCurrentCell(), `Healed ${gained} points.`);
+      if (cell) {
+        events.fireMessage(cell, `Healed ${gained} points.`);
+      }
       this.bag.remove(healer);
     }
   }
 
   /**
    * If the player is WEAK, enforce the single-item inventory limit.
-   * @param {GameEvent} event
-   * @param {Cell} loc
-   * @param {Item} item
-   * @returns {boolean} true if weakness enforcement fired
    */
-  enforceWeakness(event, loc, item) {
+  enforceWeakness(event: GameEvent, loc: Cell, item: Item): boolean {
     if (this.not(WEAK) || this.bag.size() <= 1) return false;
-    event.cancelWithMessage(
-      "You're weak, you can only hold one thing at a time",
-    );
+    const cell = event.board.getCurrentCell();
+    if (cell) {
+      event.cancelWithMessage("You're weak, you can only hold one thing at a time", cell);
+    }
     const wasEmpty = this.bag.getSelected() === EMPTY_HANDED;
     if (wasEmpty) this.bag.select(1);
     const oldItem = this.bag.exchange(item);
@@ -620,9 +603,8 @@ export class Player extends Agent {
 
   /**
    * Apply the WEAK flag and drop all but the selected item.
-   * @param {Cell} cell
    */
-  weaken(cell) {
+  weaken(cell: Cell) {
     if (this.not(WEAK)) {
       this.add(WEAK);
       const toRemove = this.bag.entries
@@ -634,6 +616,7 @@ export class Player extends Agent {
           cell.addItem(entry.piece);
         }
       }
+      // TODO: inconsistent signature with cancelWithMessage
       events.fireMessage(
         cell,
         "You are weak; you can only hold one item at a time",
@@ -644,10 +627,8 @@ export class Player extends Agent {
   /**
    * Check if a token matches a flag label or an item in the player's bag.
    * Used to evaluate scenario trigger conditions.
-   * @param {string} token
-   * @returns {boolean}
    */
-  matchesFlagOrItem(token) {
+  matchesFlagOrItem(token: string): boolean {
     return this.bag.getByName(token) != null || this.is(getFlag(token));
   }
 }

@@ -54,7 +54,7 @@ import {
   Key,
   registerItems,
   Rock,
-} from "../../src/pieces/items/items.js";
+} from "../../src/pieces/items/items.ts";
 import { Smash } from "../../src/pieces/effects/effects.js";
 import {
   AbstractBoulder,

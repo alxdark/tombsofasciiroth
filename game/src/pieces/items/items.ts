@@ -1,10 +1,10 @@
-import { Item } from "../../core/item.ts";
-import { Registry } from "../../core/registry.ts";
-import { events } from "../../core/events.ts";
-import { game } from "../../core/game.ts";
 import { ADJ_DIRECTIONS } from "../../core/direction.ts";
 import { AgentProxy } from "../../core/agent-proxy.ts";
+import { events } from "../../core/events.ts";
+import { game } from "../../core/game.ts";
+import { Item } from "../../core/item.ts";
 import { Paralyzed, Pusher, Slider, Statue } from "../agents/creatures.js";
+import { Registry } from "../../core/registry.ts";
 import {
   MELEE_WEAPON,
   RANGED_WEAPON,
@@ -66,31 +66,47 @@ import {
   WHITE,
   YELLOW,
   colorByName,
+  Color,
 } from "../../core/color.ts";
-import { Sym } from "../../core/sym.ts";
-import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.ts";
+import { Agent } from "../../core/agent.ts";
+import { Animatable } from "../../core/animatable.ts";
+import { Cell } from "../../core/cell.ts";
+import { GameEvent } from "../../core/event.ts";
 import { oscillate } from "../effects/effects.js";
+import { Piece } from "../../core/piece.ts";
+import { Sym } from "../../core/sym.ts";
+import { Terrain } from "../../core/terrain.ts";
+import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.ts";
 
-// ── Keys ─────────────────────────────────────────────────────────────────────
+export interface HasAmmo {
+  getAmmoType: () => Item;
+}
+
+export function hasAmmo(item: any): item is HasAmmo {
+  return ("getAmmoType" in item);
+}
 
 export class Key extends Item {
-  constructor(color) {
+  constructor(color: Color) {
     super(color.name + " Key", 0, color, Sym.of("~", color));
   }
-  onUse(event) {
-    event.cancelWithMessage("Try walking toward a door while holding the key.");
+  onUse(event: GameEvent) {
+    const cell = event.board.getCurrentCell();
+    if (cell) {
+      event.cancelWithMessage("Try walking toward a door while holding the key.", cell);
+    }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([color]) {
+    create([color]: string[]) {
       return new Key(colorByName(color) ?? NONE);
     }
-    store(k) {
+    store(k: Key) {
       return `Key|${k.color.name}`;
     }
     example() {
       return new Key(STEELBLUE);
     }
-    template(_id) {
+    template() {
       return "Key|{color}";
     }
     tag() {
@@ -99,20 +115,18 @@ export class Key extends Item {
   })();
 }
 
-// ── Mundane items ─────────────────────────────────────────────────────────────
-
 export class Crowbar extends Item {
   constructor() {
-    super("Crowbar", MELEE_WEAPON, Sym.of("∫", WHITE, null, BLACK, null));
+    super("Crowbar", MELEE_WEAPON, NONE, Sym.of("∫", WHITE, null, BLACK, null));
   }
-  onHit(event, agentLoc, agent) {
+  onHit(event: GameEvent, agentLoc: Cell, agent: Agent) {
     if (agent.changeHealth(25) === 0) event.kill(agentLoc, agent);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Crowbar");
     }
-    create(_args) {
+    create() {
       return new Crowbar();
     }
     tag() {
@@ -123,13 +137,13 @@ export class Crowbar extends Item {
 
 export class GoldCoin extends Item {
   constructor() {
-    super("Gold Coin", Sym.of("•", GOLD));
+    super("Gold Coin", 0, NONE, Sym.of("•", GOLD));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("GoldCoin");
     }
-    create(_args) {
+    create() {
       return new GoldCoin();
     }
     tag() {
@@ -140,24 +154,26 @@ export class GoldCoin extends Item {
 
 export class Chalk extends Item {
   constructor() {
-    super("Chalk", Sym.of("-", WHITE, null, BLACK, null));
+    super("Chalk", 0, NONE, Sym.of("-", WHITE, null, BLACK, null));
   }
-  onUse(event) {
+  onUse(event: GameEvent) {
     const current = event.board.getCurrentCell();
-    const terrain = current.terrain;
-    if (terrain === Registry.get("Floor")) {
-      current.setTerrain(Registry.get("ChalkedFloor"));
-      events.fireMessage(current, "You mark the floor");
-    } else if (terrain === Registry.get("ChalkedFloor")) {
-      current.setTerrain(Registry.get("Floor"));
-      events.fireMessage(current, "You wipe the chalk off the floor");
+    if (current) {
+      const terrain = current.terrain;
+      if (terrain === Registry.get("Floor")) {
+        current.setTerrain(Registry.get("ChalkedFloor") as Terrain);
+        events.fireMessage(current, "You mark the floor");
+      } else if (terrain === Registry.get("ChalkedFloor")) {
+        current.setTerrain(Registry.get("Floor") as Terrain);
+        events.fireMessage(current, "You wipe the chalk off the floor");
+      }
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Chalk");
     }
-    create(_args) {
+    create() {
       return new Chalk();
     }
     tag() {
@@ -168,20 +184,20 @@ export class Chalk extends Item {
 
 /** Crystal — purely cosmetic item with a custom color */
 export class Crystal extends Item {
-  constructor(color) {
+  constructor(color: Color) {
     super(color.name + " Crystal", 0, color, Sym.of("◊", color));
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([color]) {
+    create([color]: string[]) {
       return new Crystal(colorByName(color) ?? NONE);
     }
-    store(c) {
+    store(c: Crystal) {
       return `Crystal|${c.color.name}`;
     }
     example() {
       return new Crystal(STEELBLUE);
     }
-    template(_id) {
+    template() {
       return "Crystal|{color}";
     }
     tag() {
@@ -190,13 +206,11 @@ export class Crystal extends Item {
   })();
 }
 
-// ── Food / healing ────────────────────────────────────────────────────────────
-
 export class Apple extends Item {
   constructor() {
-    super("Apple", Sym.of("õ", RED));
+    super("Apple", 0, NONE, Sym.of("õ", RED));
   }
-  onUse(event) {
+  onUse(event: GameEvent) {
     event.player.heal(event, this, 5, event.board);
     event.cancel();
   }
@@ -204,7 +218,7 @@ export class Apple extends Item {
     constructor() {
       super("Apple");
     }
-    create(_args) {
+    create() {
       return new Apple();
     }
     tag() {
@@ -215,9 +229,9 @@ export class Apple extends Item {
 
 export class Bread extends Item {
   constructor() {
-    super("Bread", Sym.of("∞", TAN));
+    super("Bread", 0, NONE, Sym.of("∞", TAN));
   }
-  onUse(event) {
+  onUse(event: GameEvent) {
     event.player.heal(event, this, 10, event.board);
     event.cancel();
   }
@@ -225,7 +239,7 @@ export class Bread extends Item {
     constructor() {
       super("Bread");
     }
-    create(_args) {
+    create() {
       return new Bread();
     }
     tag() {
@@ -236,13 +250,13 @@ export class Bread extends Item {
 
 export class Fish extends Item {
   constructor() {
-    super("Fish", MEAT, Sym.of("α", DARKKHAKI));
+    super("Fish", MEAT, NONE, Sym.of("α", DARKKHAKI));
   }
-  onUse(event) {
+  onUse(event: GameEvent) {
     event.player.heal(event, this, 25, event.board);
     event.cancel();
   }
-  onSteppedOn(event, agentLoc, agent) {
+  onSteppedOn(event: GameEvent, agentLoc: Cell, agent: Agent) {
     // Carnivore agents eat fish on the ground (just removes it, no damage)
     if (agent.is?.(1 << 12 /* CARNIVORE */)) {
       agentLoc.removeItem(this);
@@ -252,7 +266,7 @@ export class Fish extends Item {
     constructor() {
       super("Fish");
     }
-    create(_args) {
+    create() {
       return new Fish();
     }
     tag() {
@@ -266,13 +280,13 @@ export class Fish extends Item {
 /** Salmon — passive organic aquatic creature; lives in water. */
 export class Salmon extends Item {
   constructor() {
-    super("Salmon", MEAT, Sym.of("α", SALMON));
+    super("Salmon", MEAT, NONE, Sym.of("α", SALMON));
   }
-  onUse(event) {
+  onUse(event: GameEvent) {
     event.player.heal(event, this, 35, event.board);
     event.cancel();
   }
-  onSteppedOn(event, agentLoc, agent) {
+  onSteppedOn(event: GameEvent, agentLoc: Cell, agent: Agent) {
     // Carnivore agents eat fish on the ground (just removes it, no damage)
     if (agent.is?.(1 << 12 /* CARNIVORE */)) {
       agentLoc.removeItem(this);
@@ -282,7 +296,7 @@ export class Salmon extends Item {
     constructor() {
       super("Salmon");
     }
-    create(_args) {
+    create() {
       return new Salmon();
     }
     tag() {
@@ -293,9 +307,9 @@ export class Salmon extends Item {
 
 export class Kiwi extends Item {
   constructor() {
-    super("Kiwi", Sym.of("°", LIMEGREEN));
+    super("Kiwi", 0, NONE, Sym.of("°", LIMEGREEN));
   }
-  onUse(event) {
+  onUse(event: GameEvent) {
     event.player.heal(event, this, 5, event.board);
     event.cancel();
   }
@@ -303,7 +317,7 @@ export class Kiwi extends Item {
     constructor() {
       super("Kiwi");
     }
-    create(_args) {
+    create() {
       return new Kiwi();
     }
     tag() {
@@ -314,9 +328,9 @@ export class Kiwi extends Item {
 
 export class Mushroom extends Item {
   constructor() {
-    super("Mushroom", Sym.of("♠", WHEAT));
+    super("Mushroom", 0, NONE, Sym.of("♠", WHEAT));
   }
-  onUse(event) {
+  onUse(event: GameEvent) {
     event.player.heal(event, this, 2, event.board);
     event.cancel();
   }
@@ -324,7 +338,7 @@ export class Mushroom extends Item {
     constructor() {
       super("Mushroom");
     }
-    create(_args) {
+    create() {
       return new Mushroom();
     }
     tag() {
@@ -335,9 +349,9 @@ export class Mushroom extends Item {
 
 export class Healer extends Item {
   constructor() {
-    super("Healer", Sym.of("♥", RED));
+    super("Healer", 0, NONE, Sym.of("♥", RED));
   }
-  onUse(event) {
+  onUse(event: GameEvent) {
     event.player.heal(event, this, 50, event.board);
     event.cancel();
   }
@@ -345,7 +359,7 @@ export class Healer extends Item {
     constructor() {
       super("Healer");
     }
-    create(_args) {
+    create() {
       return new Healer();
     }
     tag() {
@@ -356,13 +370,16 @@ export class Healer extends Item {
 
 export class PeachElixir extends Item {
   constructor() {
-    super("Peach Elixir", Sym.of("¡", PEACHPUFF, null, LIGHTSALMON, null));
+    super("Peach Elixir", 0, NONE, Sym.of("¡", PEACHPUFF, null, LIGHTSALMON, null));
   }
-  onUse(event) {
-    events.fireMessage(
-      event.board.getCurrentCell(),
-      "Delicious! (You can't be turned to stone, but the effect can wear off when used.)",
-    );
+  onUse(event: GameEvent) {
+    const cell = event.board.getCurrentCell();
+    if (cell) {
+      events.fireMessage(
+        cell,
+        "Delicious! (You can't be turned to stone, but the effect can wear off when used.)",
+      );
+    }
     event.player.add(STONING_RESISTANT);
     event.player.bag.remove(this);
   }
@@ -370,7 +387,7 @@ export class PeachElixir extends Item {
     constructor() {
       super("PeachElixir");
     }
-    create(_args) {
+    create() {
       return new PeachElixir();
     }
     tag() {
@@ -381,13 +398,13 @@ export class PeachElixir extends Item {
 
 export class CopperPill extends Item {
   constructor() {
-    super("Copper Pill", Sym.of("θ", PERU));
+    super("Copper Pill", 0, NONE, Sym.of("θ", PERU));
   }
-  onUse(event) {
-    events.fireMessage(
-      event.board.getCurrentCell(),
-      "Is it healthy to swallow this much copper? (You can't be paralyzed, but the effect can wear off when used.)",
-    );
+  onUse(event: GameEvent) {
+    const cell = event.board.getCurrentCell();
+    if (cell) {
+      events.fireMessage(cell, "Is it healthy to swallow this much copper? (You can't be paralyzed, but the effect can wear off when used.)");
+    }
     event.player.add(PARALYSIS_RESISTANT);
     event.player.bag.remove(this);
   }
@@ -395,7 +412,7 @@ export class CopperPill extends Item {
     constructor() {
       super("CopperPill");
     }
-    create(_args) {
+    create() {
       return new CopperPill();
     }
     tag() {
@@ -404,20 +421,19 @@ export class CopperPill extends Item {
   })();
 }
 
-// ── Weapons ───────────────────────────────────────────────────────────────────
-
-/** @implements {Animatable} */
-export class TerminusEst extends Item {
+export class TerminusEst extends Item implements Animatable {
   constructor() {
-    super("Terminus Est", MELEE_WEAPON, Sym.of("†", RED, null, DARKRED, null));
+    super("Terminus Est", MELEE_WEAPON, NONE, Sym.of("†", RED, null, DARKRED, null));
   }
-  onHit(event, cell, agent) {
-    if (agent.changeHealth(50) === 0) event.kill(cell, agent);
+  onHit(event: GameEvent, cell: Cell, agent: Agent) {
+    if (agent.changeHealth(50) === 0) {
+      event.kill(cell, agent);
+    }
   }
-  randomSeed() {
+  randomSeed(): boolean {
     return true;
   }
-  onFrame(event, cell, frame) {
+  onFrame(event: GameEvent, cell: Cell, frame: number) {
     const color = !cell.board.outside
       ? oscillate(RED, ORANGE, 8, frame)
       : oscillate(DARKRED, DARKORANGE, 8, frame);
@@ -428,7 +444,7 @@ export class TerminusEst extends Item {
     constructor() {
       super("TerminusEst");
     }
-    create(_args) {
+    create() {
       return new TerminusEst();
     }
     tag() {
@@ -439,9 +455,9 @@ export class TerminusEst extends Item {
 
 export class Sword extends Item {
   constructor() {
-    super("Sword", MELEE_WEAPON, Sym.of("†", WHITE, null, BLACK));
+    super("Sword", MELEE_WEAPON, NONE, Sym.of("†", WHITE, null, BLACK));
   }
-  onHit(event, agentLoc, agent) {
+  onHit(event: GameEvent, agentLoc: Cell, agent: Agent) {
     if (agent.changeHealth(50) === 0) {
       event.kill(agentLoc, agent);
     }
@@ -450,7 +466,7 @@ export class Sword extends Item {
     constructor() {
       super("Sword");
     }
-    create(_args) {
+    create() {
       return new Sword();
     }
     tag() {
@@ -461,16 +477,16 @@ export class Sword extends Item {
 
 export class Dagger extends Item {
   constructor() {
-    super("Dagger", MELEE_WEAPON, Sym.of("+", SILVER));
+    super("Dagger", MELEE_WEAPON, NONE, Sym.of("+", SILVER));
   }
-  onHit(event, agentLoc, agent) {
+  onHit(event: GameEvent, agentLoc: Cell, agent: Agent) {
     if (agent.changeHealth(25) === 0) event.kill(agentLoc, agent);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Dagger");
     }
-    create(_args) {
+    create() {
       return new Dagger();
     }
     tag() {
@@ -481,16 +497,16 @@ export class Dagger extends Item {
 
 export class Hammer extends Item {
   constructor() {
-    super("Hammer", MELEE_WEAPON, Sym.of("τ", SILVER));
+    super("Hammer", MELEE_WEAPON, NONE, Sym.of("τ", SILVER));
   }
-  onHit(event, agentLoc, agent) {
+  onHit(event: GameEvent, agentLoc: Cell, agent: Agent) {
     if (agent.changeHealth(35) === 0) event.kill(agentLoc, agent);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Hammer");
     }
-    create(_args) {
+    create() {
       return new Hammer();
     }
     tag() {
@@ -499,46 +515,45 @@ export class Hammer extends Item {
   })();
 }
 
-// ── Ranged weapons ────────────────────────────────────────────────────────────
-
 /**
  * Check whether the player has loaded ammo for `weapon`. If so, decrement the
  * ammo count and return `ammoItem` to be fired. Otherwise fire an "Out of ammo"
  * message and return null.
- * @param {GameEvent} event
- * @param {Item} weapon   — the weapon item (used to locate the bag entry)
- * @param {Item} ammoItem — the projectile to return when ammo is available
- * @returns {Item|null}
  */
-function assessAmmo(event, weapon, ammoItem) {
+function assessAmmo(event: GameEvent, weapon: Item, ammoItem: Item): Item | null {
   const entry = event.player.bag._findEntry(weapon);
   if (entry && entry.ammo > 0) {
     entry.ammo--;
     events.fireInventoryChanged(event.player.bag);
     return ammoItem;
   }
-  events.fireMessage(event.board.getCurrentCell(), "Out of ammo");
+  const cell = event.board.getCurrentCell();
+  if (cell) {
+    events.fireMessage(cell, "Out of ammo");
+  }
   return null;
 }
 
 export class Bow extends Item {
+  private _arrow: Arrow | undefined;
   constructor() {
-    super("Bow", RANGED_WEAPON, Sym.of(")", SADDLEBROWN));
-    this._arrow = Registry.get("Arrow");
+    super("Bow", RANGED_WEAPON, NONE, Sym.of(")", SADDLEBROWN));
+    this._arrow = Registry.get("Arrow") as Arrow;
   }
-  onFire(_event) {
-    return this._arrow;
+  onFire(): Arrow {
+    return this._arrow!;
   }
-  onUse(event) {
-    event.cancelWithMessage(
-      "Aim and fire with a direction key while holding the bow.",
-    );
+  onUse(event: GameEvent) {
+    const cell = event.board.getCurrentCell();
+    if (cell) {
+      event.cancelWithMessage("Aim and fire with a direction key while holding the bow.", cell);
+    }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Bow");
     }
-    create(_args) {
+    create() {
       return new Bow();
     }
     tag() {
@@ -549,16 +564,16 @@ export class Bow extends Item {
 
 export class Arrow extends Item {
   constructor() {
-    super("Arrow", AMMUNITION, Sym.of("'", SADDLEBROWN));
+    super("Arrow", AMMUNITION, NONE, Sym.of("'", SADDLEBROWN));
   }
-  onHit(event, agentLoc, agent) {
+  onHit(event: GameEvent, agentLoc: Cell, agent: Agent) {
     if (agent.changeHealth(20) === 0) event.kill(agentLoc, agent);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Arrow");
     }
-    create(_args) {
+    create() {
       return new Arrow();
     }
     tag() {
@@ -569,16 +584,16 @@ export class Arrow extends Item {
 
 export class Rock extends Item {
   constructor() {
-    super("Rock", Sym.of("•", WHITE, null, BLACK, null));
+    super("Rock", 0, NONE, Sym.of("•", WHITE, null, BLACK, null));
   }
-  onHit(event, agentLoc, agent) {
+  onHit(event: GameEvent, agentLoc: Cell, agent: Agent) {
     if (agent.changeHealth(10) === 0) event.kill(agentLoc, agent);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Rock");
     }
-    create(_args) {
+    create() {
       return new Rock();
     }
     tag() {
@@ -592,17 +607,18 @@ export class SlingRock extends Item {
     super(
       "Rock",
       AMMUNITION | NOT_EDITABLE,
+      NONE,
       Sym.of("•", SILVER, null, NEARBLACK, null),
     );
   }
-  onHit(event, agentLoc, agent) {
+  onHit(event: GameEvent, agentLoc: Cell, agent: Agent) {
     if (agent.changeHealth(5) === 0) event.kill(agentLoc, agent);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("SlingRock");
     }
-    create(_args) {
+    create() {
       return new SlingRock();
     }
     tag() {
@@ -612,23 +628,28 @@ export class SlingRock extends Item {
 }
 
 export class Sling extends Item {
+  private _rock: Item;
   constructor() {
-    super("Sling", RANGED_WEAPON, Sym.of("ϑ", SADDLEBROWN));
-    this._rock = Registry.get("SlingRock");
+    super("Sling", RANGED_WEAPON, NONE, Sym.of("ϑ", SADDLEBROWN));
+    this._rock = Registry.get("SlingRock") as Item;
   }
-  onFire(_event) {
+  onFire(_event: GameEvent): Item | null {
     return this._rock;
   }
-  onUse(event) {
-    event.cancelWithMessage(
-      "Aim and fire with a direction key while holding the sling.",
-    );
+  onUse(event: GameEvent) {
+    const cell = event.board.getCurrentCell();
+    if (cell) {
+      event.cancelWithMessage(
+        "Aim and fire with a direction key while holding the sling.",
+        cell,
+      );
+    }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Sling");
     }
-    create(_args) {
+    create() {
       return new Sling();
     }
     tag() {
@@ -641,27 +662,32 @@ export class Sling extends Item {
  * AmmoBow — a bow that tracks arrow ammo. Fires only when the player has
  * arrows loaded; each shot consumes one arrow from the weapon's ammo count.
  */
-export class AmmoBow extends Item {
+export class AmmoBow extends Item implements HasAmmo {
+  private _arrow: Item;
   constructor() {
-    super("Bow", RANGED_WEAPON | REQUIRES_AMMO, Sym.of(")", SADDLEBROWN));
-    this._arrow = Registry.get("Arrow");
+    super("Bow", RANGED_WEAPON | REQUIRES_AMMO, NONE, Sym.of(")", SADDLEBROWN));
+    this._arrow = Registry.get("Arrow") as Item;
   }
-  onFire(event) {
+  onFire(event: GameEvent): Item | null {
     return assessAmmo(event, this, this._arrow);
   }
-  onUse(event) {
-    event.cancelWithMessage(
-      "Use shift-direction to aim at something (requires arrow ammo).",
-    );
+  onUse(event: GameEvent) {
+    const cell = event.board.getCurrentCell();
+    if (cell) {
+      event.cancelWithMessage(
+        "Use shift-direction to aim at something (requires arrow ammo).",
+        cell,
+      );
+    }
   }
-  getAmmoType() {
+  getAmmoType(): Item {
     return this._arrow;
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("AmmoBow");
     }
-    create(_args) {
+    create() {
       return new AmmoBow();
     }
     tag() {
@@ -674,31 +700,37 @@ export class AmmoBow extends Item {
  * AmmoGun — a gun that tracks bullet ammo. Fires only when the player has
  * bullets loaded; each shot consumes one bullet from the weapon's ammo count.
  */
-export class AmmoGun extends Item {
+export class AmmoGun extends Item implements HasAmmo {
+  private _bullet: Item;
   constructor() {
     super(
       "Gun",
       RANGED_WEAPON | REQUIRES_AMMO,
+      NONE,
       Sym.of("¬", WHITE, null, BLACK, null),
     );
-    this._bullet = Registry.get("Bullet");
+    this._bullet = Registry.get("Bullet") as Item;
   }
-  onFire(event) {
+  onFire(event: GameEvent): Item | null {
     return assessAmmo(event, this, this._bullet);
   }
-  onUse(event) {
-    event.cancelWithMessage(
-      "Use shift-direction to fire at something (requires bullet ammo).",
-    );
+  onUse(event: GameEvent) {
+    const cell = event.board.getCurrentCell();
+    if (cell) {
+      event.cancelWithMessage(
+        "Use shift-direction to fire at something (requires bullet ammo).",
+        cell,
+      );
+    }
   }
-  getAmmoType() {
+  getAmmoType(): Item {
     return this._bullet;
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("AmmoGun");
     }
-    create(_args) {
+    create() {
       return new AmmoGun();
     }
     tag() {
@@ -711,27 +743,32 @@ export class AmmoGun extends Item {
  * AmmoParalyzer — a paralyzer gun that tracks parabullet ammo. Fires only when
  * the player has parabullets loaded; each shot consumes one from the ammo count.
  */
-export class AmmoParalyzer extends Item {
+export class AmmoParalyzer extends Item implements HasAmmo {
+  private _bullet: Item;
   constructor() {
-    super("Paralyzer", RANGED_WEAPON | REQUIRES_AMMO, Sym.of("¬", DARKVIOLET));
-    this._bullet = Registry.get("Parabullet");
+    super("Paralyzer", RANGED_WEAPON | REQUIRES_AMMO, NONE, Sym.of("¬", DARKVIOLET));
+    this._bullet = Registry.get("Parabullet") as Item;
   }
-  onFire(event) {
+  onFire(event: GameEvent): Item | null {
     return assessAmmo(event, this, this._bullet);
   }
-  onUse(event) {
-    event.cancelWithMessage(
-      "Use shift-direction to fire at something (requires paralyzer bullet ammo).",
-    );
+  onUse(event: GameEvent) {
+    const cell = event.board.getCurrentCell();
+    if (cell) {
+      event.cancelWithMessage(
+        "Use shift-direction to fire at something (requires paralyzer bullet ammo).",
+        cell,
+      );
+    }
   }
-  getAmmoType() {
+  getAmmoType(): Item {
     return this._bullet;
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("AmmoParalyzer");
     }
-    create(_args) {
+    create() {
       return new AmmoParalyzer();
     }
     tag() {
@@ -744,27 +781,32 @@ export class AmmoParalyzer extends Item {
  * AmmoSling — a sling that tracks sling-rock ammo. Fires only when the player
  * has rocks loaded; each shot consumes one rock from the weapon's ammo count.
  */
-export class AmmoSling extends Item {
+export class AmmoSling extends Item implements HasAmmo {
+  private _rock: Item;
   constructor() {
-    super("Sling", RANGED_WEAPON | REQUIRES_AMMO, Sym.of("ϑ", SADDLEBROWN));
-    this._rock = Registry.get("SlingRock");
+    super("Sling", RANGED_WEAPON | REQUIRES_AMMO, NONE, Sym.of("ϑ", SADDLEBROWN));
+    this._rock = Registry.get("SlingRock") as Item;
   }
-  onFire(event) {
+  onFire(event: GameEvent): Item | null {
     return assessAmmo(event, this, this._rock);
   }
-  onUse(event) {
-    event.cancelWithMessage(
-      "Use shift-direction to aim at something (requires rock ammo).",
-    );
+  onUse(event: GameEvent) {
+    const cell = event.board.getCurrentCell();
+    if (cell) {
+      event.cancelWithMessage(
+        "Use shift-direction to aim at something (requires rock ammo).",
+        cell,
+      );
+    }
   }
-  getAmmoType() {
-    return Registry.get("Rock");
+  getAmmoType(): Item {
+    return Registry.get("Rock") as Item;
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("AmmoSling");
     }
-    create(_args) {
+    create() {
       return new AmmoSling();
     }
     tag() {
@@ -777,38 +819,42 @@ export class AmmoSling extends Item {
 
 export class BlueRing extends Item {
   constructor() {
-    super("Blue Ring", Sym.of("o", BLUE));
+    super("Blue Ring", 0, NONE, Sym.of("o", BLUE));
   }
-  onSelect(event, cell) {
+  onSelect(event: GameEvent, _cell: Cell) {
     event.player.add(WATER_RESISTANT);
   }
-  onDeselect(event, cell) {
-    if (cell.terrain.is(AQUATIC)) {
+  onDeselect(event: GameEvent, cell: Cell) {
+    if (cell.terrain?.is(AQUATIC)) {
       event.cancelWithMessage(
         "You can't swim. You've got to keep the ring on.",
+        cell,
       );
     } else {
       event.player.remove(WATER_RESISTANT);
     }
   }
-  onDrop(event, cell) {
-    if (cell.terrain.is(AQUATIC)) {
-      event.cancelWithMessage("You'd drown. Really.");
+  onDrop(event: GameEvent, cell: Cell) {
+    if (cell.terrain?.is(AQUATIC)) {
+      event.cancelWithMessage("You'd drown. Really.", cell);
     }
   }
-  onThrow(event, cell) {
-    if (cell.terrain.is(AQUATIC)) {
-      event.cancelWithMessage("That would be suicide");
+  onThrow(event: GameEvent, cell: Cell) {
+    if (cell.terrain?.is(AQUATIC)) {
+      event.cancelWithMessage("That would be suicide", cell);
     }
   }
-  onUse(event) {
-    event.cancelWithMessage("You can't remove the ring while wearing it.");
+  onUse(event: GameEvent) {
+    const cell = event.board.getCurrentCell();
+    if (cell) {
+      event.cancelWithMessage("You can't remove the ring while wearing it.", cell);
+    }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("BlueRing");
     }
-    create(_args) {
+    create() {
       return new BlueRing();
     }
     tag() {
@@ -819,38 +865,42 @@ export class BlueRing extends Item {
 
 export class RedRing extends Item {
   constructor() {
-    super("Red Ring", Sym.of("o", RED));
+    super("Red Ring", 0, NONE, Sym.of("o", RED));
   }
-  onSelect(event, _cell) {
+  onSelect(event: GameEvent, _cell: Cell) {
     event.player.add(FIRE_RESISTANT);
   }
-  onDeselect(event, cell) {
-    if (cell.terrain.is(LAVITIC)) {
+  onDeselect(event: GameEvent, cell: Cell) {
+    if (cell.terrain?.is(LAVITIC)) {
       event.cancelWithMessage(
         "You're standing in lava. You can't remove the ring.",
+        cell,
       );
     } else {
       event.player.remove(FIRE_RESISTANT);
     }
   }
-  onDrop(event, cell) {
-    if (cell.terrain.is(LAVITIC)) {
-      event.cancelWithMessage("You would melt instantly.");
+  onDrop(event: GameEvent, cell: Cell) {
+    if (cell.terrain?.is(LAVITIC)) {
+      event.cancelWithMessage("You would melt instantly.", cell);
     }
   }
-  onThrow(event, cell) {
-    if (cell.terrain.is(LAVITIC)) {
-      event.cancelWithMessage("That would destroy it.");
+  onThrow(event: GameEvent, cell: Cell) {
+    if (cell.terrain?.is(LAVITIC)) {
+      event.cancelWithMessage("That would destroy it.", cell);
     }
   }
-  onUse(event) {
-    event.cancelWithMessage("You can't remove the ring while wearing it.");
+  onUse(event: GameEvent) {
+    const cell = event.board.getCurrentCell();
+    if (cell) {
+      event.cancelWithMessage("You can't remove the ring while wearing it.", cell);
+    }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("RedRing");
     }
-    create(_args) {
+    create() {
       return new RedRing();
     }
     tag() {
@@ -862,41 +912,41 @@ export class RedRing extends Item {
 // ── Scrolls ───────────────────────────────────────────────────────────────────
 
 export class Scroll extends Item {
-  constructor(name, url) {
-    super(`Scroll: “${name}”`, Sym.of("§", WHITE, null, BLACK, null));
-    this._scrollName = name;
+  readonly scrollName: string;
+  readonly url: string | null;
+  constructor(name: string, url?: string) {
+    super(`Scroll: "${name}"`, 0, NONE, Sym.of("§", WHITE, null, BLACK, null));
+    this.scrollName = name;
     this.url = url ?? null;
   }
-  getIndefiniteNoun(phrase) {
-    return phrase.replace("{0}", `a scroll: “${this._scrollName}”`);
+  getIndefiniteNoun(phrase: string) {
+    return phrase.replace("{0}", `a scroll: "${this.scrollName}"`);
   }
-  onUse(event) {
+  onUse(event: GameEvent) {
     if (this.url) {
       const fullUrl = (event.player.scenarioURL ?? "") + this.url;
-      events.fireScrollPage(fullUrl, this._scrollName);
+      events.fireScrollPage(fullUrl, this.scrollName);
     } else {
-      events.fireMessage(
-        event.player.getCurrentCell?.(),
-        "It says nothing unexpected.",
-      );
+      const cell = event.board.getCurrentCell();
+      if (cell) events.fireMessage(cell, "It says nothing unexpected.");
     }
     event.cancel();
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create(args) {
+    create(args: Array<string | Piece>) {
       return args.length >= 2
-        ? new Scroll(args[0], args[1])
-        : new Scroll(args[0]);
+        ? new Scroll(args[0] as string, args[1] as string)
+        : new Scroll(args[0] as string);
     }
-    store(s) {
+    store(s: Scroll) {
       return s.url
-        ? `Scroll|${s._scrollName}|${s.url}`
-        : `Scroll|${s._scrollName}`;
+        ? `Scroll|${s.scrollName}|${s.url}`
+        : `Scroll|${s.scrollName}`;
     }
     example() {
       return new Scroll("An Example");
     }
-    template(_id) {
+    template(_id: string) {
       return "Scroll|{name}|{url?}";
     }
     tag() {
@@ -909,20 +959,18 @@ export class Scroll extends Item {
 
 export class GoldenHarp extends Item {
   constructor() {
-    super("Golden Harp", Sym.of("ש", GOLD, null, DARKGOLDENROD, null));
+    super("Golden Harp", 0, NONE, Sym.of("ש", GOLD, null, DARKGOLDENROD, null));
   }
-  onUse(event) {
-    events.fireMessage(
-      event.player.getCurrentCell?.(),
-      "You play a tune on the harp. Something stirs...",
-    );
+  onUse(event: GameEvent) {
+    const cell = event.board.getCurrentCell();
+    if (cell) events.fireMessage(cell, "You play a tune on the harp. Something stirs...");
     event.cancel();
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("GoldenHarp");
     }
-    create(_args) {
+    create() {
       return new GoldenHarp();
     }
     tag() {
@@ -933,13 +981,13 @@ export class GoldenHarp extends Item {
 
 export class SilverAnkh extends Item {
   constructor() {
-    super("Silver Ankh", Sym.of("☥", SILVER, null, BUILDING_WALL, null));
+    super("Silver Ankh", 0, NONE, Sym.of("☥", SILVER, null, BUILDING_WALL, null));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("SilverAnkh");
     }
-    create(_args) {
+    create() {
       return new SilverAnkh();
     }
     tag() {
@@ -958,12 +1006,12 @@ export class Chalice extends Item {
     Sym.of("Y", WHITE),
   ];
   constructor() {
-    super("The Chalice", Chalice.SYMBOLS[0]);
+    super("The Chalice", 0, NONE, Chalice.SYMBOLS[0]);
   }
   randomSeed() {
     return true;
   }
-  onFrame(_event, cell, frame) {
+  onFrame(_event: GameEvent, cell: Cell, frame: number) {
     cell._animItemSymbol = Chalice.SYMBOLS[frame % 5];
     cell.board.notifyCellChange(cell);
   }
@@ -971,7 +1019,7 @@ export class Chalice extends Item {
     constructor() {
       super("Chalice");
     }
-    create(_args) {
+    create() {
       return new Chalice();
     }
     tag() {
@@ -982,25 +1030,28 @@ export class Chalice extends Item {
 
 /** @implements {Animatable} */
 export class HelmOfTheAsciiroth extends Item {
+  private _stoneray: Item;
   constructor() {
-    super("Helm of the Asciiroth", Sym.of("Ω", WHITE, null, BLACK, null));
-    this._stoneray = Registry.get("Stoneray");
+    super("Helm of the Asciiroth", 0, NONE, Sym.of("Ω", WHITE, null, BLACK, null));
+    this._stoneray = Registry.get("Stoneray") as Item;
   }
   randomSeed() {
     return true;
   }
-  onUse(event) {
+  onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
-    for (const dir of ADJ_DIRECTIONS) {
-      const e = game.createEvent();
-      game.shoot(e, cell, event.player, this._stoneray, dir);
+    if (cell) {
+      for (const dir of ADJ_DIRECTIONS) {
+        const e = game.createEvent();
+        game.shoot(e, cell, event.player, this._stoneray, dir);
+      }
     }
     event.player.changeHealth(10);
     event.cancel();
   }
-  onFrame(_event, cell, frame) {
+  onFrame(_event: GameEvent, cell: Cell, frame: number) {
     const outside = cell.board.outside;
-    const bg = cell.terrain?.symbol?.getBackground(outside) ?? null;
+    const bg = cell.terrain?.symbol?.getBackground(outside) ?? NONE;
     const nbg = oscillate(bg, GREEN, 10, frame);
     cell._animItemSymbol = Sym.of("Ω", WHITE, nbg, BLACK, nbg);
     cell.board.notifyCellChange(cell);
@@ -1009,7 +1060,7 @@ export class HelmOfTheAsciiroth extends Item {
     constructor() {
       super("HelmOfTheAsciiroth");
     }
-    create(_args) {
+    create() {
       return new HelmOfTheAsciiroth();
     }
     tag() {
@@ -1025,13 +1076,13 @@ export class HelmOfTheAsciiroth extends Item {
  */
 export class MirrorShield extends Item {
   constructor() {
-    super("The Mirror Shield", Sym.of("ø", WHITE, null, BLACK, null));
+    super("The Mirror Shield", 0, NONE, Sym.of("ø", WHITE, null, BLACK, null));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("MirrorShield");
     }
-    create(_args) {
+    create() {
       return new MirrorShield();
     }
     tag() {
@@ -1049,7 +1100,7 @@ export class Bomb extends Item {
   constructor() {
     super("Bomb", 0, WHITE, Sym.of("δ", WHITE, null, BLACK, null));
   }
-  onSteppedOn(event, agentLoc, agent) {
+  onSteppedOn(event: GameEvent, agentLoc: Cell, agent: Agent) {
     if (agent.is(PLAYER)) return;
     if (agent instanceof Slider || agent instanceof Pusher) {
       agentLoc.removeAgent(agent);
@@ -1062,7 +1113,7 @@ export class Bomb extends Item {
     constructor() {
       super("Bomb");
     }
-    create(_args) {
+    create() {
       return new Bomb();
     }
     tag() {
@@ -1078,7 +1129,7 @@ export class Bone extends Item {
   constructor() {
     super("Bone", MEAT, WHITE, Sym.of("ι", WHITE, null, BLACK, null));
   }
-  onSteppedOn(_event, agentLoc, agent) {
+  onSteppedOn(_event: GameEvent, agentLoc: Cell, agent: Agent) {
     if (agent.is(CARNIVORE) && Math.random() < 0.05) {
       agentLoc.removeItem(this);
     }
@@ -1087,7 +1138,7 @@ export class Bone extends Item {
     constructor() {
       super("Bone");
     }
-    create(_args) {
+    create() {
       return new Bone();
     }
     tag() {
@@ -1104,17 +1155,18 @@ export class Bullet extends Item {
     super(
       "Bullet",
       AMMUNITION,
+      NONE,
       Sym.of("•", LIGHTSTEELBLUE, null, DARKSLATEBLUE, null),
     );
   }
-  onHit(event, agentLoc, agent) {
+  onHit(event: GameEvent, agentLoc: Cell, agent: Agent) {
     if (agent.changeHealth(30) === 0) event.kill(agentLoc, agent);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Bullet");
     }
-    create(_args) {
+    create() {
       return new Bullet();
     }
     tag() {
@@ -1128,9 +1180,9 @@ export class Bullet extends Item {
  */
 export class Parabullet extends Item {
   constructor() {
-    super("Paralyzer Bullet", AMMUNITION, Sym.of("•", DARKVIOLET));
+    super("Paralyzer Bullet", AMMUNITION, NONE, Sym.of("•", DARKVIOLET));
   }
-  onHit(event, agentLoc, agent) {
+  onHit(event: GameEvent, agentLoc: Cell, agent: Agent) {
     // Do not double-wrap an already-proxied agent.
     if (agent instanceof AgentProxy) {
       return;
@@ -1147,7 +1199,7 @@ export class Parabullet extends Item {
     constructor() {
       super("Parabullet");
     }
-    create(_args) {
+    create() {
       return new Parabullet();
     }
     tag() {
@@ -1161,13 +1213,13 @@ export class Parabullet extends Item {
  */
 export class FishingPole extends Item {
   constructor() {
-    super("Fishing Pole", Sym.of("ſ", SADDLEBROWN));
+    super("Fishing Pole", 0, NONE, Sym.of("ſ", SADDLEBROWN));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("FishingPole");
     }
-    create(_args) {
+    create() {
       return new FishingPole();
     }
     tag() {
@@ -1183,29 +1235,34 @@ export class GlassEye extends Item {
   constructor() {
     super(
       "The Glass Eye",
+      0,
+      NONE,
       Sym.of("Θ", MEDIUMSPRINGGREEN, null, MEDIUMAQUAMARINE, null),
     );
   }
-  onSelect(event, _cell) {
+  onSelect(event: GameEvent, _cell: Cell) {
     event.player.add(DETECT_HIDDEN);
   }
-  onDeselect(event, _cell) {
+  onDeselect(event: GameEvent, _cell: Cell) {
     event.player.remove(DETECT_HIDDEN);
   }
-  onDrop(event, _cell) {
+  onDrop(event: GameEvent, _cell: Cell) {
     event.player.remove(DETECT_HIDDEN);
   }
-  onThrow(event, _cell) {
+  onThrow(event: GameEvent, _cell: Cell) {
     event.player.remove(DETECT_HIDDEN);
   }
-  onUse(event) {
-    event.cancelWithMessage("You see everything more clearly");
+  onUse(event: GameEvent) {
+    const cell = event.board.getCurrentCell();
+    if (cell) {
+      event.cancelWithMessage("You see everything more clearly", cell);
+    }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("GlassEye");
     }
-    create(_args) {
+    create() {
       return new GlassEye();
     }
     tag() {
@@ -1219,12 +1276,15 @@ export class GlassEye extends Item {
  */
 export class Grenade extends Item {
   constructor() {
-    super("Grenade", Sym.of("σ", OLIVE));
+    super("Grenade", 0, NONE, Sym.of("σ", OLIVE));
   }
-  onUse(event) {
-    event.cancelWithMessage("Just throw a grenade to use it, but stand back");
+  onUse(event: GameEvent) {
+    const cell = event.board.getCurrentCell();
+    if (cell) {
+      event.cancelWithMessage("Just throw a grenade to use it, but stand back", cell);
+    }
   }
-  onThrowEnd(event, cell) {
+  onThrowEnd(event: GameEvent, cell: Cell) {
     event.cancel();
     cell.explosion(event.player);
   }
@@ -1232,7 +1292,7 @@ export class Grenade extends Item {
     constructor() {
       super("Grenade");
     }
-    create(_args) {
+    create() {
       return new Grenade();
     }
     tag() {
@@ -1246,19 +1306,22 @@ export class Grenade extends Item {
  */
 export class Gun extends Item {
   constructor() {
-    super("Gun", RANGED_WEAPON, Sym.of("¬", WHITE, null, BLACK, null));
+    super("Gun", RANGED_WEAPON, NONE, Sym.of("¬", WHITE, null, BLACK, null));
   }
-  onFire(_event) {
-    return Registry.get("Bullet");
+  onFire(_event: GameEvent): Item | null {
+    return Registry.get("Bullet") as Item;
   }
-  onUse(event) {
-    event.cancelWithMessage("Use shift-direction to fire at something");
+  onUse(event: GameEvent) {
+    const cell = event.board.getCurrentCell();
+    if (cell) {
+      event.cancelWithMessage("Use shift-direction to fire at something", cell);
+    }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Gun");
     }
-    create(_args) {
+    create() {
       return new Gun();
     }
     tag() {
@@ -1272,22 +1335,20 @@ export class Gun extends Item {
  */
 export class KelpSmoothie extends Item {
   constructor() {
-    super("Kelp Smoothie", Sym.of("¡", CHARTREUSE));
+    super("Kelp Smoothie", 0, NONE, Sym.of("¡", CHARTREUSE));
   }
-  onUse(event) {
-    events.fireMessage(
-      event.player?.getCurrentCell?.(),
-      "Truly foul. (You can't be poisoned, but the effect can wear off when used.)",
-    );
-    event.player?.add?.(POISON_RESISTANT);
-    event.player?.bag?.remove?.(this);
-    event.cancel?.();
+  onUse(event: GameEvent) {
+    const cell = event.board.getCurrentCell();
+    if (cell) events.fireMessage(cell, "Truly foul. (You can't be poisoned, but the effect can wear off when used.)");
+    event.player.add(POISON_RESISTANT);
+    event.player.bag.remove(this);
+    event.cancel();
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("KelpSmoothie");
     }
-    create(_args) {
+    create() {
       return new KelpSmoothie();
     }
     tag() {
@@ -1301,21 +1362,25 @@ export class KelpSmoothie extends Item {
  */
 export class Paralyzer extends Item {
   constructor() {
-    super("Paralyzer", RANGED_WEAPON, Sym.of("¬", DARKVIOLET));
+    super("Paralyzer", RANGED_WEAPON, NONE, Sym.of("¬", DARKVIOLET));
   }
-  onFire(_event) {
-    return Registry.get("Parabullet");
+  onFire(_event: GameEvent): Item | null {
+    return Registry.get("Parabullet") as Item;
   }
-  onUse(event) {
-    event.cancelWithMessage(
-      "Use shift-direction to fire at something (requires paralyzer bullet ammo)",
-    );
+  onUse(event: GameEvent) {
+    const cell = event.board.getCurrentCell();
+    if (cell) {
+      event.cancelWithMessage(
+        "Use shift-direction to fire at something (requires paralyzer bullet ammo)",
+        cell,
+      );
+    }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Paralyzer");
     }
-    create(_args) {
+    create() {
       return new Paralyzer();
     }
     tag() {
@@ -1329,16 +1394,16 @@ export class Paralyzer extends Item {
  */
 export class ProteinBar extends Item {
   constructor() {
-    super("Protein Bar", Sym.of("=", BURLYWOOD, null, PERU, null));
+    super("Protein Bar", 0, NONE, Sym.of("=", BURLYWOOD, null, PERU, null));
   }
-  onUse(event) {
-    event.player?.cureWeakness?.(event, this);
+  onUse(event: GameEvent) {
+    event.player.cureWeakness(event, this);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("ProteinBar");
     }
-    create(_args) {
+    create() {
       return new ProteinBar();
     }
     tag() {
@@ -1352,16 +1417,16 @@ export class ProteinBar extends Item {
  */
 export class PurpleMushroom extends Item {
   constructor() {
-    super("Purple Mushroom", Sym.of("♠", PURPLE));
+    super("Purple Mushroom", 0, NONE, Sym.of("♠", PURPLE));
   }
-  onUse(event) {
-    event.player?.curePoison?.(event, this);
+  onUse(event: GameEvent) {
+    event.player.curePoison(event, this);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("PurpleMushroom");
     }
-    create(_args) {
+    create() {
       return new PurpleMushroom();
     }
     tag() {
@@ -1374,20 +1439,20 @@ export class PurpleMushroom extends Item {
  * EuclideanShard — colored item used to power an EuclideanEngine.
  */
 export class EuclideanShard extends Item {
-  constructor(color) {
+  constructor(color: Color) {
     super(color.name + " Euclidean Shard", 0, color, Sym.of("◆", color));
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([color]) {
+    create([color]: string[]) {
       return new EuclideanShard(colorByName(color) ?? NONE);
     }
-    store(s) {
+    store(s: EuclideanShard) {
       return `EuclideanShard|${s.color.name}`;
     }
     example() {
       return new EuclideanShard(STEELBLUE);
     }
-    template(_id) {
+    template(_id: string) {
       return "EuclideanShard|{color}";
     }
     tag() {
@@ -1403,32 +1468,33 @@ export class EuclideanShard extends Item {
  * when it lands. If the cell is already occupied, the shot has no effect.
  */
 export class Agentray extends Item {
-  /** @param {Agent} agent */
-  constructor(agent) {
+  readonly agent: Agent;
+  constructor(agent: Agent) {
     super(
       "Agentray",
       AMMUNITION | NOT_EDITABLE,
-      Sym.of("°", agent.symbol.color, null, agent.symbol.outsideColor, null),
+      NONE,
+      Sym.of("°", agent.symbol.color ?? NONE, null, agent.symbol.outsideColor, null),
     );
     this.agent = agent;
   }
-  onThrowEnd(event, cell) {
+  onThrowEnd(event: GameEvent, cell: Cell) {
     event.cancel();
     if (cell.agent == null) {
       cell.setAgent(this.agent);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([agent]) {
-      return new Agentray(agent);
+    create([agent]: Array<string | Piece>) {
+      return new Agentray(agent as Agent);
     }
-    store(a) {
+    store(a: Agentray) {
       return `Agentray|${Registry.serialize(a.agent).replace(/\|/g, "^")}`;
     }
     example() {
-      return new Agentray(Registry.get("Sleestak"));
+      return new Agentray(Registry.get("Sleestak") as Agent);
     }
-    template(_id) {
+    template(_id: string) {
       return "Agentray|{agent}";
     }
     tag() {
@@ -1440,25 +1506,24 @@ export class Agentray extends Item {
 /** PoisonDart — fired by Triffids. Damages and poisons the player. */
 export class PoisonDart extends Item {
   constructor() {
-    super("Poison Dart", AMMUNITION | NOT_EDITABLE, Sym.of("'", SADDLEBROWN));
+    super("Poison Dart", AMMUNITION | NOT_EDITABLE, NONE, Sym.of("'", SADDLEBROWN));
   }
-  onHit(event, agentLoc, agent) {
+  onHit(event: GameEvent, agentLoc: Cell, agent: Agent) {
     if (agent.changeHealth(10) === 0) {
       event.kill(agentLoc, agent);
     }
     if (
       agent.is(PLAYER) &&
-      event.player &&
-      !event.player.testResistance?.(POISON_RESISTANT)
+      !event.player.testResistance(POISON_RESISTANT)
     ) {
-      event.player.add?.(POISONED);
+      event.player.add(POISONED);
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("PoisonDart");
     }
-    create(_args) {
+    create() {
       return new PoisonDart();
     }
     tag() {
@@ -1475,12 +1540,12 @@ const _STONERAY_SYMBOLS = [
 /** Stoneray — fired by Cephalids. Turns the target to stone. */
 export class Stoneray extends Item {
   constructor() {
-    super("Stoning Bullet", AMMUNITION | NOT_EDITABLE, _STONERAY_SYMBOLS[0]);
+    super("Stoning Bullet", AMMUNITION | NOT_EDITABLE, NONE, _STONERAY_SYMBOLS[0]);
   }
   getSymbol() {
     return _STONERAY_SYMBOLS[Math.random() < 0.5 ? 0 : 1];
   }
-  onHit(event, agentLoc, agent) {
+  onHit(event: GameEvent, agentLoc: Cell, agent: Agent) {
     if (agent.is(ORGANIC) && !(agent instanceof AgentProxy)) {
       if (agent.is(PLAYER)) {
         const player = event.player;
@@ -1499,7 +1564,7 @@ export class Stoneray extends Item {
     constructor() {
       super("Stoneray");
     }
-    create(_args) {
+    create() {
       return new Stoneray();
     }
     tag() {
@@ -1518,12 +1583,12 @@ const _FIREBALL_SYMBOLS = [
 
 export class Fireball extends Item {
   constructor() {
-    super("Fireball", AMMUNITION | NOT_EDITABLE, _FIREBALL_SYMBOLS[0]);
+    super("Fireball", AMMUNITION | NOT_EDITABLE, NONE, _FIREBALL_SYMBOLS[0]);
   }
   getSymbol() {
     return _FIREBALL_SYMBOLS[Math.floor(Math.random() * 4)];
   }
-  onThrowEnd(event, cell) {
+  onThrowEnd(event: GameEvent, cell: Cell) {
     event.cancel();
     cell.explosion(event.player);
   }
@@ -1531,7 +1596,7 @@ export class Fireball extends Item {
     constructor() {
       super("Fireball");
     }
-    create(_args) {
+    create() {
       return new Fireball();
     }
     tag() {

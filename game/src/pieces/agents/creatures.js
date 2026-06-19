@@ -3,7 +3,7 @@ import { AgentProxy } from "../../core/agent-proxy.ts";
 import { Registry } from "../../core/registry.ts";
 import { game } from "../../core/game.ts";
 import { events } from "../../core/events.ts";
-import { EMPTY_HANDED } from "../../core/player.js";
+import { EMPTY_HANDED } from "../../core/player.ts";
 import { Targeting, findPathInDirection } from "./targeting.js";
 import { TerrainUtils } from "../../core/terrain-utils.ts";
 import {

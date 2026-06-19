@@ -1,5 +1,5 @@
 import { Board, ROWS, COLUMNS } from "./board.js";
-import { Player } from "./player.js";
+import { Player } from "./player.ts";
 import { GameEvent } from "./event.ts";
 import { events } from "./events.ts";
 import { store, serializeBoard, deserializeBoard } from "./store.js";
@@ -651,11 +651,12 @@ export class Game {
     const event = new GameEvent(player, board, this);
     const target = targetCell.agent;
 
-    // Player hits target
-    player.onHit(event, attackerCell, targetCell, target);
-
-    // Target reacts to being hit — pass attackerCell (Java convention: agentLoc = attacker's cell)
-    if (target) target.onHitBy(event, attackerCell, player, dir);
+    if (target) {
+      // Player hits target
+      player.onHit(event, attackerCell, targetCell, target);
+      // Target reacts to being hit — pass attackerCell (Java convention: agentLoc = attacker's cell)
+      target.onHitBy(event, attackerCell, player, dir);
+    }
 
     // Remove any agents killed by the attack
     if (event.kills) {

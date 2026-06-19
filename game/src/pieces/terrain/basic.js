@@ -6,7 +6,7 @@ import {
   GoldCoin,
   Grenade,
   Rock,
-} from "../../pieces/items/items.js";
+} from "../../pieces/items/items.ts";
 import { TerrainUtils } from "../../core/terrain-utils.ts";
 import { events } from "../../core/events.ts";
 import { ImmobileAgent } from "../../pieces/agents/creatures.js";

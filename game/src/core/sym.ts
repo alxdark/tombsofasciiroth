@@ -11,7 +11,7 @@ import { Color } from "./color.ts";
  * non-null color and background values win for each cell.
  */
 export class Sym {
-  static of(entity: string, color: Color, bg: Color | undefined, outsideColor: Color | undefined, outsideBg: Color | undefined): Sym {
+  static of(entity: string, color: Color, bg?: Color | null, outsideColor?: Color | null, outsideBg?: Color | null): Sym {
     if (arguments.length === 2) {
       return new Sym(entity, color, null, color, null);
     } else if (arguments.length === 3) {

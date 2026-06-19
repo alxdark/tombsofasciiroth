@@ -54,7 +54,7 @@ import {
   FishingPole,
   Grenade,
   EuclideanShard,
-} from "../../src/pieces/items/items.js";
+} from "../../src/pieces/items/items.ts";
 
 // ── One-time setup ────────────────────────────────────────────────────────────
 

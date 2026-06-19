@@ -5,7 +5,7 @@ import {
   Crystal,
   Grenade,
   Key,
-} from "../items/items.js";
+} from "../items/items.ts";
 import { oscillate, Smash } from "../effects/effects.js";
 import {
   AbstractBoulder,

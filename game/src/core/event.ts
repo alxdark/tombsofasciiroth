@@ -2,7 +2,7 @@ import { Agent } from "./agent.ts";
 import { Board } from "./board.js";
 import { Cell } from "./cell.ts";
 import { Game } from "./game.ts";
-import { Player } from "./player.js";
+import { Player } from "./player.ts";
 
 /**
  * A cancellable game event passed to piece callbacks.

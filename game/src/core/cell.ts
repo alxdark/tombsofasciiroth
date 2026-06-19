@@ -10,7 +10,7 @@ import { GameEvent } from "./event.ts";
 import { isAnimatable } from "./animatable.ts";
 import { Item } from "./item.ts";
 import { Open, Fire } from "../pieces/effects/effects.js";
-import { Player } from "./player.js";
+import { Player } from "./player.ts";
 import { PLAYER, HIDES_ITEMS, MEAT } from "./flags.ts";
 import { Registry } from "./registry.ts";
 import { Sym } from "./sym.ts";

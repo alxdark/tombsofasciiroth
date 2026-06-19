@@ -13,7 +13,7 @@ import { Agent } from "./agent.ts";
 import { Cell } from "./cell.ts";
 import { Direction } from "./direction.ts";
 import { GameEvent } from "./event.ts";
-import { Player } from "./player.js";
+import { Player } from "./player.ts";
 import { InFlightItem } from "../pieces/effects/effects.js";
 import { Item } from "./item.ts";
 import { Color } from "./color.ts";

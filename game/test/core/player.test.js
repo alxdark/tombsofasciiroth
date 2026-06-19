@@ -4,7 +4,7 @@ import {
   PlayerBag,
   EMPTY_HANDED,
   MAX_HEALTH,
-} from "../../src/core/player.js";
+} from "../../src/core/player.ts";
 import { Item } from "../../src/core/item.ts";
 import { Sym } from "../../src/core/sym.ts";
 import { RED, GREEN, NONE, Color } from "../../src/core/color.ts";

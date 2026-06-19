@@ -58,7 +58,7 @@ import {
 import { NORTH, SOUTH, EAST, WEST } from "../../src/core/direction.ts";
 import { stateFromString } from "../../src/core/state.ts";
 import { Registry } from "../../src/core/registry.ts";
-import { EMPTY_HANDED } from "../../src/core/player.js";
+import { EMPTY_HANDED } from "../../src/core/player.ts";
 import { events } from "../../src/core/events.ts";
 import { TerrainUtils } from "../../src/core/terrain-utils.ts";
 

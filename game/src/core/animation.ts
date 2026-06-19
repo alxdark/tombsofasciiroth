@@ -1,7 +1,7 @@
 import { Board } from "./board.js";
 import { GameEvent } from "./event.ts";
 import { Game } from "./game.ts";
-import { Player } from "./player.js";
+import { Player } from "./player.ts";
 
 const FRAME_MS = 80; // ~12.5 fps, matching Java's 80 ms period
 
@@ -80,8 +80,9 @@ export class AnimationManager {
 
     // Advance player flash counters
     const playerCell = board.getCurrentCell();
-    player.onFrame(playerCell);
-
+    if (playerCell) {
+      player.onFrame(playerCell);
+    }
     // Dispatch onFrame to all animated pieces (terrain, agents, items, effects).
     // Walking backwards mirrors Java: animations can remove themselves mid-tick
     // without corrupting the forward iteration.

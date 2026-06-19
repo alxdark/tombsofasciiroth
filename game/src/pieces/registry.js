@@ -10,7 +10,7 @@ import { registerWaterTerrain } from "./terrain/water.js";
 import { registerFeaturesTerrain } from "./terrain/features.js";
 import { registerDecorators } from "./terrain/decorators.js";
 import { registerTriggers } from "./terrain/triggers.js";
-import { registerItems } from "./items/items.js";
+import { registerItems } from "./items/items.ts";
 import { registerCreatures } from "./agents/creatures.js";
 import { registerTrees } from "./agents/trees.js";
 import { registerNPCs } from "./agents/npcs.js";

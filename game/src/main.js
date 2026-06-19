@@ -19,7 +19,7 @@ import {
   showWinDialog,
 } from "./ui/dialogs.js";
 import { buildBoard } from "./scenarios/loader.js";
-import { Player } from "./core/player.js";
+import { Player } from "./core/player.ts";
 import { Registry } from "./core/registry.ts";
 import { Item } from "./core/item.ts";
 

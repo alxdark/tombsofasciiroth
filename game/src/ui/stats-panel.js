@@ -1,5 +1,5 @@
 import { events } from "../core/events.ts";
-import { MAX_HEALTH } from "../core/player.js";
+import { MAX_HEALTH } from "../core/player.ts";
 import {
   MELEE_WEAPON,
   RANGED_WEAPON,

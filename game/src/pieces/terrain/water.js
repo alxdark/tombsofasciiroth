@@ -1,4 +1,4 @@
-import { BlueRing } from "../../pieces/items/items.js";
+import { BlueRing } from "../../pieces/items/items.ts";
 import { FishPool } from "../../pieces/terrain/basic.js";
 import { Terrain } from "../../core/terrain.ts";
 import { Registry } from "../../core/registry.ts";
