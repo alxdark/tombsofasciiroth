@@ -48,7 +48,7 @@ export class Decorator extends Terrain {
    * @param {Terrain} terrain - wrapped terrain
    * @param {string} name        - override name, or null to inherit from terrain
    * @param {number} flags       - flag mask (use 0 to inherit from terrain)
-   * @param {string} color       - color (use null to inherit from terrain)
+   * @param {string} Color       - color (use null to inherit from terrain)
    * @param {Sym} symbol  - symbol (use null to inherit)
    */
   constructor(terrain, name, flags, color, symbol) {

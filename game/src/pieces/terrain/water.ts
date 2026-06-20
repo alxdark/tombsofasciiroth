@@ -1,5 +1,4 @@
 import { BlueRing } from "../../pieces/items/items.ts";
-import { FishPool } from "../../pieces/terrain/basic.ts";
 import { Terrain } from "../../core/terrain.ts";
 import { Registry } from "../../core/registry.ts";
 import { TypeOnlySerializer } from "../../core/serializer.ts";
@@ -21,26 +20,32 @@ import {
   BUSHES,
   LAVA,
   LIGHTPINK,
+  NONE,
 } from "../../core/color.ts";
 import { Sym } from "../../core/sym.ts";
-
-// ── Water ─────────────────────────────────────────────────────────────────────
+import { Item } from "../../core/item.ts";
+import { Cell } from "../../core/cell.ts";
+import { GameEvent } from "../../core/event.ts";
+import { Direction } from "../../core/direction.ts";
+import { Player } from "../../core/player.ts";
+import { Agent } from "../../core/agent.ts";
+import { InFlightItem } from "../effects/effects.ts";
 
 /**
  * Deep water — only AQUATIC agents (or player with BlueRing/WATER_RESISTANT) can enter.
  */
 class Water extends Terrain {
   constructor() {
-    super("Water", AQUATIC, Sym.of("\u2003", null, OCEAN));
+    super("Water", AQUATIC, NONE, Sym.of("\u2003", NONE, OCEAN));
   }
-  onDrop(event, cell, item) {
+  onDrop(event: GameEvent, cell: Cell, item: Item) {
     event.cancelWithMessage("It falls into the water.", cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Water");
     }
-    create(_args) {
+    create() {
       return new Water();
     }
     tag() {
@@ -57,12 +62,12 @@ class Water extends Terrain {
  */
 class Ocean extends Terrain {
   constructor() {
-    super("Ocean", AQUATIC, Sym.of("\u2003", null, OCEAN));
+    super("Ocean", AQUATIC, NONE, Sym.of("\u2003", NONE, OCEAN));
   }
-  onDrop(event, cell, item) {
+  onDrop(event: GameEvent, cell: Cell, item: Item) {
     event.cancelWithMessage("It falls into the water.", cell);
   }
-  onEnter(event, player, cell, _dir) {
+  onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (
       !player.is(WATER_RESISTANT) &&
       !player.bag.find((i) => i instanceof BlueRing)
@@ -75,7 +80,7 @@ class Ocean extends Terrain {
     constructor() {
       super("Ocean");
     }
-    create(_args) {
+    create() {
       return new Ocean();
     }
     tag() {
@@ -90,14 +95,15 @@ class ShallowWater extends Terrain {
     super(
       "Shallow Water",
       TRAVERSABLE | PENETRABLE,
-      Sym.of("\u2003", null, SURF),
+      NONE,
+      Sym.of("\u2003", NONE, SURF),
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("ShallowWater");
     }
-    create(_args) {
+    create() {
       return new ShallowWater();
     }
     tag() {
@@ -109,13 +115,13 @@ class ShallowWater extends Terrain {
 /** Surf — identical appearance to ShallowWater (beach wave edge) */
 class Surf extends Terrain {
   constructor() {
-    super("Surf", TRAVERSABLE | PENETRABLE, Sym.of("\u2003", null, SURF));
+    super("Surf", TRAVERSABLE | PENETRABLE, NONE, Sym.of("\u2003", NONE, SURF));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Surf");
     }
-    create(_args) {
+    create() {
       return new Surf();
     }
     tag() {
@@ -133,18 +139,19 @@ class Mud extends Terrain {
     super(
       "Mud",
       TRAVERSABLE | PENETRABLE | ETHEREAL,
-      Sym.of("\u2003", null, MUD),
+      NONE,
+      Sym.of("\u2003", NONE, MUD),
     );
   }
-  onExit(event, player, cell, _dir) {
-    if (player.getCurrentCell?.() === cell || cell.containsPlayer()) {
+  onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
+    if (event.board.getCurrentCell() === cell || cell.containsPlayer()) {
       if (Math.random() < 0.7) {
         events.fireMessage(cell, "You are stuck in the mud!");
         event.cancel();
       }
     }
   }
-  onAgentExit(event, _agent, cell, _dir) {
+  onAgentExit(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
     if (Math.random() < 0.3) {
       event.cancel();
     }
@@ -153,7 +160,7 @@ class Mud extends Terrain {
     constructor() {
       super("Mud");
     }
-    create(_args) {
+    create() {
       return new Mud();
     }
     tag() {
@@ -171,16 +178,17 @@ class ShallowSwamp extends Terrain {
     super(
       "Shallow Swamp",
       TRAVERSABLE | PENETRABLE | ETHEREAL,
+      NONE,
       Sym.of("…", BUSHES, SURF),
     );
   }
-  onExit(event, _player, cell, _dir) {
+  onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (Math.random() < 0.7) {
       events.fireMessage(cell, "You are stuck in the swamp!");
       event.cancel();
     }
   }
-  onAgentExit(event, _agent, _cell, _dir) {
+  onAgentExit(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
     if (Math.random() < 0.3) {
       event.cancel();
     }
@@ -189,7 +197,7 @@ class ShallowSwamp extends Terrain {
     constructor() {
       super("ShallowSwamp");
     }
-    create(_args) {
+    create() {
       return new ShallowSwamp();
     }
     tag() {
@@ -207,16 +215,17 @@ class Swamp extends Terrain {
     super(
       "Swamp",
       TRAVERSABLE | PENETRABLE | ETHEREAL,
+      NONE,
       Sym.of("…", BUSHES, OCEAN),
     );
   }
-  onExit(event, _player, cell, _dir) {
+  onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (Math.random() < 0.7) {
       events.fireMessage(cell, "You are stuck in the swamp!");
       event.cancel();
     }
   }
-  onAgentExit(event, _agent, _cell, _dir) {
+  onAgentExit(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
     if (Math.random() < 0.3) {
       event.cancel();
     }
@@ -225,7 +234,7 @@ class Swamp extends Terrain {
     constructor() {
       super("Swamp");
     }
-    create(_args) {
+    create() {
       return new Swamp();
     }
     tag() {
@@ -237,13 +246,13 @@ class Swamp extends Terrain {
 /** Lava — LAVITIC: only lava-adapted agents can enter */
 class Lava extends Terrain {
   constructor() {
-    super("Lava", LAVITIC, Sym.of("\u2003", null, LAVA));
+    super("Lava", LAVITIC, NONE, Sym.of("\u2003", NONE, LAVA));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Lava");
     }
-    create(_args) {
+    create() {
       return new Lava();
     }
     tag() {
@@ -273,10 +282,9 @@ class BubblingLava extends Terrain {
     Sym.of("\u2003", LIGHTPINK, LAVA),
   ];
   constructor() {
-    super("Bubbling Lava", LAVITIC, BubblingLava.SYMBOLS[0]);
+    super("Bubbling Lava", LAVITIC, NONE, BubblingLava.SYMBOLS[0]);
   }
-  /** @param {GameEvent} event @param {Cell} cell @param {number} frame */
-  onFrame(event, cell, frame) {
+  onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 4 !== 0) return;
     const t = ((frame % 36) / 4) | 0; // 0..8
     if (t < 8) {
@@ -284,18 +292,20 @@ class BubblingLava extends Terrain {
       cell.board.notifyCellChange(cell);
     } else {
       // t === 8: flow — find a lava cell adjacent to an adjacent lava cell (two hops)
-      const lava = Registry.get("Lava");
+      const lava = Registry.get("Lava") as Lava;
       let dest = this._findAdjacentLava(cell);
-      dest = this._findAdjacentLava(dest);
       if (dest) {
-        cell._animTerrainSymbol = null;
-        cell.setTerrain(lava);
-        dest.setTerrain(this);
+        dest = this._findAdjacentLava(dest);
+        if (dest) {
+          cell._animTerrainSymbol = null;
+          cell.setTerrain(lava);
+          dest.setTerrain(this);
+        }
       }
     }
   }
   /** @private */
-  _findAdjacentLava(cell) {
+  _findAdjacentLava(cell: Cell): Cell | null {
     if (!cell) return null;
     const dirs = [
       [1, 0],
@@ -316,7 +326,7 @@ class BubblingLava extends Terrain {
     constructor() {
       super("BubblingLava");
     }
-    create(_args) {
+    create() {
       return new BubblingLava();
     }
     tag() {
@@ -331,19 +341,19 @@ class BubblingLava extends Terrain {
  */
 class Waterfall extends Terrain {
   constructor() {
-    super("Waterfall", AQUATIC, Sym.of("≈", SURF, OCEAN));
+    super("Waterfall", AQUATIC, NONE, Sym.of("≈", SURF, OCEAN));
   }
-  onDrop(event, cell, _item) {
-    event.cancelWithMessage(cell, "It falls into the water.");
+  onDrop(event: GameEvent, cell: Cell, item: Item) {
+    event.cancelWithMessage("It falls into the water.", cell);
   }
-  onFlyOut(event, cell, _flier) {
+  onFlyOut(event: GameEvent, cell: Cell, flier: InFlightItem) {
     event.cancelWithMessage("It falls into the water.", cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Waterfall");
     }
-    create(_args) {
+    create() {
       return new Waterfall();
     }
     tag() {
@@ -362,10 +372,11 @@ class Raft extends Terrain {
     super(
       "Raft",
       TRAVERSABLE | PENETRABLE,
+      NONE,
       Sym.of("\u2263", SIENNA, DARKKHAKI),
     );
   }
-  _moveRaft(event, cell, dir) {
+  _moveRaft(event: GameEvent, cell: Cell, dir: Direction) {
     const next = cell.getAdjacentCell(dir);
     if (!next) return;
     const t = next.terrain;
@@ -373,22 +384,22 @@ class Raft extends Terrain {
       event.cancelWithMessage("The water is too turbulent for a raft", cell);
     } else if (t instanceof ShallowWater || t instanceof Surf) {
       event.cancelWithMessage("It's too shallow for the raft here.", cell);
-    } else if (t.is(AQUATIC)) {
+    } else if (t && t.is(AQUATIC)) {
       next.setTerrain(this);
       cell.setTerrain(t);
     }
   }
-  onExit(event, _player, cell, dir) {
+  onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     this._moveRaft(event, cell, dir);
   }
-  onAgentExit(event, _agent, cell, dir) {
+  onAgentExit(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
     this._moveRaft(event, cell, dir);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Raft");
     }
-    create(_args) {
+    create() {
       return new Raft();
     }
     tag() {
@@ -413,10 +424,9 @@ class Fountain extends Terrain {
     Sym.of("©", SURF, OCEAN),
   ];
   constructor() {
-    super("Fountain", Fountain.SYMBOLS[0]);
+    super("Fountain", 0, NONE, Fountain.SYMBOLS[0]);
   }
-  /** @param {GameEvent} event @param {Cell} cell @param {number} frame */
-  onFrame(event, cell, frame) {
+  onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 3 === 0) {
       cell._animTerrainSymbol = Fountain.SYMBOLS[(frame % 15) / 3];
       cell.board.notifyCellChange(cell);
@@ -426,7 +436,7 @@ class Fountain extends Terrain {
     constructor() {
       super("Fountain");
     }
-    create(_args) {
+    create() {
       return new Fountain();
     }
     tag() {
@@ -434,8 +444,6 @@ class Fountain extends Terrain {
     }
   })();
 }
-
-// ── Registry ──────────────────────────────────────────────────────────────────
 
 export function registerWaterTerrain() {
   Registry.register("Water", Water.SERIALIZER);

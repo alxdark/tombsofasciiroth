@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, beforeAll } from "vitest";
-import { registerWaterTerrain } from "../../src/pieces/terrain/water.js";
+import { registerWaterTerrain } from "../../src/pieces/terrain/water.ts";
 import { Registry } from "../../src/core/registry.ts";
 import { events } from "../../src/core/events.ts";
 import { BlueRing } from "../../src/pieces/items/items.ts";

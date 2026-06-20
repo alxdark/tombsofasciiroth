@@ -2,11 +2,18 @@ import { Decorator } from "./decorators.js";
 import { Registry } from "../../core/registry.ts";
 import { TerrainUtils } from "../../core/terrain-utils.ts";
 import { events } from "../../core/events.ts";
-import { NONE, STEELBLUE, colorByName } from "../../core/color.ts";
+import { Color, NONE, STEELBLUE, colorByName } from "../../core/color.ts";
 import { BaseSerializer } from "../../core/serializer.ts";
 import { getFlag } from "../../core/flags.ts";
-
-// ── Trigger base ──────────────────────────────────────────────────────────────
+import { Terrain } from "../../core/terrain.ts";
+import { Direction } from "../../core/direction.ts";
+import { Cell } from "../../core/cell.ts";
+import { Player } from "../../core/player.ts";
+import { GameEvent } from "../../core/event.ts";
+import { Floor } from "./basic.ts";
+import { Item } from "../../core/item.ts";
+import { Agent } from "../../core/agent.ts";
+import { Piece } from "../../core/piece.ts";
 
 /**
  * Fires a color event (and optional message) when the player steps on it.
@@ -15,25 +22,16 @@ import { getFlag } from "../../core/flags.ts";
  * @extends Decorator
  */
 export class Trigger extends Decorator {
-  /**
-   * @param {Terrain}     terrain - The underlying terrain this decorator wraps.
-   * @param {Color}       color   - Color event broadcast to the board on firing.
-   * @param {string|null} message - Optional modal message shown to the player.
-   */
-  constructor(terrain, color, message) {
-    super(terrain, null, 0, color, null);
+  message: string | null;
+  constructor(terrain: Terrain, color: Color, message: string | null) {
+    super(terrain, terrain.name, 0, color, terrain.symbol);
     this.message = message;
   }
   /**
    * Fires the color event and, if set, shows a modal message to the player.
    * Skips silently when the event is already cancelled.
-   *
-   * @param {GameEvent} event
-   * @param {Player}    _player - Unused.
-   * @param {Cell}      cell
-   * @param {Direction} _dir    - Unused.
    */
-  onEnterInternal(event, _player, cell, _dir) {
+  onEnterInternal(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (event.isCancelled) {
       return;
     }
@@ -43,21 +41,21 @@ export class Trigger extends Decorator {
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create(args) {
+    create(args: string[]) {
       return new Trigger(
         _resolveTerrain(args[0]),
         colorByName(args[1]) ?? NONE,
         args[2] ?? null,
       );
     }
-    store(t) {
+    store(t: Trigger) {
       const base = `Trigger|${this.esc(t.terrain)}|${t.color.name}`;
       return t.message ? `${base}|${t.message}` : base;
     }
     example() {
-      return new Trigger(Registry.get("Floor"), STEELBLUE, null);
+      return new Trigger(Registry.get("Floor") as Terrain, STEELBLUE, null);
     }
-    template(_id) {
+    template() {
       return "Trigger|{terrain}|{color}|{message?}";
     }
     tag() {
@@ -74,14 +72,8 @@ export class Trigger extends Decorator {
  * @extends Trigger
  */
 export class TriggerIf extends Trigger {
-  /**
-   * @param {Terrain}     terrain - The underlying terrain this decorator wraps.
-   * @param {string}      test    - Flag name or item name whose <em>presence</em>
-   *                               allows the trigger to fire.
-   * @param {Color}       color   - Color event broadcast to the board on firing.
-   * @param {string|null} message - Optional modal message shown to the player.
-   */
-  constructor(terrain, test, color, message) {
+  test: string;
+  constructor(terrain: Terrain, test: string, color: Color, message: string | null) {
     super(terrain, color, message);
     this.test = test;
   }
@@ -91,12 +83,8 @@ export class TriggerIf extends Trigger {
    * lacks the test value.
    *
    * @override
-   * @param {GameEvent} event
-   * @param {Player}    player
-   * @param {Cell}      cell
-   * @param {Direction} dir
    */
-  onEnterInternal(event, player, cell, dir) {
+  onEnterInternal(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (event.isCancelled) {
       return;
     }
@@ -105,7 +93,7 @@ export class TriggerIf extends Trigger {
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create(args) {
+    create(args: string[]) {
       return new TriggerIf(
         _resolveTerrain(args[0]),
         args[1],
@@ -113,14 +101,14 @@ export class TriggerIf extends Trigger {
         args[3] ?? null,
       );
     }
-    store(t) {
+    store(t: TriggerIf) {
       const base = `TriggerIf|${this.esc(t.terrain)}|${t.test}|${t.color.name}`;
       return t.message ? `${base}|${t.message}` : base;
     }
     example() {
-      return new TriggerIf(Registry.get("Floor"), "poisoned", STEELBLUE, null);
+      return new TriggerIf(Registry.get("Floor") as Floor, "poisoned", STEELBLUE, null);
     }
-    template(_id) {
+    template() {
       return "TriggerIf|{terrain}|{testValue}|{color}|{message?}";
     }
     tag() {
@@ -137,6 +125,7 @@ export class TriggerIf extends Trigger {
  * @extends Trigger
  */
 export class TriggerIfNot extends Trigger {
+  test: string;
   /**
    * @param {Terrain}     terrain - The underlying terrain this decorator wraps.
    * @param {string}      test    - Flag name or item name whose <em>absence</em>
@@ -144,7 +133,7 @@ export class TriggerIfNot extends Trigger {
    * @param {Color}       color   - Color event broadcast to the board on firing.
    * @param {string|null} message - Optional modal message shown to the player.
    */
-  constructor(terrain, test, color, message) {
+  constructor(terrain: Terrain, test: string, color: Color, message: string | null) {
     super(terrain, color, message);
     this.test = test;
   }
@@ -154,12 +143,8 @@ export class TriggerIfNot extends Trigger {
    * possesses the test value.
    *
    * @override
-   * @param {GameEvent} event
-   * @param {Player}    player
-   * @param {Cell}      cell
-   * @param {Direction} dir
    */
-  onEnterInternal(event, player, cell, dir) {
+  onEnterInternal(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (event.isCancelled) {
       return;
     }
@@ -168,7 +153,7 @@ export class TriggerIfNot extends Trigger {
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create(args) {
+    create(args: string[]) {
       return new TriggerIfNot(
         _resolveTerrain(args[0]),
         args[1],
@@ -176,19 +161,19 @@ export class TriggerIfNot extends Trigger {
         args[3] ?? null,
       );
     }
-    store(t) {
+    store(t: TriggerIfNot) {
       const base = `TriggerIfNot|${this.esc(t.terrain)}|${t.test}|${t.color.name}`;
       return t.message ? `${base}|${t.message}` : base;
     }
     example() {
       return new TriggerIfNot(
-        Registry.get("Floor"),
+        Registry.get("Floor") as Floor,
         "poisoned",
         STEELBLUE,
         null,
       );
     }
-    template(_id) {
+    template() {
       return "TriggerIfNot|{terrain}|{testValue}|{color}|{message?}";
     }
     tag() {
@@ -196,8 +181,6 @@ export class TriggerIfNot extends Trigger {
     }
   })();
 }
-
-// ── TriggerOnce ───────────────────────────────────────────────────────────────
 
 /**
  * Fires a color event (and optional message) when the player steps on it,
@@ -216,12 +199,8 @@ export class TriggerOnce extends Trigger {
    * Skips silently when the event is already cancelled.
    *
    * @override
-   * @param {GameEvent} event
-   * @param {Player}    player
-   * @param {Cell}      cell
-   * @param {Direction} dir
    */
-  onEnterInternal(event, player, cell, dir) {
+  onEnterInternal(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (event.isCancelled) {
       return;
     }
@@ -229,21 +208,21 @@ export class TriggerOnce extends Trigger {
     TerrainUtils.removeDecorator(event, this);
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain, color, message]) {
+    create([terrain, color, message]: string[]) {
       return new TriggerOnce(
         _resolveTerrain(terrain),
         colorByName(color) ?? NONE,
         message ?? null,
       );
     }
-    store(t) {
+    store(t: TriggerOnce) {
       const base = `TriggerOnce|${this.esc(t.terrain)}|${t.color.name}`;
       return t.message ? `${base}|${t.message}` : base;
     }
     example() {
-      return new TriggerOnce(Registry.get("Floor"), STEELBLUE, null);
+      return new TriggerOnce(Registry.get("Floor") as Floor, STEELBLUE, null);
     }
-    template(_id) {
+    template() {
       return "TriggerOnce|{terrain}|{color}|{message?}";
     }
     tag() {
@@ -264,14 +243,8 @@ export class TriggerOnce extends Trigger {
  * @extends TriggerOnce
  */
 export class TriggerOnceIf extends TriggerOnce {
-  /**
-   * @param {Terrain} terrain  - The underlying terrain this decorator wraps.
-   * @param {string}  test     - Flag name or item name whose <em>presence</em>
-   *                             allows the trigger to fire.
-   * @param {Color}   color    - Color event broadcast to the board on firing.
-   * @param {string|null} message - Optional modal message shown to the player.
-   */
-  constructor(terrain, test, color, message) {
+  test: string;
+  constructor(terrain: Terrain, test: string, color: Color, message: string | null) {
     super(terrain, color, message);
     this.test = test;
   }
@@ -282,19 +255,15 @@ export class TriggerOnceIf extends TriggerOnce {
    * via {@link TriggerOnce#onEnterInternal}.
    *
    * @override
-   * @param {GameEvent} event
-   * @param {Player}    player
-   * @param {Cell}      cell
-   * @param {Direction} dir
    */
-  onEnterInternal(event, player, cell, dir) {
+  onEnterInternal(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (event.isCancelled || !_playerHas(player, this.test)) {
       return;
     }
     super.onEnterInternal(event, player, cell, dir);
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create(args) {
+    create(args: string[]) {
       return new TriggerOnceIf(
         _resolveTerrain(args[0]),
         args[1],
@@ -302,19 +271,19 @@ export class TriggerOnceIf extends TriggerOnce {
         args[3] ?? null,
       );
     }
-    store(t) {
+    store(t: TriggerOnceIf) {
       const base = `TriggerOnceIf|${this.esc(t.terrain)}|${t.test}|${t.color.name}`;
       return t.message ? `${base}|${t.message}` : base;
     }
     example() {
       return new TriggerOnceIf(
-        Registry.get("Floor"),
+        Registry.get("Floor") as Floor,
         "poisoned",
         STEELBLUE,
         null,
       );
     }
-    template(_id) {
+    template() {
       return "TriggerOnceIf|{terrain}|{testValue}|{color}|{message?}";
     }
     tag() {
@@ -336,14 +305,8 @@ export class TriggerOnceIf extends TriggerOnce {
  * @extends TriggerOnce
  */
 export class TriggerOnceIfNot extends TriggerOnce {
-  /**
-   * @param {Terrain} terrain  - The underlying terrain this decorator wraps.
-   * @param {string}  test     - Flag name or item name whose <em>absence</em>
-   *                             allows the trigger to fire.
-   * @param {Color}   color    - Color event broadcast to the board on firing.
-   * @param {string|null} message - Optional modal message shown to the player.
-   */
-  constructor(terrain, test, color, message) {
+  test: string;
+  constructor(terrain: Terrain, test: string, color: Color, message: string | null) {
     super(terrain, color, message);
     this.test = test;
   }
@@ -354,19 +317,15 @@ export class TriggerOnceIfNot extends TriggerOnce {
    * via {@link TriggerOnce#onEnterInternal}.
    *
    * @override
-   * @param {GameEvent} event
-   * @param {Player}    player
-   * @param {Cell}      cell
-   * @param {Direction} dir
    */
-  onEnterInternal(event, player, cell, dir) {
+  onEnterInternal(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (event.isCancelled || _playerHas(player, this.test)) {
       return;
     }
     super.onEnterInternal(event, player, cell, dir);
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create(args) {
+    create(args: string[]) {
       return new TriggerOnceIfNot(
         _resolveTerrain(args[0]),
         args[1],
@@ -374,19 +333,19 @@ export class TriggerOnceIfNot extends TriggerOnce {
         args[3] ?? null,
       );
     }
-    store(t) {
+    store(t: TriggerOnceIfNot) {
       const base = `TriggerOnceIfNot|${this.esc(t.terrain)}|${t.test}|${t.color.name}`;
       return t.message ? `${base}|${t.message}` : base;
     }
     example() {
       return new TriggerOnceIfNot(
-        Registry.get("Floor"),
+        Registry.get("Floor") as Floor,
         "poisoned",
         STEELBLUE,
         null,
       );
     }
-    template(_id) {
+    template() {
       return "TriggerOnceIfNot|{terrain}|{testValue}|{color}|{message?}";
     }
     tag() {
@@ -394,8 +353,6 @@ export class TriggerOnceIfNot extends TriggerOnce {
     }
   })();
 }
-
-// ── Drop / Pickup triggers ────────────────────────────────────────────────────
 
 /**
  * A one-shot trigger that fires when a specific named item is dropped on
@@ -408,14 +365,9 @@ export class TriggerOnceIfNot extends TriggerOnce {
  * @extends Decorator
  */
 export class TriggerOnceOnDrop extends Decorator {
-  /**
-   * @param {Terrain} terrain  - The underlying terrain this decorator wraps.
-   * @param {Color}   color    - Color event broadcast to the board on firing.
-   * @param {string}  itemName - Exact item name that must be dropped to
-   *                             trigger the event.
-   */
-  constructor(terrain, color, itemName) {
-    super(terrain, null, 0, color, null);
+  itemName: string;
+  constructor(terrain: Terrain, color: Color, itemName: string) {
+    super(terrain, terrain.name, 0, color, terrain.symbol);
     this.itemName = itemName;
   }
   /**
@@ -425,11 +377,8 @@ export class TriggerOnceOnDrop extends Decorator {
    * match.
    *
    * @override
-   * @param {GameEvent} event
-   * @param {Cell}      cell
-   * @param {Item}      item  - The item being dropped.
    */
-  onDropInternal(event, cell, item) {
+  onDropInternal(event: GameEvent, cell: Cell, item: Item) {
     if (event.isCancelled) {
       return;
     }
@@ -441,24 +390,24 @@ export class TriggerOnceOnDrop extends Decorator {
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain, color, itemName]) {
+    create([terrain, color, itemName]: string[]) {
       return new TriggerOnceOnDrop(
         _resolveTerrain(terrain),
         colorByName(color) ?? NONE,
         itemName,
       );
     }
-    store(t) {
+    store(t: TriggerOnceOnDrop) {
       return `TriggerOnceOnDrop|${this.esc(t.terrain)}|${t.color.name}|${t.itemName}`;
     }
     example() {
       return new TriggerOnceOnDrop(
-        Registry.get("Floor"),
+        Registry.get("Floor") as Floor,
         STEELBLUE,
         "GoldCoin",
       );
     }
-    template(_id) {
+    template() {
       return "TriggerOnceOnDrop|{terrain}|{color}|{itemName}";
     }
     tag() {
@@ -480,14 +429,15 @@ export class TriggerOnceOnDrop extends Decorator {
  * @extends Decorator
  */
 export class TriggerOnceOnPickup extends Decorator {
+  flagStr: string;
   /**
    * @param {Terrain} terrain  - The underlying terrain this decorator wraps.
    * @param {Color}   color    - Color event broadcast to the board on firing.
    * @param {string}  flagStr  - Item name or flag string that must match the
    *                             picked-up item to trigger the event.
    */
-  constructor(terrain, color, flagStr) {
-    super(terrain, null, 0, color, null);
+  constructor(terrain: Terrain, color: Color, flagStr: string) {
+    super(terrain, terrain.name, 0, color, terrain.symbol);
     this.flagStr = flagStr;
   }
   /**
@@ -497,12 +447,8 @@ export class TriggerOnceOnPickup extends Decorator {
    * match.
    *
    * @override
-   * @param {GameEvent} event
-   * @param {Cell}      cell
-   * @param {Agent}     _agent - Unused; the agent performing the pickup.
-   * @param {Item}      item   - The item being picked up.
    */
-  onPickupInternal(event, cell, _agent, item) {
+  onPickupInternal(event: GameEvent, cell: Cell, agent: Agent, item: Item) {
     if (event.isCancelled) {
       return;
     }
@@ -512,24 +458,24 @@ export class TriggerOnceOnPickup extends Decorator {
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain, color, flagStr]) {
+    create([terrain, color, flagStr]: string[]) {
       return new TriggerOnceOnPickup(
         _resolveTerrain(terrain),
         colorByName(color) ?? NONE,
         flagStr,
       );
     }
-    store(t) {
+    store(t: TriggerOnceOnPickup) {
       return `TriggerOnceOnPickup|${this.esc(t.terrain)}|${t.color.name}|${t.flagStr}`;
     }
     example() {
       return new TriggerOnceOnPickup(
-        Registry.get("Floor"),
+        Registry.get("Floor") as Floor,
         STEELBLUE,
         "Gold Coin",
       );
     }
-    template(_id) {
+    template() {
       return "TriggerOnceOnPickup|{terrain}|{color}|{flag}";
     }
     tag() {
@@ -537,8 +483,6 @@ export class TriggerOnceOnPickup extends Decorator {
     }
   })();
 }
-
-// ── Registry ──────────────────────────────────────────────────────────────────
 
 export function registerTriggers() {
   Registry.register("Trigger", Trigger.SERIALIZER);
@@ -551,17 +495,15 @@ export function registerTriggers() {
   Registry.register("TriggerOnceOnPickup", TriggerOnceOnPickup.SERIALIZER);
 }
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
 /** Resolve a terrain arg that may be either a plain string key or an already-resolved Piece. */
-function _resolveTerrain(arg) {
+function _resolveTerrain(arg: string | Terrain): Terrain {
   if (typeof arg === "string") {
-    return Registry.get(arg);
+    return Registry.get(arg) as Terrain;
   }
   return arg;
 }
 
-function _playerHas(player, test) {
+function _playerHas(player: Player, test: string) {
   if (!player || !test) {
     return false;
   }
@@ -572,6 +514,6 @@ function _playerHas(player, test) {
   return player.bag.find((i) => i.name === test) != null;
 }
 
-function _itemMatchesFlag(item, flagStr) {
+function _itemMatchesFlag(item: Item, flagStr: string) {
   return item.name === flagStr;
 }
