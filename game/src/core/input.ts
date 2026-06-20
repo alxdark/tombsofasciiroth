@@ -11,7 +11,7 @@ import {
   SOUTHWEST,
   SOUTHEAST,
 } from "./direction.ts";
-import { findPathInDirection, Targeting } from "../pieces/agents/targeting.js";
+import { findPathInDirection, Targeting } from "../pieces/agents/targeting.ts";
 
 /**
  * Key → { action, dir? } mapping — matches original Java InputManager key bindings.

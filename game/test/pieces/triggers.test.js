@@ -10,7 +10,7 @@ import {
   TriggerOnceOnPickup,
   registerTriggers,
 } from "../../src/pieces/terrain/triggers.js";
-import { registerBasicTerrain } from "../../src/pieces/terrain/basic.js";
+import { registerBasicTerrain } from "../../src/pieces/terrain/basic.ts";
 import { Registry } from "../../src/core/registry.ts";
 import { Serializer } from "../../src/core/serializer.ts";
 import { events } from "../../src/core/events.ts";

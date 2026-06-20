@@ -628,7 +628,10 @@ export class Player extends Agent {
    * Check if a token matches a flag label or an item in the player's bag.
    * Used to evaluate scenario trigger conditions.
    */
-  matchesFlagOrItem(token: string): boolean {
+  matchesFlagOrItem(token: string | number): boolean {
+    if (typeof token === "number") {
+      return this.is(token);
+    }
     return this.bag.getByName(token) != null || this.is(getFlag(token));
   }
 }

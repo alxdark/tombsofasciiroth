@@ -6,7 +6,7 @@ import {
   getRandomDirection,
   findPathInDirection,
   findPathToTarget,
-} from "../../src/pieces/agents/targeting.js";
+} from "../../src/pieces/agents/targeting.ts";
 import {
   NORTH,
   SOUTH,

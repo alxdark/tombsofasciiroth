@@ -1,4 +1,4 @@
-import { ADJ_DIRECTIONS } from "./direction.ts";
+import { ADJ_DIRECTIONS, EAST, NORTH, NORTHEAST, NORTHWEST, SOUTH, SOUTHEAST, SOUTHWEST, WEST } from "./direction.ts";
 import { Agent } from "./agent.ts";
 import { AgentProxy } from "./agent-proxy.ts";
 import { Board } from "./board.js";
@@ -15,6 +15,9 @@ import { PLAYER, HIDES_ITEMS, MEAT } from "./flags.ts";
 import { Registry } from "./registry.ts";
 import { Sym } from "./sym.ts";
 import { Terrain } from "./terrain.ts";
+import { NormalizedHotChannel } from "vite";
+import { ExpectStatic } from "vitest";
+import { KillerBee } from "../pieces/agents/creatures.ts";
 
 /**
  * A single cell on the board. Holds terrain, one optional agent, a list of
@@ -88,6 +91,18 @@ export class Cell {
       this.x + direction.xDelta,
       this.y + direction.yDelta,
     );
+  }
+
+  public getAdjacentCells(agent: Agent): Cell[] {
+    const cells: Cell[] = [];
+    const dirs: Direction[] = [NORTH, NORTHEAST, EAST, SOUTHEAST, SOUTH, SOUTHWEST, WEST, NORTHWEST];
+    for (var i = 0; i < dirs.length; i++) {
+      let cell = this.getAdjacentCell(dirs[i]);
+      if (cell && this.canEnter(this, agent, dirs[i])) {
+        cells.push(cell);
+      }
+    }
+    return cells;
   }
 
   /**

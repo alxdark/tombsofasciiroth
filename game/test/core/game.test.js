@@ -20,7 +20,7 @@ vi.mock("../../src/core/store.ts", () => ({
   deserializeBoard: vi.fn(),
 }));
 
-vi.mock("../../src/pieces/agents/targeting.js", async (importOriginal) => {
+vi.mock("../../src/pieces/agents/targeting.ts", async (importOriginal) => {
   const actual = await importOriginal();
   return {
     ...actual,
@@ -63,7 +63,7 @@ import {
   findPathToTarget,
   getDirectionToCell,
   getDistance,
-} from "../../src/pieces/agents/targeting.js";
+} from "../../src/pieces/agents/targeting.ts";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 

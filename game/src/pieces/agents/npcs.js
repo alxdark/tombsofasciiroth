@@ -19,7 +19,7 @@ import {
 import { Sym } from "../../core/sym.ts";
 import { BaseSerializer } from "../../core/serializer.ts";
 import { stateFromString } from "../../core/state.ts";
-import { Targeting, getDistance } from "./targeting.js";
+import { Targeting, getDistance } from "./targeting.ts";
 import { AbstractAgent } from "./creatures.js";
 
 // ── Combat stats for NPCs ─────────────────────────────────────────────────────

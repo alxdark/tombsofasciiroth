@@ -1,5 +1,9 @@
+import { Agent } from "../../core/agent.ts";
+import { Board } from "../../core/board.ts";
+import { Cell } from "../../core/cell.ts";
 import {
   ADJ_DIRECTIONS,
+  Direction,
   EAST,
   NORTH,
   NORTHEAST,
@@ -19,6 +23,13 @@ const RIGHT_FIRST = [1, -1, 2, -2, 3, -3];
  * Mirrors the Java Targeting parameter object / builder pattern.
  */
 export class Targeting {
+  _range: number;
+  _distance: number;
+  _attackPlayer: boolean;
+  _fleePlayer: boolean;
+  _moveRandom: boolean;
+  _trackPlayer: boolean;
+  _dodgeBullets: number;
   constructor() {
     this._range = 1;
     this._distance = -1;
@@ -29,41 +40,41 @@ export class Targeting {
     this._dodgeBullets = 0;
   }
 
-  attackPlayer(range) {
+  attackPlayer(range: number): Targeting {
     this._attackPlayer = true;
     this._range = range;
     return this;
   }
-  fleePlayer(range) {
+  fleePlayer(range: number): Targeting {
     this._fleePlayer = true;
     this._range = range;
     return this;
   }
-  moveRandomly() {
+  moveRandomly(): Targeting {
     this._moveRandom = true;
     return this;
   }
-  trackPlayer() {
+  trackPlayer(): Targeting {
     this._trackPlayer = true;
     return this;
   }
-  keepDistance(d) {
+  keepDistance(d: number): Targeting {
     this._distance = d;
     return this;
   }
-  dodgeBullets(pct) {
+  dodgeBullets(pct: number): Targeting {
     this._dodgeBullets = pct;
     return this;
   }
 }
 
-export function getDistance(cell1, cell2) {
+export function getDistance(cell1: Cell, cell2: Cell) {
   const dx = cell2.x - cell1.x;
   const dy = cell2.y - cell1.y;
   return Math.sqrt(dx * dx + dy * dy);
 }
 
-export function getDirectionToCell(origin, target) {
+export function getDirectionToCell(origin: Cell, target: Cell) {
   if (!target) return null;
   const dx = target.x - origin.x;
   const dy = target.y - origin.y;
@@ -79,7 +90,7 @@ export function getDirectionToCell(origin, target) {
   return SOUTHWEST;
 }
 
-function isStraightPath(cell1, cell2) {
+function isStraightPath(cell1: Cell, cell2: Cell) {
   const d = getDistance(cell1, cell2);
   if (d <= 1) return false;
   return (
@@ -89,7 +100,7 @@ function isStraightPath(cell1, cell2) {
   );
 }
 
-function getDirectionAtOffset(dir, offset) {
+function getDirectionAtOffset(dir: Direction, offset: number): Direction | null {
   const idx = ADJ_DIRECTIONS.indexOf(dir);
   if (idx === -1) {
     return null;
@@ -98,7 +109,7 @@ function getDirectionAtOffset(dir, offset) {
   return ADJ_DIRECTIONS[(((idx + offset) % n) + n) % n];
 }
 
-function isMoveViable(board, from, agent, targetCell, dir, targeting) {
+function isMoveViable(board: Board, from: Cell, agent: Agent, dir: Direction, targeting: Targeting): boolean {
   const next = board.getAdjacentCell(from.x, from.y, dir);
   if (!next) {
     return false;
@@ -123,7 +134,7 @@ function isMoveViable(board, from, agent, targetCell, dir, targeting) {
   return true;
 }
 
-function findBreadcrumbDirection(board, agentCell, agent, targeting) {
+function findBreadcrumbDirection(board: Board, agentCell: Cell, agent: Agent, targeting: Targeting): Direction | null {
   let best = null;
   for (const dir of ADJ_DIRECTIONS) {
     const cell = board.getAdjacentCell(agentCell.x, agentCell.y, dir);
@@ -137,20 +148,26 @@ function findBreadcrumbDirection(board, agentCell, agent, targeting) {
   }
   if (!best) return null;
   const dir = getDirectionToCell(agentCell, best);
-  return dir && isMoveViable(board, agentCell, agent, null, dir, targeting)
+  return dir && isMoveViable(board, agentCell, agent, dir, targeting)
     ? dir
     : null;
 }
 
 export function findPathInDirection(
-  board,
-  cell,
-  agent,
-  targetCell,
-  direction,
-  targeting,
-) {
-  if (isMoveViable(board, cell, agent, targetCell, direction, targeting)) {
+  board: Board,
+  cell: Cell,
+  agent: Agent,
+  targetCell: Cell | null,
+  direction: Direction,
+  targeting: Targeting,
+): Direction | null {
+  if (targetCell == null) {
+    targetCell = board.getAdjacentCell(cell.x, cell.y, direction);
+    if (targetCell == null) {
+      return null;
+    }
+  }
+  if (isMoveViable(board, cell, agent, direction, targeting)) {
     return direction;
   }
   const adjustments = Math.random() < 0.5 ? LEFT_FIRST : RIGHT_FIRST;
@@ -158,7 +175,7 @@ export function findPathInDirection(
     const sideways = getDirectionAtOffset(direction, adj);
     if (
       sideways &&
-      isMoveViable(board, cell, agent, targetCell, sideways, targeting)
+      isMoveViable(board, cell, agent, sideways, targeting)
     ) {
       return sideways;
     }
@@ -174,7 +191,7 @@ export function getRandomDirection() {
  * Determine the direction an agent should move given its targeting spec.
  * Returns a Direction or null if no move is possible.
  */
-export function findPathToTarget(board, agentCell, agent, targeting) {
+export function findPathToTarget(board: Board, agentCell: Cell, agent: Agent, targeting: Targeting) {
   const playerCell = board.getCurrentCell();
   let targetCell = null;
 
@@ -234,7 +251,7 @@ export function findPathToTarget(board, agentCell, agent, targeting) {
   if (targeting._moveRandom) {
     for (let i = 0; i < 6; i++) {
       const d = getRandomDirection();
-      if (isMoveViable(board, agentCell, agent, null, d, targeting)) return d;
+      if (isMoveViable(board, agentCell, agent, d, targeting)) return d;
     }
   }
   return null;

@@ -32,7 +32,7 @@ import {
   Timer,
   registerDecorators,
 } from "../../src/pieces/terrain/decorators.js";
-import { registerBasicTerrain } from "../../src/pieces/terrain/basic.js";
+import { registerBasicTerrain } from "../../src/pieces/terrain/basic.ts";
 import { registerFeaturesTerrain } from "../../src/pieces/terrain/features.js";
 import { Registry } from "../../src/core/registry.ts";
 import { events } from "../../src/core/events.ts";
@@ -52,10 +52,10 @@ import {
   AbstractBoulder,
   Pusher,
   Slider,
-} from "../../src/pieces/agents/creatures.js";
+} from "../../src/pieces/agents/creatures.ts";
 import { Terrain } from "../../src/core/terrain.ts";
 import { Sym } from "../../src/core/sym.ts";
-import { registerCreatures } from "../../src/pieces/agents/creatures.js";
+import { registerCreatures } from "../../src/pieces/agents/creatures.ts";
 
 // ── One-time setup ────────────────────────────────────────────────────────────
 

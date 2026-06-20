@@ -9,7 +9,7 @@ import {
 } from "../../core/color.ts";
 import { Sym } from "../../core/sym.ts";
 import { TypeOnlySerializer } from "../../core/serializer.ts";
-import { Tree } from "./creatures.js";
+import { Tree } from "./creatures.ts";
 
 // ── Tree variants ─────────────────────────────────────────────────────────────
 

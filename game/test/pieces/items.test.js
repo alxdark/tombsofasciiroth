@@ -57,7 +57,7 @@ import {
 import { Registry } from "../../src/core/registry.ts";
 import { events } from "../../src/core/events.ts";
 import { game } from "../../src/core/game.ts";
-import { registerBasicTerrain } from "../../src/pieces/terrain/basic.js";
+import { registerBasicTerrain } from "../../src/pieces/terrain/basic.ts";
 import {
   NONE,
   STEELBLUE,
@@ -94,7 +94,7 @@ import {
   Slider,
   Pusher,
   registerCreatures,
-} from "../../src/pieces/agents/creatures.js";
+} from "../../src/pieces/agents/creatures.ts";
 
 // ── One-time setup ────────────────────────────────────────────────────────────
 

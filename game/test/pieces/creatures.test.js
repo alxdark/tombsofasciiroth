@@ -29,7 +29,7 @@ import {
   Paralyzed,
   Salmon,
   registerCreatures,
-} from "../../src/pieces/agents/creatures.js";
+} from "../../src/pieces/agents/creatures.ts";
 import { game } from "../../src/core/game.ts";
 import { Sym } from "../../src/core/sym.ts";
 import {

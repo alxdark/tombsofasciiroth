@@ -1,7 +1,7 @@
 import { Effect } from "../../core/effect.ts";
 import { Registry } from "../../core/registry.ts";
 import { TypeOnlySerializer } from "../../core/serializer.ts";
-import { Tree } from "../agents/creatures.js";
+import { Tree } from "../agents/creatures.ts";
 import {
   Color,
   NONE,

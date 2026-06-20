@@ -1,15 +1,17 @@
 import { Terrain } from "../../core/terrain.ts";
 import { Registry } from "../../core/registry.ts";
 import {
+  Bullet,
   EuclideanShard,
+  Fish,
   FishingPole,
   GoldCoin,
   Grenade,
   Rock,
-} from "../../pieces/items/items.ts";
+} from "../items/items.ts";
 import { TerrainUtils } from "../../core/terrain-utils.ts";
 import { events } from "../../core/events.ts";
-import { ImmobileAgent } from "../../pieces/agents/creatures.js";
+import { Farthapod, ImmobileAgent, KillerBee } from "../agents/creatures.ts";
 import {
   TRAVERSABLE,
   PENETRABLE,
@@ -65,10 +67,11 @@ import {
   WOOD_PILING,
   YELLOW,
   colorByName,
+  Color,
 } from "../../core/color.ts";
 import { Sym } from "../../core/sym.ts";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.ts";
-import { stateFromString, ON, OFF } from "../../core/state.ts";
+import { stateFromString, ON, OFF, State } from "../../core/state.ts";
 import {
   directionByName,
   NORTH,
@@ -80,19 +83,26 @@ import {
   SOUTHEAST,
   SOUTHWEST,
   NONE as DIR_NONE,
+  Direction,
 } from "../../core/direction.ts";
 import { game } from "../../core/game.ts";
-import { getRandomDirection } from "../agents/targeting.js";
+import { getRandomDirection } from "../agents/targeting.ts";
+import { Player } from "../../core/player.ts";
+import { Cell } from "../../core/cell.ts";
+import { GameEvent } from "../../core/event.ts";
+import { Item } from "../../core/item.ts";
+import { InFlightItem } from "../effects/effects.ts";
+import { Agent } from "../../core/agent.ts";
+import { Piece } from "../../core/piece.ts";
 
 const EMPTY_HANDED = "Empty-handed";
-
-// ── Basic / Stateless Terrain ─────────────────────────────────────────────────
 
 export class Floor extends Terrain {
   constructor() {
     super(
       "Floor",
       TRAVERSABLE | PENETRABLE,
+      NONE,
       Sym.of("\u2003", VERYBLACK, null, BLACK, BUILDING_FLOOR),
     );
   }
@@ -100,7 +110,7 @@ export class Floor extends Terrain {
     constructor() {
       super("Floor");
     }
-    create(_args) {
+    create() {
       return new Floor();
     }
     tag() {
@@ -111,13 +121,13 @@ export class Floor extends Terrain {
 
 class Wall extends Terrain {
   constructor() {
-    super("Wall", Sym.of("\u2003", null, NEARBLACK, null, BUILDING_WALL));
+    super("Wall", 0, NONE, Sym.of("\u2003", NONE, NEARBLACK, null, BUILDING_WALL));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Wall");
     }
-    create(_args) {
+    create() {
       return new Wall();
     }
     tag() {
@@ -128,13 +138,13 @@ class Wall extends Terrain {
 
 class Dirt extends Terrain {
   constructor() {
-    super("Dirt", TRAVERSABLE | PENETRABLE, Sym.of("\u2003", null, TAN));
+    super("Dirt", TRAVERSABLE | PENETRABLE, NONE, Sym.of("\u2003", NONE, TAN));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Dirt");
     }
-    create(_args) {
+    create() {
       return new Dirt();
     }
     tag() {
@@ -145,13 +155,13 @@ class Dirt extends Terrain {
 
 class Field extends Terrain {
   constructor() {
-    super("Field", TRAVERSABLE | PENETRABLE, Sym.of("„", FORESTGREEN, TAN));
+    super("Field", TRAVERSABLE | PENETRABLE, NONE, Sym.of("„", FORESTGREEN, TAN));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Field");
     }
-    create(_args) {
+    create() {
       return new Field();
     }
     tag() {
@@ -162,13 +172,13 @@ class Field extends Terrain {
 
 class Forest extends Terrain {
   constructor() {
-    super("Forest", TRAVERSABLE | PENETRABLE, Sym.of("\u2003", null, FOREST));
+    super("Forest", TRAVERSABLE | PENETRABLE, NONE, Sym.of("\u2003", NONE, FOREST));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Forest");
     }
-    create(_args) {
+    create() {
       return new Forest();
     }
     tag() {
@@ -187,16 +197,16 @@ class Crevasse extends Terrain {
   static NOT_REVEALED = Sym.of("\u2003", NONE, BLACK);
 
   constructor() {
-    super("Crevasse", ETHEREAL | PENETRABLE, Crevasse.NOT_REVEALED);
+    super("Crevasse", ETHEREAL | PENETRABLE, NONE, Crevasse.NOT_REVEALED);
   }
-  onEnter(event, _player, cell, _dir) {
+  onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     event.cancelWithMessage("A deep crevasse spans before you", cell);
   }
-  onAdjacentTo(_event, cell) {
+  onAdjacentTo(event: GameEvent, cell: Cell) {
     cell._animTerrainSymbol = Crevasse.REVEALED;
     cell.board.notifyCellChange(cell);
   }
-  onNotAdjacentTo(_event, cell) {
+  onNotAdjacentTo(event: GameEvent, cell: Cell) {
     cell._animTerrainSymbol = null;
     cell.board.notifyCellChange(cell);
   }
@@ -204,7 +214,7 @@ class Crevasse extends Terrain {
     constructor() {
       super("Crevasse");
     }
-    create(_args) {
+    create() {
       return new Crevasse();
     }
     tag() {
@@ -216,16 +226,16 @@ class Crevasse extends Terrain {
 /** Sky — ethereal: only fliers can move here, but items pass through */
 class Sky extends Terrain {
   constructor() {
-    super("Sky", ETHEREAL | PENETRABLE, Sym.of("\u2003", null, SKYBLUE));
+    super("Sky", ETHEREAL | PENETRABLE, NONE, Sym.of("\u2003", NONE, SKYBLUE));
   }
-  onDrop(event, cell, _item) {
+  onDrop(event: GameEvent, cell: Cell, item: Item) {
     event.cancel();
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Sky");
     }
-    create(_args) {
+    create() {
       return new Sky();
     }
     tag() {
@@ -240,17 +250,18 @@ class Cloud extends Terrain {
     super(
       "Cloud",
       TRAVERSABLE | PENETRABLE,
-      Sym.of("\u2003", null, GHOSTWHITE),
+      NONE,
+      Sym.of("\u2003", NONE, GHOSTWHITE),
     );
   }
-  onDrop(event, cell, _item) {
+  onDrop(event: GameEvent, cell: Cell, item: Item) {
     event.cancel();
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Cloud");
     }
-    create(_args) {
+    create() {
       return new Cloud();
     }
     tag() {
@@ -264,6 +275,7 @@ export class ChalkedFloor extends Terrain {
     super(
       "Chalked Floor",
       TRAVERSABLE | PENETRABLE,
+      NONE,
       Sym.of("✗", LESSNEARBLACK, null, NEARBLACK, BUILDING_FLOOR),
     );
   }
@@ -271,7 +283,7 @@ export class ChalkedFloor extends Terrain {
     constructor() {
       super("ChalkedFloor");
     }
-    create(_args) {
+    create() {
       return new ChalkedFloor();
     }
     tag() {
@@ -286,6 +298,7 @@ class TrashPile extends Terrain {
     super(
       "Trash Pile",
       TRAVERSABLE | PENETRABLE | HIDES_ITEMS,
+      NONE,
       Sym.of("%", SIENNA, BUILDING_FLOOR, BLACK, BUILDING_FLOOR),
     );
   }
@@ -293,7 +306,7 @@ class TrashPile extends Terrain {
     constructor() {
       super("TrashPile");
     }
-    create(_args) {
+    create() {
       return new TrashPile();
     }
     tag() {
@@ -308,6 +321,7 @@ class Haystack extends Terrain {
     super(
       "Haystack",
       TRAVERSABLE | PENETRABLE | HIDES_ITEMS,
+      NONE,
       Sym.of("λ", GOLDENROD, DARKGOLDENROD, BLACK, TAN),
     );
   }
@@ -315,7 +329,7 @@ class Haystack extends Terrain {
     constructor() {
       super("Haystack");
     }
-    create(_args) {
+    create() {
       return new Haystack();
     }
     tag() {
@@ -326,13 +340,13 @@ class Haystack extends Terrain {
 
 class Pier extends Terrain {
   constructor() {
-    super("Pier", TRAVERSABLE | PENETRABLE, Sym.of("\u2003", null, PIER));
+    super("Pier", TRAVERSABLE | PENETRABLE, NONE, Sym.of("\u2003", NONE, PIER));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Pier");
     }
-    create(_args) {
+    create() {
       return new Pier();
     }
     tag() {
@@ -343,13 +357,13 @@ class Pier extends Terrain {
 
 class WoodPiling extends Terrain {
   constructor() {
-    super("Wood Piling", Sym.of("\u2003", null, WOOD_PILING));
+    super("Wood Piling", 0, NONE, Sym.of("\u2003", NONE, WOOD_PILING));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("WoodPiling");
     }
-    create(_args) {
+    create() {
       return new WoodPiling();
     }
     tag() {
@@ -360,13 +374,13 @@ class WoodPiling extends Terrain {
 
 class Sand extends Terrain {
   constructor() {
-    super("Sand", TRAVERSABLE | PENETRABLE, Sym.of("\u2003", null, SAND));
+    super("Sand", TRAVERSABLE | PENETRABLE, NONE, Sym.of("\u2003", NONE, SAND));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Sand");
     }
-    create(_args) {
+    create() {
       return new Sand();
     }
     tag() {
@@ -380,14 +394,15 @@ class LowRocks extends Terrain {
     super(
       "Low Rocks",
       TRAVERSABLE | PENETRABLE,
-      Sym.of("\u2003", null, LOW_ROCKS),
+      NONE,
+      Sym.of("\u2003", NONE, LOW_ROCKS),
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("LowRocks");
     }
-    create(_args) {
+    create() {
       return new LowRocks();
     }
     tag() {
@@ -402,17 +417,18 @@ class HighRocks extends Terrain {
     super(
       "High Rocks",
       TRAVERSABLE | PENETRABLE,
+      NONE,
       Sym.of("ᨒ", HIGH_ROCKS, LOW_ROCKS), // alt: ^
     );
   }
-  onFlyOver(event, _cell, _flier) {
+  onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
     event.cancel();
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("HighRocks");
     }
-    create(_args) {
+    create() {
       return new HighRocks();
     }
     tag() {
@@ -424,9 +440,9 @@ class HighRocks extends Terrain {
 /** ImpassableCliffs — totally impassable rock face */
 class ImpassableCliffs extends Terrain {
   constructor() {
-    super("Impassable Cliffs", Sym.of("ᨏ", BLACK, HIGH_ROCKS));
+    super("Impassable Cliffs", 0, NONE, Sym.of("ᨏ", BLACK, HIGH_ROCKS));
   }
-  onEnter(event, _player, cell, _dir) {
+  onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     events.fireMessage(cell, "The rocks are too steep to climb");
     event.cancel();
   }
@@ -434,7 +450,7 @@ class ImpassableCliffs extends Terrain {
     constructor() {
       super("ImpassableCliffs");
     }
-    create(_args) {
+    create() {
       return new ImpassableCliffs();
     }
     tag() {
@@ -445,25 +461,25 @@ class ImpassableCliffs extends Terrain {
 
 /** PyramidWall — impassable, tinted with a designer-chosen color */
 export class PyramidWall extends Terrain {
-  constructor(color) {
+  constructor(color: Color) {
     super(
       color.name + " Pyramid Wall",
       0,
       color,
-      Sym.of("\u2003", null, color),
+      Sym.of("\u2003", NONE, color),
     );
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([color]) {
+    create([color]: string[]) {
       return new PyramidWall(colorByName(color) ?? NONE);
     }
-    store(pw) {
+    store(pw: PyramidWall) {
       return `PyramidWall|${pw.color.name}`;
     }
     example() {
       return new PyramidWall(NONE);
     }
-    template(_id) {
+    template() {
       return "PyramidWall|{color}";
     }
     tag() {
@@ -474,7 +490,8 @@ export class PyramidWall extends Terrain {
 
 /** Fence — purely cosmetic barrier (PENETRABLE only, no TRAVERSABLE) */
 export class Fence extends ImmobileAgent {
-  constructor(direction) {
+  direction: Direction;
+  constructor(direction: Direction) {
     if (direction != NORTH && direction != EAST && direction != DIR_NONE) {
       throw new Error("Fence direction must be north, east or none.");
     }
@@ -489,16 +506,16 @@ export class Fence extends ImmobileAgent {
     this.direction = direction;
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([dir]) {
+    create([dir]: string[]) {
       return new Fence(directionByName(dir));
     }
-    store(f) {
+    store(f: Fence) {
       return `Fence|${f.direction?.name ?? f.direction}`;
     }
     example() {
       return new Fence(NORTH);
     }
-    template(_id) {
+    template() {
       return "Fence|{direction}";
     }
     tag() {
@@ -512,6 +529,7 @@ class Boards extends Terrain {
     super(
       "Boards",
       TRAVERSABLE | PENETRABLE,
+      NONE,
       Sym.of("≠", BARELY_BUILDING_WALL, BUILDING_FLOOR),
     );
   }
@@ -519,7 +537,7 @@ class Boards extends Terrain {
     constructor() {
       super("Boards");
     }
-    create(_args) {
+    create() {
       return new Boards();
     }
     tag() {
@@ -533,10 +551,12 @@ class Boards extends Terrain {
  * The background mirrors the terrain below it (water, lava, etc.).
  */
 export class Bridge extends Terrain {
-  constructor(terrain) {
+  private _terrain: any;
+  constructor(terrain: Terrain) {
     super(
       "Bridge",
       TRAVERSABLE | PENETRABLE,
+      NONE,
       Sym.of(
         "▬" /*"䷀"*/,
         DARK_PIER,
@@ -547,29 +567,29 @@ export class Bridge extends Terrain {
     );
     this._terrain = terrain;
   }
-  canEnter(_agent, _cell, direction) {
+  canEnter(agent: Agent, cell: Cell, direction: Direction) {
     return !direction.isDiagonal() && !direction.isVertical();
   }
-  canExit(_agent, _cell, direction) {
+  canExit(agent: Agent, cell: Cell, direction: Direction) {
     return !direction.isDiagonal() && !direction.isVertical();
   }
-  onEnter(event, _player, _cell, dir) {
+  onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (dir.isDiagonal() || dir.isVertical()) event.cancel();
   }
-  onExit(event, _player, _cell, dir) {
+  onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (dir.isDiagonal() || dir.isVertical()) event.cancel();
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create(args) {
-      return new Bridge(_rt(args[0]));
+    create(args: string[]) {
+      return new Bridge(_rt(args[0]) as Terrain);
     }
-    store(b) {
+    store(b: Bridge) {
       return `Bridge|${this.esc(b._terrain)}`;
     }
     example() {
       return new Bridge(new Floor());
     }
-    template(_id) {
+    template() {
       return "Bridge|{terrain}";
     }
     tag() {
@@ -580,7 +600,7 @@ export class Bridge extends Terrain {
 
 /** Flowers — decorative ground cover tinted with a color */
 export class Flowers extends Terrain {
-  constructor(color) {
+  constructor(color: Color) {
     super(
       color.name + " Flowers",
       TRAVERSABLE | PENETRABLE,
@@ -589,16 +609,16 @@ export class Flowers extends Terrain {
     );
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([color]) {
+    create([color]: string[]) {
       return new Flowers(colorByName(color) ?? NONE);
     }
-    store(f) {
+    store(f: Flowers) {
       return `Flowers|${f.color.name}`;
     }
     example() {
       return new Flowers(NONE);
     }
-    template(_id) {
+    template() {
       return "Flowers|{color}";
     }
     tag() {
@@ -607,17 +627,15 @@ export class Flowers extends Terrain {
   })();
 }
 
-// ── Grasses ───────────────────────────────────────────────────────────────────
-
 class Grass extends Terrain {
   constructor() {
-    super("Grass", TRAVERSABLE | PENETRABLE, Sym.of("\u2003", null, GRASS));
+    super("Grass", TRAVERSABLE | PENETRABLE, NONE, Sym.of("\u2003", NONE, GRASS));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Grass");
     }
-    create(_args) {
+    create() {
       return new Grass();
     }
     tag() {
@@ -628,13 +646,13 @@ class Grass extends Terrain {
 
 class TallGrass extends Terrain {
   constructor() {
-    super("Tall Grass", TRAVERSABLE | PENETRABLE, Sym.of("…", BUSHES, GRASS));
+    super("Tall Grass", TRAVERSABLE | PENETRABLE, NONE, Sym.of("…", BUSHES, GRASS));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("TallGrass");
     }
-    create(_args) {
+    create() {
       return new TallGrass();
     }
     tag() {
@@ -645,13 +663,13 @@ class TallGrass extends Terrain {
 
 class BunchGrass extends Terrain {
   constructor() {
-    super("Bunch Grass", TRAVERSABLE | PENETRABLE, Sym.of("…", FOREST, GRASS));
+    super("Bunch Grass", TRAVERSABLE | PENETRABLE, NONE, Sym.of("…", FOREST, GRASS));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("BunchGrass");
     }
-    create(_args) {
+    create() {
       return new BunchGrass();
     }
     tag() {
@@ -665,6 +683,7 @@ class BeachGrass extends Terrain {
     super(
       "Beach Grass",
       TRAVERSABLE | PENETRABLE,
+      NONE,
       Sym.of("…", DARKKHAKI, SAND),
     );
   }
@@ -672,7 +691,7 @@ class BeachGrass extends Terrain {
     constructor() {
       super("BeachGrass");
     }
-    create(_args) {
+    create() {
       return new BeachGrass();
     }
     tag() {
@@ -683,13 +702,13 @@ class BeachGrass extends Terrain {
 
 class SwampGrass extends Terrain {
   constructor() {
-    super("Swamp Grass", TRAVERSABLE | PENETRABLE, Sym.of("…", GRASS, BUSHES));
+    super("Swamp Grass", TRAVERSABLE | PENETRABLE, NONE, Sym.of("…", GRASS, BUSHES));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("SwampGrass");
     }
-    create(_args) {
+    create() {
       return new SwampGrass();
     }
     tag() {
@@ -700,13 +719,13 @@ class SwampGrass extends Terrain {
 
 class Scrub extends Terrain {
   constructor() {
-    super("Scrub", TRAVERSABLE | PENETRABLE, Sym.of("…", BUSHES, SAND));
+    super("Scrub", TRAVERSABLE | PENETRABLE, NONE, Sym.of("…", BUSHES, SAND));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Scrub");
     }
-    create(_args) {
+    create() {
       return new Scrub();
     }
     tag() {
@@ -717,13 +736,13 @@ class Scrub extends Terrain {
 
 class Weeds extends Terrain {
   constructor() {
-    super("Weeds", TRAVERSABLE | PENETRABLE, Sym.of("…", GRASS, TAN));
+    super("Weeds", TRAVERSABLE | PENETRABLE, NONE, Sym.of("…", GRASS, TAN));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Weeds");
     }
-    create(_args) {
+    create() {
       return new Weeds();
     }
     tag() {
@@ -732,18 +751,16 @@ class Weeds extends Terrain {
   })();
 }
 
-// ── New Terrain ───────────────────────────────────────────────────────────────
-
 /** Bushes — traversable outdoor ground cover */
 class Bushes extends Terrain {
   constructor() {
-    super("Bushes", PENETRABLE | TRAVERSABLE, Sym.of("\u2003", null, BUSHES));
+    super("Bushes", PENETRABLE | TRAVERSABLE, NONE, Sym.of("\u2003", NONE, BUSHES));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Bushes");
     }
-    create(_args) {
+    create() {
       return new Bushes();
     }
     tag() {
@@ -757,10 +774,12 @@ class Bushes extends Terrain {
  * and only exitable in the facing direction.
  */
 export class Throne extends Terrain {
-  constructor(direction) {
+  private _direction: Direction;
+  constructor(direction: Direction) {
     super(
       "Throne",
       TRAVERSABLE | PENETRABLE,
+      NONE,
       Sym.of(
         direction === NORTH ? "◛" : "◚",
         SILVER,
@@ -771,24 +790,24 @@ export class Throne extends Terrain {
     );
     this._direction = direction;
   }
-  onEnter(event, _player, _cell, dir) {
+  onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     const required = this._direction === NORTH ? SOUTH : NORTH;
     if (dir !== required) event.cancel();
   }
-  onExit(event, _player, _cell, dir) {
+  onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (dir !== this._direction) event.cancel();
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([dir]) {
+    create([dir]: string[]) {
       return new Throne(directionByName(dir) ?? NORTH);
     }
-    store(t) {
+    store(t: Throne) {
       return `Throne|${t._direction.name}`;
     }
     example() {
       return new Throne(NORTH);
     }
-    template(_id) {
+    template() {
       return "Throne|{direction}";
     }
     tag() {
@@ -801,16 +820,19 @@ export class Throne extends Terrain {
  * WishingWell — drop a GoldCoin to get healed. Wraps underlying terrain.
  */
 export class WishingWell extends Terrain {
-  constructor(terrain, state) {
+  private _terrain: Terrain;
+  private _state: State;
+  constructor(terrain: Terrain, state: State) {
     super(
       "Well",
       PENETRABLE,
+      NONE,
       Sym.of("Ф", OCEAN, terrain.symbol.getBackground(false)),
     );
     this._terrain = terrain;
     this._state = state;
   }
-  onDrop(event, cell, item) {
+  onDrop(event: GameEvent, cell: Cell, item: Item) {
     if (!(item instanceof Grenade)) {
       event.cancelWithMessage(
         item?.getDefiniteNoun("{0} falls into the well") ??
@@ -819,9 +841,9 @@ export class WishingWell extends Terrain {
       );
     }
   }
-  onEnter(event, player, cell, _dir) {
+  onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     event.cancel();
-    const sel = player.bag?.getSelected?.() ?? player.bag?.selected;
+    const sel = player.bag.getSelected() ?? null;
     if (sel instanceof GoldCoin) {
       player.bag.remove(sel);
       if (this._state.isOn()) {
@@ -842,16 +864,16 @@ export class WishingWell extends Terrain {
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create(args) {
-      return new WishingWell(_rt(args[0]), stateFromString(args[1]) ?? ON);
+    create(args: string[]) {
+      return new WishingWell(_rt(args[0]) as Terrain, stateFromString(args[1]) ?? ON);
     }
-    store(w) {
+    store(w: WishingWell) {
       return `WishingWell|${this.esc(w._terrain)}|${w._state.name}`;
     }
     example() {
       return new WishingWell(new Floor(), ON);
     }
-    template(_id) {
+    template() {
       return "WishingWell|{terrain}|{state}";
     }
     tag() {
@@ -860,7 +882,7 @@ export class WishingWell extends Terrain {
   })();
 }
 
-function _wishingWellHeal(player, cell, well, state) {
+function _wishingWellHeal(player: Player, cell: Cell, well: WishingWell, state: State) {
   if (player.is(POISONED)) {
     player.remove(POISONED);
     events.fireMessage(cell, "You are no longer poisoned.");
@@ -893,30 +915,33 @@ export class Teleporter extends Terrain {
     Sym.of("∞", ORANGE, null, ORANGE, BUILDING_FLOOR),
     Sym.of("∞", WHITE, null, WHITE, BUILDING_FLOOR),
   ];
-  constructor(boardID, x, y) {
-    super("Teleporter", TRAVERSABLE | PENETRABLE, Teleporter.SYMBOLS[0]);
+  _boardID: any;
+  _x: any;
+  _y: any;
+  constructor(boardID: string, x: number, y: number) {
+    super("Teleporter", TRAVERSABLE | PENETRABLE, NONE, Teleporter.SYMBOLS[0]);
     this._boardID = boardID;
     this._x = x;
     this._y = y;
   }
-  onEnter(event, player, _cell, dir) {
+  onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     player.teleport(event, dir, this._boardID, this._x, this._y);
   }
-  onFrame(event, cell, frame) {
+  onFrame(event: GameEvent, cell: Cell, frame: number) {
     cell._animTerrainSymbol = Teleporter.SYMBOLS[frame % 4];
     cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([boardID, x, y]) {
+    create([boardID, x, y]: string[]) {
       return new Teleporter(boardID, parseInt(x) || 0, parseInt(y) || 0);
     }
-    store(t) {
+    store(t: Teleporter) {
       return `Teleporter|${t._boardID}|${t._x}|${t._y}`;
     }
     example() {
       return new Teleporter("board1", 0, 0);
     }
-    template(_id) {
+    template() {
       return "Teleporter|{boardID}|{x}|{y}";
     }
     tag() {
@@ -932,11 +957,14 @@ export class Teleporter extends Terrain {
  */
 export class ForceField extends Terrain {
   static COLORS = [RED, YELLOW, ORANGE, VIOLET];
-  constructor(terrain, direction, color, state) {
+  _direction: any;
+  _state: any;
+  _terrain: any;
+  constructor(terrain: Terrain, direction: Direction, color: Color, state: State) {
     const bg = terrain.symbol.getBackground(false);
     const bgOut = terrain.symbol.getBackground(true);
     const sym = state.isOff()
-      ? (terrain.symbol ?? Sym.of("\u2003", null))
+      ? (terrain.symbol ?? Sym.of("\u2003", NONE))
       : direction === NORTH
         ? Sym.of("|", RED, bg, RED, bgOut)
         : Sym.of("—", RED, bg, RED, bgOut);
@@ -945,7 +973,7 @@ export class ForceField extends Terrain {
     this._state = state;
     this._terrain = terrain;
   }
-  onColorEvent(_event, color, cell) {
+  onColorEvent(event: GameEvent, color: Color, cell: Cell) {
     if (color !== this.color) {
       return;
     }
@@ -954,7 +982,7 @@ export class ForceField extends Terrain {
   randomSeed() {
     return true;
   }
-  onFrame(_event, cell, frame) {
+  onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (!this._state.isOn()) {
       return;
     }
@@ -964,7 +992,7 @@ export class ForceField extends Terrain {
     cell._animTerrainSymbol = Sym.of(char, ForceField.COLORS[frame % 4], bg);
     cell.board.notifyCellChange(cell);
   }
-  onEnter(_event, player, cell, dir) {
+  onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (!this._state.isOn()) {
       return;
     }
@@ -990,35 +1018,35 @@ export class ForceField extends Terrain {
       "All your stuff gets flung from your body. It's kind of embarrassing.",
     );
   }
-  onFlyOver(event, _cell, _flier) {
+  onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
     if (this._state.isOn()) {
       event.cancel();
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create(args) {
+    create(args: string[]) {
       if (args.length >= 4) {
         return new ForceField(
-          _rt(args[0]),
+          _rt(args[0]) as Terrain,
           directionByName(args[1]) ?? DIR_NONE,
           colorByName(args[2]) ?? NONE,
           stateFromString(args[3]) ?? ON,
         );
       }
       return new ForceField(
-        Registry.get("Floor"),
+        Registry.get("Floor") as Floor,
         directionByName(args[0]) ?? DIR_NONE,
         colorByName(args[1]) ?? NONE,
         stateFromString(args[2]) ?? ON,
       );
     }
-    store(ff) {
+    store(ff: ForceField) {
       return `ForceField|${this.esc(ff._terrain)}|${ff._direction?.name ?? "none"}|${ff.color.name}|${ff._state.name}`;
     }
     example() {
       return new ForceField(new Floor(), DIR_NONE, NONE, OFF);
     }
-    template(_id) {
+    template() {
       return "ForceField|{terrain?}|{direction}|{color}|{state}";
     }
     tag() {
@@ -1032,7 +1060,8 @@ export class ForceField extends Terrain {
  * Direction: north=|, northeast=/, east=—, southeast=\
  */
 export class Reflector extends Terrain {
-  constructor(direction, color) {
+  _reflectorDir: any;
+  constructor(direction: Direction, color: Color) {
     const entity =
       direction === NORTH
         ? "|"
@@ -1049,16 +1078,16 @@ export class Reflector extends Terrain {
     );
     this._reflectorDir = direction;
   }
-  onEnter(event, _player, cell, _dir) {
+  onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     event.cancel();
     _reflectorRotate(cell, this);
   }
-  onColorEvent(_event, color, cell) {
+  onColorEvent(event: GameEvent, color: Color, cell: Cell) {
     if (color === this.color) {
       _reflectorRotate(cell, this);
     }
   }
-  onFlyOver(_event, _cell, flier) {
+  onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
     if (flier.direction) {
       const reflected = _reflectedDir(this._reflectorDir, flier.direction);
       if (reflected) {
@@ -1067,19 +1096,19 @@ export class Reflector extends Terrain {
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([dir, color]) {
+    create([dir, color]: string[]) {
       return new Reflector(
         directionByName(dir) ?? EAST,
         colorByName(color) ?? NONE,
       );
     }
-    store(r) {
+    store(r: Reflector) {
       return `Reflector|${r._reflectorDir?.name ?? r._reflectorDir}|${r.color.name}`;
     }
     example() {
       return new Reflector(NORTH, RED);
     }
-    template(_id) {
+    template() {
       return "Reflector|{direction}|{color}";
     }
     tag() {
@@ -1088,7 +1117,7 @@ export class Reflector extends Terrain {
   })();
 }
 
-function _reflectorRotate(cell, reflector) {
+function _reflectorRotate(cell: Cell, reflector: Reflector) {
   const dirNames = ["north", "northeast", "east", "southeast"];
   const curName = reflector._reflectorDir?.name ?? "east";
   const idx = dirNames.indexOf(curName);
@@ -1098,13 +1127,13 @@ function _reflectorRotate(cell, reflector) {
     const parts = key.split("|");
     // key = Reflector|{dir}|{color}
     const colorPart = parts[2] ?? parts[1];
-    cell.setTerrain(Registry.get(`Reflector|${nextName}|${colorPart}`));
+    cell.setTerrain(Registry.get(`Reflector|${nextName}|${colorPart}`) as Reflector);
   } catch (_) {
     /* ignore if rotation fails */
   }
 }
 
-const map = {
+const map: Record<string, Record<string, string>> = {
   north: {
     southeast: "southwest",
     southwest: "southeast",
@@ -1121,7 +1150,7 @@ const map = {
   southeast: { east: "south", south: "east", north: "west", west: "north" },
 };
 
-function _reflectedDir(mirror, incoming) {
+function _reflectedDir(mirror: Direction, incoming: Direction) {
   const mirrorName = mirror.name ?? String(mirror);
   const incomingName = incoming.name ?? String(incoming);
   const row = map[mirrorName];
@@ -1136,46 +1165,48 @@ function _reflectedDir(mirror, incoming) {
  * BeeHive — impassable, spawns KillerBees on color event.
  */
 export class BeeHive extends Terrain {
-  constructor(color, state) {
+  _hiveState: any;
+  _hiveColor: any;
+  constructor(color: Color, state: State) {
     super("Bee Hive", 0, color, Sym.of("⌂", DARKGOLDENROD, GOLD));
     this._hiveState = state;
     this._hiveColor = color;
   }
-  canExit(agent, _cell, _dir) {
+  canExit(agent: Agent, cell: Cell, dir: Direction) {
     return agent?.name === "Killer Bee";
   }
-  onEnter(event, _player, cell, _dir) {
+  onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     event.cancel();
     _annoyHive(cell, this._hiveColor, this._hiveState);
   }
-  onFlyOver(event, cell, _flier) {
+  onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
     event.cancel();
     _annoyHive(cell, this._hiveColor, this._hiveState);
   }
-  onColorEvent(_event, color, cell) {
+  onColorEvent(event: GameEvent, color: Color, cell: Cell) {
     if (color !== this._hiveColor) return;
     if (cell.agent == null) {
       try {
-        cell.setAgent(Registry.get(`KillerBee|${this._hiveColor.name}`));
+        cell.setAgent(Registry.get(`KillerBee|${this._hiveColor.name}`) as KillerBee);
       } catch (_) {
         /* bee not available */
       }
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([color, state]) {
+    create([color, state]: string[]) {
       return new BeeHive(
         colorByName(color) ?? NONE,
         stateFromString(state) ?? OFF,
       );
     }
-    store(bh) {
+    store(bh: BeeHive) {
       return `BeeHive|${bh._hiveColor.name}|${bh._hiveState.name}`;
     }
     example() {
       return new BeeHive(NONE, OFF);
     }
-    template(_id) {
+    template() {
       return "BeeHive|{color}|{state}";
     }
     tag() {
@@ -1184,20 +1215,20 @@ export class BeeHive extends Terrain {
   })();
 }
 
-function _annoyHive(cell, color, state) {
+function _annoyHive(cell: Cell, color: Color, state: State) {
   if (state.isOn()) {
     return;
   }
   try {
-    const bee = Registry.get(`KillerBee|${color.name}`);
-    const adj = cell.getAdjacentCells() ?? [];
+    const bee = Registry.get(`KillerBee|${color.name}`) as KillerBee;
+    const adj = cell.getAdjacentCells(bee);
     for (const c of adj) {
       if (c.agent == null) {
         c.setAgent(bee);
         break;
       }
     }
-    TerrainUtils.toggleCellState(cell, cell.terrain, state);
+    TerrainUtils.toggleCellState(cell, cell.terrain as Terrain, state);
   } catch (_) {
     /* ignore */
   }
@@ -1207,7 +1238,8 @@ function _annoyHive(cell, color, state) {
  * FarthapodNest — impassable, spawns Farthapods on color event.
  */
 export class FarthapodNest extends Terrain {
-  constructor(color) {
+  _nestColor: any;
+  constructor(color: Color) {
     super(
       "Farthapod Nest",
       0,
@@ -1216,30 +1248,30 @@ export class FarthapodNest extends Terrain {
     );
     this._nestColor = color;
   }
-  canExit(agent, _cell, _dir) {
+  canExit(agent: Agent, cell: Cell, dir: Direction) {
     return agent?.name === "Farthapod";
   }
-  onColorEvent(_event, color, cell) {
+  onColorEvent(event: GameEvent, color: Color, cell: Cell) {
     if (color !== this._nestColor) return;
     if (cell.agent == null) {
       try {
-        cell.setAgent(Registry.get(`Farthapod|${this._nestColor.name}`));
+        cell.setAgent(Registry.get(`Farthapod|${this._nestColor.name}`) as Farthapod);
       } catch (_) {
         /* ignore */
       }
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([color]) {
+    create([color]: string[]) {
       return new FarthapodNest(colorByName(color) ?? NONE);
     }
-    store(fn) {
+    store(fn: FarthapodNest) {
       return `FarthapodNest|${fn._nestColor.name}`;
     }
     example() {
       return new FarthapodNest(NONE);
     }
-    template(_id) {
+    template() {
       return "FarthapodNest|{color}";
     }
     tag() {
@@ -1256,7 +1288,7 @@ export class FarthapodNest extends Terrain {
 export class Turnstile extends Terrain {
   #coloredSymbol;
   #direction;
-  constructor(direction, color) {
+  constructor(direction: Direction, color: Color) {
     const entity = direction === WEST ? "«" : "»";
     super(
       "Turnstile",
@@ -1273,7 +1305,7 @@ export class Turnstile extends Terrain {
   get direction() {
     return this.#direction;
   }
-  onFrame(_event, cell, frame) {
+  onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 30 === 0) {
       cell._animTerrainSymbol = Sym.of(
         this.#direction === WEST ? "«" : "»",
@@ -1288,56 +1320,56 @@ export class Turnstile extends Terrain {
       cell.board.notifyCellChange(cell);
     }
   }
-  canEnter(_agent, _cell, dir) {
+  canEnter(agent: Agent, cell: Cell, dir: Direction) {
     return dir === this.#direction;
   }
-  canExit(_agent, _cell, dir) {
+  canExit(agent: Agent, cell: Cell, dir: Direction) {
     return dir === this.#direction;
   }
-  onEnter(event, _player, _cell, dir) {
-    if (!this.canEnter(null, null, dir)) {
+  onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
+    if (dir !== this.#direction) {
       event.cancel();
     }
   }
-  onExit(event, _player, _cell, dir) {
-    if (!this.canExit(null, null, dir)) {
+  onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
+    if (dir !== this.#direction) {
       event.cancel();
     }
   }
-  onAgentEnter(event, _agent, _cell, dir) {
-    if (!this.canEnter(null, null, dir)) {
+  onAgentEnter(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
+    if (dir !== this.#direction) {
       event.cancel();
     }
   }
-  onAgentExit(event, _agent, _cell, dir) {
-    if (!this.canExit(null, null, dir)) {
+  onAgentExit(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
+    if (dir !== this.#direction) {
       event.cancel();
     }
   }
-  onFlyOver(event, _cell, flier) {
-    if (!this.canEnter(null, null, flier.direction)) {
+  onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
+    if (this.#direction !== flier.direction) {
       event.cancel();
     }
   }
-  onColorEvent(_event, color, cell) {
+  onColorEvent(event: GameEvent, color: Color, cell: Cell) {
     if (color === this.color) {
       const newDirName = this.#direction === EAST ? "west" : "east";
       cell.setTerrain(
-        Registry.get(`Turnstile|${newDirName}|${this.color.name}`),
+        Registry.get(`Turnstile|${newDirName}|${this.color.name}`) as Turnstile,
       );
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([dir, color]) {
+    create([dir, color]: string[]) {
       return new Turnstile(directionByName(dir), colorByName(color) ?? NONE);
     }
-    store(t) {
+    store(t: Turnstile) {
       return `Turnstile|${t.#direction?.name ?? t.#direction}|${t.color.name}`;
     }
     example() {
       return new Turnstile(EAST, NONE);
     }
-    template(_id) {
+    template() {
       return "Turnstile|{direction}|{color}";
     }
     tag() {
@@ -1351,7 +1383,10 @@ export class Turnstile extends Terrain {
  * @implements {Animatable}
  */
 export class Shooter extends Terrain {
-  constructor(ammo, direction, color, state) {
+  _shootAmmo: Item;
+  _shootDir: Direction;
+  _shootState: State;
+  constructor(ammo: Item, direction: Direction, color: Color, state: State) {
     super(
       "Shooter",
       0,
@@ -1362,19 +1397,19 @@ export class Shooter extends Terrain {
     this._shootDir = direction;
     this._shootState = state;
   }
-  onColorEvent(_event, color, cell) {
+  onColorEvent(event: GameEvent, color: Color, cell: Cell) {
     if (color !== this.color) {
       return;
     }
     TerrainUtils.toggleCellState(cell, this, this._shootState);
   }
-  onFlyOver(event, _cell, flier) {
+  onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
     // Allow only the shooter's own ammo to leave
     if (flier.item !== this._shootAmmo) {
       event.cancel();
     }
   }
-  onFrame(event, cell, frame) {
+  onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 5 !== 0 || !this._shootState.isOn()) {
       return;
     }
@@ -1383,8 +1418,8 @@ export class Shooter extends Terrain {
     game.shoot(event, cell, this, this._shootAmmo, dir);
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create(args) {
-      const ammo = _rt(args[0]);
+    create(args: string[]) {
+      const ammo = _rt(args[0]) as Item;
       if (args.length >= 4) {
         return new Shooter(
           ammo,
@@ -1400,13 +1435,13 @@ export class Shooter extends Terrain {
         stateFromString(args[2]) ?? ON,
       );
     }
-    store(s) {
+    store(s: Shooter) {
       return `Shooter|${this.esc(s._shootAmmo)}|${s._shootDir?.name ?? "none"}|${s.color.name}|${s._shootState.name}`;
     }
     example() {
-      return null;
+      return new Shooter(Registry.get("Bullet") as Bullet, NORTH, NONE, OFF);
     }
-    template(_id) {
+    template() {
       return "Shooter|{ammo}|{direction}|{color}|{state}";
     }
     tag() {
@@ -1419,30 +1454,29 @@ export class Shooter extends Terrain {
 export class FishPool extends Terrain {
   #terrain;
   #state;
-  constructor(terrain, state) {
+  constructor(terrain: Terrain, state: State) {
     const bg = terrain.symbol.getBackground(false);
     const bgOut = terrain.symbol.getBackground(true);
     const name = state.isOn() ? `${terrain.name} with Fish` : terrain.name;
     super(
       name,
       AQUATIC,
-      null,
+      NONE,
       state.isOn() ? Sym.of("α", SURF, bg, SURF, bgOut) : terrain.symbol,
     );
     this.#terrain = terrain;
     this.#state = state;
   }
-  onEnter(event, player, cell, _dir) {
+  onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     const sel = player.bag.getSelected();
     if (this.#state.isOn() && sel instanceof FishingPole) {
-      player.bag.add(Registry.get("Fish"));
+      player.bag.add(Registry.get("Fish") as Fish);
       events.fireMessage(cell, "You caught a fish!");
       this.#fishSwims(cell);
-      // TerrainUtils.toggleCellState(cell, this, this.#state);
       event.cancel();
     }
   }
-  #fishSwims(cell) {
+  #fishSwims(cell: Cell) {
     const board = cell.board;
     const candidates = [];
     for (const dir of [
@@ -1471,7 +1505,7 @@ export class FishPool extends Terrain {
       cell.setTerrain(this.#terrain);
     }
   }
-  onFrame(event, cell, frame) {
+  onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 8 !== 0) {
       return;
     }
@@ -1487,16 +1521,16 @@ export class FishPool extends Terrain {
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create(args) {
-      return new FishPool(_rt(args[0]), stateFromString(args[1]) ?? ON);
+    create(args: string[]) {
+      return new FishPool(_rt(args[0]) as Terrain, stateFromString(args[1]) ?? ON);
     }
-    store(fp) {
+    store(fp: FishPool) {
       return `FishPool|${this.esc(fp.#terrain)}|${fp.#state.name}`;
     }
     example() {
       return new FishPool(new Floor(), ON);
     }
-    template(_id) {
+    template() {
       return "FishPool|{terrain}|{state}";
     }
     tag() {
@@ -1510,7 +1544,9 @@ export class FishPool extends Terrain {
  * @implements {Animatable}
  */
 export class EuclideanEngine extends Terrain {
-  constructor(color, state) {
+  _engineState: any;
+  _symbols: Sym[] = [];
+  constructor(color: Color, state: State) {
     super(
       `Euclidean Engine`,
       0,
@@ -1525,18 +1561,20 @@ export class EuclideanEngine extends Terrain {
         Sym.of("◆", color, null, color, BUILDING_FLOOR),
         Sym.of("◊", BLACK, color, BUILDING_FLOOR, color),
       ];
+    } else {
+      this._symbols = [Sym.of("◊", color, null, color, BUILDING_FLOOR)];
     }
   }
   randomSeed() {
     return true;
   }
-  onFrame(_event, cell, frame) {
+  onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (this._engineState.isOn()) {
       cell._animTerrainSymbol = this._symbols[frame % 3];
       cell.board.notifyCellChange(cell);
     }
   }
-  onEnter(event, player, cell, _dir) {
+  onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     event.cancel();
     if (this._engineState.isOn()) {
       return;
@@ -1561,19 +1599,19 @@ export class EuclideanEngine extends Terrain {
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([color, state]) {
+    create([color, state]: string[]) {
       return new EuclideanEngine(
         colorByName(color) ?? NONE,
         stateFromString(state) ?? OFF,
       );
     }
-    store(ee) {
+    store(ee: EuclideanEngine) {
       return `EuclideanEngine|${ee.color.name}|${ee._engineState.name}`;
     }
     example() {
       return new EuclideanEngine(NONE, OFF);
     }
-    template(_id) {
+    template() {
       return "EuclideanEngine|{color}|{state}";
     }
     tag() {
@@ -1582,9 +1620,9 @@ export class EuclideanEngine extends Terrain {
   })();
 }
 
-function _checkAllEnginesOn(event) {
+function _checkAllEnginesOn(event: GameEvent) {
   let count = 0;
-  event.board.visit((cell) => {
+  event.board.visit((cell: Cell) => {
     if (
       cell.terrain instanceof EuclideanEngine &&
       cell.terrain._engineState.isOn()
@@ -1612,9 +1650,8 @@ function _checkAllEnginesOn(event) {
 
 /**
  * EuclideanTransporter — teleports to another board when ON.
- * @implements {Animatable}
  */
-export class EuclideanTransporter extends Terrain {
+export class EuclideanTransporter extends Terrain implements Animatable {
   static SYMBOLS = [
     Sym.of("⨁", RED, null, RED, BUILDING_FLOOR),
     Sym.of("⨁", BLUE, null, BLUE, BUILDING_FLOOR),
@@ -1625,10 +1662,15 @@ export class EuclideanTransporter extends Terrain {
     Sym.of("⨵", RED, null, RED, BUILDING_FLOOR),
     Sym.of("⨵", BLUE, null, BLUE, BUILDING_FLOOR),
   ];
-  constructor(boardID, x, y, state) {
+  _etBoardID: any;
+  _etX: any;
+  _etY: any;
+  _etState: any;
+  constructor(boardID: string, x: number, y: number, state: State) {
     super(
       "Euclidean Transporter",
       TRAVERSABLE | PENETRABLE,
+      NONE,
       EuclideanTransporter.SYMBOLS[0],
     );
     this._etBoardID = boardID;
@@ -1636,14 +1678,20 @@ export class EuclideanTransporter extends Terrain {
     this._etY = y;
     this._etState = state;
   }
-  onEnter(event, player, cell, dir) {
+  animate(keyframes: Keyframe[] | PropertyIndexedKeyframes | null, options?: number | KeyframeAnimationOptions): Animation {
+    throw new Error("Method not implemented.");
+  }
+  getAnimations(options?: GetAnimationsOptions): Animation[] {
+    throw new Error("Method not implemented.");
+  }
+  onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (this._etState.isOn()) {
       player.teleport(event, dir, this._etBoardID, this._etX, this._etY);
     } else {
       events.fireMessage(cell, "You're standing on a complex device");
     }
   }
-  onAgentEnter(event, _agent, _cell, _dir) {
+  onAgentEnter(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
     if (this._etState.isOn()) {
       event.cancel();
     }
@@ -1651,7 +1699,7 @@ export class EuclideanTransporter extends Terrain {
   randomSeed() {
     return true;
   }
-  onFrame(_event, cell, frame) {
+  onFrame(event: GameEvent, cell: Cell, frame: number) {
     const syms = EuclideanTransporter.SYMBOLS;
     // note that slowing down the animation with a mod function means that some symbols are skipped
     if (this._etState.isOn() /*&& frame % syms.length === 0*/) {
@@ -1660,7 +1708,7 @@ export class EuclideanTransporter extends Terrain {
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create(args) {
+    create(args: string[]) {
       return new EuclideanTransporter(
         args[0],
         parseInt(args[1]) || 0,
@@ -1668,13 +1716,13 @@ export class EuclideanTransporter extends Terrain {
         stateFromString(args[3]) ?? OFF,
       );
     }
-    store(et) {
+    store(et: EuclideanTransporter) {
       return `EuclideanTransporter|${et._etBoardID}|${et._etX}|${et._etY}|${et._etState.name}`;
     }
     example() {
       return new EuclideanTransporter("board1", 0, 0, OFF);
     }
-    template(_id) {
+    template() {
       return "EuclideanTransporter|{boardID}|{x}|{y}|{state}";
     }
     tag() {
@@ -1690,10 +1738,12 @@ export class Exchanger extends Terrain {
   constructor() {
     super(
       "Exchanger",
+      0,
+      NONE,
       Sym.of("÷", LIGHTSLATEGRAY, NEARBLACK, DARKSLATEGRAY, BUILDING_WALL),
     );
   }
-  onEnter(event, player, cell, dir) {
+  onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     event.cancel();
     if (dir.isDiagonal()) {
       return;
@@ -1703,7 +1753,7 @@ export class Exchanger extends Terrain {
       return;
     }
     const otherItem = otherCell.topItem ?? null;
-    const sel = player.bag.getSelected() ?? player.bag.selected;
+    const sel = player.bag.getSelected();
     if (sel instanceof Rock) {
       events.fireMessage(cell, "The exchanger does not accept rocks");
     } else if (sel && sel.name !== EMPTY_HANDED && otherItem) {
@@ -1716,7 +1766,7 @@ export class Exchanger extends Terrain {
     constructor() {
       super("Exchanger");
     }
-    create(_args) {
+    create() {
       return new Exchanger();
     }
     tag() {
@@ -1730,14 +1780,17 @@ export class Exchanger extends Terrain {
  * Format: VendingMachine|{cost}
  */
 export class VendingMachine extends Terrain {
-  constructor(cost) {
+  _cost: any;
+  constructor(cost: number) {
     super(
       `Vending Machine (${cost} coins)`,
+      0,
+      NONE,
       Sym.of("\u00F7", GOLD, NEARBLACK, GOLDENROD, BUILDING_WALL),
     );
     this._cost = cost;
   }
-  onEnter(event, player, cell, dir) {
+  onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     event.cancel();
     if (dir.isDiagonal()) {
       return;
@@ -1751,7 +1804,7 @@ export class VendingMachine extends Terrain {
       events.fireMessage(cell, "The vending machine is empty");
       return;
     }
-    const goldCoin = player.bag.find((item) => item.name === "Gold Coin");
+    const goldCoin = player.bag.find((item) => item.name === "Gold Coin") as GoldCoin;
     const goldCount = goldCoin ? player.bag.getCount(goldCoin) : 0;
     if (goldCount < this._cost) {
       events.fireMessage(cell, `You need ${this._cost} gold coins`);
@@ -1765,16 +1818,16 @@ export class VendingMachine extends Terrain {
     events.fireMessage(cell, `You purchase the ${otherItem.name}`);
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([cost]) {
+    create([cost]: string[]) {
       return new VendingMachine(parseInt(cost) || 1);
     }
-    store(vm) {
+    store(vm: VendingMachine) {
       return `VendingMachine|${vm._cost}`;
     }
     example() {
       return new VendingMachine(1);
     }
-    template(_id) {
+    template() {
       return "VendingMachine|{cost}";
     }
     tag() {
@@ -1783,15 +1836,11 @@ export class VendingMachine extends Terrain {
   })();
 }
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
 /** Resolve a terrain arg that may be a plain string key or an already-resolved Piece. */
-function _rt(arg) {
-  if (typeof arg === "string") return Registry.get(arg);
+function _rt(arg: string | Terrain): Piece {
+  if (typeof arg === "string") return Registry.get(arg) as Terrain;
   return arg;
 }
-
-// ── Registry ──────────────────────────────────────────────────────────────────
 
 export function registerBasicTerrain() {
   Registry.register("BeachGrass", BeachGrass.SERIALIZER);

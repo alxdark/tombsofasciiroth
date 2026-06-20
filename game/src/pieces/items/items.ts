@@ -3,7 +3,7 @@ import { AgentProxy } from "../../core/agent-proxy.ts";
 import { events } from "../../core/events.ts";
 import { game } from "../../core/game.ts";
 import { Item } from "../../core/item.ts";
-import { Paralyzed, Pusher, Slider, Statue } from "../agents/creatures.js";
+import { Paralyzed, Pusher, Slider, Statue } from "../agents/creatures.ts";
 import { Registry } from "../../core/registry.ts";
 import {
   MELEE_WEAPON,

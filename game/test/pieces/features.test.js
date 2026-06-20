@@ -13,7 +13,7 @@ import {
   Switch,
   Urn,
 } from "../../src/pieces/terrain/features.js";
-import { registerBasicTerrain } from "../../src/pieces/terrain/basic.js";
+import { registerBasicTerrain } from "../../src/pieces/terrain/basic.ts";
 import { registerDecorators } from "../../src/pieces/terrain/decorators.js";
 import { Registry } from "../../src/core/registry.ts";
 import { events } from "../../src/core/events.ts";
@@ -61,7 +61,7 @@ import {
   Boulder,
   Pusher,
   Slider,
-} from "../../src/pieces/agents/creatures.js";
+} from "../../src/pieces/agents/creatures.ts";
 
 // ── One-time setup ────────────────────────────────────────────────────────────
 

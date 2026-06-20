@@ -2,7 +2,7 @@ import {
   AbstractBoulder,
   Pusher,
   Slider,
-} from "../../pieces/agents/creatures.js";
+} from "../../pieces/agents/creatures.ts";
 import { Terrain } from "../../core/terrain.ts";
 import { Registry } from "../../core/registry.ts";
 import { TerrainUtils } from "../../core/terrain-utils.ts";

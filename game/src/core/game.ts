@@ -30,7 +30,7 @@ import {
   getDirectionToCell,
   getDistance,
   Targeting,
-} from "../pieces/agents/targeting.js";
+} from "../pieces/agents/targeting.ts";
 import { randomColor } from "./color.ts";
 import { BoardView } from "../ui/board-view.js";
 import { Cell } from "./cell.ts";
