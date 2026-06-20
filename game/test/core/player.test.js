@@ -16,6 +16,8 @@ import {
   FIRE_RESISTANT,
 } from "../../src/core/flags.ts";
 import { events } from "../../src/core/events.ts";
+import { Cell } from "../../src/core/cell.ts";
+import { GameEvent } from "../../src/core/event.ts";
 
 const dot = Sym.of(".", RED);
 
@@ -41,6 +43,9 @@ describe("PlayerBag", () => {
   let bag;
   beforeEach(() => {
     bag = new PlayerBag();
+    bag.setEventFactory(() => new GameEvent({}, {
+      getCurrentCell: () => new Cell()
+    }));
   });
 
   it("starts with EMPTY_HANDED selected at index 0", () => {
@@ -352,6 +357,9 @@ describe("Player", () => {
         this._msg = m;
         this.isCancelled = true;
       },
+      board: {
+        getCurrentCell: () => new Cell()
+      }
     };
     const healer = new TestItem("Herb", 0, NONE, dot);
     player.cureWeakness(event, healer);
@@ -387,13 +395,13 @@ describe("Player", () => {
 
   it("symbol.background returns RED during damage flash", () => {
     player.changeHealth(10);
-    expect(player.symbol.getBackground(true)).toEqual(new Color("", RED.hex));
+    expect(player.symbol.getBackground(true)).toEqual(RED);
   });
 
   it("symbol.background returns GREEN during heal flash", () => {
     player.setHealth(100);
     player.changeHealth(-50);
-    expect(player.symbol.getBackground(true)).toEqual(new Color("", GREEN.hex));
+    expect(player.symbol.getBackground(true)).toEqual(GREEN);
   });
 
   it("onHit() delegates to the selected item's onHit (no crash)", () => {
@@ -506,6 +514,9 @@ describe("Player", () => {
       cancelWithMessage(m) {
         this.isCancelled = true;
       },
+      board: {
+        getCurrentCell: () => new Cell()
+      }
     };
     const antidote = new TestItem("Antidote", 0, NONE, dot);
     player.curePoison(event, antidote);
@@ -578,6 +589,9 @@ describe("Player", () => {
 
   it("enforceWeakness() swaps items when player is weak with items in bag", () => {
     const rock = new TestItem("Rock", 0, NONE, dot);
+    player.bag.setEventFactory(() => new GameEvent({}, {
+      getCurrentCell: () => new Cell()
+    }));
     player.bag.add(rock);
     player.bag.select(1); // select rock
     player.add(WEAK);
@@ -594,6 +608,9 @@ describe("Player", () => {
       cancelWithMessage() {
         this.isCancelled = true;
       },
+      board: {
+        getCurrentCell: () => new Cell()
+      }
     };
     const result = player.enforceWeakness(event, loc, sword);
     expect(result).toBe(true);

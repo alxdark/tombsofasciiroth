@@ -2,7 +2,7 @@ import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
 
 // Mock Registry before any transitive imports resolve it, so that effect
 // registrations at module-load time call the stub instead of the real singleton.
-vi.mock("../core/registry.ts", () => ({
+vi.mock("../../src/core/registry.ts", () => ({
   Registry: {
     get: vi.fn(),
     register: vi.fn(),
@@ -12,12 +12,12 @@ vi.mock("../core/registry.ts", () => ({
   },
 }));
 
-import { loadBoard, buildBoard } from "./loader.js";
-import { Board, ROWS, COLUMNS } from "../core/board.js";
-import { Terrain } from "../core/terrain.ts";
-import { Agent } from "../core/agent.ts";
-import { Item } from "../core/item.ts";
-import { Registry } from "../core/registry.ts";
+import { loadBoard, buildBoard } from "../../src/scenarios/loader.js";
+import { Board, ROWS, COLUMNS } from "../../src/core/board.js";
+import { Terrain } from "../../src/core/terrain.ts";
+import { Agent } from "../../src/core/agent.ts";
+import { Item } from "../../src/core/item.ts";
+import { Registry } from "../../src/core/registry.ts";
 
 // Minimal test pieces: Object.create satisfies instanceof checks without
 // requiring a full constructor call (no name/flags/symbol needed).
