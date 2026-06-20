@@ -9,7 +9,7 @@ import { events } from "./events.ts";
 import { GameEvent } from "./event.ts";
 import { isAnimatable } from "./animatable.ts";
 import { Item } from "./item.ts";
-import { Open, Fire } from "../pieces/effects/effects.js";
+import { Open, Fire } from "../pieces/effects/effects.ts";
 import { Player } from "./player.ts";
 import { PLAYER, HIDES_ITEMS, MEAT } from "./flags.ts";
 import { Registry } from "./registry.ts";

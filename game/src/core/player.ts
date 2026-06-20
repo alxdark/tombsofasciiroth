@@ -16,7 +16,7 @@ import {
 } from "./flags.ts";
 // game is imported lazily to avoid circular dep issues at module init time
 import { game } from "./game.ts";
-import { Fade } from "../pieces/effects/effects.js";
+import { Fade } from "../pieces/effects/effects.ts";
 import { Cell } from "./cell.ts";
 import { Direction } from "./direction.ts";
 import { Board } from "./board.ts";

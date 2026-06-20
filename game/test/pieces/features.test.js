@@ -55,7 +55,7 @@ import {
   registerItems,
   Rock,
 } from "../../src/pieces/items/items.ts";
-import { Smash } from "../../src/pieces/effects/effects.js";
+import { Smash } from "../../src/pieces/effects/effects.ts";
 import {
   AbstractBoulder,
   Boulder,

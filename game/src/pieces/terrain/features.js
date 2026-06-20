@@ -6,7 +6,7 @@ import {
   Grenade,
   Key,
 } from "../items/items.ts";
-import { oscillate, Smash } from "../effects/effects.js";
+import { oscillate, Smash } from "../effects/effects.ts";
 import {
   AbstractBoulder,
   Slider,

@@ -1,5 +1,5 @@
 import { events } from "../core/events.ts";
-import { store } from "../core/store.js";
+import { store } from "../core/store.ts";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 

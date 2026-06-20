@@ -10,8 +10,6 @@ import {
   NORTHEAST,
   SOUTHWEST,
   SOUTHEAST,
-  UP,
-  DOWN,
 } from "./direction.ts";
 import { findPathInDirection, Targeting } from "../pieces/agents/targeting.js";
 
@@ -98,6 +96,14 @@ const KEY_MAP = new Map([
   [">", { action: "reorder-down" }],
 ]);
 
+/** Shift+arrow keys that fire instantly */
+const SHIFT_ARROW_DIRS = new Map([
+  ["ArrowUp", NORTH],
+  ["ArrowDown", SOUTH],
+  ["ArrowRight", EAST],
+  ["ArrowLeft", WEST],
+]);
+
 /** Direction keys used after throw/fire-mode */
 const DIR_KEYS = new Map([
   ["ArrowUp", NORTH],
@@ -122,14 +128,14 @@ const DIR_KEYS = new Map([
   ["3", SOUTHEAST],
 ]);
 
-let _pendingAction = null; // "throw" | "fire" | null
+let _pendingAction: string | null = null; // "throw" | "fire" | null
 
 /**
  * Wire keyboard input to the game controller.
- * @param {HTMLElement} target  element to listen on (typically document or #board)
+ * @param target  element to listen on (typically document or #board)
  */
-export function initInput(target = document) {
-  target.addEventListener("keydown", (e) => {
+export function initInput(target: Document | HTMLElement = document) {
+  target.addEventListener("keydown", ((e: KeyboardEvent) => {
     if (game.state !== STATE.PLAYING) return;
 
     // Don't intercept keys while any modal dialog is open — let the dialog
@@ -138,12 +144,7 @@ export function initInput(target = document) {
 
     // Shift+arrow keys fire instantly (arrow key values are the same shifted)
     if (e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
-      const arrowDir = {
-        ArrowUp: NORTH,
-        ArrowDown: SOUTH,
-        ArrowRight: EAST,
-        ArrowLeft: WEST,
-      }[e.key];
+      const arrowDir = SHIFT_ARROW_DIRS.get(e.key);
       if (arrowDir) {
         e.preventDefault();
         _pendingAction = null;
@@ -194,7 +195,7 @@ export function initInput(target = document) {
     }
 
     game.handleInput(binding.action, binding.dir ?? null);
-  });
+  }) as EventListener);
 }
 
 /** Lookup table: `"${xDelta},${yDelta}"` → Direction constant */
@@ -215,22 +216,21 @@ const DIR_BY_DELTA = new Map([
  *   - Click on a different cell: move one step toward it (or fire with Shift).
  *   - Click on the player's own cell: pick up the topmost item.
  * Inventory click: select that item in the bag.
- *
- * @param {HTMLElement} boardEl
  */
-export function initMouseInput(boardEl) {
+export function initMouseInput(boardEl: HTMLElement) {
   // ── Board clicks ────────────────────────────────────────────────────────
-  boardEl.addEventListener("click", (e) => {
+  boardEl.addEventListener("click", (e: MouseEvent) => {
     if (game.state !== STATE.PLAYING) return;
     if (document.querySelector("dialog[open]")) return;
+    if (!(e.target instanceof HTMLElement)) return;
 
     const span =
-      e.target.closest?.(".cell") ??
+      e.target.closest<HTMLElement>(".cell") ??
       (e.target.classList.contains("cell") ? e.target : null);
     if (!span) return;
 
-    const tx = parseInt(span.dataset.x, 10);
-    const ty = parseInt(span.dataset.y, 10);
+    const tx = parseInt(span.dataset.x ?? "", 10);
+    const ty = parseInt(span.dataset.y ?? "", 10);
     if (isNaN(tx) || isNaN(ty)) return;
 
     const px = game.board?.playerX;
@@ -310,8 +310,9 @@ export function initMouseInput(boardEl) {
   // Delegate on the list container so it works even after the list is re-rendered.
   const inventoryList = document.getElementById("inventory-list");
   if (inventoryList) {
-    inventoryList.addEventListener("click", (e) => {
+    inventoryList.addEventListener("click", (e: MouseEvent) => {
       if (game.state !== STATE.PLAYING) return;
+      if (!(e.target instanceof Element)) return;
       const li = e.target.closest("li");
       if (!li) return;
       const index = Array.from(inventoryList.children).indexOf(li);

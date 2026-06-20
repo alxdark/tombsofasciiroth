@@ -3,18 +3,21 @@ import { Terrain } from "./terrain.ts";
 import { Agent } from "./agent.ts";
 import { Item } from "./item.ts";
 import { PLAYER } from "./flags.ts";
-import { ROWS, COLUMNS } from "./board.js";
+import { ROWS, COLUMNS, Board } from "./board.js";
+import { Player } from "./player.ts";
 
+// TODO: the typing in this file is really bad. Somewhere we did create a type description of the save file
+// format, so this doesn't need to use "object".
 const DB_NAME = "asciiroth";
 const DB_VERSION = 1;
 const STORE_NAME = "saves";
 
 /** Open (or reuse) the IndexedDB database. */
-function _openDB() {
+function _openDB(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
-    req.onupgradeneeded = (e) => {
-      const db = e.target.result;
+    req.onupgradeneeded = (e: IDBVersionChangeEvent) => {
+      const db = (e.target as IDBOpenDBRequest).result;
       if (!db.objectStoreNames.contains(STORE_NAME)) {
         db.createObjectStore(STORE_NAME, { keyPath: "slotName" });
       }
@@ -29,11 +32,8 @@ function _openDB() {
 /**
  * Serialize a Board's cell state to a plain object (safe to JSON.stringify).
  * Player position is NOT saved here (managed by game.js).
- *
- * @param {Board} board
- * @returns {object}
  */
-export function serializeBoard(board) {
+export function serializeBoard(board: Board): object {
   const cells = [];
   for (let y = 0; y < ROWS; y++) {
     const row = [];
@@ -41,7 +41,7 @@ export function serializeBoard(board) {
       const cell = board.cells[x][y];
       // Only write fields that carry actual data — omitting null/empty fields
       // cuts typical board size by ~50% since most cells have no agent or items.
-      const cd = {};
+      const cd: any = {};
       if (cell.terrain) cd.t = Registry.serialize(cell.terrain);
       // Don't save the player agent — it's placed by the game controller
       if (cell.agent && !cell.agent.is(PLAYER))
@@ -68,10 +68,8 @@ export function serializeBoard(board) {
 
 /**
  * Restore a Board's state from a serialized data object.
- * @param {object} data
- * @param {Board} board
  */
-export function deserializeBoard(data, board) {
+export function deserializeBoard(data: any, board: Board) {
   board.outside = data.outside ?? false;
   board.boardID = data.boardID ?? "";
   board.startX = data.startX ?? 0;
@@ -82,7 +80,7 @@ export function deserializeBoard(data, board) {
   board.startInv = data.startInv ?? null;
 
   for (const [dirName, path] of Object.entries(data.adjacentBoards ?? {})) {
-    board.setAdjacentBoard(dirName, path);
+    board.setAdjacentBoard(dirName, path as string);
   }
 
   for (let y = 0; y < ROWS; y++) {
@@ -106,14 +104,10 @@ export function deserializeBoard(data, board) {
   }
 }
 
-// ── Player serialization ──────────────────────────────────────────────────────
-
 /**
  * Serialize the player to a plain object.
- * @param {Player} player
- * @returns {object}
  */
-export function serializePlayer(player, board) {
+export function serializePlayer(player: Player, board: Board): object {
   return {
     name: player.name,
     scenarioURL: player.scenarioURL,
@@ -130,7 +124,7 @@ export function serializePlayer(player, board) {
       ammo: e.ammo,
     })),
     bagSelectedIndex: player.bag.entries.indexOf(
-      player.bag.entries.find((e) => player.bag.isSelected(e)),
+      player.bag.entries.find((e) => player.bag.isSelected(e)) ?? player.bag.entries[0],
     ),
     unsavedMaps: [...player.unsavedMaps.entries()].map(([k, v]) => [k, v]),
   };
@@ -139,10 +133,8 @@ export function serializePlayer(player, board) {
 /**
  * Restore the player's mutable state from a serialized object.
  * The player instance must already exist; this mutates it.
- * @param {object} data
- * @param {Player} player
  */
-export function deserializePlayer(data, player) {
+export function deserializePlayer(data: any, player: Player) {
   player.health = data.health ?? 255;
   // Restore flags (keep PLAYER | NOT_EDITABLE | ORGANIC, replace status flags)
   const BASE_FLAGS = player.flags & 0b1111111; // preserve immutable bits
@@ -172,12 +164,8 @@ export function deserializePlayer(data, player) {
 export const store = {
   /**
    * Save the current game state under the given slot name.
-   * @param {Player} player
-   * @param {Board} board
-   * @param {string} slotName
-   * @returns {Promise<void>}
    */
-  async save(player, board, slotName) {
+  async save(player: Player, board: Board, slotName: string): Promise<void> {
     // Snapshot the current board into the player's unsavedMaps
     player.unsavedMaps.set(
       player.boardID,
@@ -201,10 +189,8 @@ export const store = {
 
   /**
    * Return the raw save payload for the given slot, or null if it doesn't exist.
-   * @param {string} slotName
-   * @returns {Promise<object|null>}
    */
-  async load(slotName) {
+  async load(slotName: string): Promise<object | null> {
     const db = await _openDB();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, "readonly");
@@ -216,9 +202,8 @@ export const store = {
 
   /**
    * Return a list of all saved games, sorted newest-first.
-   * @returns {Promise<Array<{slotName: string, savedAt: number}>>}
    */
-  async listSaves() {
+  async listSaves(): Promise<Array<{ slotName: string, savedAt: number }>> {
     const db = await _openDB();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, "readonly");
@@ -237,9 +222,8 @@ export const store = {
 
   /**
    * True if at least one named save exists.
-   * @returns {Promise<boolean>}
    */
-  async hasSave() {
+  async hasSave(): Promise<boolean> {
     const db = await _openDB();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, "readonly");
@@ -251,10 +235,8 @@ export const store = {
 
   /**
    * Delete the named save slot.
-   * @param {string} slotName
-   * @returns {Promise<void>}
    */
-  async delete(slotName) {
+  async delete(slotName: string): Promise<void> {
     const db = await _openDB();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, "readwrite");

@@ -1,9 +1,7 @@
 import { Registry } from "../../core/registry.ts";
-import { ORGANIC, PENETRABLE } from "../../core/flags.ts";
 import {
   BURNTWOOD,
   BUSHES,
-  DARKGREEN,
   DARKOLIVEGREEN,
   FOREST,
   GRASS,
@@ -24,7 +22,7 @@ export class Alder extends Tree {
     constructor() {
       super("Alder");
     }
-    create(_args) {
+    create() {
       return new Alder();
     }
     tag() {
@@ -41,7 +39,7 @@ class Cactus extends Tree {
     constructor() {
       super("Cactus");
     }
-    create(_args) {
+    create() {
       return new Cactus();
     }
     tag() {
@@ -58,7 +56,7 @@ class Cypress extends Tree {
     constructor() {
       super("Cypress");
     }
-    create(_args) {
+    create() {
       return new Cypress();
     }
     tag() {
@@ -75,7 +73,7 @@ class Elm extends Tree {
     constructor() {
       super("Elm");
     }
-    create(_args) {
+    create() {
       return new Elm();
     }
     tag() {
@@ -92,7 +90,7 @@ class Fir extends Tree {
     constructor() {
       super("Fir");
     }
-    create(_args) {
+    create() {
       return new Fir();
     }
     tag() {
@@ -109,7 +107,7 @@ class Hemlock extends Tree {
     constructor() {
       super("Hemlock");
     }
-    create(_args) {
+    create() {
       return new Hemlock();
     }
     tag() {
@@ -126,7 +124,7 @@ class Maple extends Tree {
     constructor() {
       super("Maple");
     }
-    create(_args) {
+    create() {
       return new Maple();
     }
     tag() {
@@ -143,7 +141,7 @@ class Oak extends Tree {
     constructor() {
       super("Oak");
     }
-    create(_args) {
+    create() {
       return new Oak();
     }
     tag() {
@@ -160,7 +158,7 @@ class Spruce extends Tree {
     constructor() {
       super("Spruce");
     }
-    create(_args) {
+    create() {
       return new Spruce();
     }
     tag() {
@@ -177,7 +175,7 @@ class Willow extends Tree {
     constructor() {
       super("Willow");
     }
-    create(_args) {
+    create() {
       return new Willow();
     }
     tag() {
@@ -195,7 +193,7 @@ class Stump extends Tree {
     constructor() {
       super("Stump");
     }
-    create(_args) {
+    create() {
       return new Stump();
     }
     tag() {
@@ -203,8 +201,6 @@ class Stump extends Tree {
     }
   })();
 }
-
-// ── Registry ──────────────────────────────────────────────────────────────────
 
 export function registerTrees() {
   Registry.register("Alder", Alder.SERIALIZER);

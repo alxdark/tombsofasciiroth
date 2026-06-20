@@ -11,11 +11,11 @@ import {
   Fade,
   InFlightItem,
   registerEffects,
-} from "../../src/pieces/effects/effects.js";
+} from "../../src/pieces/effects/effects.ts";
 import { Registry } from "../../src/core/registry.ts";
 import { events } from "../../src/core/events.ts";
 import { Sym } from "../../src/core/sym.ts";
-import { Alder } from "../../src/pieces/agents/trees.js";
+import { Alder } from "../../src/pieces/agents/trees.ts";
 import {
   NONE,
   RED,

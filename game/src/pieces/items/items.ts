@@ -72,7 +72,7 @@ import { Agent } from "../../core/agent.ts";
 import { Animatable } from "../../core/animatable.ts";
 import { Cell } from "../../core/cell.ts";
 import { GameEvent } from "../../core/event.ts";
-import { oscillate } from "../effects/effects.js";
+import { oscillate } from "../effects/effects.ts";
 import { Piece } from "../../core/piece.ts";
 import { Sym } from "../../core/sym.ts";
 import { Terrain } from "../../core/terrain.ts";

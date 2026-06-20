@@ -2,7 +2,7 @@ import { Board, ROWS, COLUMNS } from "./board.js";
 import { Player } from "./player.ts";
 import { GameEvent } from "./event.ts";
 import { events } from "./events.ts";
-import { store, serializeBoard, deserializeBoard } from "./store.js";
+import { store, serializeBoard, deserializeBoard } from "./store.ts";
 import { animation } from "./animation.ts";
 import { loadBoard } from "../scenarios/loader.js";
 import { Registry } from "./registry.ts";
@@ -24,7 +24,7 @@ import {
   ADJ_DIRECTIONS,
   Direction,
 } from "./direction.ts";
-import { InFlightItem, Hit } from "../pieces/effects/effects.js";
+import { InFlightItem, Hit } from "../pieces/effects/effects.ts";
 import {
   findPathToTarget,
   getDirectionToCell,
@@ -238,7 +238,7 @@ export class Game {
   /**
    * Handle a player action.
    */
-  async handleInput(action: string, dirOrNum: Direction | number) {
+  async handleInput(action: string, dirOrNum: Direction | number | null) {
     if (this.state !== STATE.PLAYING) return;
     if (this.player?.is(PARALYZED) || this.player?.is(TURNED_TO_STONE)) return;
 

@@ -16,7 +16,7 @@ import {
 import { NORTH, SOUTH, EAST, WEST } from "../../src/core/direction.ts";
 import { Registry } from "../../src/core/registry.ts";
 import { Serializer } from "../../src/core/serializer.ts";
-import { Fire, Open } from "../../src/pieces/effects/effects.js";
+import { Fire, Open } from "../../src/pieces/effects/effects.ts";
 
 // ── Minimal symbols ───────────────────────────────────────────────────────────
 

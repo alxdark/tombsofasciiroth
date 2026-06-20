@@ -14,7 +14,7 @@ vi.mock("../../src/scenarios/loader.js", () => ({
   loadBoard: vi.fn(),
 }));
 
-vi.mock("../../src/core/store.js", () => ({
+vi.mock("../../src/core/store.ts", () => ({
   store: { save: vi.fn(), load: vi.fn() },
   serializeBoard: vi.fn(() => ({})),
   deserializeBoard: vi.fn(),
@@ -34,7 +34,7 @@ import { game, STATE } from "../../src/core/game.ts";
 import { events } from "../../src/core/events.ts";
 import { GameEvent } from "../../src/core/event.ts";
 import { Board } from "../../src/core/board.js";
-import { InFlightItem } from "../../src/pieces/effects/effects.js";
+import { InFlightItem } from "../../src/pieces/effects/effects.ts";
 import { Sym } from "../../src/core/sym.ts";
 import { NONE } from "../../src/core/color.ts";
 import {
@@ -58,7 +58,7 @@ import {
   store,
   serializeBoard,
   deserializeBoard,
-} from "../../src/core/store.js";
+} from "../../src/core/store.ts";
 import {
   findPathToTarget,
   getDirectionToCell,

@@ -12,9 +12,9 @@ import { registerDecorators } from "./terrain/decorators.js";
 import { registerTriggers } from "./terrain/triggers.js";
 import { registerItems } from "./items/items.ts";
 import { registerCreatures } from "./agents/creatures.js";
-import { registerTrees } from "./agents/trees.js";
+import { registerTrees } from "./agents/trees.ts";
 import { registerNPCs } from "./agents/npcs.js";
-import { registerEffects } from "./effects/effects.js";
+import { registerEffects } from "./effects/effects.ts";
 
 export function registerAllPieces() {
   // Terrain (order matters: basic first so Wall/Floor/Pit exist for complex

@@ -1,7 +1,7 @@
 import { Effect } from "../../core/effect.ts";
 import { Registry } from "../../core/registry.ts";
 import { TypeOnlySerializer } from "../../core/serializer.ts";
-import { Tree } from "../../pieces/agents/creatures.js";
+import { Tree } from "../agents/creatures.js";
 import {
   Color,
   NONE,
@@ -15,7 +15,6 @@ import {
   BLACK,
   LESSNEARBLACK,
   BUILDING_WALL,
-  SILVER,
 } from "../../core/color.ts";
 import { Sym } from "../../core/sym.ts";
 import {
@@ -32,15 +31,20 @@ import {
 } from "../../core/flags.ts";
 import { events } from "../../core/events.ts";
 import { GameEvent } from "../../core/event.ts";
+import { Cell } from "../../core/cell.ts";
+import { Piece } from "../../core/piece.ts";
+import { Agent } from "../../core/agent.ts";
+import { Item } from "../../core/item.ts";
+import { Direction } from "../../core/direction.ts";
 
 // ── Color oscillation (mirrors Util.java#oscillate) ───────────────────────────
 
-function hexToRgb(hex) {
+function hexToRgb(hex: string): number[] {
   const n = parseInt(hex.replace("#", ""), 16);
   return [(n >> 16) & 0xff, (n >> 8) & 0xff, n & 0xff];
 }
 
-function oscillateComponent(start, end, frames, frame) {
+function oscillateComponent(start: number, end: number, frames: number, frame: number): number {
   if (start === end) return start;
   const diff = Math.abs(end - start);
   const steps = Math.ceil(diff / frames);
@@ -53,7 +57,7 @@ function oscillateComponent(start, end, frames, frame) {
   return c < start ? start : c > end ? end : c;
 }
 
-export function oscillate(from, to, rate, frame) {
+export function oscillate(from: Color, to: Color, rate: number, frame: number): Color {
   const fHex = from?.hex ?? from?.toString() ?? "#000000";
   const tHex = to?.hex ?? to?.toString() ?? "#000000";
   const [fr, fg, fb] = hexToRgb(fHex);
@@ -94,7 +98,7 @@ export class Fire extends Effect {
   isAboveAgent() {
     return true;
   }
-  onFrame(event, cell, frame) {
+  onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame < 5) {
       this.frameIndex = frame % this.frames.length;
       const agent = cell.agent;
@@ -111,12 +115,12 @@ export class Fire extends Effect {
       // Tree → Stump conversion (mirrors Java Fire.onFrame)
       const agent = cell.agent;
       if (agent instanceof Tree) {
-        const stump = Registry.get("Stump");
+        const stump = Registry.get("Stump") as Agent;
         cell.removeAgent(agent);
         cell.setAgent(stump);
       }
       // Bomb chain-explosion
-      const bomb = Registry.get("Bomb");
+      const bomb = Registry.get("Bomb") as Item;
       if (cell.items.includes(bomb)) {
         cell.removeItem(bomb);
         cell.explosion(event.player);
@@ -127,7 +131,7 @@ export class Fire extends Effect {
     constructor() {
       super("Fire");
     }
-    create(_args) {
+    create() {
       return new Fire();
     }
     tag() {
@@ -145,13 +149,13 @@ export class PoisonCloud extends Effect {
   constructor() {
     super("Poison Cloud", [Sym.of("\u2003", NONE, PURPLE)], NONE);
   }
-  get currentSymbol() {
-    return null;
+  get currentSymbol(): Sym {
+    return this.frames[0];
   }
-  onFrame(event, cell, frame) {
+  onFrame(event: GameEvent, cell: Cell, frame: number) {
     const outside = cell.board.outside;
     const terrainBg = cell.terrain?.symbol?.getBackground(outside) ?? NONE;
-    const cloudBg = this.frames[0].getBackground(outside);
+    const cloudBg = this.frames[0].getBackground(outside) as Color;
     const newBg = oscillate(terrainBg, cloudBg, 5, frame);
     cell._animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
     const agent = cell.agent;
@@ -171,7 +175,7 @@ export class PoisonCloud extends Effect {
     constructor() {
       super("PoisonCloud");
     }
-    create(_args) {
+    create() {
       return new PoisonCloud();
     }
     tag() {
@@ -190,13 +194,13 @@ export class EnergyCloud extends Effect {
   constructor() {
     super("Energy Cloud", [Sym.of("\u2003", NONE, YELLOWGREEN)], NONE);
   }
-  get currentSymbol() {
-    return null;
+  get currentSymbol(): Sym {
+    return this.frames[0];
   }
-  onFrame(event, cell, frame) {
+  onFrame(event: GameEvent, cell: Cell, frame: number) {
     const outside = cell.board.outside;
     const terrainBg = cell.terrain?.symbol?.getBackground(outside) ?? NONE;
-    const cloudBg = this.frames[0].getBackground(outside);
+    const cloudBg = this.frames[0].getBackground(outside) as Color;
     const newBg = oscillate(terrainBg, cloudBg, 7, frame);
     cell._animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
     const agent = cell.agent;
@@ -214,7 +218,7 @@ export class EnergyCloud extends Effect {
     constructor() {
       super("EnergyCloud");
     }
-    create(_args) {
+    create() {
       return new EnergyCloud();
     }
     tag() {
@@ -232,13 +236,14 @@ export class ResistancesCloud extends Effect {
   constructor() {
     super("Resistances Cloud", [Sym.of("\u2003", NONE, CORAL)], NONE);
   }
-  get currentSymbol() {
-    return null;
+  // TODO: All of these are null, are they used?
+  get currentSymbol(): Sym {
+    return this.frames[0];
   }
-  onFrame(event, cell, frame) {
+  onFrame(event: GameEvent, cell: Cell, frame: number) {
     const outside = cell.board.outside;
     const terrainBg = cell.terrain?.symbol?.getBackground(outside) ?? NONE;
-    const cloudBg = this.frames[0].getBackground(outside);
+    const cloudBg = this.frames[0].getBackground(outside) as Color;
     const newBg = oscillate(terrainBg, cloudBg, 7, frame);
     cell._animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
     const agent = cell.agent;
@@ -272,7 +277,7 @@ export class ResistancesCloud extends Effect {
     constructor() {
       super("ResistancesCloud");
     }
-    create(_args) {
+    create() {
       return new ResistancesCloud();
     }
     tag() {
@@ -287,7 +292,7 @@ export class ResistancesCloud extends Effect {
  * @implements {Animatable}
  */
 export class Hit extends Effect {
-  constructor(agent) {
+  constructor(agent: Agent) {
     // this is complicated for a test, but seems spurious: there should always be an agent
     const entity = agent?.symbol?.entity ?? 'x';
     super("Hit", [Sym.of(entity, BLACK, RED)], NONE);
@@ -295,7 +300,7 @@ export class Hit extends Effect {
   isAboveAgent() {
     return true;
   }
-  onFrame(_event, cell, frame) {
+  onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame === 0) {
       cell.board.notifyCellChange(cell);
     } else {
@@ -315,11 +320,12 @@ export class Open extends Effect {
     Sym.of("∠", WHITE, null, BUILDING_WALL, null),
     Sym.of("∟", WHITE, null, BUILDING_WALL, null),
   ];
-  constructor(onComplete) {
+  private _onComplete: () => void;
+  constructor(onComplete: () => void) {
     super("Open", Open.SYMBOLS, NONE);
-    this._onComplete = onComplete ?? null;
+    this._onComplete = onComplete;
   }
-  onFrame(_event, cell, frame) {
+  onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame >= this.frames.length) {
       if (this._onComplete) {
         this._onComplete();
@@ -334,8 +340,9 @@ export class Open extends Effect {
     constructor() {
       super("Open");
     }
-    create(_args) {
-      return new Open();
+    create() {
+      // You can't place effects on the map so this never gets called with dummy func
+      return new Open(() => { });
     }
     tag() {
       return "Effects";
@@ -358,7 +365,7 @@ export class Smash extends Effect {
   constructor() {
     super("Smash", Smash.SYMBOLS, NONE);
   }
-  onFrame(_event, cell, frame) {
+  onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame >= this.frames.length) {
       cell.removeEffect(this);
       return;
@@ -370,7 +377,7 @@ export class Smash extends Effect {
     constructor() {
       super("Smash");
     }
-    create(_args) {
+    create() {
       return new Smash();
     }
     tag() {
@@ -386,7 +393,8 @@ export class Smash extends Effect {
  * @implements {Animatable}
  */
 export class Fade extends Effect {
-  constructor(symbol, onComplete) {
+  private _onComplete: () => void;
+  constructor(symbol: Sym, onComplete: () => void) {
     const entity = symbol?.entity ?? "x";
     const symbols = [
       Sym.of(entity, WHITE),
@@ -399,7 +407,7 @@ export class Fade extends Effect {
   isAboveAgent() {
     return true;
   }
-  onFrame(_event, cell, frame) {
+  onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame >= this.frames.length) {
       cell.removeEffect(this);
       // Defer so the callback runs after the current animation tick completes.
@@ -422,7 +430,10 @@ export class Fade extends Effect {
  * @implements {Animatable}
  */
 export class InFlightItem extends Effect {
-  constructor(item, direction, originator) {
+  item: Item;
+  direction: Direction;
+  originator: Piece;
+  constructor(item: Item, direction: Direction, originator: Piece) {
     super(item.name, [item.symbol], NONE);
     this.symbol = item.symbol;
     this.item = item;
@@ -430,9 +441,9 @@ export class InFlightItem extends Effect {
     this.originator = originator;
   }
   get currentSymbol() {
-    return this.item.getSymbol?.() ?? this.frames[this.frameIndex];
+    return this.item.symbol ?? this.frames[this.frameIndex];
   }
-  onFrame(event, cell, _frame) {
+  onFrame(event: GameEvent, cell: Cell, frame: number) {
     const board = cell.board;
     const projEvent = new GameEvent(event.player, board, event.game);
     const nextCell = board.getAdjacentCell(cell.x, cell.y, this.direction);
@@ -479,7 +490,7 @@ export class InFlightItem extends Effect {
     }
     nextCell.addEffect(this);
   }
-  #land(event, cell) {
+  #land(event: GameEvent, cell: Cell) {
     if (this.item.is(AMMUNITION)) {
       this.item.onThrowEnd?.(event, cell);
     } else {

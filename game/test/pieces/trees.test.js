@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from "vitest";
-import { registerTrees } from "../../src/pieces/agents/trees.js";
+import { registerTrees } from "../../src/pieces/agents/trees.ts";
 import { Registry } from "../../src/core/registry.ts";
 import { ORGANIC, PENETRABLE } from "../../src/core/flags.ts";
 import {
