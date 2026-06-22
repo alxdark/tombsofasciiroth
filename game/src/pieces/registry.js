@@ -7,7 +7,7 @@
 
 import { registerBasicTerrain } from "./terrain/basic.ts";
 import { registerWaterTerrain } from "./terrain/water.ts";
-import { registerFeaturesTerrain } from "./terrain/features.js";
+import { registerFeaturesTerrain } from "./terrain/features.ts";
 import { registerDecorators } from "./terrain/decorators.js";
 import { registerTriggers } from "./terrain/triggers.ts";
 import { registerItems } from "./items/items.ts";

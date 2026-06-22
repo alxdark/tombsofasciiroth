@@ -33,7 +33,7 @@ import {
   registerDecorators,
 } from "../../src/pieces/terrain/decorators.js";
 import { registerBasicTerrain } from "../../src/pieces/terrain/basic.ts";
-import { registerFeaturesTerrain } from "../../src/pieces/terrain/features.js";
+import { registerFeaturesTerrain } from "../../src/pieces/terrain/features.ts";
 import { Registry } from "../../src/core/registry.ts";
 import { events } from "../../src/core/events.ts";
 import { TerrainUtils } from "../../src/core/terrain-utils.ts";

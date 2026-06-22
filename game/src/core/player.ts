@@ -20,7 +20,7 @@ import { Fade } from "../pieces/effects/effects.ts";
 import { Cell } from "./cell.ts";
 import { Direction } from "./direction.ts";
 import { Board } from "./board.ts";
-import { registerFeaturesTerrain } from "../pieces/terrain/features.js";
+import { registerFeaturesTerrain } from "../pieces/terrain/features.ts";
 
 export const MAX_HEALTH = 255;
 

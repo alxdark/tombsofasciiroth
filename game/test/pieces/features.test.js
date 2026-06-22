@@ -12,7 +12,7 @@ import {
   registerFeaturesTerrain,
   Switch,
   Urn,
-} from "../../src/pieces/terrain/features.js";
+} from "../../src/pieces/terrain/features.ts";
 import { registerBasicTerrain } from "../../src/pieces/terrain/basic.ts";
 import { registerDecorators } from "../../src/pieces/terrain/decorators.js";
 import { Registry } from "../../src/core/registry.ts";

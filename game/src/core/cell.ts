@@ -30,7 +30,7 @@ export class Cell {
   board: Board;
   x: number;
   y: number;
-  terrain: Terrain | null;
+  terrain!: Terrain;
   agent: Agent | null;
   items: Item[];
   effects: Effect[];
@@ -44,7 +44,6 @@ export class Cell {
     this.board = board;
     this.x = x;
     this.y = y;
-    this.terrain = null;
     this.agent = null;
     this.items = [];
     this.effects = [];

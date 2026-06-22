@@ -285,7 +285,7 @@ export class Sign extends Decorator {
   })();
 }
 
-class Rubble extends Decorator {
+export class Rubble extends Decorator {
   constructor(terrain) {
     super(
       terrain,
