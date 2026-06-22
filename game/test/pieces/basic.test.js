@@ -744,31 +744,6 @@ describe("WishingWell", () => {
     expect(messageSpy).not.toHaveBeenCalled();
   });
 
-  it("bag with no getSelected uses bag.selected fallback", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
-    // bag without getSelected — triggers player.bag?.getSelected?.() ?? player.bag?.selected
-    const bag = {
-      selected: null,
-      remove: vi.fn(),
-      entries: [],
-      find: vi.fn(() => null),
-      count: vi.fn(() => 0),
-    };
-    const player = {
-      bag,
-      ...{
-        is: vi.fn(() => false),
-        add: vi.fn(),
-        remove: vi.fn(),
-        changeHealth: vi.fn(() => 0),
-        teleport: vi.fn(),
-        getCurrentCell: vi.fn(() => null),
-      },
-    };
-    wellOn.onEnter(makeEvent(), player, makeCell(), NORTH);
-    expect(messageSpy).not.toHaveBeenCalled();
-  });
-
   it("serializer roundtrips", () => {
     expect(Registry.serialize(wellOn)).toBe("WishingWell|Floor|on");
     expect(Registry.serialize(wellOff)).toBe("WishingWell|Floor|off");

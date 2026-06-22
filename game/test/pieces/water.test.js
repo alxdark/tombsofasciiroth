@@ -11,6 +11,7 @@ import {
   LAVITIC,
   WATER_RESISTANT,
 } from "../../src/core/flags.ts";
+import { Cell } from "../../src/core/cell.ts";
 
 // ── One-time setup ────────────────────────────────────────────────────────────
 
@@ -54,6 +55,9 @@ function makeEvent(overrides = {}) {
     cancel: vi.fn(),
     cancelWithMessage: vi.fn(),
     ...overrides,
+    board: {
+      getCurrentCell: () => new Cell()
+    }
   };
 }
 
@@ -254,8 +258,9 @@ describe("Mud", () => {
     it("sticks player when random < 0.7", () => {
       const mud = Registry.get("Mud");
       vi.spyOn(Math, "random").mockReturnValue(0.5);
-      const event = makeEvent();
       const cell = makeCell();
+      const event = makeEvent();
+      event.board.getCurrentCell = () => cell;
       const player = makePlayer({ currentCell: cell });
       const messageSpy = vi.spyOn(events, "fireMessage");
       mud.onExit(event, player, cell, null);

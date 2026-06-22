@@ -365,7 +365,7 @@ export class Chest extends Terrain {
       Sym.of("⊠", color, null, color, BUILDING_FLOOR),
     );
     this.item = item;
-    this.count = count ?? item ? 1 : 0;
+    this.count = count ?? 1;
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (!cell.isBagEmpty) return;
@@ -481,7 +481,7 @@ export class Crate extends Terrain {
       Sym.of("⊠", WHITE, null, NEARBLACK, BUILDING_FLOOR),
     );
     this.item = item;
-    this.count = count ?? this.item ? 1 : 0;
+    this.count = count ?? 1
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (!cell.isBagEmpty) return;
@@ -932,11 +932,13 @@ export class Pylon extends Terrain implements Animatable {
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (this.state.isOn()) {
       const outside = cell.board.outside ?? false;
-      const bg = cell.terrain.symbol.getBackground(outside);
-      const nfg = oscillate(this.color, NONE, 15, frame);
-      const nbg = oscillate(bg ?? NONE, this.color, 15, frame);
-      cell._animTerrainSymbol = Sym.of("Δ", nfg, nbg, nfg, nbg);
-      cell.board.notifyCellChange(cell);
+      const bg = cell.terrain?.symbol.getBackground(outside);
+      if (bg) {
+        const nfg = oscillate(this.color, NONE, 15, frame);
+        const nbg = oscillate(bg ?? NONE, this.color, 15, frame);
+        cell._animTerrainSymbol = Sym.of("Δ", nfg, nbg, nfg, nbg);
+        cell.board.notifyCellChange(cell);
+      }
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {

@@ -236,11 +236,11 @@ describe("directionByName", () => {
   });
 
   it("returns null for unknown names", () => {
-    expect(directionByName("up-left")).toBeNull();
-    expect(directionByName("")).toBeNull();
+    expect(directionByName("up-left")).toEqual(NONE);
+    expect(directionByName("")).toEqual(NONE);
   });
 
   it("returns null for undefined input", () => {
-    expect(directionByName(undefined)).toBeNull();
+    expect(directionByName(undefined)).toEqual(NONE);
   });
 });

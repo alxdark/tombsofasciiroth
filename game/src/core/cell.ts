@@ -30,7 +30,7 @@ export class Cell {
   board: Board;
   x: number;
   y: number;
-  terrain!: Terrain;
+  terrain!: Terrain | null;
   agent: Agent | null;
   items: Item[];
   effects: Effect[];
@@ -47,6 +47,7 @@ export class Cell {
     this.agent = null;
     this.items = [];
     this.effects = [];
+    this.terrain = null;
     /**
      * Per-cell animated terrain symbol set by onFrame. Equivalent to Java's
      * fireRerender(cell, piece, symbol) — lets singleton terrain pieces render
@@ -124,7 +125,8 @@ export class Cell {
    * a TerrainProxy decorator should override this to return the wrapped terrain.
    */
   getApparentTerrain() {
-    return this.terrain;
+    // this should never return null, but tests were written that expected it.
+    return this.terrain ?? null;
   }
 
   /**

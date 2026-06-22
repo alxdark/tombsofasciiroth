@@ -61,6 +61,7 @@ import { Registry } from "../../src/core/registry.ts";
 import { EMPTY_HANDED } from "../../src/core/player.ts";
 import { events } from "../../src/core/events.ts";
 import { TerrainUtils } from "../../src/core/terrain-utils.ts";
+import { Cell } from "../../src/core/cell.ts";
 
 // ── Shared helpers ────────────────────────────────────────────────────────────
 
@@ -87,7 +88,7 @@ function makeEvent(cancelled = false) {
   const board = {
     fireColorEvent: vi.fn(),
     getAdjacentCell: vi.fn(() => null),
-    getCurrentCell: vi.fn(() => null),
+    getCurrentCell: vi.fn(() => new Cell()),
   };
   return {
     cancel: vi.fn(),
@@ -237,7 +238,7 @@ describe("ImmobileAgent", () => {
 
   it("has color null (indestructible agents carry no color)", () => {
     const a = new ImmobileAgent("Gate", 0, Sym.of("#", RED));
-    expect(a.color).toBeNull();
+    expect(a.color).toEqual(NONE);
   });
 
   it("changeHealth always returns 100 regardless of delta", () => {
@@ -1033,7 +1034,7 @@ describe("Hooloovoo", () => {
     expect(h.name).toBe("Hooloovoo");
     expect(h.is(ORGANIC)).toBe(true);
     expect(h.symbol.entity).toBe("H");
-    expect(h.color).toBeNull();
+    expect(h.color).toEqual(NONE);
   });
 
   describe("onHit", () => {

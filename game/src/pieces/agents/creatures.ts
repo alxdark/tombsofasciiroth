@@ -574,7 +574,7 @@ export class Corvid extends AbstractAgent {
 
   constructor(color: Color, item: Item | null) {
     super("Corvid", FLIER | ORGANIC, color, CTBH.CORVID, Corvid.SYMBOLS[0]);
-    this.item = item;
+    this.item = item ?? null;
   }
   onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
     const player = event.player;
