@@ -53,6 +53,8 @@ import {
   Pusher,
   Slider,
 } from "../../src/pieces/agents/creatures.ts";
+import { Agent } from "../../src/core/agent.ts";
+import { Item } from "../../src/core/item.ts";
 import { Terrain } from "../../src/core/terrain.ts";
 import { Sym } from "../../src/core/sym.ts";
 import { registerCreatures } from "../../src/pieces/agents/creatures.ts";
@@ -157,6 +159,16 @@ class WallTerrain extends Terrain {
   }
   canEnter() {
     return false;
+  }
+}
+class TestItem extends Item {
+  constructor() {
+    super("Rock", 0, NONE, Sym.of("*", RED));
+  }
+}
+class TestAgent extends Agent {
+  constructor() {
+    super("Goblin", 0, NONE, Sym.of("g", RED));
   }
 }
 
@@ -1020,53 +1032,53 @@ describe("EndGame", () => {
 
 describe("PieceCreator", () => {
   it("adds item to cell when color matches and piece is item", () => {
-    const mockItem = { isItem: true, name: "Rock" };
-    const creator = new PieceCreator(new FloorTerrain(), RED, mockItem, false);
+    const item = new TestItem();
+    const creator = new PieceCreator(new FloorTerrain(), RED, item, false);
     const cell = makeCell();
     creator.onColorEventInternal(makeEvent(), RED, cell);
-    expect(cell.addItem).toHaveBeenCalledWith(mockItem);
+    expect(cell.addItem).toHaveBeenCalledWith(item);
   });
 
   it("sets agent at cell when color matches and piece is agent", () => {
-    const mockAgent = { isItem: false, name: "Goblin" };
-    const creator = new PieceCreator(new FloorTerrain(), RED, mockAgent, false);
+    const agent = new TestAgent();
+    const creator = new PieceCreator(new FloorTerrain(), RED, agent, false);
     const cell = makeCell({ agent: null });
     creator.onColorEventInternal(makeEvent(), RED, cell);
-    expect(cell.setAgent).toHaveBeenCalledWith(mockAgent);
+    expect(cell.setAgent).toHaveBeenCalledWith(agent);
   });
 
   it("does not set agent if cell already has one", () => {
-    const mockAgent = { isItem: false, name: "Goblin" };
-    const existingAgent = { name: "Existing" };
-    const creator = new PieceCreator(new FloorTerrain(), RED, mockAgent, false);
+    const agent = new TestAgent();
+    const existingAgent = new TestAgent();
+    const creator = new PieceCreator(new FloorTerrain(), RED, agent, false);
     const cell = makeCell({ agent: existingAgent });
     creator.onColorEventInternal(makeEvent(), RED, cell);
     expect(cell.setAgent).not.toHaveBeenCalled();
   });
 
   it("places at origin cell when atOrigin=true", () => {
-    const mockItem = { isItem: true };
-    const creator = new PieceCreator(new FloorTerrain(), RED, mockItem, true);
+    const item = new TestItem();
+    const creator = new PieceCreator(new FloorTerrain(), RED, item, true);
     const originCell = makeCell();
     const cell = makeCell();
     const event = makeEvent({ _originCell: originCell });
     creator.onColorEventInternal(event, RED, cell);
-    expect(originCell.addItem).toHaveBeenCalledWith(mockItem);
+    expect(originCell.addItem).toHaveBeenCalledWith(item);
     expect(cell.addItem).not.toHaveBeenCalled();
   });
 
   it("uses cell when atOrigin=true but no _originCell", () => {
-    const mockItem = { isItem: true };
-    const creator = new PieceCreator(new FloorTerrain(), RED, mockItem, true);
+    const item = new TestItem();
+    const creator = new PieceCreator(new FloorTerrain(), RED, item, true);
     const cell = makeCell();
     const event = makeEvent();
     creator.onColorEventInternal(event, RED, cell);
-    expect(cell.addItem).toHaveBeenCalledWith(mockItem);
+    expect(cell.addItem).toHaveBeenCalledWith(item);
   });
 
   it("does nothing when color does not match", () => {
-    const mockItem = { isItem: true };
-    const creator = new PieceCreator(new FloorTerrain(), RED, mockItem, false);
+    const item = new TestItem();
+    const creator = new PieceCreator(new FloorTerrain(), RED, item, false);
     const cell = makeCell();
     creator.onColorEventInternal(makeEvent(), BLUE, cell);
     expect(cell.addItem).not.toHaveBeenCalled();
@@ -1078,6 +1090,17 @@ describe("PieceCreator", () => {
     expect(() =>
       creator.onColorEventInternal(makeEvent(), RED, cell),
     ).not.toThrow();
+  });
+
+  it("Item is routed to addItem not setAgent — regression guard against blocking player entry", () => {
+    // Before fix: instanceof check was missing; PieceCreator called setAgent(item),
+    // placing the Item as the cell's agent and blocking all player movement into it.
+    const item = new TestItem();
+    const creator = new PieceCreator(new FloorTerrain(), RED, item, false);
+    const cell = makeCell();
+    creator.onColorEventInternal(makeEvent(), RED, cell);
+    expect(cell.addItem).toHaveBeenCalledWith(item);
+    expect(cell.setAgent).not.toHaveBeenCalled();
   });
 
   it("serializer template", () => {

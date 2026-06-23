@@ -655,7 +655,7 @@ export class Game {
       // Player hits target
       player.onHit(event, attackerCell, targetCell, target);
       // Target reacts to being hit — pass attackerCell (Java convention: agentLoc = attacker's cell)
-      target.onHitBy(event, attackerCell, player, dir);
+      target.onHitBy?.(event, attackerCell, player, dir);
     }
 
     // Remove any agents killed by the attack
@@ -775,7 +775,7 @@ export class Game {
       const agent = cell.agent;
       if (!agent) continue;
       const agentEvent = new GameEvent(this.player, board, this);
-      agent.onTurn(agentEvent, board, cell);
+      agent.onTurn?.(agentEvent, board, cell);
     }
   }
 

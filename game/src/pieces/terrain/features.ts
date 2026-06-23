@@ -907,7 +907,7 @@ export class Pylon extends Terrain implements Animatable {
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (this.state.isOff()) {
       event.cancel();
-      const item = player.bag.getSelected?.();
+      const item = player.bag.getSelected();
       if (item instanceof Key && item.color === this.color) {
         event.cancelWithMessage("Pylons cannot be activated with keys.", cell);
       } else if (item instanceof Crystal && item.color === this.color) {

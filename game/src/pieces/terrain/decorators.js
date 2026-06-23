@@ -3,6 +3,8 @@ import {
   Pusher,
   Slider,
 } from "../../pieces/agents/creatures.ts";
+import { Agent } from "../../core/agent.ts";
+import { Item } from "../../core/item.ts";
 import { Terrain } from "../../core/terrain.ts";
 import { Registry } from "../../core/registry.ts";
 import { TerrainUtils } from "../../core/terrain-utils.ts";
@@ -736,8 +738,8 @@ export class PieceCreator extends Decorator {
     if (color !== this.color) return;
     // Place item or agent at this cell (or origin cell if atOrigin=true)
     const target = this.atOrigin ? (event._originCell ?? cell) : cell;
-    if (this.piece?.isItem) target.addItem(this.piece);
-    else if (this.piece && target.agent == null) target.setAgent(this.piece);
+    if (this.piece instanceof Agent && target.agent == null) target.setAgent(this.piece);
+    else if (this.piece instanceof Item) target.addItem(this.piece);
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain, color, piece, atOrigin]) {
