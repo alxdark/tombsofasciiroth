@@ -88,6 +88,6 @@ export const ADJ_DIRECTIONS = [
 ];
 
 /** Look up a Direction by name (case-insensitive). Returns null if not found. */
-export function directionByName(name: string): Direction {
-  return byName.get(name) ?? NONE;
+export function directionByName(name: string): Direction | null {
+  return byName.get(name) ?? null;
 }

@@ -770,10 +770,7 @@ export class Bookshelf extends Terrain {
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (dir.isDiagonal()) {
-      const cell = event.board.getCurrentCell();
-      if (cell) {
-        event.cancelWithMessage("It's a little too far to reach.", cell);
-      }
+      event.cancelWithMessage("It's a little too far to reach.");
       return;
     }
     event.cancel();
@@ -924,8 +921,8 @@ export class Pylon extends Terrain implements Animatable {
     }
   }
   onExit(_event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    if (this.state.isOff() && cell.terrain) {
-      const other = TerrainUtils.getTerrainOtherState(cell.terrain, this.state);
+    if (this.state.isOff()) {
+      const other = TerrainUtils.getTerrainOtherState(cell.terrain!, this.state);
       cell.setTerrain(other);
     }
   }

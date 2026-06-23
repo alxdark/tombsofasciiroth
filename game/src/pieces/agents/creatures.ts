@@ -170,10 +170,7 @@ export class AbstractAgent extends Agent {
   onHitBy(event: GameEvent, agentLoc: Cell, agent: Agent, dir: Direction) {
     if (agent.is(PLAYER) && this.is(PUSHABLE)) {
       if (agent.is(WEAK)) {
-        const cell = event.board.getCurrentCell();
-        if (cell) {
-          event.cancelWithMessage("You're too weak to push anything", cell);
-        }
+        event.cancelWithMessage("You're too weak to push anything");
       } else {
         // agentLoc = attacker's cell (Java convention); our cell = agentLoc + dir
         const myCell =
@@ -290,7 +287,7 @@ export class RollingBoulder extends AbstractBoulder implements Animatable {
   static SERIALIZER = new (class extends BaseSerializer {
     create([dir, color, state]: string[]) {
       return new RollingBoulder(
-        directionByName(dir),
+        directionByName(dir) ?? EAST,
         colorByName(color) ?? NONE,
         stateFromString(state),
       );
@@ -359,7 +356,7 @@ export class Pusher extends AbstractAgent {
   static SERIALIZER = new (class extends BaseSerializer {
     create([dir, color, state]: string[]) {
       return new Pusher(
-        directionByName(dir),
+        directionByName(dir) ?? NORTH,
         colorByName(color) ?? NONE,
         stateFromString(state),
       );
@@ -411,7 +408,7 @@ export class Slider extends AbstractAgent {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([dir]: string[]) {
-      return new Slider(directionByName(dir));
+      return new Slider(directionByName(dir) ?? NORTH);
     }
     store(s: Slider) {
       return `Slider|${s._direction.name}`;
@@ -1165,7 +1162,7 @@ export class Tumbleweed extends AbstractAgent {
   static SERIALIZER = new (class extends BaseSerializer {
     // TODO: most of thes should be string[] not any[]
     create([dir]: string[]) {
-      return new Tumbleweed(directionByName(dir));
+      return new Tumbleweed(directionByName(dir) ?? WEST);
     }
     store(t: Tumbleweed) {
       return `Tumbleweed|${t.direction.name}`;

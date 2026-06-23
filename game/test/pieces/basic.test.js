@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, beforeAll } from "vitest";
+import { Bullet } from "../../src/pieces/items/items.js";
 import {
   Floor,
   ChalkedFloor,
@@ -59,6 +60,7 @@ import {
 // ── One-time setup ────────────────────────────────────────────────────────────
 
 beforeAll(() => {
+  Registry.register("Bullet", Bullet.SERIALIZER);
   registerBasicTerrain();
 });
 
@@ -110,9 +112,7 @@ function makeEvent(overrides = {}) {
   return {
     cancel: vi.fn(),
     cancelWithMessage: vi.fn(),
-    get isCancelled() {
-      return false;
-    },
+    isCancelled: () => false,
     board: makeBoard(),
     player: null,
     ...overrides,
@@ -1330,7 +1330,7 @@ describe("Shooter", () => {
   let shooterOn;
   beforeEach(() => {
     // Build a shooter from parts; ammo=Floor (registered), dir=NORTH, color=RED, state=ON
-    shooterOn = Shooter.SERIALIZER.create(["Floor", "north", "Red", "on"]);
+    shooterOn = Shooter.SERIALIZER.create(["Bullet", "north", "Red", "on"]);
   });
 
   it("onColorEvent matching color toggles state", () => {
@@ -1410,8 +1410,8 @@ describe("Shooter", () => {
     expect(Shooter.SERIALIZER.tag()).toBe("Room Features");
   });
 
-  it("serializer example returns null", () => {
-    expect(Shooter.SERIALIZER.example()).toBeNull();
+  it("serializer example returns Shooter", () => {
+    expect(Shooter.SERIALIZER.example()).toBeInstanceOf(Shooter);
   });
 
   it("serializer template", () => {

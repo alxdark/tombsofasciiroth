@@ -12,7 +12,7 @@ import {
   MallocRifleman,
   MallocWizard,
   registerNPCs,
-} from "../../src/pieces/agents/npcs.js";
+} from "../../src/pieces/agents/npcs.ts";
 import { Registry } from "../../src/core/registry.ts";
 import { events } from "../../src/core/events.ts";
 import {
@@ -28,6 +28,7 @@ import {
 import { ORGANIC, FIRE_RESISTANT } from "../../src/core/flags.ts";
 import { stateFromString } from "../../src/core/state.ts";
 import { NORTH } from "../../src/core/direction.ts";
+import { Cell } from "../../src/core/cell.ts";
 
 // ── Shared helpers ─────────────────────────────────────────────────────────────
 
@@ -35,7 +36,7 @@ function makeCell() {
   return {
     x: 3,
     y: 3,
-    getAdjacentCell: vi.fn(() => null),
+    getAdjacentCell: vi.fn(() => new Cell()),
   };
 }
 

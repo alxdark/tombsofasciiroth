@@ -161,12 +161,6 @@ export function findPathInDirection(
   direction: Direction,
   targeting: Targeting,
 ): Direction | null {
-  if (targetCell == null) {
-    targetCell = board.getAdjacentCell(cell.x, cell.y, direction);
-    if (targetCell == null) {
-      return null;
-    }
-  }
   if (isMoveViable(board, cell, agent, direction, targeting)) {
     return direction;
   }

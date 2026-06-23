@@ -507,7 +507,7 @@ export class Fence extends ImmobileAgent {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([dir]: string[]) {
-      return new Fence(directionByName(dir));
+      return new Fence(directionByName(dir) ?? NORTH);
     }
     store(f: Fence) {
       return `Fence|${f.direction?.name ?? f.direction}`;
@@ -1361,7 +1361,7 @@ export class Turnstile extends Terrain {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([dir, color]: string[]) {
-      return new Turnstile(directionByName(dir), colorByName(color) ?? NONE);
+      return new Turnstile(directionByName(dir) ?? EAST, colorByName(color) ?? NONE);
     }
     store(t: Turnstile) {
       return `Turnstile|${t.#direction?.name ?? t.#direction}|${t.color.name}`;
@@ -1439,7 +1439,7 @@ export class Shooter extends Terrain {
       return `Shooter|${this.esc(s._shootAmmo)}|${s._shootDir?.name ?? "none"}|${s.color.name}|${s._shootState.name}`;
     }
     example() {
-      return new Shooter(Registry.get("Bullet") as Bullet, NORTH, NONE, OFF);
+      return new Shooter(Registry.get("Bullet") as Bullet, NORTH, NONE, ON);
     }
     template() {
       return "Shooter|{ammo}|{direction}|{color}|{state}";

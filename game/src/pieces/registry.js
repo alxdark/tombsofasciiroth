@@ -13,7 +13,7 @@ import { registerTriggers } from "./terrain/triggers.ts";
 import { registerItems } from "./items/items.ts";
 import { registerCreatures } from "./agents/creatures.ts";
 import { registerTrees } from "./agents/trees.ts";
-import { registerNPCs } from "./agents/npcs.js";
+import { registerNPCs } from "./agents/npcs.ts";
 import { registerEffects } from "./effects/effects.ts";
 
 export function registerAllPieces() {

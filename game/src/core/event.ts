@@ -51,9 +51,9 @@ export class GameEvent {
   /**
    * Cancel and queue a message to display to the player.
    */
-  cancelWithMessage(message: string, cell: Cell) {
+  cancelWithMessage(message: string, cell?: Cell) {
     this._cancelled = true;
-    this._cancelCell = cell;
+    this._cancelCell = cell ?? null;
     this._cancelMessage = message;
   }
 

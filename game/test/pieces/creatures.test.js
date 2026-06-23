@@ -92,6 +92,7 @@ function makeEvent(cancelled = false) {
   };
   return {
     cancel: vi.fn(),
+    cancelWithMessage: vi.fn(),
     get isCancelled() {
       return cancelled;
     },
@@ -188,7 +189,7 @@ describe("AbstractAgent", () => {
         is: (f) => !!(f & (0x1 | 0x2000000)), // PLAYER | WEAK
       };
       a.onHitBy(event, agentLoc, weakPlayer, NORTH);
-      expect(event.cancel).toHaveBeenCalledWith(
+      expect(event.cancelWithMessage).toHaveBeenCalledWith(
         "You're too weak to push anything",
       );
     });
