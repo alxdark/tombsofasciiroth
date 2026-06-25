@@ -31,7 +31,7 @@ import {
   Cliff,
   Timer,
   registerDecorators,
-} from "../../src/pieces/terrain/decorators.js";
+} from "../../src/pieces/terrain/decorators.ts";
 import { registerBasicTerrain } from "../../src/pieces/terrain/basic.ts";
 import { registerFeaturesTerrain } from "../../src/pieces/terrain/features.ts";
 import { Registry } from "../../src/core/registry.ts";

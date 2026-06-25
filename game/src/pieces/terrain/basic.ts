@@ -119,7 +119,7 @@ export class Floor extends Terrain {
   })();
 }
 
-class Wall extends Terrain {
+export class Wall extends Terrain {
   constructor() {
     super("Wall", 0, NONE, Sym.of("\u2003", NONE, NEARBLACK, null, BUILDING_WALL));
   }

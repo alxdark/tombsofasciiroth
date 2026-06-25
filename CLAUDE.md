@@ -42,7 +42,7 @@ Piece
 
 Concrete pieces live in `game/src/pieces/`:
 
-- `terrain/basic.js`, `terrain/decorators.js`, `terrain/features.js`, `terrain/triggers.js`, `terrain/water.js`
+- `terrain/basic.js`, `terrain/decorators.ts`, `terrain/features.js`, `terrain/triggers.js`, `terrain/water.js`
 - `agents/creatures.js`, `agents/npcs.ts`, `agents/trees.js`, `agents/targeting.js`
 - `items/items.js`
 - `effects/effects.js`

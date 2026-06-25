@@ -1,4 +1,4 @@
-import { Decorator } from "./decorators.js";
+import { Decorator } from "./decorators.ts";
 import { Registry } from "../../core/registry.ts";
 import { TerrainUtils } from "../../core/terrain-utils.ts";
 import { events } from "../../core/events.ts";

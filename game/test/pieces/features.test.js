@@ -14,7 +14,7 @@ import {
   Urn,
 } from "../../src/pieces/terrain/features.ts";
 import { registerBasicTerrain } from "../../src/pieces/terrain/basic.ts";
-import { registerDecorators } from "../../src/pieces/terrain/decorators.js";
+import { registerDecorators } from "../../src/pieces/terrain/decorators.ts";
 import { Registry } from "../../src/core/registry.ts";
 import { events } from "../../src/core/events.ts";
 import { TerrainUtils } from "../../src/core/terrain-utils.ts";

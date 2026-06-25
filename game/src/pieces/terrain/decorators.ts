@@ -2,13 +2,14 @@ import {
   AbstractBoulder,
   Pusher,
   Slider,
-} from "../../pieces/agents/creatures.ts";
+} from "../agents/creatures.ts";
 import { Agent } from "../../core/agent.ts";
 import { Item } from "../../core/item.ts";
 import { Terrain } from "../../core/terrain.ts";
 import { Registry } from "../../core/registry.ts";
 import { TerrainUtils } from "../../core/terrain-utils.ts";
 import { events } from "../../core/events.ts";
+import { Animatable } from "../../core/animatable.ts";
 import {
   is,
   not,
@@ -18,6 +19,7 @@ import {
   PLAYER,
   TRAVERSABLE,
   PENETRABLE,
+  POISONED,
 } from "../../core/flags.ts";
 import {
   WHITE,
@@ -26,14 +28,23 @@ import {
   NONE,
   NEARBLACK,
   BARELY_BUILDING_WALL,
+  Color,
+  RED,
 } from "../../core/color.ts";
 import { Sym } from "../../core/sym.ts";
 import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.ts";
 import { game } from "../../core/game.ts";
-import { stateFromString } from "../../core/state.ts";
-import { DOWN } from "../../core/direction.ts";
-
-// ── Decorator base class ──────────────────────────────────────────────────────
+import { State, stateFromString } from "../../core/state.ts";
+import { Cell } from "../../core/cell.ts";
+import { Direction } from "../../core/direction.ts";
+import { Player } from "../../core/player.ts";
+import { GameEvent } from "../../core/event.ts";
+import { InFlightItem } from "../effects/effects.ts";
+import { Floor, Wall } from "./basic.ts";
+import { Crowbar } from "../items/items.ts";
+import { Pit } from "./features.ts";
+import { Effect } from "../../core/effect.ts";
+import { Piece } from "../../core/piece.ts";
 
 /**
  * Abstract base class for terrain decorators.
@@ -46,177 +57,166 @@ import { DOWN } from "../../core/direction.ts";
  * The wrapped terrain's flags, name, and symbol are inherited unless overridden.
  */
 export class Decorator extends Terrain {
-  /**
-   * @param {Terrain} terrain - wrapped terrain
-   * @param {string} name        - override name, or null to inherit from terrain
-   * @param {number} flags       - flag mask (use 0 to inherit from terrain)
-   * @param {string} Color       - color (use null to inherit from terrain)
-   * @param {Sym} symbol  - symbol (use null to inherit)
-   */
-  constructor(terrain, name, flags, color, symbol) {
+  terrain: Terrain;
+  constructor(terrain: Terrain, name: string, flags: number, color: Color, symbol: Sym) {
     super(name ?? terrain.name, flags, color ?? NONE, symbol ?? terrain.symbol);
-    /** @type {Terrain} */
     this.terrain = terrain;
   }
 
   // Delegate flag checks to underlying terrain
-  is(flag) {
+  is(flag: number) {
     return is(flag, this.terrain.flags);
   }
-  not(flag) {
+  not(flag: number) {
     return not(flag, this.terrain.flags);
   }
 
   /** Return the terrain being wrapped (TerrainProxy interface). */
-  getProxiedTerrain() {
+  getProxiedTerrain(): Terrain {
     return this.terrain;
   }
 
   // canEnter / canExit delegate to wrapped terrain
-  canEnter(agent, cell, direction) {
+  canEnter(agent: Agent, cell: Cell, direction: Direction) {
     return this.terrain.canEnter(agent, cell, direction);
   }
-  canExit(agent, cell, direction) {
+  canExit(agent: Agent, cell: Cell, direction: Direction) {
     return this.terrain.canExit(agent, cell, direction);
   }
 
-  // ── Full delegation + Internal hooks ─────────────────────────────────────
-
-  onEnter(event, player, cell, dir) {
+  onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     this.terrain.onEnter(event, player, cell, dir);
     this.onEnterInternal(event, player, cell, dir);
   }
-  onExit(event, player, cell, dir) {
+  onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     this.terrain.onExit(event, player, cell, dir);
     this.onExitInternal(event, player, cell, dir);
   }
-  onAgentEnter(event, agent, cell, dir) {
+  onAgentEnter(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
     this.terrain.onAgentEnter(event, agent, cell, dir);
     this.onAgentEnterInternal(event, agent, cell, dir);
   }
-  onAgentExit(event, agent, cell, dir) {
+  onAgentExit(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
     this.terrain.onAgentExit(event, agent, cell, dir);
     this.onAgentExitInternal(event, agent, cell, dir);
   }
-  onFlyOver(event, cell, flier) {
+  onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
     this.terrain.onFlyOver(event, cell, flier);
     this.onFlyOverInternal(event, cell, flier);
   }
-  onDrop(event, cell, item) {
+  onDrop(event: GameEvent, cell: Cell, item: Item) {
     this.terrain.onDrop(event, cell, item);
     this.onDropInternal(event, cell, item);
   }
-  onPickup(event, loc, agent, item) {
+  onPickup(event: GameEvent, loc: Cell, agent: Agent, item: Item) {
     this.terrain.onPickup(event, loc, agent, item);
     this.onPickupInternal(event, loc, agent, item);
   }
-  onAdjacentTo(event, cell) {
+  onAdjacentTo(event: GameEvent, cell: Cell) {
     this.terrain.onAdjacentTo(event, cell);
     this.onAdjacentToInternal(event, cell);
   }
-  onNotAdjacentTo(event, cell) {
+  onNotAdjacentTo(event: GameEvent, cell: Cell) {
     this.terrain.onNotAdjacentTo(event, cell);
     this.onNotAdjacentToInternal(event, cell);
   }
-  onColorEvent(event, color, cell) {
+  onColorEvent(event: GameEvent, color: Color, cell: Cell) {
     // Forward to wrapped terrain if it handles color events
     this.terrain.onColorEvent?.(event, color, cell);
     this.onColorEventInternal(event, color, cell);
   }
-
-  // ── Internal hooks (no-ops; override in subclasses) ───────────────────────
-
-  onEnterInternal(_event, _player, _cell, _dir) { }
-  onExitInternal(_event, _player, _cell, _dir) { }
-  onAgentEnterInternal(_event, _agent, _cell, _dir) { }
-  onAgentExitInternal(_event, _agent, _cell, _dir) { }
-  onFlyOverInternal(_event, _cell, _flier) { }
-  onDropInternal(_event, _cell, _item) { }
-  onPickupInternal(_event, _loc, _agent, _item) { }
-  onAdjacentToInternal(_event, _cell) { }
-  onNotAdjacentToInternal(_event, _cell) { }
-  onColorEventInternal(_event, _color, _cell) { }
+  onEnterInternal(event: GameEvent, player: Player, cell: Cell, dir: Direction) { }
+  onExitInternal(event: GameEvent, player: Player, cell: Cell, dir: Direction) { }
+  onAgentEnterInternal(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) { }
+  onAgentExitInternal(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) { }
+  onFlyOverInternal(event: GameEvent, cell: Cell, flier: InFlightItem) { }
+  onDropInternal(event: GameEvent, cell: Cell, item: Item) { }
+  onPickupInternal(event: GameEvent, loc: Cell, agent: Agent, item: Item) { }
+  onAdjacentToInternal(event: GameEvent, cell: Cell) { }
+  onNotAdjacentToInternal(event: GameEvent, cell: Cell) { }
+  onColorEventInternal(event: GameEvent, color: Color, cell: Cell) { }
 }
-
-// ── DualTerrain ───────────────────────────────────────────────────────────────
 
 /**
  * Holds two terrains and activates one at a time based on state.
  * A color event toggles between terrain1 (ON) and terrain2 (OFF).
  */
 export class DualTerrain extends Terrain {
-  constructor(terrain1, terrain2, state, color) {
+  terrain1: Terrain;
+  terrain2: Terrain;
+  state: State;
+  _color: any;
+  constructor(terrain1: Terrain, terrain2: Terrain, state: State, color: Color) {
     const active = state.isOn() ? terrain1 : terrain2;
     super(active.name, active.flags, color ?? NONE, active.symbol);
     this.terrain1 = terrain1;
     this.terrain2 = terrain2;
     this.state = state;
-    this._color = color;
   }
 
   get _activeTerrain() {
     return this.state.isOn() ? this.terrain1 : this.terrain2;
   }
 
-  is(flag) {
+  is(flag: number) {
     return is(flag, this._activeTerrain.flags);
   }
-  not(flag) {
+  not(flag: number) {
     return not(flag, this._activeTerrain.flags);
   }
   getProxiedTerrain() {
     return this._activeTerrain;
   }
-  get name() {
+  /* TODO: Are these needed? Nowhere do I see _activeTerrain being set, does this work?
+    add a test in the editor 
+  get name(): string {
     return this._activeTerrain.name;
   }
-  set name(_) { }
   get symbol() {
     return this._activeTerrain.symbol;
   }
-  set symbol(_) { }
-
-  onColorEvent(event, color, cell) {
-    if (color === this._color) {
+  */
+  onColorEvent(event: GameEvent, color: Color, cell: Cell) {
+    if (color === this.color) {
       TerrainUtils.toggleCellState(cell, this, this.state);
     }
   }
 
-  canEnter(a, c, d) {
-    return this._activeTerrain.canEnter(a, c, d);
+  canEnter(agent: Agent, cell: Cell, dir: Direction) {
+    return this._activeTerrain.canEnter(agent, cell, dir);
   }
-  canExit(a, c, d) {
-    return this._activeTerrain.canExit(a, c, d);
+  canExit(agent: Agent, cell: Cell, dir: Direction) {
+    return this._activeTerrain.canExit(agent, cell, dir);
   }
-  onEnter(e, p, c, d) {
-    this._activeTerrain.onEnter(e, p, c, d);
+  onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
+    this._activeTerrain.onEnter(event, player, cell, dir);
   }
-  onExit(e, p, c, d) {
-    this._activeTerrain.onExit(e, p, c, d);
+  onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
+    this._activeTerrain.onExit(event, player, cell, dir);
   }
-  onAgentEnter(e, a, c, d) {
-    this._activeTerrain.onAgentEnter(e, a, c, d);
+  onAgentEnter(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
+    this._activeTerrain.onAgentEnter(event, agent, cell, dir);
   }
-  onAgentExit(e, a, c, d) {
-    this._activeTerrain.onAgentExit(e, a, c, d);
+  onAgentExit(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
+    this._activeTerrain.onAgentExit(event, agent, cell, dir);
   }
-  onFlyOver(e, c, f) {
-    this._activeTerrain.onFlyOver(e, c, f);
+  onFlyOver(event: GameEvent, cell: Cell, flyer: InFlightItem) {
+    this._activeTerrain.onFlyOver(event, cell, flyer);
   }
-  onDrop(e, c, i) {
-    this._activeTerrain.onDrop(e, c, i);
+  onDrop(event: GameEvent, cell: Cell, item: Item) {
+    this._activeTerrain.onDrop(event, cell, item);
   }
-  onPickup(e, l, a, i) {
-    this._activeTerrain.onPickup(e, l, a, i);
+  onPickup(event: GameEvent, cell: Cell, agent: Agent, item: Item) {
+    this._activeTerrain.onPickup(event, cell, agent, item);
   }
-  onAdjacentTo(e, c) {
-    this._activeTerrain.onAdjacentTo(e, c);
+  onAdjacentTo(event: GameEvent, cell: Cell) {
+    this._activeTerrain.onAdjacentTo(event, cell);
   }
-  onNotAdjacentTo(e, c) {
-    this._activeTerrain.onNotAdjacentTo(e, c);
+  onNotAdjacentTo(event: GameEvent, cell: Cell) {
+    this._activeTerrain.onNotAdjacentTo(event, cell);
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([t1, t2, state, color]) {
+    create([t1, t2, state, color]: string[]) {
       return new DualTerrain(
         _rt(t1),
         _rt(t2),
@@ -224,18 +224,18 @@ export class DualTerrain extends Terrain {
         colorByName(color) ?? NONE,
       );
     }
-    store(d) {
+    store(d: DualTerrain) {
       return `DualTerrain|${this.esc(d.terrain1)}|${this.esc(d.terrain2)}|${d.state.name}|${d._color.name}`;
     }
     example() {
       return new DualTerrain(
-        Registry.get("Floor"),
-        Registry.get("Wall"),
+        Registry.get("Floor") as Floor,
+        Registry.get("Wall") as Wall,
         stateFromString("on"),
         NONE,
       );
     }
-    template(_id) {
+    template() {
       return "DualTerrain|{terrain}|{terrain}|{state}|{color}";
     }
     tag() {
@@ -249,7 +249,8 @@ export class DualTerrain extends Terrain {
  * steps onto it.
  */
 export class Sign extends Decorator {
-  constructor(terrain, message) {
+  message: string;
+  constructor(terrain: Terrain, message: string) {
     super(
       terrain,
       "Sign",
@@ -265,20 +266,20 @@ export class Sign extends Decorator {
     );
     this.message = message;
   }
-  onEnterInternal(_event, _player, cell, _dir) {
+  onEnterInternal(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     events.fireMessage(cell, this.message);
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain, message]) {
+    create([terrain, message]: string[]) {
       return new Sign(_rt(terrain), message);
     }
-    store(s) {
+    store(s: Sign) {
       return `Sign|${this.esc(s.terrain)}|${s.message}`;
     }
     example() {
-      return new Sign(Registry.get("Floor"), "Hello!");
+      return new Sign(Registry.get("Floor") as Floor, "Hello!");
     }
-    template(_id) {
+    template() {
       return "Sign|{terrain}|{message}";
     }
     tag() {
@@ -288,12 +289,12 @@ export class Sign extends Decorator {
 }
 
 export class Rubble extends Decorator {
-  constructor(terrain) {
+  constructor(terrain: Terrain) {
     super(
       terrain,
       "Rubble",
       TRAVERSABLE | PENETRABLE,
-      null,
+      NONE,
       Sym.of(
         "∴",
         BARELY_BUILDING_WALL,
@@ -304,16 +305,16 @@ export class Rubble extends Decorator {
     );
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain]) {
+    create([terrain]: string[]) {
       return new Rubble(_rt(terrain));
     }
     example() {
-      return new Rubble(Registry.get("Floor"));
+      return new Rubble(Registry.get("Floor") as Floor);
     }
-    store(s) {
+    store(s: Rubble) {
       return `Rubble|${this.esc(s.terrain)}`;
     }
-    template(_id) {
+    template() {
       return "Rubble|{terrain}";
     }
     tag() {
@@ -321,8 +322,6 @@ export class Rubble extends Decorator {
     }
   })();
 }
-
-// ── Simple color-event decorators ─────────────────────────────────────────────
 
 /**
  * Sets a flag on the player when a matching color event is received.
@@ -334,43 +333,35 @@ export class Rubble extends Decorator {
  * @extends Decorator
  */
 export class Flagger extends Decorator {
-  /**
-   * @param {Terrain} terrain - The underlying terrain this decorator wraps.
-   * @param {Color}   color   - The color event that triggers the flag change.
-   * @param {number}  flag    - Bitmask flag to add to the player.
-   */
-  constructor(terrain, color, flag) {
-    super(terrain, null, 0, color, null);
+  flag: number;
+  constructor(terrain: Terrain, color: Color, flag: number) {
+    super(terrain, terrain.name, 0, color, terrain.symbol);
     this.flag = flag;
   }
   /**
    * Adds {@link Flagger#flag} to the player when the received color matches
    * {@link Flagger#color}. Skips silently when there is no player in the event.
-   *
-   * @param {GameEvent} event
-   * @param {Color}     color
-   * @param {Cell}      _cell - Unused.
    */
-  onColorEventInternal(event, color, _cell) {
+  onColorEventInternal(event: GameEvent, color: Color, cell: Cell) {
     if (color === this.color && event.player) {
       event.player.add(this.flag);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain, color, flagStr]) {
+    create([terrain, color, flagStr]: string[]) {
       return new Flagger(
         _rt(terrain),
         colorByName(color) ?? NONE,
         getFlag(flagStr),
       );
     }
-    store(f) {
-      return `Flagger|${this.esc(f.terrain)}|${f.color.name}|${description([f.flag])}`;
+    store(f: Flagger) {
+      return `Flagger|${this.esc(f.terrain)}|${f.color.name}|${description(f.flag)}`;
     }
     example() {
-      return new Flagger(Registry.get("Floor"), NONE, "Poisoned");
+      return new Flagger(Registry.get("Floor") as Floor, NONE, POISONED);
     }
-    template(_id) {
+    template() {
       return "Flagger|{terrain}|{color}|{flag}";
     }
     tag() {
@@ -389,13 +380,9 @@ export class Flagger extends Decorator {
  * @extends Decorator
  */
 export class Unflagger extends Decorator {
-  /**
-   * @param {Terrain} terrain - The underlying terrain this decorator wraps.
-   * @param {Color}   color   - The color event that triggers the flag change.
-   * @param {number}  flag    - Bitmask flag to remove from the player.
-   */
-  constructor(terrain, color, flag) {
-    super(terrain, null, 0, color, null);
+  flag: number;
+  constructor(terrain: Terrain, color: Color, flag: number) {
+    super(terrain, terrain.name, 0, color, terrain.symbol);
     this.flag = flag;
   }
   /**
@@ -407,26 +394,26 @@ export class Unflagger extends Decorator {
    * @param {Color}     color
    * @param {Cell}      _cell - Unused.
    */
-  onColorEventInternal(event, color, _cell) {
+  onColorEventInternal(event: GameEvent, color: Color, cell: Cell) {
     if (color === this.color && event.player) {
       event.player.remove(this.flag);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain, color, flagStr]) {
+    create([terrain, color, flagStr]: string[]) {
       return new Unflagger(
         _rt(terrain),
         colorByName(color) ?? NONE,
         getFlag(flagStr),
       );
     }
-    store(f) {
-      return `Unflagger|${this.esc(f.terrain)}|${f.color.name}|${description([f.flag])}`;
+    store(f: Unflagger) {
+      return `Unflagger|${this.esc(f.terrain)}|${f.color.name}|${description(f.flag)}`;
     }
     example() {
-      return new Unflagger(Registry.get("Floor"), NONE, "Poisoned");
+      return new Unflagger(Registry.get("Floor") as Floor, NONE, POISONED);
     }
-    template(_id) {
+    template() {
       return "Unflagger|{terrain}|{color}|{flag}";
     }
     tag() {
@@ -446,39 +433,31 @@ export class Unflagger extends Decorator {
  * @extends Decorator
  */
 export class Messenger extends Decorator {
-  /**
-   * @param {Terrain} terrain - The underlying terrain this decorator wraps.
-   * @param {Color}   color   - The color event that triggers the message.
-   * @param {string}  message - The text shown in the modal dialog.
-   */
-  constructor(terrain, color, message) {
-    super(terrain, null, 0, color, null);
+  message: any;
+  constructor(terrain: Terrain, color: Color, message: string) {
+    super(terrain, terrain.name, 0, color, terrain.symbol);
     this.message = message;
   }
   /**
    * Shows the modal message when the received color matches
    * {@link Messenger#color}.
-   *
-   * @param {GameEvent} _event - Unused.
-   * @param {Color}     color
-   * @param {Cell}      _cell  - Unused.
    */
-  onColorEventInternal(_event, color, _cell) {
+  onColorEventInternal(event: GameEvent, color: Color, cell: Cell) {
     if (color === this.color) {
       events.fireModalMessage(this.message);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain, color, message]) {
+    create([terrain, color, message]: string[]) {
       return new Messenger(_rt(terrain), colorByName(color) ?? NONE, message);
     }
-    store(m) {
+    store(m: Messenger) {
       return `Messenger|${this.esc(m.terrain)}|${m.color.name}|${m.message}`;
     }
     example() {
-      return new Messenger(Registry.get("Floor"), NONE, "Hello!");
+      return new Messenger(Registry.get("Floor") as Floor, NONE, "Hello!");
     }
-    template(_id) {
+    template() {
       return "Messenger|{terrain}|{color}|{message}";
     }
     tag() {
@@ -498,38 +477,30 @@ export class Messenger extends Decorator {
  * @extends Decorator
  */
 export class Equipper extends Decorator {
-  /**
-   * @param {Terrain} terrain - The underlying terrain this decorator wraps.
-   * @param {Color}   color   - The color event that triggers the item grant.
-   * @param {Item}    item    - The item instance to add to the player's bag.
-   */
-  constructor(terrain, color, item) {
-    super(terrain, null, 0, color, null);
+  item: Item;
+  constructor(terrain: Terrain, color: Color, item: Item) {
+    super(terrain, terrain.name, 0, color, terrain.symbol);
     this.item = item;
   }
   /**
    * Adds {@link Equipper#item} to the player's bag when the received color
    * matches {@link Equipper#color}. Skips silently when there is no player
    * in the event.
-   *
-   * @param {GameEvent} event
-   * @param {Color}     color
-   * @param {Cell}      _cell - Unused.
    */
-  onColorEventInternal(event, color, _cell) {
+  onColorEventInternal(event: GameEvent, color: Color, cell: Cell) {
     if (color === this.color && event.player) event.player.bag.add(this.item);
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain, color, item]) {
-      return new Equipper(_rt(terrain), colorByName(color) ?? NONE, _rt(item));
+    create([terrain, color, item]: string[]) {
+      return new Equipper(_rt(terrain), colorByName(color) ?? NONE, _ri(item));
     }
-    store(e) {
+    store(e: Equipper) {
       return `Equipper|${this.esc(e.terrain)}|${e.color.name}|${this.esc(e.item)}`;
     }
     example() {
-      return null;
+      return new Equipper(Registry.get("Floor") as Floor, RED, Registry.get("Crowbar") as Crowbar);
     }
-    template(_id) {
+    template() {
       return "Equipper|{terrain}|{color}|{item}";
     }
     tag() {
@@ -549,43 +520,35 @@ export class Equipper extends Decorator {
  * @extends Decorator
  */
 export class Unequipper extends Decorator {
-  /**
-   * @param {Terrain} terrain - The underlying terrain this decorator wraps.
-   * @param {Color}   color   - The color event that triggers the item removal.
-   * @param {Item}    item    - The item instance to remove from the player's bag.
-   */
-  constructor(terrain, color, item) {
-    super(terrain, null, 0, color, null);
+  item: Item;
+  constructor(terrain: Terrain, color: Color, item: Item) {
+    super(terrain, terrain.name, 0, color, terrain.symbol);
     this.item = item;
   }
   /**
    * Removes {@link Unequipper#item} from the player's bag when the received
    * color matches {@link Unequipper#color}. Skips silently when there is no
    * player in the event.
-   *
-   * @param {GameEvent} event
-   * @param {Color}     color
-   * @param {Cell}      _cell - Unused.
    */
-  onColorEventInternal(event, color, _cell) {
+  onColorEventInternal(event: GameEvent, color: Color, cell: Cell) {
     if (color === this.color && event.player)
       event.player.bag.remove(this.item);
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain, color, item]) {
+    create([terrain, color, item]: string[]) {
       return new Unequipper(
         _rt(terrain),
         colorByName(color) ?? NONE,
-        _rt(item),
+        _ri(item),
       );
     }
-    store(e) {
+    store(e: Unequipper) {
       return `Unequipper|${this.esc(e.terrain)}|${e.color.name}|${this.esc(e.item)}`;
     }
     example() {
-      return null;
+      return new Unequipper(Registry.get("Floor") as Floor, RED, Registry.get("Crowbar") as Crowbar);
     }
-    template(_id) {
+    template() {
       return "Unequipper|{terrain}|{color}|{item}";
     }
     tag() {
@@ -605,42 +568,34 @@ export class Unequipper extends Decorator {
  * @extends Decorator
  */
 export class ColorRelay extends Decorator {
-  /**
-   * @param {Terrain} terrain - The underlying terrain this decorator wraps.
-   * @param {Color}   color   - The incoming color event that triggers the relay.
-   * @param {Color}   relayTo - The outgoing color event broadcast to the board.
-   */
-  constructor(terrain, color, relayTo) {
-    super(terrain, null, 0, color, null);
+  relayTo: Color;
+  constructor(terrain: Terrain, color: Color, relayTo: Color) {
+    super(terrain, terrain.name, 0, color, terrain.symbol);
     this.relayTo = relayTo;
   }
   /**
    * Fires {@link ColorRelay#relayTo} on the board when the received color
    * matches {@link ColorRelay#color}.
-   *
-   * @param {GameEvent} event
-   * @param {Color}     color
-   * @param {Cell}      cell
    */
-  onColorEventInternal(event, color, cell) {
+  onColorEventInternal(event: GameEvent, color: Color, cell: Cell) {
     if (color === this.color)
       event.board.fireColorEvent(event, this.relayTo, cell);
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain, color, relayTo]) {
+    create([terrain, color, relayTo]: string[]) {
       return new ColorRelay(
         _rt(terrain),
         colorByName(color) ?? NONE,
         colorByName(relayTo) ?? NONE,
       );
     }
-    store(cr) {
+    store(cr: ColorRelay) {
       return `ColorRelay|${this.esc(cr.terrain)}|${cr.color.name}|${cr.relayTo.name}`;
     }
     example() {
-      return new ColorRelay(Registry.get("Floor"), NONE, NONE);
+      return new ColorRelay(Registry.get("Floor") as Floor, NONE, NONE);
     }
-    template(_id) {
+    template() {
       return "ColorRelay|{terrain}|{fromColor}|{toColor}";
     }
     tag() {
@@ -659,40 +614,31 @@ export class ColorRelay extends Decorator {
  * @extends Decorator
  */
 export class EndGame extends Decorator {
-  /**
-   * @param {Terrain} terrain - The underlying terrain this decorator wraps.
-   * @param {Color}   color   - The color event that triggers the game-over screen.
-   * @param {string}  url     - URL of the victory page passed to
-   *                            {@link game.gameOver}.
-   */
-  constructor(terrain, color, url) {
-    super(terrain, null, 0, color, null);
+  url: any;
+  constructor(terrain: Terrain, color: Color, url: string) {
+    super(terrain, terrain.name, 0, color, terrain.symbol);
     this.url = url;
   }
   /**
    * Calls {@link game.gameOver} with the victory URL when the received color
    * matches {@link EndGame#color}.
-   *
-   * @param {GameEvent} event  - Unused.
-   * @param {Color}     color
-   * @param {Cell}      _cell  - Unused.
    */
-  onColorEventInternal(event, color, _cell) {
+  onColorEventInternal(event: GameEvent, color: Color, cell: Cell) {
     if (color === this.color) {
       game.gameOver(this.url, true);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain, color, url]) {
+    create([terrain, color, url]: string[]) {
       return new EndGame(_rt(terrain), colorByName(color) ?? NONE, url);
     }
-    store(w) {
+    store(w: EndGame) {
       return `EndGame|${this.esc(w.terrain)}|${w.color.name}|${w.url}`;
     }
     example() {
-      return new EndGame(Registry.get("Floor"), NONE, "win.html");
+      return new EndGame(Registry.get("Floor") as Floor, NONE, "win.html");
     }
-    template(_id) {
+    template() {
       return "EndGame|{terrain}|{color}|{url}";
     }
     tag() {
@@ -713,15 +659,10 @@ export class EndGame extends Decorator {
  * @extends Decorator
  */
 export class PieceCreator extends Decorator {
-  /**
-   * @param {Terrain}      terrain  - The underlying terrain this decorator wraps.
-   * @param {Color}        color    - The color event that triggers piece placement.
-   * @param {Item|Agent}   piece    - The item or agent instance to place.
-   * @param {boolean}      atOrigin - When true, place at the event's origin cell
-   *                                  instead of this cell.
-   */
-  constructor(terrain, color, piece, atOrigin) {
-    super(terrain, null, 0, color, null);
+  piece: Item | Agent;
+  atOrigin: boolean;
+  constructor(terrain: Terrain, color: Color, piece: Item | Agent, atOrigin: boolean) {
+    super(terrain, terrain.name, 0, color, terrain.symbol);
     this.piece = piece;
     this.atOrigin = atOrigin;
   }
@@ -729,36 +670,35 @@ export class PieceCreator extends Decorator {
    * Places {@link PieceCreator#piece} on the target cell when the received
    * color matches {@link PieceCreator#color}. Items are added unconditionally;
    * agents are only placed if the target cell has no existing agent.
-   *
-   * @param {GameEvent} event
-   * @param {Color}     color
-   * @param {Cell}      cell
    */
-  onColorEventInternal(event, color, cell) {
+  onColorEventInternal(event: GameEvent, color: Color, cell: Cell) {
     if (color !== this.color) return;
     // Place item or agent at this cell (or origin cell if atOrigin=true)
-    const target = this.atOrigin ? (event._originCell ?? cell) : cell;
-    if (this.piece instanceof Agent && target.agent == null) target.setAgent(this.piece);
-    else if (this.piece instanceof Item) target.addItem(this.piece);
+    const originCell = event.board.getCurrentCell();
+    const target = this.atOrigin ? originCell : cell;
+    if (target) {
+      if (this.piece instanceof Agent && target.agent == null) target.setAgent(this.piece);
+      else if (this.piece instanceof Item) target.addItem(this.piece);
+    }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain, color, piece, atOrigin]) {
+    create([terrain, color, piece, atOrigin]: string[]) {
       return new PieceCreator(
         _rt(terrain),
         colorByName(color) ?? NONE,
-        _rt(piece),
+        _ri(piece),
         atOrigin === "true",
       );
     }
-    store(pc) {
+    store(pc: PieceCreator) {
       const pieceKey =
         typeof pc.piece === "string" ? pc.piece : this.esc(pc.piece);
       return `PieceCreator|${this.esc(pc.terrain)}|${pc.color.name}|${pieceKey}|${pc.atOrigin}`;
     }
     example() {
-      return null;
+      return new PieceCreator(Registry.get("Floor") as Floor, NONE, Registry.get("Crowbar") as Crowbar, false);
     }
-    template(_id) {
+    template() {
       return "PieceCreator|{terrain}|{color}|{piece}|{atOrigin}";
     }
     tag() {
@@ -783,24 +723,14 @@ export class PieceCreator extends Decorator {
  * @extends Decorator
  */
 export class AgentDestroyer extends Decorator {
-  /**
-   * @param {Terrain} terrain - The underlying terrain this decorator wraps.
-   * @param {Color}   color   - The color event that triggers agent removal in
-   *                            active mode. Pass {@link NONE} for passive mode.
-   */
-  constructor(terrain, color) {
-    super(terrain, null, 0, color, null);
+  constructor(terrain: Terrain, color: Color) {
+    super(terrain, terrain.name, 0, color, terrain.symbol);
   }
   /**
    * In passive mode (color is {@link NONE}), removes the agent from the cell
    * it entered from as soon as it steps onto this cell.
-   *
-   * @param {GameEvent} _event - Unused.
-   * @param {Agent}     agent
-   * @param {Cell}      cell
-   * @param {Direction} dir
    */
-  onAgentEnterInternal(_event, agent, cell, dir) {
+  onAgentEnterInternal(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
     if (!this.color || this.color === NONE) {
       cell.getAdjacentCell(dir.reverse)?.removeAgent(agent);
     }
@@ -809,27 +739,23 @@ export class AgentDestroyer extends Decorator {
    * In active mode, removes the agent on this cell when the received color
    * matches {@link AgentDestroyer#color}. Skips silently when the cell has
    * no agent.
-   *
-   * @param {GameEvent} event  - Unused.
-   * @param {Color}     color
-   * @param {Cell}      cell
    */
-  onColorEventInternal(event, color, cell) {
+  onColorEventInternal(event: GameEvent, color: Color, cell: Cell) {
     if (color === this.color && cell.agent) {
       cell.removeAgent(cell.agent);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain, color]) {
+    create([terrain, color]: string[]) {
       return new AgentDestroyer(_rt(terrain), colorByName(color) ?? NONE);
     }
-    store(ad) {
+    store(ad: AgentDestroyer) {
       return `AgentDestroyer|${this.esc(ad.terrain)}|${ad.color.name}`;
     }
     example() {
-      return new AgentDestroyer(Registry.get("Floor"), NONE);
+      return new AgentDestroyer(Registry.get("Floor") as Floor, NONE);
     }
-    template(_id) {
+    template() {
       return "AgentDestroyer|{terrain}|{color}";
     }
     tag() {
@@ -850,15 +776,10 @@ export class AgentDestroyer extends Decorator {
  * @extends Decorator
  */
 export class PlayerGate extends Decorator {
-  /**
-   * @param {Terrain}     terrain  - The underlying terrain this decorator wraps.
-   * @param {string}      testable - Flag name or item name the player must
-   *                                 possess to pass.
-   * @param {string|null} message  - Optional modal message shown when the
-   *                                 player is blocked.
-   */
-  constructor(terrain, testable, message) {
-    super(terrain, null, 0, NONE, null);
+  testable: number | string;
+  message: string | null;
+  constructor(terrain: Terrain, testable: number | string, message: string | null) {
+    super(terrain, terrain.name, 0, NONE, terrain.symbol);
     this.testable = testable;
     this.message = message ?? null;
   }
@@ -866,14 +787,8 @@ export class PlayerGate extends Decorator {
    * Cancels the movement event if the player does not satisfy
    * {@link PlayerGate#testable}, optionally showing a modal message first.
    * Skips silently when the event is already cancelled.
-   *
-   * @override
-   * @param {GameEvent} event
-   * @param {Player}    player
-   * @param {Cell}      cell
-   * @param {Direction} _dir - Unused.
    */
-  onEnterInternal(event, player, cell, _dir) {
+  onEnterInternal(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (event.isCancelled) {
       return;
     }
@@ -885,18 +800,18 @@ export class PlayerGate extends Decorator {
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create(args) {
+    create(args: string[]) {
       return new PlayerGate(_rt(args[0]), args[1], args[2] ?? null);
     }
-    store(pg) {
+    store(pg: PlayerGate) {
       return pg.message
-        ? `PlayerGate|${this.esc(pg.terrain)}|${pg.flag}|${pg.message}`
-        : `PlayerGate|${this.esc(pg.terrain)}|${pg.flag}`;
+        ? `PlayerGate|${this.esc(pg.terrain)}|${pg.testable}|${pg.message}`
+        : `PlayerGate|${this.esc(pg.terrain)}|${pg.testable}`;
     }
     example() {
-      return new PlayerGate(Registry.get("Floor"), "Poisoned", null);
+      return new PlayerGate(Registry.get("Floor") as Floor, POISONED, null);
     }
-    template(_id) {
+    template() {
       return "PlayerGate|{terrain}|{testable}|{message?}";
     }
     tag() {
@@ -919,20 +834,14 @@ export class AgentGate extends Decorator {
   /**
    * @param {Terrain} terrain - The underlying terrain this decorator wraps.
    */
-  constructor(terrain) {
-    super(terrain, null, 0, NONE, null);
+  constructor(terrain: Terrain) {
+    super(terrain, terrain.name, 0, NONE, terrain.symbol);
   }
   /**
    * Allows entry only for the player; delegates to the wrapped terrain for
    * the player, and returns false for all other agents.
-   *
-   * @override
-   * @param {Agent}     agent
-   * @param {Cell}      cell
-   * @param {Direction} direction
-   * @returns {boolean}
    */
-  canEnter(agent, cell, direction) {
+  canEnter(agent: Agent, cell: Cell, direction: Direction) {
     if (is(PLAYER, agent.flags)) {
       return this.terrain.canEnter(agent, cell, direction);
     }
@@ -941,30 +850,24 @@ export class AgentGate extends Decorator {
   /**
    * Allows exit only for the player; delegates to the wrapped terrain for
    * the player, and returns false for all other agents.
-   *
-   * @override
-   * @param {Agent}     agent
-   * @param {Cell}      cell
-   * @param {Direction} direction
-   * @returns {boolean}
    */
-  canExit(agent, cell, direction) {
+  canExit(agent: Agent, cell: Cell, direction: Direction) {
     if (is(PLAYER, agent.flags)) {
       return this.terrain.canExit(agent, cell, direction);
     }
     return false;
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain]) {
+    create([terrain]: string[]) {
       return new AgentGate(_rt(terrain));
     }
-    store(ag) {
+    store(ag: AgentGate) {
       return `AgentGate|${this.esc(ag.terrain)}`;
     }
     example() {
-      return new AgentGate(Registry.get("Floor"));
+      return new AgentGate(Registry.get("Floor") as Floor);
     }
-    template(_id) {
+    template() {
       return "AgentGate|{terrain}";
     }
     tag() {
@@ -985,13 +888,9 @@ export class AgentGate extends Decorator {
  * @extends Decorator
  */
 export class Mimic extends Decorator {
-  /**
-   * @param {Terrain} appearsAs - The terrain whose symbol is shown to the player.
-   * @param {Terrain} actual    - The terrain that governs behavior and traversal.
-   * @param {Color}   color     - Color used by the underlying {@link Decorator}.
-   */
-  constructor(appearsAs, actual, color) {
-    super(actual, null, 0, color, appearsAs.symbol);
+  appearsAs: Terrain;
+  constructor(appearsAs: Terrain, actual: Terrain, color: Color) {
+    super(actual, appearsAs.name, 0, color, appearsAs.symbol);
     this.appearsAs = appearsAs;
   }
   /** Returns the behavioral terrain (the one being wrapped). */
@@ -1005,12 +904,8 @@ export class Mimic extends Decorator {
   /**
    * When the player enters an adjacent cell and has {@link DETECT_HIDDEN},
    * swaps the cell's animation symbol to reveal the actual terrain.
-   *
-   * @override
-   * @param {GameEvent} event
-   * @param {Cell}      cell
    */
-  onAdjacentToInternal(event, cell) {
+  onAdjacentToInternal(event: GameEvent, cell: Cell) {
     if (event.player.is(DETECT_HIDDEN)) {
       cell._animTerrainSymbol = this.terrain.symbol;
       cell.board.notifyCellChange(cell);
@@ -1024,21 +919,21 @@ export class Mimic extends Decorator {
    * @param {GameEvent} _event - Unused.
    * @param {Cell}      cell
    */
-  onNotAdjacentToInternal(_event, cell) {
+  onNotAdjacentToInternal(event: GameEvent, cell: Cell) {
     cell._animTerrainSymbol = null;
     cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([appearsAs, actual, color]) {
+    create([appearsAs, actual, color]: string[]) {
       return new Mimic(_rt(appearsAs), _rt(actual), colorByName(color) ?? NONE);
     }
-    store(m) {
+    store(m: Mimic) {
       return `Mimic|${this.esc(m.appearsAs)}|${this.esc(m.terrain)}|${m.color.name}`;
     }
     example() {
-      return null;
+      return new Mimic(Registry.get("Floor") as Floor, Registry.get("Wall") as Wall, NONE);
     }
-    template(_id) {
+    template() {
       return "Mimic|{appearsAsTerrain}|{actualTerrain}|{color}";
     }
     tag() {
@@ -1049,20 +944,31 @@ export class Mimic extends Decorator {
 
 /** SecretPassage — looks like Wall but is traversable like Floor. */
 export class SecretPassage extends Mimic {
-  constructor(wall, floor) {
-    super(wall, floor, NONE);
+  constructor() {
+    super(Registry.get("Wall") as Wall, Registry.get("Floor") as Floor, NONE);
   }
-  canEnter(agent, cell, direction) {
-    if (is(PLAYER, agent.flags))
+  canEnter(agent: Agent, cell: Cell, direction: Direction) {
+    if (is(PLAYER, agent.flags)) {
       return this.terrain.canEnter(agent, cell, direction);
+    }
     return false;
   }
-  static SERIALIZER = new (class extends TypeOnlySerializer {
+  // TODO: why can't this be typeonlyserializer? It's something to do with subclassing Mimic.
+  static SERIALIZER = new (class extends BaseSerializer {
     constructor() {
-      super("SecretPassage");
+      super();
     }
-    create(_args) {
-      return new SecretPassage(Registry.get("Wall"), Registry.get("Floor"));
+    store(sp: SecretPassage) {
+      return "SecretPassage";
+    }
+    create() {
+      return new SecretPassage();
+    }
+    example() {
+      return new SecretPassage();
+    }
+    template() {
+      return "SecretPassage";
     }
     tag() {
       return "Terrain";
@@ -1083,18 +989,18 @@ export class SecretPassage extends Mimic {
  */
 export class PitTrap extends Mimic {
   constructor() {
-    super(Registry.get("Floor"), Registry.get("Pit"), NONE);
+    super(Registry.get("Floor") as Floor, Registry.get("Pit") as Pit, NONE);
   }
   // PitTrap looks and behaves like Floor for entry purposes. canEnter must
   // return true so the JS movement loop lets the player (and boulders) onto
   // the cell; the actual trap effect is handled in onEnter/onAgentEnter.
-  canEnter(agent, cell, direction) {
+  canEnter(agent: Agent, cell: Cell, direction: Direction) {
     return this.appearsAs.canEnter(agent, cell, direction);
   }
   // Override onEnter directly (not onEnterInternal) so that Pit's onEnter
   // never runs — otherwise the Decorator base would call Pit.onEnter first,
   // which cancels the event with "You'd fall into the pit".
-  onEnter(_event, player, cell, _dir) {
+  onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     events.fireMessage(cell, "You fall into a pit!");
     player.changeHealth(20);
     // Schedule terrain reveal and fall-through teleport after a brief delay,
@@ -1110,11 +1016,11 @@ export class PitTrap extends Mimic {
   // Override onAgentEnter directly so that Pit's onAgentEnter never runs.
   // Java PitTrap.onAgentEnter also overrides directly; the Java Javadoc notes
   // "Yes, agents walk right over these things" for non-boulder agents.
-  onAgentEnter(_event, agent, cell, dir) {
+  onAgentEnter(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
     if (agent instanceof AbstractBoulder) {
       const prevCell = cell.getAdjacentCell(dir.reverse);
       prevCell?.removeAgent(agent);
-      cell.setTerrain(Registry.get("Floor"));
+      cell.setTerrain(Registry.get("Floor") as Floor);
       events.fireMessage(cell, "The boulder fills a hidden pit!");
     } else if (agent instanceof Slider || agent instanceof Pusher) {
       const prevCell = cell.getAdjacentCell(dir.reverse);
@@ -1127,45 +1033,54 @@ export class PitTrap extends Mimic {
     }
     // Regular agents walk right over hidden pits (no cancel, no action).
   }
-  onAdjacentTo(event, cell) {
+  onAdjacentTo(event: GameEvent, cell: Cell) {
     if (event.player.is(DETECT_HIDDEN)) {
-      cell._animTerrainSymbol = Registry.get("Pit").symbol;
+      cell._animTerrainSymbol = (Registry.get("Pit") as Pit).symbol;
       cell.board.notifyCellChange(cell);
     }
   }
-  onNotAdjacentTo(_event, cell) {
+  onNotAdjacentTo(event: GameEvent, cell: Cell) {
     cell._animTerrainSymbol = null;
     cell.board.notifyCellChange(cell);
   }
-  static SERIALIZER = new (class extends TypeOnlySerializer {
+  // TODO: why can't this be typeonlyserializer? It's something to do with subclassing Mimic.
+  static SERIALIZER = new (class extends BaseSerializer {
     constructor() {
-      super("PitTrap");
+      super();
     }
-    create(_args) {
+    store(pt: PitTrap) {
+      return "PitTrap";
+    }
+    create() {
       return new PitTrap();
     }
+    example() {
+      return new PitTrap();
+    }
+    template() {
+      return "PitTrap";
+    }
     tag() {
-      return "Room Features";
+      return "Terrain";
     }
   })();
 }
 
-// ── Trapped containers ────────────────────────────────────────────────────────
-
 /** Base for containers that release a cloud when opened. */
 class TrapContainerBase extends Decorator {
-  constructor(terrain, cloudType) {
-    super(terrain, null, 0, NONE, null);
+  cloudType: string;
+  constructor(terrain: Terrain, cloudType: string) {
+    super(terrain, terrain.name, 0, NONE, terrain.symbol);
     this.cloudType = cloudType;
   }
-  onEnterInternal(event, player, cell, _dir) {
+  onEnterInternal(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (event.isCancelled) {
       return;
     }
     // Spawn cloud effect
     const cloudKey = this.cloudType;
     try {
-      const cloud = Registry.get(cloudKey);
+      const cloud = Registry.get(cloudKey) as Effect;
       cell.addEffect(cloud);
     } catch (_) {
       /* cloud not yet registered */
@@ -1180,20 +1095,20 @@ class TrapContainerBase extends Decorator {
  * @extends TrapContainerBase
  */
 export class EnergyTrapContainer extends TrapContainerBase {
-  constructor(terrain) {
+  constructor(terrain: Terrain) {
     super(terrain, "EnergyCloud");
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain]) {
+    create([terrain]: string[]) {
       return new EnergyTrapContainer(_rt(terrain));
     }
-    store(tc) {
+    store(tc: EnergyTrapContainer) {
       return `EnergyTrapContainer|${this.esc(tc.terrain)}`;
     }
     example() {
-      return new EnergyTrapContainer(Registry.get("Floor"));
+      return new EnergyTrapContainer(Registry.get("Floor") as Floor);
     }
-    template(_id) {
+    template() {
       return "EnergyTrapContainer|{terrain}";
     }
     tag() {
@@ -1208,20 +1123,20 @@ export class EnergyTrapContainer extends TrapContainerBase {
  * @extends TrapContainerBase
  */
 export class PoisonTrapContainer extends TrapContainerBase {
-  constructor(terrain) {
+  constructor(terrain: Terrain) {
     super(terrain, "PoisonCloud");
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain]) {
+    create([terrain]: string[]) {
       return new PoisonTrapContainer(_rt(terrain));
     }
-    store(tc) {
+    store(tc: PoisonTrapContainer) {
       return `PoisonTrapContainer|${this.esc(tc.terrain)}`;
     }
     example() {
-      return new PoisonTrapContainer(Registry.get("Floor"));
+      return new PoisonTrapContainer(Registry.get("Floor") as Floor);
     }
-    template(_id) {
+    template() {
       return "PoisonTrapContainer|{terrain}";
     }
     tag() {
@@ -1236,20 +1151,20 @@ export class PoisonTrapContainer extends TrapContainerBase {
  * @extends TrapContainerBase
  */
 export class ResistancesTrapContainer extends TrapContainerBase {
-  constructor(terrain) {
+  constructor(terrain: Terrain) {
     super(terrain, "ResistancesCloud");
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain]) {
+    create([terrain]: string[]) {
       return new ResistancesTrapContainer(_rt(terrain));
     }
-    store(tc) {
+    store(tc: ResistancesTrapContainer) {
       return `ResistancesTrapContainer|${this.esc(tc.terrain)}`;
     }
     example() {
-      return new ResistancesTrapContainer(Registry.get("Floor"));
+      return new ResistancesTrapContainer(Registry.get("Floor") as Floor);
     }
-    template(_id) {
+    template() {
       return "ResistancesTrapContainer|{terrain}";
     }
     tag() {
@@ -1258,21 +1173,19 @@ export class ResistancesTrapContainer extends TrapContainerBase {
   })();
 }
 
-// ── Cliff ─────────────────────────────────────────────────────────────────────
-
 /**
  * Cliff — decorator that enforces directional cliff traversal.
  * Agents can only enter a Cliff cell from a non-cliff side, and only exit
  * to a non-cliff side. The player gets a "too steep" message otherwise.
  */
 export class Cliff extends Decorator {
-  constructor(terrain) {
-    super(terrain, null, 0, NONE, null);
+  constructor(terrain: Terrain) {
+    super(terrain, terrain.name, 0, NONE, terrain.symbol);
   }
-  proxy(terrain) {
+  proxy(terrain: Terrain) {
     return new Cliff(terrain);
   }
-  canEnter(agent, cell, dir) {
+  canEnter(agent: Agent, cell: Cell, dir: Direction) {
     if (!super.canEnter(agent, cell, dir)) {
       return false;
     }
@@ -1280,9 +1193,9 @@ export class Cliff extends Decorator {
     if (!behind) {
       return true;
     }
-    return behind.getApparentTerrain().name === this.terrain.name;
+    return behind?.getApparentTerrain()?.name === this.terrain.name;
   }
-  canExit(agent, cell, dir) {
+  canExit(agent: Agent, cell: Cell, dir: Direction) {
     if (!super.canExit(agent, cell, dir)) {
       return false;
     }
@@ -1290,33 +1203,33 @@ export class Cliff extends Decorator {
     if (!ahead) {
       return true;
     }
-    return ahead.getApparentTerrain().name === this.terrain.name;
+    return ahead?.getApparentTerrain()?.name === this.terrain.name;
   }
-  onEnterInternal(event, _player, cell, dir) {
+  onEnterInternal(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     const behind = cell.getAdjacentCell(dir.reverse);
-    if (behind.getApparentTerrain().name !== this.terrain.name) {
+    if (behind?.getApparentTerrain()?.name !== this.terrain.name) {
       events.fireMessage(cell, "It's too steep to climb up here.");
       event.cancel();
     }
   }
-  onExitInternal(event, _player, cell, dir) {
+  onExitInternal(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     const ahead = cell.getAdjacentCell?.(dir);
-    if (ahead.getApparentTerrain().name !== this.terrain.name) {
+    if (ahead?.getApparentTerrain()?.name !== this.terrain.name) {
       events.fireMessage(cell, "It's too steep to climb down here.");
       event.cancel();
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([terrain]) {
+    create([terrain]: string[]) {
       return new Cliff(_rt(terrain));
     }
-    store(c) {
+    store(c: Cliff) {
       return `Cliff|${this.esc(c.terrain)}`;
     }
     example() {
-      return new Cliff(Registry.get("Floor"));
+      return new Cliff(Registry.get("Floor") as Floor);
     }
-    template(_id) {
+    template() {
       return "Cliff|{terrain}";
     }
     tag() {
@@ -1324,8 +1237,6 @@ export class Cliff extends Decorator {
     }
   })();
 }
-
-// ── Timer ─────────────────────────────────────────────────────────────────────
 
 /**
  * Fires a color event on the board at a fixed interval, acting as a
@@ -1336,52 +1247,51 @@ export class Cliff extends Decorator {
  * 20 frames, or spawn an agent at regular intervals.
  *
  * @extends Decorator
- * @implements {Animatable}
  */
-export class Timer extends Decorator {
+export class Timer extends Decorator implements Animatable {
+  _frames: number;
   /**
    * @param {Terrain} terrain - The underlying terrain this decorator wraps.
    * @param {Color}   color   - The color event broadcast on each tick.
    * @param {number}  frames  - Interval in animation frames between firings.
    *                            Values ≤ 0 are clamped to 1.
    */
-  constructor(terrain, color, frames) {
-    super(terrain, null, 0, color, null);
+  constructor(terrain: Terrain, color: Color, frames: number) {
+    super(terrain, terrain.name, 0, color, terrain.symbol);
     this._frames = frames > 0 ? frames : 1;
   }
+  randomSeed(): boolean {
+    return false;
+  }
   /** Returns a new {@link Timer} wrapping the given terrain, preserving color and interval. */
-  proxy(terrain) {
+  proxy(terrain: Terrain) {
     return new Timer(terrain, this.color, this._frames);
   }
   /**
    * Called by the {@link AnimationManager} on each animation tick. Fires
    * the color event on the board whenever the frame counter is a positive
    * multiple of {@link Timer#_frames}.
-   *
-   * @param {CanvasRenderingContext2D} _ctx  - Unused.
-   * @param {Cell}                    cell
-   * @param {number}                  frame - Current animation frame counter.
    */
-  onFrame(_ctx, cell, frame) {
+  onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame > 0 && frame % this._frames === 0) {
-      cell.board.fireColorEvent(null, this.color, cell);
+      cell.board.fireColorEvent(event, this.color, cell);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create(args) {
+    create(args: string[]) {
       return new Timer(
         _rt(args[0]),
         colorByName(args[1]) ?? NONE,
         parseInt(args[2]) || 1,
       );
     }
-    store(t) {
+    store(t: Timer) {
       return `Timer|${this.esc(t.terrain)}|${t.color.name}|${t._frames}`;
     }
     example() {
-      return new Timer(Registry.get("Floor"), NONE, 10);
+      return new Timer(Registry.get("Floor") as Floor, NONE, 10);
     }
-    template(_id) {
+    template() {
       return "Timer|{terrain}|{color}|{frames}";
     }
     tag() {
@@ -1418,24 +1328,11 @@ export function registerDecorators() {
   Registry.register("Timer", Timer.SERIALIZER);
 }
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
 /** Resolve a terrain arg that may be a plain string key or an already-resolved Piece. */
-function _rt(arg) {
-  return typeof arg === "string" ? Registry.get(arg) : arg;
+function _rt(arg: string | Terrain): Terrain {
+  return typeof arg === "string" ? Registry.get(arg) as Terrain : arg;
 }
 
-/** Look up a flag bitmask by its display label, returning 0 if unknown. */
-function getFlagByLabel(label) {
-  const v = getFlag(label);
-  return v === -1 ? 0 : v;
-}
-
-/** Try to get a piece from the registry; returns null if not found. */
-function _tryGetPiece(key) {
-  try {
-    return Registry.get(key);
-  } catch (_) {
-    return null;
-  }
+function _ri(arg: string | Item): Item {
+  return typeof arg === "string" ? Registry.get(arg) as Item : arg;
 }

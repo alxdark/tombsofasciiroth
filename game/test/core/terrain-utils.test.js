@@ -5,7 +5,7 @@ import { Serializer } from "../../src/core/serializer.ts";
 import { Board, ROWS, COLUMNS } from "../../src/core/board.js";
 import { Terrain } from "../../src/core/terrain.ts";
 import { ON, OFF } from "../../src/core/state.ts";
-import { Decorator } from "../../src/pieces/terrain/decorators.js";
+import { Decorator } from "../../src/pieces/terrain/decorators.ts";
 import {
   NORTH,
   SOUTH,

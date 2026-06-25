@@ -1,4 +1,4 @@
-import { Decorator } from "../pieces/terrain/decorators.js";
+import { Decorator } from "../pieces/terrain/decorators.ts";
 import { Cell } from "./cell.ts";
 import { Direction } from "./direction.ts";
 import { GameEvent } from "./event.ts";

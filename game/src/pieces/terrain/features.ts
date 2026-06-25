@@ -63,7 +63,7 @@ import { Cell } from "../../core/cell.ts";
 import { Agent } from "../../core/agent.ts";
 import { Player } from "../../core/player.ts";
 import { Item } from "../../core/item.ts";
-import { Rubble } from "./decorators.js";
+import { Rubble } from "./decorators.ts";
 import { Floor } from "./basic.ts";
 import { Piece } from "../../core/piece.ts";
 
@@ -817,7 +817,7 @@ export class Bookshelf extends Terrain {
 /**
  * Pit — impassable. Boulders fill it; other items fall in (disappear).
  */
-class Pit extends Terrain {
+export class Pit extends Terrain {
   constructor() {
     super(
       "Pit",

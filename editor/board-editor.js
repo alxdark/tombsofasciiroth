@@ -9,7 +9,7 @@ import { Agent } from "../game/src/core/agent.ts";
 import { Item } from "../game/src/core/item.ts";
 import { Registry } from "../game/src/core/registry.ts";
 import { COLUMNS, ROWS } from "../game/src/core/board.js";
-import { Decorator } from "../game/src/pieces/terrain/decorators.js";
+import { Decorator } from "../game/src/pieces/terrain/decorators.ts";
 
 export class BoardEditor extends BoardView {
   /**

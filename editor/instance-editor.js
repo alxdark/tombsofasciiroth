@@ -3,7 +3,7 @@
  */
 
 import { Registry } from "../game/src/core/registry.ts";
-import { Decorator } from "../game/src/pieces/terrain/decorators.js";
+import { Decorator } from "../game/src/pieces/terrain/decorators.ts";
 
 export class InstanceEditor {
   /**

@@ -7,7 +7,7 @@ import { Registry } from "../game/src/core/registry.ts";
 import {
   Decorator,
   DualTerrain,
-} from "../game/src/pieces/terrain/decorators.js";
+} from "../game/src/pieces/terrain/decorators.ts";
 
 // Shared docs dialog — wired up once the DOM is ready.
 let _dialog;
