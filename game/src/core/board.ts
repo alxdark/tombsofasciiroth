@@ -264,10 +264,11 @@ export class Board {
    * Each piece's onColorEvent() is called; pieces compare their own color
    * to decide whether to react.
    */
-  fireColorEvent(event: GameEvent, color: Color, _origin: Cell) {
+  fireColorEvent(event: GameEvent, color: Color, origin: Cell) {
     if (color === NONE) {
       return;
     }
+    if (event) event._originCell = origin;
     for (let x = 0; x < COLUMNS; x++) {
       for (let y = 0; y < ROWS; y++) {
         const cell = this.cells[x][y];
@@ -279,5 +280,6 @@ export class Board {
         }
       }
     }
+    if (event) event._originCell = null;
   }
 }

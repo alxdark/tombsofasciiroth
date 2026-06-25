@@ -225,7 +225,7 @@ export class DualTerrain extends Terrain {
       );
     }
     store(d: DualTerrain) {
-      return `DualTerrain|${this.esc(d.terrain1)}|${this.esc(d.terrain2)}|${d.state.name}|${d._color.name}`;
+      return `DualTerrain|${this.esc(d.terrain1)}|${this.esc(d.terrain2)}|${d.state.name}|${d.color.name}`;
     }
     example() {
       return new DualTerrain(
@@ -673,9 +673,7 @@ export class PieceCreator extends Decorator {
    */
   onColorEventInternal(event: GameEvent, color: Color, cell: Cell) {
     if (color !== this.color) return;
-    // Place item or agent at this cell (or origin cell if atOrigin=true)
-    const originCell = event.board.getCurrentCell();
-    const target = this.atOrigin ? originCell : cell;
+    const target = this.atOrigin ? (event._originCell ?? cell) : cell;
     if (target) {
       if (this.piece instanceof Agent && target.agent == null) target.setAgent(this.piece);
       else if (this.piece instanceof Item) target.addItem(this.piece);
@@ -1061,7 +1059,7 @@ export class PitTrap extends Mimic {
       return "PitTrap";
     }
     tag() {
-      return "Terrain";
+      return "Room Features";
     }
   })();
 }

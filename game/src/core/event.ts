@@ -16,6 +16,7 @@ export class GameEvent {
   _cancelled: boolean;
   _cancelMessage: string | null;
   _cancelCell: Cell | null;
+  _originCell: Cell | null;
   _kills: Array<{ cell: Cell, agent: Agent }> | null;
   constructor(player: Player, board: Board, game: Game) {
     this.player = player;
@@ -24,6 +25,7 @@ export class GameEvent {
     this._cancelled = false;
     this._cancelMessage = null;
     this._cancelCell = null;
+    this._originCell = null;
     this._kills = null;
   }
 

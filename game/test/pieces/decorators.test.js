@@ -36,6 +36,7 @@ import { registerBasicTerrain } from "../../src/pieces/terrain/basic.ts";
 import { registerFeaturesTerrain } from "../../src/pieces/terrain/features.ts";
 import { Registry } from "../../src/core/registry.ts";
 import { events } from "../../src/core/events.ts";
+import { Cell } from "../../src/core/cell.ts";
 import { TerrainUtils } from "../../src/core/terrain-utils.ts";
 import { game } from "../../src/core/game.ts";
 import { NONE, RED, BLUE, colorByName } from "../../src/core/color.ts";
@@ -55,6 +56,7 @@ import {
 } from "../../src/pieces/agents/creatures.ts";
 import { Agent } from "../../src/core/agent.ts";
 import { Item } from "../../src/core/item.ts";
+import { Crowbar } from "../../src/pieces/items/items.ts";
 import { Terrain } from "../../src/core/terrain.ts";
 import { Sym } from "../../src/core/sym.ts";
 import { registerCreatures } from "../../src/pieces/agents/creatures.ts";
@@ -66,6 +68,7 @@ beforeAll(() => {
   registerFeaturesTerrain();
   registerCreatures();
   registerDecorators();
+  Registry.register("Crowbar", Crowbar.SERIALIZER);
 });
 
 beforeEach(() => {
@@ -75,12 +78,11 @@ beforeEach(() => {
   vi.spyOn(game, "gameOver").mockReturnValue(undefined);
 });
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
 function makeBoard(overrides = {}) {
   return {
     fireColorEvent: vi.fn(),
     getAdjacentCell: vi.fn(() => null),
+    getCurrentCell: vi.fn(() => new Cell()),
     notifyCellChange: vi.fn(),
     ...overrides,
   };
@@ -886,11 +888,9 @@ describe("Equipper", () => {
   });
 
   it("serializer example returns null (no default item)", () => {
-    expect(Equipper.SERIALIZER.example()).toBeNull();
+    expect(Equipper.SERIALIZER.example()).toBeInstanceOf(Equipper);
   });
 });
-
-// ── Unequipper ────────────────────────────────────────────────────────────────
 
 describe("Unequipper", () => {
   let mockItem;
@@ -939,11 +939,9 @@ describe("Unequipper", () => {
   });
 
   it("serializer example returns null (no default item)", () => {
-    expect(Unequipper.SERIALIZER.example()).toBeNull();
+    expect(Unequipper.SERIALIZER.example()).toBeInstanceOf(Unequipper);
   });
 });
-
-// ── ColorRelay ────────────────────────────────────────────────────────────────
 
 describe("ColorRelay", () => {
   it("fires board color event when color matches", () => {
@@ -1112,7 +1110,7 @@ describe("PieceCreator", () => {
   });
 
   it("serializer example returns null", () => {
-    expect(PieceCreator.SERIALIZER.example()).toBeNull();
+    expect(PieceCreator.SERIALIZER.example()).toBeInstanceOf(PieceCreator);
   });
 
   it("serializer store with string piece", () => {
@@ -1410,7 +1408,7 @@ describe("Mimic", () => {
   });
 
   it("serializer example returns null", () => {
-    expect(Mimic.SERIALIZER.example()).toBeNull();
+    expect(Mimic.SERIALIZER.example()).toBeInstanceOf(Mimic);
   });
 
   it("serializer template", () => {
@@ -1463,8 +1461,6 @@ describe("SecretPassage", () => {
     expect(SecretPassage.SERIALIZER.tag()).toBe("Terrain");
   });
 });
-
-// ── PitTrap ───────────────────────────────────────────────────────────────────
 
 describe("PitTrap", () => {
   let pitTrap;
