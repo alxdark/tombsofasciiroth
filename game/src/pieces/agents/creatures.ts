@@ -567,7 +567,7 @@ export class Corvid extends AbstractAgent {
     .moveRandomly()
     .dodgeBullets(60);
   static _running = new Targeting().fleePlayer(12).dodgeBullets(60);
-  item: any;
+  item: Item | null;
 
   constructor(color: Color, item: Item | null) {
     super("Corvid", FLIER | ORGANIC, color, CTBH.CORVID, Corvid.SYMBOLS[0]);
@@ -619,7 +619,7 @@ export class Corvid extends AbstractAgent {
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([color, itemArg]: any[]) {
+    create([color, itemArg]: string[]) {
       const item = itemArg
         ? typeof itemArg === "string"
           ? Registry.get(itemArg)
@@ -999,7 +999,7 @@ export class Tetrite extends AbstractAgent implements Animatable {
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([gen]: any[]) {
+    create([gen]: string[]) {
       return new Tetrite(parseInt(gen) || 0);
     }
     store(t: Tetrite) {
@@ -1085,7 +1085,7 @@ export class Triffid extends AbstractAgent implements Animatable {
 
 /** @implements {Animatable} */
 export class Tumbleweed extends AbstractAgent {
-  direction: any;
+  direction: Direction;
   _targeting: Targeting;
   constructor(direction: Direction) {
     super(
@@ -1275,7 +1275,7 @@ export class Paralyzed extends AgentProxy {
     cell.setAgent(this.agent);
   }
   static SERIALIZER = new (class extends BaseSerializer {
-    create([agentArg]: any[]) {
+    create([agentArg]: string[]) {
       const agent =
         typeof agentArg === "string" ? Registry.get(agentArg) : agentArg;
       return new Paralyzed(agent);

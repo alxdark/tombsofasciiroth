@@ -145,7 +145,6 @@ export class DualTerrain extends Terrain {
   terrain1: Terrain;
   terrain2: Terrain;
   state: State;
-  _color: any;
   constructor(terrain1: Terrain, terrain2: Terrain, state: State, color: Color) {
     const active = state.isOn() ? terrain1 : terrain2;
     super(active.name, active.flags, color ?? NONE, active.symbol);
@@ -167,21 +166,11 @@ export class DualTerrain extends Terrain {
   getProxiedTerrain() {
     return this._activeTerrain;
   }
-  /* TODO: Are these needed? Nowhere do I see _activeTerrain being set, does this work?
-    add a test in the editor 
-  get name(): string {
-    return this._activeTerrain.name;
-  }
-  get symbol() {
-    return this._activeTerrain.symbol;
-  }
-  */
   onColorEvent(event: GameEvent, color: Color, cell: Cell) {
     if (color === this.color) {
       TerrainUtils.toggleCellState(cell, this, this.state);
     }
   }
-
   canEnter(agent: Agent, cell: Cell, dir: Direction) {
     return this._activeTerrain.canEnter(agent, cell, dir);
   }
@@ -433,7 +422,7 @@ export class Unflagger extends Decorator {
  * @extends Decorator
  */
 export class Messenger extends Decorator {
-  message: any;
+  message: string;
   constructor(terrain: Terrain, color: Color, message: string) {
     super(terrain, terrain.name, 0, color, terrain.symbol);
     this.message = message;
@@ -614,7 +603,7 @@ export class ColorRelay extends Decorator {
  * @extends Decorator
  */
 export class EndGame extends Decorator {
-  url: any;
+  url: string;
   constructor(terrain: Terrain, color: Color, url: string) {
     super(terrain, terrain.name, 0, color, terrain.symbol);
     this.url = url;

@@ -1,5 +1,6 @@
 import { Board } from "./board.js";
 import { Cell } from "./cell.ts";
+import { Color } from "./color.ts";
 import { Direction } from "./direction.ts";
 import { GameEvent } from "./event.ts";
 import { Item } from "./item.ts";
@@ -13,7 +14,7 @@ import { Piece } from "./piece.ts";
  * no-ops by default.
  */
 export class Agent extends Piece {
-  onColorEvent(event: GameEvent, color: any, cell: Cell) { }
+  onColorEvent(event: GameEvent, color: Color, cell: Cell) { }
   /**
    * Apply a health change to this agent.
    * For the player: adjusts HP and returns current HP.

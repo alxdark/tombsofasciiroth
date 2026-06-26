@@ -551,7 +551,7 @@ class Boards extends Terrain {
  * The background mirrors the terrain below it (water, lava, etc.).
  */
 export class Bridge extends Terrain {
-  private _terrain: any;
+  private _terrain: Terrain;
   constructor(terrain: Terrain) {
     super(
       "Bridge",
@@ -915,9 +915,9 @@ export class Teleporter extends Terrain {
     Sym.of("∞", ORANGE, null, ORANGE, BUILDING_FLOOR),
     Sym.of("∞", WHITE, null, WHITE, BUILDING_FLOOR),
   ];
-  _boardID: any;
-  _x: any;
-  _y: any;
+  _boardID: string;
+  _x: number;
+  _y: number;
   constructor(boardID: string, x: number, y: number) {
     super("Teleporter", TRAVERSABLE | PENETRABLE, NONE, Teleporter.SYMBOLS[0]);
     this._boardID = boardID;
@@ -957,9 +957,9 @@ export class Teleporter extends Terrain {
  */
 export class ForceField extends Terrain {
   static COLORS = [RED, YELLOW, ORANGE, VIOLET];
-  _direction: any;
-  _state: any;
-  _terrain: any;
+  _direction: Direction;
+  _state: State;
+  _terrain: Terrain;
   constructor(terrain: Terrain, direction: Direction, color: Color, state: State) {
     const bg = terrain.symbol.getBackground(false);
     const bgOut = terrain.symbol.getBackground(true);
@@ -1060,7 +1060,7 @@ export class ForceField extends Terrain {
  * Direction: north=|, northeast=/, east=—, southeast=\
  */
 export class Reflector extends Terrain {
-  _reflectorDir: any;
+  _reflectorDir: Direction;
   constructor(direction: Direction, color: Color) {
     const entity =
       direction === NORTH
@@ -1165,8 +1165,8 @@ function _reflectedDir(mirror: Direction, incoming: Direction) {
  * BeeHive — impassable, spawns KillerBees on color event.
  */
 export class BeeHive extends Terrain {
-  _hiveState: any;
-  _hiveColor: any;
+  _hiveState: State;
+  _hiveColor: Color;
   constructor(color: Color, state: State) {
     super("Bee Hive", 0, color, Sym.of("⌂", DARKGOLDENROD, GOLD));
     this._hiveState = state;
@@ -1238,7 +1238,7 @@ function _annoyHive(cell: Cell, color: Color, state: State) {
  * FarthapodNest — impassable, spawns Farthapods on color event.
  */
 export class FarthapodNest extends Terrain {
-  _nestColor: any;
+  _nestColor: Color;
   constructor(color: Color) {
     super(
       "Farthapod Nest",
@@ -1544,7 +1544,7 @@ export class FishPool extends Terrain {
  * @implements {Animatable}
  */
 export class EuclideanEngine extends Terrain {
-  _engineState: any;
+  _engineState: State;
   _symbols: Sym[] = [];
   constructor(color: Color, state: State) {
     super(
@@ -1662,10 +1662,10 @@ export class EuclideanTransporter extends Terrain implements Animatable {
     Sym.of("⨵", RED, null, RED, BUILDING_FLOOR),
     Sym.of("⨵", BLUE, null, BLUE, BUILDING_FLOOR),
   ];
-  _etBoardID: any;
-  _etX: any;
-  _etY: any;
-  _etState: any;
+  _etBoardID: string;
+  _etX: number;
+  _etY: number;
+  _etState: State;
   constructor(boardID: string, x: number, y: number, state: State) {
     super(
       "Euclidean Transporter",
@@ -1780,7 +1780,7 @@ export class Exchanger extends Terrain {
  * Format: VendingMachine|{cost}
  */
 export class VendingMachine extends Terrain {
-  _cost: any;
+  _cost: number;
   constructor(cost: number) {
     super(
       `Vending Machine (${cost} coins)`,

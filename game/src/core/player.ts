@@ -20,7 +20,7 @@ import { Fade } from "../pieces/effects/effects.ts";
 import { Cell } from "./cell.ts";
 import { Direction } from "./direction.ts";
 import { Board } from "./board.ts";
-import { registerFeaturesTerrain } from "../pieces/terrain/features.ts";
+import { Piece } from "./piece.ts";
 
 export const MAX_HEALTH = 255;
 
@@ -97,7 +97,7 @@ class PlayerSymbol extends Sym {
 }
 
 type Entry = {
-  piece: EmptyHanded;
+  piece: Item;
   count: number;
   ammo: number;
 }
@@ -136,7 +136,7 @@ export class PlayerBag {
   }
 
   /** True if this entry is the selected one. */
-  isSelected(entry: any) {
+  isSelected(entry: Entry) {
     return this._entries[this._selectedIndex] === entry;
   }
 
