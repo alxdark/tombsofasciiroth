@@ -4,7 +4,7 @@ import { GameEvent } from "./event.ts";
 import { events } from "./events.ts";
 import { store, serializeBoard, deserializeBoard } from "./store.ts";
 import { animation } from "./animation.ts";
-import { loadBoard } from "../scenarios/loader.js";
+import { loadBoard } from "../scenarios/loader.ts";
 import { Registry } from "./registry.ts";
 import { Item } from "./item.ts";
 import {

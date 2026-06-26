@@ -1,6 +1,6 @@
 /**
  * Serialize a Board to the scenario JSON format used by all game map files.
- * The output is consumed by buildBoard() in src/scenarios/loader.js.
+ * The output is consumed by buildBoard() in src/scenarios/loader.ts.
  *
  * Format:
  *   diagram  – array of 25 strings, each 40 chars wide (one char per cell)

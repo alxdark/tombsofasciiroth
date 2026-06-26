@@ -1,4 +1,4 @@
-import { registerAllPieces } from "./pieces/registry.js";
+import { registerAllPieces } from "./pieces/registry.ts";
 import { BoardView } from "./ui/board-view.js";
 import { game, STATE } from "./core/game.ts";
 import { GameEvent } from "./core/event.ts";
@@ -18,7 +18,7 @@ import {
   showConfirm,
   showWinDialog,
 } from "./ui/dialogs.js";
-import { buildBoard } from "./scenarios/loader.js";
+import { buildBoard } from "./scenarios/loader.ts";
 import { Player } from "./core/player.ts";
 import { Registry } from "./core/registry.ts";
 import { Item } from "./core/item.ts";

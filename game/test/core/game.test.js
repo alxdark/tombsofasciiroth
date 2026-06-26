@@ -10,7 +10,7 @@ vi.mock("../../src/core/animation.ts", () => ({
   },
 }));
 
-vi.mock("../../src/scenarios/loader.js", () => ({
+vi.mock("../../src/scenarios/loader.ts", () => ({
   loadBoard: vi.fn(),
 }));
 
@@ -53,7 +53,7 @@ import {
   VERTICAL,
   TRAVERSABLE,
 } from "../../src/core/flags.ts";
-import { loadBoard } from "../../src/scenarios/loader.js";
+import { loadBoard } from "../../src/scenarios/loader.ts";
 import {
   store,
   serializeBoard,

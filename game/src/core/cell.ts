@@ -171,20 +171,20 @@ export class Cell {
    * Move an agent from this cell to another cell in one operation (more
    * efficient than remove + set, avoids creating an intermediate state).
    */
-  moveAgentTo(next: Cell, agent: Agent | null) {
-    // TODO: verify if "| null" is necessary
-    if (agent != null) {
-      if (isAnimatable(agent) && !agent.is(PLAYER)) {
-        this.board.moveAnimated(this.x, this.y, next.x, next.y, agent);
-      }
-      this.agent = null;
-      this._animAgentSymbol = null;
-      next.agent = agent;
-      if (agent.is(PLAYER)) {
-        this.board.playerX = next.x;
-        this.board.playerY = next.y;
-        next.visited = this.board.visitCount++;
-      }
+  moveAgentTo(next: Cell, agent: Agent) {
+    if (agent === null) {
+      console.trace("agent is null");
+    }
+    if (isAnimatable(agent) && !agent.is(PLAYER)) {
+      this.board.moveAnimated(this.x, this.y, next.x, next.y, agent);
+    }
+    this.agent = null;
+    this._animAgentSymbol = null;
+    next.agent = agent;
+    if (agent.is(PLAYER)) {
+      this.board.playerX = next.x;
+      this.board.playerY = next.y;
+      next.visited = this.board.visitCount++;
     }
     this.board.notifyCellChange(this);
     this.board.notifyCellChange(next);

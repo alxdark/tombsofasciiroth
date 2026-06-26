@@ -202,18 +202,7 @@ describe("Cell", () => {
     });
   });
 
-  // ── moveAgentTo ─────────────────────────────────────────────────────────────
-
   describe("moveAgentTo", () => {
-    it("skips agent transfer when agent is null but still fires change notifications", () => {
-      const from = board.getCellAt(0, 0);
-      const to = board.getCellAt(1, 0);
-      // Should not throw, and no agent is moved
-      from.moveAgentTo(to, null);
-      expect(from.agent).toBeNull();
-      expect(to.agent).toBeNull();
-    });
-
     it("updates the animation proxy position for an animated non-player agent", () => {
       const from = board.getCellAt(1, 1);
       const to = board.getCellAt(2, 1);

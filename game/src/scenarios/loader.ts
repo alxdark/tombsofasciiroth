@@ -5,19 +5,23 @@ import { Agent } from "../core/agent.ts";
 import { Item } from "../core/item.ts";
 import { ROWS, COLUMNS } from "../core/board.js";
 
-const isNode = globalThis?.process?.versions?.node;
+const isNode = (globalThis as any).process?.versions?.node;
 const BASE_URL = isNode
   ? import.meta.url.split("/game/")[0]
   : window.location.href.split("/game/")[0];
 
+// TODO: split the save file, which has every saved board in the same blob
+export type SaveFile = {
+  board: Board,
+  startX: number,
+  startY: number,
+  startInv: string[]
+}
+
 /**
  * Load a board from a scenario JSON file.
- *
- * @param {string} boardPath - path stem, e.g. "tutorial/start"
- * @param {string} [baseURL] - base URL, default "/scenarios/"
- * @returns {Promise<{board: Board, startX: number, startY: number, startInv: string[]}>}
  */
-export async function loadBoard(boardPath, baseURL = BASE_URL) {
+export async function loadBoard(boardPath: string, baseURL: string = BASE_URL): Promise<SaveFile> {
   const url = `${baseURL}/public/scenarios/${boardPath}.json`;
   const response = await fetch(url);
   if (!response.ok) {
@@ -39,12 +43,8 @@ export async function loadBoard(boardPath, baseURL = BASE_URL) {
 /**
  * Build a Board from a deserialized scenario data object.
  * Also used to restore boards from player.unsavedMaps.
- *
- * @param {object} data  - raw JSON or deserialized save data
- * @param {string} boardPath
- * @returns {{board: Board, startX: number, startY: number, startInv: string[]}}
  */
-export function buildBoard(data, boardPath) {
+export function buildBoard(data: any, boardPath: string): SaveFile {
   const board = new Board();
   board.outside = data.outside ?? false;
   board.startX = data.startX ?? 0;
@@ -99,7 +99,7 @@ export function buildBoard(data, boardPath) {
     }
   }
   const startInventory = data.startInv
-    ? data.startInv.split(",").map((s) => s.trim())
+    ? data.startInv.split(",").map((s: string) => s.trim())
     : [];
 
   return {
