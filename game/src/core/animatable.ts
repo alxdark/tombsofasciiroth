@@ -7,5 +7,5 @@ export interface Animatable {
 }
 
 export function isAnimatable(p: unknown): p is Animatable {
-    return p != null && typeof (p as Animatable).onFrame === 'function';
+    return p != null && typeof (p as Animatable).onFrame === 'function' && typeof (p as Animatable).randomSeed === 'function';
 }

@@ -22,6 +22,7 @@ import { BaseSerializer } from "../../core/serializer.ts";
 import { State, stateFromString } from "../../core/state.ts";
 import { Targeting, getDistance } from "./targeting.ts";
 import { AbstractAgent } from "./creatures.js";
+import { Animatable } from "../../core/animatable.ts";
 import { Cell } from "../../core/cell.ts";
 import { GameEvent } from "../../core/event.ts";
 import { Agent } from "../../core/agent.ts";
@@ -50,9 +51,8 @@ const DAMAGE = {
  * Base class for human/NPC agents. NPCs can be friendly (off) or hostile (on).
  * In friendly mode they wander; in hostile mode they attack.
  * Quest NPCs can assign and complete quests by firing color events.
- * @implements {Animatable}
  */
-export class NPC extends AbstractAgent {
+export class NPC extends AbstractAgent implements Animatable {
   static #ENCOUNTER_TARGETING = new Targeting().attackPlayer(10);
   _state: State;
   _message: string;
@@ -91,6 +91,9 @@ export class NPC extends AbstractAgent {
     this._damage = damage;
   }
 
+  randomSeed(): boolean {
+    return true;
+  }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (this._state.isOff()) {
       const playerCell = event.board?.getCurrentCell();

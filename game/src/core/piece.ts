@@ -49,4 +49,5 @@ export class Piece {
   not(flag: number): boolean {
     return not(flag, this.flags);
   }
+
 }

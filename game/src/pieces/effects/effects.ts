@@ -34,6 +34,7 @@ import { GameEvent } from "../../core/event.ts";
 import { Cell } from "../../core/cell.ts";
 import { Piece } from "../../core/piece.ts";
 import { Agent } from "../../core/agent.ts";
+import { Animatable } from "../../core/animatable.ts";
 import { Item } from "../../core/item.ts";
 import { Direction } from "../../core/direction.ts";
 
@@ -84,8 +85,7 @@ export function oscillate(from: Color, to: Color, rate: number, frame: number): 
  */
 const FIRE_DAMAGE = 30;
 
-/** @implements {Animatable} */
-export class Fire extends Effect {
+export class Fire extends Effect implements Animatable {
   static SYMBOLS = [
     Sym.of("ω", RED),
     Sym.of("ω", ORANGE),
@@ -94,6 +94,9 @@ export class Fire extends Effect {
   ];
   constructor() {
     super("Fire", Fire.SYMBOLS, NONE);
+  }
+  randomSeed(): boolean {
+    return false;
   }
   isAboveAgent() {
     return true;
@@ -143,11 +146,13 @@ export class Fire extends Effect {
 /**
  * A cloud of poison that applies the POISONED flag to non-resistant players.
  * Fades over 5 frames using a purple background fill.
- * @implements {Animatable}
  */
-export class PoisonCloud extends Effect {
+export class PoisonCloud extends Effect implements Animatable {
   constructor() {
     super("Poison Cloud", [Sym.of("\u2003", NONE, PURPLE)], NONE);
+  }
+  randomSeed(): boolean {
+    return false;
   }
   get currentSymbol(): Sym {
     return this.frames[0];
@@ -188,11 +193,13 @@ export class PoisonCloud extends Effect {
  * An energy field that will weaken the player.
  * Oscillates from the terrain background to yellowgreen over 7 frames,
  * then removes itself. Weakens the player each tick they stand in it.
- * @implements {Animatable}
  */
-export class EnergyCloud extends Effect {
+export class EnergyCloud extends Effect implements Animatable {
   constructor() {
     super("Energy Cloud", [Sym.of("\u2003", NONE, YELLOWGREEN)], NONE);
+  }
+  randomSeed(): boolean {
+    return false;
   }
   get currentSymbol(): Sym {
     return this.frames[0];

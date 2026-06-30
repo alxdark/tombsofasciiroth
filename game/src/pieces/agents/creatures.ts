@@ -242,7 +242,6 @@ export class Boulder extends AbstractBoulder {
   })();
 }
 
-// TODO: double-check you have converted all instances of Animatable to actual code
 export class RollingBoulder extends AbstractBoulder implements Animatable {
   private _direction: Direction;
   private _state: State;
@@ -307,8 +306,7 @@ export class RollingBoulder extends AbstractBoulder implements Animatable {
   })();
 }
 
-/** @implements {Animatable} */
-export class Pusher extends AbstractAgent {
+export class Pusher extends AbstractAgent implements Animatable {
   static SYMBOLS = {
     [NORTH.name]: "▲",
     [SOUTH.name]: "▼",
@@ -425,11 +423,8 @@ export class Slider extends AbstractAgent {
   })();
 }
 
-/**
- * A campfire. It blocks movement but projectiles can be thrown across it.
- * @implements {Animatable}
- */
-export class Campfire extends AbstractAgent {
+/** A campfire. It blocks movement but projectiles can be thrown across it. */
+export class Campfire extends AbstractAgent implements Animatable {
   static SYMBOLS = [
     Sym.of("ω", RED),
     Sym.of("ω", ORANGE),
@@ -445,6 +440,9 @@ export class Campfire extends AbstractAgent {
       INDESTRUCTIBLE,
       Sym.of("ω", RED),
     );
+  }
+  randomSeed(): boolean {
+    return true;
   }
   changeHealth(v: number): number {
     return 100;
@@ -490,8 +488,7 @@ export class Pillar extends ImmobileAgent {
   })();
 }
 
-/** @implements {Animatable} */
-export class Asciiroth extends AbstractAgent {
+export class Asciiroth extends AbstractAgent implements Animatable {
   private _movTargeting: Targeting;
   private _fireTargeting: Targeting;
   constructor(color: Color) {
@@ -501,6 +498,9 @@ export class Asciiroth extends AbstractAgent {
       .keepDistance(6)
       .moveRandomly();
     this._fireTargeting = new Targeting().attackPlayer(20);
+  }
+  randomSeed(): boolean {
+    return true;
   }
   onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
     agent.changeHealth(DAMAGE.ASCIIROTH);
@@ -556,8 +556,7 @@ export class Cephalid extends AbstractAgent implements Animatable {
   static SERIALIZER = colorSerializer("Cephalid", Cephalid);
 }
 
-/** @implements {Animatable} */
-export class Corvid extends AbstractAgent {
+export class Corvid extends AbstractAgent implements Animatable {
   static SYMBOLS = [
     Sym.of("∧", POWDERBLUE, null, MIDNIGHTBLUE, null),
     Sym.of("∨", POWDERBLUE, null, MIDNIGHTBLUE, null),
@@ -601,6 +600,9 @@ export class Corvid extends AbstractAgent {
   onHitBy(event: GameEvent, agentLoc: Cell, agent: Agent, dir: Direction) {
     event.cancel();
   }
+  randomSeed(): boolean {
+    return true;
+  }
   onDie(event: GameEvent, cell: Cell) {
     if (this.item) {
       cell.addItem(this.item);
@@ -620,11 +622,7 @@ export class Corvid extends AbstractAgent {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([color, itemArg]: string[]) {
-      const item = itemArg
-        ? typeof itemArg === "string"
-          ? Registry.get(itemArg)
-          : itemArg
-        : null;
+      const item = typeof itemArg === "string" ? Registry.get(itemArg) as Item : itemArg;
       return new Corvid(colorByName(color) ?? NONE, item);
     }
     store(c: Corvid) {
@@ -644,8 +642,7 @@ export class Corvid extends AbstractAgent {
   })();
 }
 
-/** @implements {Animatable} */
-export class Farthapod extends AbstractAgent {
+export class Farthapod extends AbstractAgent implements Animatable {
   _targeting: Targeting;
   constructor(color: Color) {
     super(
@@ -661,6 +658,9 @@ export class Farthapod extends AbstractAgent {
       .moveRandomly()
       .trackPlayer();
   }
+  randomSeed(): boolean {
+    return true;
+  }
   onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
     agent.changeHealth(DAMAGE.FARTHAPOD);
   }
@@ -672,8 +672,7 @@ export class Farthapod extends AbstractAgent {
   static SERIALIZER = colorSerializer("Farthapod", Farthapod);
 }
 
-/** @implements {Animatable} */
-export class GreatOldOne extends AbstractAgent {
+export class GreatOldOne extends AbstractAgent implements Animatable {
   static SYMBOLS = [
     Sym.of("Ⲝ", WHITE, null, BLACK, null),
     Sym.of("ξ", WHITE, null, BLACK, null),
@@ -693,6 +692,9 @@ export class GreatOldOne extends AbstractAgent {
       .moveRandomly()
       .trackPlayer();
   }
+  randomSeed(): boolean {
+    return true;
+  }
   onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
     agent.changeHealth(DAMAGE.GREAT_OLD_ONE);
   }
@@ -706,8 +708,7 @@ export class GreatOldOne extends AbstractAgent {
   static SERIALIZER = colorSerializer("GreatOldOne", GreatOldOne);
 }
 
-/** @implements {Animatable} */
-export class Hooloovoo extends AbstractAgent {
+export class Hooloovoo extends AbstractAgent implements Animatable {
   _targeting: Targeting;
   constructor() {
     super(
@@ -753,6 +754,9 @@ export class Hooloovoo extends AbstractAgent {
       event.cancel();
     }
   }
+  randomSeed(): boolean {
+    return true;
+  }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 6 === 0) {
       game.agentMove(cell, this, this._targeting);
@@ -771,8 +775,7 @@ export class Hooloovoo extends AbstractAgent {
   })();
 }
 
-/** @implements {Animatable} */
-export class KillerBee extends AbstractAgent {
+export class KillerBee extends AbstractAgent implements Animatable {
   _targeting: Targeting;
   constructor(color: Color) {
     super(
@@ -783,6 +786,9 @@ export class KillerBee extends AbstractAgent {
       Sym.of("a", GOLD),
     );
     this._targeting = new Targeting().attackPlayer(7).moveRandomly();
+  }
+  randomSeed(): boolean {
+    return true;
   }
   onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
     agent.changeHealth(DAMAGE.KILLER_BEE);
@@ -798,8 +804,7 @@ export class KillerBee extends AbstractAgent {
   static SERIALIZER = colorSerializer("KillerBee", KillerBee);
 }
 
-/** @implements {Animatable} */
-export class LavaWorm extends AbstractAgent {
+export class LavaWorm extends AbstractAgent implements Animatable {
   _targeting: Targeting;
   constructor(color: Color) {
     super(
@@ -813,6 +818,9 @@ export class LavaWorm extends AbstractAgent {
       .attackPlayer(8)
       .moveRandomly()
       .trackPlayer();
+  }
+  randomSeed(): boolean {
+    return true;
   }
   canEnter(direction: Direction, from: Cell, to: Cell): boolean {
     return (to.terrain) ? to.terrain.is(LAVITIC) : false;
@@ -828,8 +836,7 @@ export class LavaWorm extends AbstractAgent {
   static SERIALIZER = colorSerializer("LavaWorm", LavaWorm);
 }
 
-/** @implements {Animatable} */
-export class LightningLizard extends AbstractAgent {
+export class LightningLizard extends AbstractAgent implements Animatable {
   _targeting: Targeting;
   constructor(color: Color) {
     super(
@@ -841,6 +848,9 @@ export class LightningLizard extends AbstractAgent {
     );
     this._targeting = new Targeting().attackPlayer(12).dodgeBullets(90);
   }
+  randomSeed(): boolean {
+    return true;
+  }
   onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
     agent.changeHealth(DAMAGE.LIGHTNING_LIZARD);
   }
@@ -850,8 +860,7 @@ export class LightningLizard extends AbstractAgent {
   static SERIALIZER = colorSerializer("LightningLizard", LightningLizard);
 }
 
-/** @implements {Animatable} */
-export class Optilisk extends AbstractAgent {
+export class Optilisk extends AbstractAgent implements Animatable {
   _movTargeting: Targeting;
   _shootTargeting: Targeting;
   constructor(color: Color) {
@@ -867,6 +876,9 @@ export class Optilisk extends AbstractAgent {
       .moveRandomly()
       .trackPlayer();
     this._shootTargeting = new Targeting().attackPlayer(10);
+  }
+  randomSeed(): boolean {
+    return true;
   }
   onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
     agent.changeHealth(DAMAGE.OPTILISK);
@@ -888,8 +900,7 @@ export class Optilisk extends AbstractAgent {
   static SERIALIZER = colorSerializer("Optilisk", Optilisk);
 }
 
-/** @implements {Animatable} */
-export class Rhindle extends AbstractAgent {
+export class Rhindle extends AbstractAgent implements Animatable {
   _targeting: Targeting;
   constructor(color: Color) {
     super(
@@ -905,6 +916,9 @@ export class Rhindle extends AbstractAgent {
       .moveRandomly()
       .trackPlayer();
   }
+  randomSeed(): boolean {
+    return true;
+  }
   onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
     agent.changeHealth(DAMAGE.RHINDLE);
   }
@@ -914,8 +928,7 @@ export class Rhindle extends AbstractAgent {
   static SERIALIZER = colorSerializer("Rhindle", Rhindle);
 }
 
-/** @implements {Animatable} */
-export class Sleestak extends AbstractAgent {
+export class Sleestak extends AbstractAgent implements Animatable {
   _movTargeting: Targeting;
   _shootTargeting: Targeting;
   constructor(color: Color) {
@@ -933,6 +946,9 @@ export class Sleestak extends AbstractAgent {
       .trackPlayer();
     this._shootTargeting = new Targeting().attackPlayer(10);
   }
+  randomSeed(): boolean {
+    return true;
+  }
   onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
     agent.changeHealth(DAMAGE.SLEESTAK);
   }
@@ -946,7 +962,6 @@ export class Sleestak extends AbstractAgent {
   static SERIALIZER = colorSerializer("Sleestak", Sleestak);
 }
 
-/** @implements {Animatable} */
 export class Tetrite extends AbstractAgent implements Animatable {
   _generation: number;
   _targeting: Targeting;
@@ -1017,8 +1032,7 @@ export class Tetrite extends AbstractAgent implements Animatable {
   })();
 }
 
-/** @implements {Animatable} */
-export class Thermadon extends AbstractAgent {
+export class Thermadon extends AbstractAgent implements Animatable {
   _movTargeting: Targeting;
   _shootTargeting: Targeting;
   constructor(color: Color) {
@@ -1035,6 +1049,9 @@ export class Thermadon extends AbstractAgent {
       .moveRandomly()
       .trackPlayer();
     this._shootTargeting = new Targeting().attackPlayer(6);
+  }
+  randomSeed(): boolean {
+    return true;
   }
   onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
     agent.changeHealth(DAMAGE.THERMADON);
@@ -1083,8 +1100,7 @@ export class Triffid extends AbstractAgent implements Animatable {
   static SERIALIZER = colorSerializer("Triffid", Triffid);
 }
 
-/** @implements {Animatable} */
-export class Tumbleweed extends AbstractAgent {
+export class Tumbleweed extends AbstractAgent implements Animatable {
   direction: Direction;
   _targeting: Targeting;
   constructor(direction: Direction) {
@@ -1100,6 +1116,9 @@ export class Tumbleweed extends AbstractAgent {
     }
     this.direction = direction;
     this._targeting = new Targeting();
+  }
+  randomSeed(): boolean {
+    return true;
   }
   changeHealth() {
     return 100;
@@ -1183,9 +1202,8 @@ export class Tumbleweed extends AbstractAgent {
  * Statue — an indestructible agent-proxy that wraps another agent.
  * On a color event it transforms back into the wrapped agent.
  * Visually it appears stone-grey; it cannot be destroyed.
- * @implements {Animatable}
  */
-export class Statue extends AgentProxy {
+export class Statue extends AgentProxy implements Animatable {
   constructor(agent: Agent, color: Color) {
     super(agent, 0);
     this.name = `${agent.name} Statue`;
@@ -1197,6 +1215,9 @@ export class Statue extends AgentProxy {
       BUILDING_WALL,
       null,
     );
+  }
+  randomSeed(): boolean {
+    return false;
   }
   changeHealth(v: number) {
     return 100;
@@ -1244,7 +1265,7 @@ export class Statue extends AgentProxy {
  * `onFrame` is suppressed by AgentProxy for the duration. If wrapping the player,
  * the PARALYZED flag is removed on restoration.
  */
-export class Paralyzed extends AgentProxy {
+export class Paralyzed extends AgentProxy implements Animatable {
   constructor(agent: Agent) {
     super(agent, NOT_EDITABLE);
     // Paralyzed symbol: same glyph and color, DARKVIOLET background
@@ -1277,7 +1298,7 @@ export class Paralyzed extends AgentProxy {
   static SERIALIZER = new (class extends BaseSerializer {
     create([agentArg]: string[]) {
       const agent =
-        typeof agentArg === "string" ? Registry.get(agentArg) : agentArg;
+        typeof agentArg === "string" ? Registry.get(agentArg) as Agent : agentArg;
       return new Paralyzed(agent);
     }
     store(p: Paralyzed) {

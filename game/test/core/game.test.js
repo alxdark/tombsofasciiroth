@@ -215,16 +215,6 @@ describe("gameOver", () => {
     expect(onWon).not.toHaveBeenCalled();
   });
 
-  it("falls back to empty string for URL when player is null", () => {
-    game.player = null;
-    const onGameOver = vi.fn();
-    game.onGameOver = onGameOver;
-
-    game.gameOver("end.html", false);
-
-    expect(onGameOver).toHaveBeenCalledWith("end.html");
-  });
-
   it("concatenates player scenarioURL with the url param", () => {
     game.player = makePlayer({ scenarioURL: "http://example.com/game/" });
     const onGameOver = vi.fn();
@@ -456,14 +446,6 @@ describe("agentMoveInDirection", () => {
     expect(cell.moveAgentTo).not.toHaveBeenCalled();
   });
 
-  it("does nothing when no board is set", () => {
-    game.board = null;
-
-    game.agentMoveInDirection(event, cell, agent, NORTH);
-
-    expect(cell.moveAgentTo).not.toHaveBeenCalled();
-  });
-
   it("calls onSteppedOn when the target cell has items", () => {
     next.isBagEmpty = false;
     next.agent = agent; // agent has moved there
@@ -498,24 +480,6 @@ describe("shoot", () => {
     game.shoot(event, cell, null, ammo, NORTH);
 
     expect(captured.direction).toBe(NORTH);
-  });
-
-  it("does not add an effect when ammo is null", () => {
-    const cell = makeCell();
-    const event = new GameEvent(null, null);
-
-    game.shoot(event, cell, null, null, NORTH);
-
-    expect(cell.addEffect).not.toHaveBeenCalled();
-  });
-
-  it("does not add an effect when direction is null", () => {
-    const cell = makeCell();
-    const event = new GameEvent(null, null);
-
-    game.shoot(event, cell, null, ammo, null);
-
-    expect(cell.addEffect).not.toHaveBeenCalled();
   });
 
   it("does not add the effect when terrain flyOver cancels the event", () => {
@@ -580,22 +544,6 @@ describe("_runAgentTurns", () => {
     game._runAgentTurns(new GameEvent(game.player, board));
 
     expect(playerAgent.onTurn).not.toHaveBeenCalled();
-  });
-
-  it("does nothing when board is null", () => {
-    game.board = null;
-    game.player = makePlayer();
-
-    // Should not throw
-    game._runAgentTurns(new GameEvent(game.player, null));
-  });
-
-  it("does nothing when player is null", () => {
-    game.board = makeBoard();
-    game.player = null;
-
-    // Should not throw
-    game._runAgentTurns(new GameEvent(null, game.board));
   });
 
   it("passes a new GameEvent to each agent's onTurn", () => {
@@ -1763,13 +1711,6 @@ describe("_verticalMove", () => {
 // ── agentMove ─────────────────────────────────────────────────────────────────
 
 describe("agentMove", () => {
-  it("does nothing when board is null", () => {
-    game.board = null;
-    vi.spyOn(game, "agentMoveInDirection").mockReturnValue(undefined);
-    game.agentMove(makeCell(), {}, {});
-    expect(game.agentMoveInDirection).not.toHaveBeenCalled();
-  });
-
   it("does nothing when findPathToTarget returns null", () => {
     findPathToTarget.mockReturnValue(null);
     game.board = makeBoard();
@@ -1799,20 +1740,6 @@ describe("agentMove", () => {
 // ── agentShoot ────────────────────────────────────────────────────────────────
 
 describe("agentShoot", () => {
-  it("does nothing when board is null", () => {
-    game.board = null;
-    vi.spyOn(game, "shoot").mockReturnValue(undefined);
-    game.agentShoot(makeCell(), {}, makeItem(), { _range: 10 });
-    expect(game.shoot).not.toHaveBeenCalled();
-  });
-
-  it("does nothing when ammo is null", () => {
-    game.board = makeBoard({ getCurrentCell: vi.fn(() => makeCell()) });
-    game.player = makePlayer();
-    vi.spyOn(game, "shoot").mockReturnValue(undefined);
-    game.agentShoot(makeCell(), {}, null, { _range: 10 });
-    expect(game.shoot).not.toHaveBeenCalled();
-  });
 
   it("does nothing when player cell is null", () => {
     game.board = makeBoard({ getCurrentCell: vi.fn(() => null) });

@@ -94,6 +94,7 @@ import { Item } from "../../core/item.ts";
 import { InFlightItem } from "../effects/effects.ts";
 import { Agent } from "../../core/agent.ts";
 import { Piece } from "../../core/piece.ts";
+import { Animatable } from "../../core/animatable.ts";
 
 const EMPTY_HANDED = "Empty-handed";
 
@@ -906,9 +907,8 @@ function _wishingWellHeal(player: Player, cell: Cell, well: WishingWell, state: 
 /**
  * Teleporter — transports the player to a specific board/x/y on entry.
  * Animates through RED→SALMON→ORANGE→WHITE cycling (mirrors Java Animated impl).
- * @implements {Animatable}
  */
-export class Teleporter extends Terrain {
+export class Teleporter extends Terrain implements Animatable {
   static SYMBOLS = [
     Sym.of("∞", RED, null, RED, BUILDING_FLOOR),
     Sym.of("∞", SALMON, null, SALMON, BUILDING_FLOOR),
@@ -923,6 +923,9 @@ export class Teleporter extends Terrain {
     this._boardID = boardID;
     this._x = x;
     this._y = y;
+  }
+  randomSeed(): boolean {
+    return true;
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     player.teleport(event, dir, this._boardID, this._x, this._y);
@@ -953,9 +956,8 @@ export class Teleporter extends Terrain {
 /**
  * ForceField — when ON, strips all carried items on entry.
  * When OFF, behaves like the wrapped terrain.
- * @implements {Animatable}
  */
-export class ForceField extends Terrain {
+export class ForceField extends Terrain implements Animatable {
   static COLORS = [RED, YELLOW, ORANGE, VIOLET];
   _direction: Direction;
   _state: State;
@@ -1283,9 +1285,8 @@ export class FarthapodNest extends Terrain {
 /**
  * Turnstile — one-way passage (east or west only).
  * A color event reverses the direction.
- * @implements {Animatable}
  */
-export class Turnstile extends Terrain {
+export class Turnstile extends Terrain implements Animatable {
   #coloredSymbol;
   #direction;
   constructor(direction: Direction, color: Color) {
@@ -1380,9 +1381,8 @@ export class Turnstile extends Terrain {
 
 /**
  * Shooter — fires an ammo item in a direction (animated via board's turn cycle).
- * @implements {Animatable}
  */
-export class Shooter extends Terrain {
+export class Shooter extends Terrain implements Animatable {
   _shootAmmo: Item;
   _shootDir: Direction;
   _shootState: State;
@@ -1402,6 +1402,9 @@ export class Shooter extends Terrain {
       return;
     }
     TerrainUtils.toggleCellState(cell, this, this._shootState);
+  }
+  randomSeed(): boolean {
+    return true;
   }
   onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
     // Allow only the shooter's own ammo to leave
@@ -1450,8 +1453,7 @@ export class Shooter extends Terrain {
   })();
 }
 
-/** @implements {Animatable} */
-export class FishPool extends Terrain {
+export class FishPool extends Terrain implements Animatable {
   #terrain;
   #state;
   constructor(terrain: Terrain, state: State) {
@@ -1505,6 +1507,9 @@ export class FishPool extends Terrain {
       cell.setTerrain(this.#terrain);
     }
   }
+  randomSeed(): boolean {
+    return true;
+  }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 8 !== 0) {
       return;
@@ -1541,9 +1546,8 @@ export class FishPool extends Terrain {
 
 /**
  * EuclideanEngine — accepts a matching-color EuclideanShard to power up.
- * @implements {Animatable}
  */
-export class EuclideanEngine extends Terrain {
+export class EuclideanEngine extends Terrain implements Animatable {
   _engineState: State;
   _symbols: Sym[] = [];
   constructor(color: Color, state: State) {

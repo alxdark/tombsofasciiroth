@@ -31,12 +31,12 @@ export class AgentProxy extends Agent {
    * a `Paralyzed` wrapper.
    */
   is(flag: number): boolean {
-    return this.agent?.is(flag) || (this.flags & flag) === flag;
+    return this.agent.is(flag) || (this.flags & flag) === flag;
   }
 
   /** Returns true only if neither the proxy flags nor the wrapped agent has the given flag. */
   not(flag: number): boolean {
-    return this.agent?.not(flag) && (this.flags & flag) !== flag;
+    return this.agent.not(flag) && (this.flags & flag) !== flag;
   }
 
   changeHealth(value: number): number {

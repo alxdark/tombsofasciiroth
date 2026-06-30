@@ -74,8 +74,6 @@ export class AnimationManager {
   tick() {
     const board = this.#board;
     const player = this.#player;
-    if (!board || !player) return;
-
     const event = new GameEvent(player, board, this.#game);
 
     // Advance player flash counters

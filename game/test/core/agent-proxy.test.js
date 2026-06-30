@@ -208,6 +208,7 @@ describe("AgentProxy.onFrame()", () => {
   it("delegates onFrame when the wrapped agent defines it", () => {
     const agent = new TestAgent();
     agent.onFrame = vi.fn();
+    agent.randomSeed = () => false;
     const proxy = new TestProxy(agent, 0);
     const event = {},
       cell = {},

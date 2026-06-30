@@ -233,9 +233,8 @@ export function initMouseInput(boardEl: HTMLElement) {
     const ty = parseInt(span.dataset.y ?? "", 10);
     if (isNaN(tx) || isNaN(ty)) return;
 
-    const px = game.board?.playerX;
-    const py = game.board?.playerY;
-    if (px == null || py == null) return;
+    const px = game.board.playerX;
+    const py = game.board.playerY;
 
     e.preventDefault();
 
@@ -244,11 +243,11 @@ export function initMouseInput(boardEl: HTMLElement) {
       // If there are items, pick up.
       // If on VERTICAL terrain (stairs/cave), use it.
       // Otherwise, if on a map edge, walk off it.
-      if (!game.board?.getCurrentCell()?.isBagEmpty) {
+      if (!game.board.getCurrentCell()?.isBagEmpty) {
         game.handleInput("pickup", null);
         return;
       }
-      if (game.board?.getCurrentCell()?.terrain?.is(VERTICAL)) {
+      if (game.board.getCurrentCell()?.terrain?.is(VERTICAL)) {
         game.handleInput("vertical", null);
         return;
       }
@@ -277,7 +276,7 @@ export function initMouseInput(boardEl: HTMLElement) {
 
     let action;
     if (e.shiftKey) {
-      const selected = game.player?.bag?.getSelected();
+      const selected = game.player.bag.getSelected();
       action = selected?.is(RANGED_WEAPON) ? "fire" : "throw";
     } else {
       action = "move";
@@ -287,8 +286,8 @@ export function initMouseInput(boardEl: HTMLElement) {
     // For move actions when the target isn't the immediate adjacent cell,
     // use pathfinding to navigate around obstacles (mirrors Java InputManager).
     if (action === "move" && (adx > 1 || ady > 1)) {
-      const fromCell = game.board?.getCurrentCell();
-      const targetCell = game.board?.getCellAt(tx, ty);
+      const fromCell = game.board.getCurrentCell();
+      const targetCell = game.board.getCellAt(tx, ty);
       const player = game.player;
       if (fromCell && targetCell && player) {
         const found = findPathInDirection(

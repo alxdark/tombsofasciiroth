@@ -201,10 +201,6 @@ describe("AnimationManager.loop()", () => {
 // ── tick() ───────────────────────────────────────────────────────────────────
 
 describe("AnimationManager.tick()", () => {
-  it("returns early without context set (does not throw)", () => {
-    expect(() => new AnimationManager().tick()).not.toThrow();
-  });
-
   it("calls player.onFrame with the current cell", () => {
     const mgr = new AnimationManager();
     const playerCell = makeCell(5, 5);

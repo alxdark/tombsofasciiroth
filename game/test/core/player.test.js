@@ -426,18 +426,6 @@ describe("Player", () => {
     player.onHitByItem({}, null, rock, null);
   });
 
-  it("teleport() cancels event and returns early when board is null", () => {
-    const event = {
-      isCancelled: false,
-      cancel() {
-        this.isCancelled = true;
-      },
-      board: null,
-    };
-    player.teleport(event, "north", "board2", 5, 5);
-    expect(event.isCancelled).toBe(true);
-  });
-
   it("teleport() removes agent from cell and queues fade when board is present", () => {
     const removeAgent = vi.fn();
     const addEffect = vi.fn();

@@ -429,19 +429,10 @@ describe("serializePlayer", () => {
     expect(data.flags).toBe(PLAYER);
   });
 
-  it("uses -1 for player position when board is null", () => {
-    const player = makeTestPlayer();
-
-    const data = serializePlayer(player, null);
-
-    expect(data.playerX).toBe(-1);
-    expect(data.playerY).toBe(-1);
-  });
-
   it("serializes empty bag correctly", () => {
     const player = makeTestPlayer();
 
-    const data = serializePlayer(player, null);
+    const data = serializePlayer(player, new Board());
 
     expect(data.bagEntries).toEqual([]);
     expect(data.bagSelectedIndex).toBe(0);
@@ -453,7 +444,7 @@ describe("serializePlayer", () => {
     player.bag._entries.push({ piece: item, count: 2, ammo: 5 });
     player.bag._selectedIndex = 1;
 
-    const data = serializePlayer(player, null);
+    const data = serializePlayer(player, new Board());
 
     expect(data.bagEntries).toHaveLength(1);
     expect(data.bagEntries[0].key).toBe("TestItem|Sword");
@@ -466,7 +457,7 @@ describe("serializePlayer", () => {
     const player = makeTestPlayer();
     player.unsavedMaps.set("dungeon/floor1", '{"boardID":"dungeon/floor1"}');
 
-    const data = serializePlayer(player, null);
+    const data = serializePlayer(player, new Board());
 
     expect(data.unsavedMaps).toEqual([
       ["dungeon/floor1", '{"boardID":"dungeon/floor1"}'],

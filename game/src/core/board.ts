@@ -106,7 +106,7 @@ export class Board {
    */
   addAnimated(x: number, y: number, piece: Piece) {
     this._animated.push(
-      new AnimationProxy(x, y, piece, isAnimatable(piece) && piece.randomSeed ? piece.randomSeed() : true),
+      new AnimationProxy(x, y, piece, isAnimatable(piece) ? piece.randomSeed() : true),
     );
   }
 
@@ -268,18 +268,14 @@ export class Board {
     if (color === NONE) {
       return;
     }
-    if (event) event._originCell = origin;
+    event._originCell = origin;
     for (let x = 0; x < COLUMNS; x++) {
       for (let y = 0; y < ROWS; y++) {
         const cell = this.cells[x][y];
-        if (cell.terrain?.onColorEvent) {
-          cell.terrain.onColorEvent(event, color, cell);
-        }
-        if (cell.agent?.onColorEvent) {
-          cell.agent.onColorEvent(event, color, cell);
-        }
+        cell.terrain?.onColorEvent(event, color, cell);
+        cell.agent?.onColorEvent(event, color, cell);
       }
     }
-    if (event) event._originCell = null;
+    event._originCell = null;
   }
 }

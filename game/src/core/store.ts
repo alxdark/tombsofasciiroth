@@ -114,8 +114,8 @@ export function serializePlayer(player: Player, board: Board): object {
     boardID: player.boardID,
     startX: player.startX,
     startY: player.startY,
-    playerX: board?.playerX ?? -1,
-    playerY: board?.playerY ?? -1,
+    playerX: board.playerX,
+    playerY: board.playerY,
     health: player.health,
     flags: player.flags,
     bagEntries: player.bag.entries.slice(1).map((e) => ({

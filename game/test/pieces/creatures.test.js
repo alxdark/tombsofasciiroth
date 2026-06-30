@@ -1866,6 +1866,7 @@ describe("Paralyzed", () => {
     it("calls inner agent's onFrame when PLAYER-flagged and frame ≤ 40", () => {
       const innerOnFrame = vi.fn();
       inner.onFrame = innerOnFrame;
+      inner.randomSeed = () => false;
       const p = new Paralyzed(inner);
       p.flags |= PLAYER;
       const event = makeEvent();

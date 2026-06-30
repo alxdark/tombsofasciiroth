@@ -5,7 +5,7 @@ import { AnimationProxy } from "../../src/core/animation-proxy.ts";
 
 /** Minimal piece with an onFrame spy. */
 function makePiece() {
-  return { onFrame: vi.fn() };
+  return { onFrame: vi.fn(), randomSeed: () => false };
 }
 
 /** Board stub that returns `cell` for any getCellAt call. */
@@ -165,29 +165,6 @@ describe("AnimationProxy.tick()", () => {
     proxy.tick(makeEvent(), board);
     proxy.tick(makeEvent(), board);
     expect(piece.onFrame.mock.calls.map((c) => c[2])).toEqual([0, 1, 2]);
-  });
-
-  it("does NOT call piece.onFrame when cell is null", () => {
-    const piece = makePiece();
-    const proxy = new AnimationProxy(0, 0, piece, false);
-    const board = makeBoard(null);
-    proxy.tick(makeEvent(), board);
-    expect(piece.onFrame).not.toHaveBeenCalled();
-  });
-
-  it("does NOT increment frame when cell is null", () => {
-    const proxy = new AnimationProxy(0, 0, makePiece(), false);
-    const board = makeBoard(null);
-    proxy.tick(makeEvent(), board);
-    expect(proxy.frame).toBe(0);
-  });
-
-  it("does NOT call piece.onFrame when cell is undefined", () => {
-    const piece = makePiece();
-    const proxy = new AnimationProxy(0, 0, piece, false);
-    const board = makeBoard(undefined);
-    proxy.tick(makeEvent(), board);
-    expect(piece.onFrame).not.toHaveBeenCalled();
   });
 
   it("uses the proxy's current x/y after setXY when calling getCellAt", () => {

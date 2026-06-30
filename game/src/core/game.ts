@@ -72,7 +72,7 @@ export class Game {
     // Handle pit-trap fall-through: navigate to the board below (DOWN direction)
     events.onFallThrough((x, y) => {
       if (this.state === STATE.PLAYING) {
-        const cell = this.board?.getCellAt(x, y);
+        const cell = this.board.getCellAt(x, y);
         if (cell) this._navigateBoard(DOWN, cell);
       }
     });
@@ -191,7 +191,7 @@ export class Game {
   gameOver(url: string, hasWon: boolean) {
     this._transitionTo(hasWon ? STATE.WON : STATE.GAME_OVER);
     animation.stop();
-    const fullUrl = (this.player?.scenarioURL ?? "") + url;
+    const fullUrl = this.player.scenarioURL + url;
     if (!hasWon) {
       if (this.onGameOver) this.onGameOver(fullUrl);
       return;
@@ -240,7 +240,7 @@ export class Game {
    */
   async handleInput(action: string, dirOrNum: Direction | number | null) {
     if (this.state !== STATE.PLAYING) return;
-    if (this.player?.is(PARALYZED) || this.player?.is(TURNED_TO_STONE)) return;
+    if (this.player.is(PARALYZED) || this.player.is(TURNED_TO_STONE)) return;
 
     const dir = (typeof dirOrNum === "number") ? null : dirOrNum;
     const index = (typeof dirOrNum === "number") ? dirOrNum : -1;
@@ -426,7 +426,7 @@ export class Game {
     if (entryCell) {
       if (entryCell.agent) {
         const fallback = newBoard.findRandomCell();
-        fallback?.setAgent(this.player);
+        fallback.setAgent(this.player);
       } else {
         entryCell.setAgent(this.player);
       }
@@ -655,7 +655,7 @@ export class Game {
       // Player hits target
       player.onHit(event, attackerCell, targetCell, target);
       // Target reacts to being hit — pass attackerCell (Java convention: agentLoc = attacker's cell)
-      target.onHitBy?.(event, attackerCell, player, dir);
+      target.onHitBy(event, attackerCell, player, dir);
     }
 
     // Remove any agents killed by the attack
@@ -682,7 +682,6 @@ export class Game {
   }
 
   agentMove(cell: Cell, agent: Agent, targeting: Targeting) {
-    if (!this.board) return;
     const dir = findPathToTarget(this.board, cell, agent, targeting);
     if (dir != null) {
       const event = this.createEvent();
@@ -694,7 +693,6 @@ export class Game {
    * Execute an agent move in a specific direction (for RollingBoulder, Pusher, Tumbleweed).
    */
   agentMoveInDirection(event: GameEvent, cell: Cell, agent: Agent, dir: Direction) {
-    if (!this.board) return;
     const next = this.board.getAdjacentCell(cell.x, cell.y, dir);
 
     cell.terrain?.onAgentExit(event, agent, cell, dir);
@@ -730,7 +728,6 @@ export class Game {
    * Fire a projectile from an agent toward the player if within targeting range.
    */
   agentShoot(cell: Cell, agent: Agent, ammo: Item, targeting: Targeting) {
-    if (!this.board || !ammo) return;
     const playerCell = this.board.getCurrentCell();
     if (!playerCell) return;
 
@@ -749,7 +746,6 @@ export class Game {
    * like Shooter, and internally by agentShoot).
    */
   shoot(event: GameEvent, cell: Cell, originator: Piece, ammo: Item, dir: Direction) {
-    if (!ammo || !dir) return;
     const projectile = new InFlightItem(ammo, dir, originator);
     cell.terrain?.onFlyOver(event, cell, projectile);
     if (!event.isCancelled) {
@@ -758,9 +754,7 @@ export class Game {
   }
 
   _runAgentTurns(event: GameEvent) {
-    if (!this.board || !this.player) return;
     const board = this.board;
-    const baseEvent = event ?? new GameEvent(this.player, board, this);
 
     // Collect all non-player agents
     this._agentCells.length = 0;
@@ -775,7 +769,7 @@ export class Game {
       const agent = cell.agent;
       if (!agent) continue;
       const agentEvent = new GameEvent(this.player, board, this);
-      agent.onTurn?.(agentEvent, board, cell);
+      agent.onTurn(agentEvent, board, cell);
     }
   }
 
@@ -787,16 +781,14 @@ export class Game {
 
   _showCancelMessage(event: GameEvent) {
     const msg = event._cancelMessage;
-    const cell = event._cancelCell ?? this.board?.getCurrentCell();
+    const cell = event._cancelCell ?? this.board.getCurrentCell();
     if (msg && cell) events.fireMessage(cell, msg);
   }
 
   _fireFull() {
-    if (this.player) {
-      events.firePlayerChanged(this.player);
-      events.fireInventoryChanged(this.player.bag);
-      events.fireFlagsChanged(this.player);
-    }
+    events.firePlayerChanged(this.player);
+    events.fireInventoryChanged(this.player.bag);
+    events.fireFlagsChanged(this.player);
     if (this.boardView) {
       this.boardView.rerender?.();
     }

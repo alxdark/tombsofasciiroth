@@ -34,6 +34,7 @@ class Wall extends Terrain {
 }
 class AnimTerrain extends Terrain {
   onFrame() { }
+  randomSeed() { return false; }
 }
 
 class TestAgent extends Agent { }
@@ -44,6 +45,7 @@ class PlayerAgent extends Agent {
 }
 class AnimAgent extends Agent {
   onFrame() { }
+  randomSeed() { return false; }
 }
 class AgentCannotEnter extends Agent {
   canEnter() {
@@ -59,6 +61,7 @@ class MeatItem extends Item {
 }
 class AnimItem extends Item {
   onFrame() { }
+  randomSeed() { return false; }
 }
 
 class TestEffect extends Effect { }

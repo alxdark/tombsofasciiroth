@@ -413,10 +413,10 @@ export class Player extends Agent {
     this.symbol = new PlayerSymbol(this);
     this.health = MAX_HEALTH;
     this.bag = new PlayerBag();
-    this.scenarioURL = scenarioURL ?? "";
-    this.boardID = boardID ?? "";
-    this.startX = startX ?? -1;
-    this.startY = startY ?? -1;
+    this.scenarioURL = scenarioURL;
+    this.boardID = boardID;
+    this.startX = startX;
+    this.startY = startY;
     this.unsavedMaps = new Map();
     this._damageCountDown = 0;
     this._healCountDown = 0;
@@ -493,7 +493,7 @@ export class Player extends Agent {
    */
   teleport(event: GameEvent, dir: Direction, boardID: string, x: number, y: number) {
     event.cancel();
-    const currentCell = event.board?.getCurrentCell?.();
+    const currentCell = event.board.getCurrentCell();
     if (!currentCell) return;
     currentCell.removeAgent(this);
     const adjCell =

@@ -84,7 +84,7 @@ export class Cell {
    * (UP/DOWN cross board boundaries, handled at a higher level).
    */
   getAdjacentCell(direction: Direction): Cell | null {
-    if (direction == null || direction.isVertical()) {
+    if (direction.isVertical()) {
       return null;
     }
     return this.board.getCellAt(
@@ -125,8 +125,7 @@ export class Cell {
    * a TerrainProxy decorator should override this to return the wrapped terrain.
    */
   getApparentTerrain() {
-    // this should never return null, but tests were written that expected it.
-    return this.terrain ?? null;
+    return this.terrain;
   }
 
   /**
@@ -134,9 +133,6 @@ export class Cell {
    * Do NOT pass null — use removeAgent() to clear.
    */
   setAgent(agent: Agent) {
-    if (agent == null) {
-      throw new Error("Use removeAgent() to clear an agent");
-    }
     if (this.agent != null) {
       this._clearAgent(this.agent);
     }
@@ -172,9 +168,6 @@ export class Cell {
    * efficient than remove + set, avoids creating an intermediate state).
    */
   moveAgentTo(next: Cell, agent: Agent) {
-    if (agent === null) {
-      console.trace("agent is null");
-    }
     if (isAnimatable(agent) && !agent.is(PLAYER)) {
       this.board.moveAnimated(this.x, this.y, next.x, next.y, agent);
     }

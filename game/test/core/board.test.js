@@ -160,7 +160,7 @@ describe("Board", () => {
   });
 
   it("addAnimated registers an animation proxy", () => {
-    const piece = { onFrame: () => { } };
+    const piece = { onFrame: () => { }, randomSeed: () => false };
     board.addAnimated(3, 4, piece);
     expect(board._animated.length).toBe(1);
     expect(board._animated[0].x).toBe(3);
@@ -175,20 +175,20 @@ describe("Board", () => {
   });
 
   it("removeAnimated removes the proxy for the given piece", () => {
-    const piece = { onFrame: () => { } };
+    const piece = { onFrame: () => { }, randomSeed: () => false };
     board.addAnimated(3, 4, piece);
     board.removeAnimated(3, 4, piece);
     expect(board._animated.length).toBe(0);
   });
 
   it("removeAnimated does nothing when piece is not found", () => {
-    const piece = { onFrame: () => { } };
+    const piece = { onFrame: () => { }, randomSeed: () => false };
     board.removeAnimated(3, 4, piece);
     expect(board._animated.length).toBe(0);
   });
 
   it("moveAnimated updates the proxy position", () => {
-    const piece = { onFrame: () => { } };
+    const piece = { onFrame: () => { }, randomSeed: () => false };
     board.addAnimated(3, 4, piece);
     board.moveAnimated(3, 4, 5, 6, piece);
     expect(board._animated[0].x).toBe(5);
@@ -196,7 +196,7 @@ describe("Board", () => {
   });
 
   it("moveAnimated does nothing when proxy is not found", () => {
-    const piece = { onFrame: () => { } };
+    const piece = { onFrame: () => { }, randomSeed: () => false };
     board.moveAnimated(3, 4, 5, 6, piece);
     expect(board._animated.length).toBe(0);
   });
@@ -238,7 +238,7 @@ describe("Board", () => {
     const cell = board.getCellAt(2, 2);
     cell.setTerrain(new ColorTerrain("CT", TRAVERSABLE, RED, dot));
     cell.setAgent(new ColorAgent("CA", 0, RED, dot));
-    board.fireColorEvent(null, RED, null);
+    board.fireColorEvent({ _originCell: null }, RED, null);
     expect(terrainCalls.length).toBe(1);
     expect(terrainCalls[0].color).toBe(RED);
     expect(agentCalls.length).toBe(1);

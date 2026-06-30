@@ -30,6 +30,7 @@ import { Direction } from "../../core/direction.ts";
 import { Player } from "../../core/player.ts";
 import { Agent } from "../../core/agent.ts";
 import { InFlightItem } from "../effects/effects.ts";
+import { Animatable } from "../../core/animatable.ts";
 
 /**
  * Deep water — only AQUATIC agents (or player with BlueRing/WATER_RESISTANT) can enter.
@@ -268,9 +269,8 @@ class Lava extends Terrain {
  * Java: cycles every 4 ticks, full period = 36 (8 symbols + 1 move tick).
  * At t=8 (frame%36===32) it swaps cells with an adjacent lava cell twice
  * to "flow" in a random direction.
- * @implements {Animatable}
  */
-class BubblingLava extends Terrain {
+class BubblingLava extends Terrain implements Animatable {
   static SYMBOLS = [
     Sym.of(".", LIGHTPINK, LAVA),
     Sym.of(":", LIGHTPINK, LAVA),
@@ -283,6 +283,9 @@ class BubblingLava extends Terrain {
   ];
   constructor() {
     super("Bubbling Lava", LAVITIC, NONE, BubblingLava.SYMBOLS[0]);
+  }
+  randomSeed(): boolean {
+    return true;
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 4 !== 0) return;
@@ -413,9 +416,8 @@ class Raft extends Terrain {
  *
  * Java: 5 symbols, cycles every 3 ticks, full period = 15.
  * Uses randomSeed so multiple fountains animate independently.
- * @implements {Animatable}
  */
-class Fountain extends Terrain {
+class Fountain extends Terrain implements Animatable {
   static SYMBOLS = [
     Sym.of("·", SURF, OCEAN),
     Sym.of("•", SURF, OCEAN),
@@ -425,6 +427,9 @@ class Fountain extends Terrain {
   ];
   constructor() {
     super("Fountain", 0, NONE, Fountain.SYMBOLS[0]);
+  }
+  randomSeed(): boolean {
+    return true;
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 3 === 0) {

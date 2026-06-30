@@ -45,12 +45,10 @@ export class AnimationProxy {
    * then increment it.
    */
   tick(event: GameEvent, board: Board) {
-    const cell = board.getCellAt(this.x, this.y);
-    if (cell) {
-      if (isAnimatable(this.piece)) {
-        this.piece.onFrame(event, cell, this.frame);
-      }
-      this.frame++;
+    const cell = board.getCellAt(this.x, this.y)!;
+    if (isAnimatable(this.piece)) {
+      this.piece.onFrame(event, cell, this.frame);
     }
+    this.frame++;
   }
 }

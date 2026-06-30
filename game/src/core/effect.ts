@@ -23,7 +23,7 @@ export class Effect extends Piece {
   frameIndex: number;
   done: boolean;
   constructor(name: string, frames: Sym[], color: Color) {
-    if (!frames || frames.length === 0) {
+    if (frames.length === 0) {
       throw new Error("Effect must have at least one frame");
     }
     // Effects always have the TRANSIENT flag

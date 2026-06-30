@@ -41,7 +41,7 @@ export const UNKNOWN = new State("unknown");
 
 /** Parse a state string (case-insensitive) to a State constant. */
 export function stateFromString(str: string): State {
-  switch (str?.toLowerCase()) {
+  switch (str.toLowerCase()) {
     case "on":
       return ON;
     case "off":

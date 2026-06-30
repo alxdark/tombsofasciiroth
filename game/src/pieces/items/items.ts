@@ -996,8 +996,7 @@ export class SilverAnkh extends Item {
   })();
 }
 
-/** @implements {Animatable} */
-export class Chalice extends Item {
+export class Chalice extends Item implements Animatable {
   static SYMBOLS = [
     Sym.of("Y", GOLD),
     Sym.of("Y", RED),
@@ -1028,8 +1027,7 @@ export class Chalice extends Item {
   })();
 }
 
-/** @implements {Animatable} */
-export class HelmOfTheAsciiroth extends Item {
+export class HelmOfTheAsciiroth extends Item implements Animatable {
   private _stoneray: Item;
   constructor() {
     super("Helm of the Asciiroth", 0, NONE, Sym.of("Ω", WHITE, null, BLACK, null));
