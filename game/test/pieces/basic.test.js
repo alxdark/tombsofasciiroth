@@ -2014,12 +2014,6 @@ describe("Serializer create() fallback branches", () => {
     expect(t._direction).toBe(NORTH);
   });
 
-  it("WishingWell.SERIALIZER.create with unknown state uses UNKNOWN state object", () => {
-    const w = WishingWell.SERIALIZER.create(["Floor", "XxUnknownXx"]);
-    expect(w._state).toBeDefined();
-    expect(w._state.name).toBe("unknown");
-  });
-
   it("ForceField.SERIALIZER.create 4-arg with unknown dir and color uses fallback defaults", () => {
     const ff = ForceField.SERIALIZER.create([
       "Floor",
@@ -2052,12 +2046,6 @@ describe("Serializer create() fallback branches", () => {
     expect(bh._hiveColor).toBe(NONE);
   });
 
-  it("BeeHive.SERIALIZER.create with unknown state uses UNKNOWN state object", () => {
-    const bh = BeeHive.SERIALIZER.create(["Red", "XxUnknownXx"]);
-    expect(bh._hiveState).toBeDefined();
-    expect(bh._hiveState.name).toBe("unknown");
-  });
-
   it("FarthapodNest.SERIALIZER.create with unknown color defaults to NONE", () => {
     const fn = FarthapodNest.SERIALIZER.create(["XxUnknownXx"]);
     expect(fn._nestColor).toBe(NONE);
@@ -2072,23 +2060,6 @@ describe("Serializer create() fallback branches", () => {
   it("EuclideanEngine.SERIALIZER.create with unknown color defaults to NONE", () => {
     const ee = EuclideanEngine.SERIALIZER.create(["XxUnknownXx", "off"]);
     expect(ee.color).toBe(NONE);
-  });
-
-  it("EuclideanEngine.SERIALIZER.create with unknown state uses UNKNOWN state object", () => {
-    const ee = EuclideanEngine.SERIALIZER.create(["Red", "XxUnknownXx"]);
-    expect(ee._engineState).toBeDefined();
-    expect(ee._engineState.name).toBe("unknown");
-  });
-
-  it("EuclideanTransporter.SERIALIZER.create with unknown state uses UNKNOWN state object", () => {
-    const et = EuclideanTransporter.SERIALIZER.create([
-      "board",
-      "0",
-      "0",
-      "XxUnknownXx",
-    ]);
-    expect(et._etState).toBeDefined();
-    expect(et._etState.name).toBe("unknown");
   });
 
   it("VendingMachine.SERIALIZER.create with non-numeric cost defaults to 1", () => {
