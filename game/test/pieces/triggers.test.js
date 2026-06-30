@@ -238,17 +238,6 @@ describe("TriggerIf", () => {
     expect(board.fireColorEvent).not.toHaveBeenCalled();
   });
 
-  it("handles null player in _playerHas gracefully", () => {
-    const floor = Registry.get("Floor");
-    const t = new TriggerIf(floor, "Poisoned", STEELBLUE, null);
-    const cell = makeCell();
-    const board = cell.board;
-    const event = makeEvent({ board });
-    // passing null player — should not throw, should not fire
-    t.onEnterInternal(event, null, cell, null);
-    expect(board.fireColorEvent).not.toHaveBeenCalled();
-  });
-
   // SERIALIZER
   it("SERIALIZER.create builds TriggerIf", () => {
     const t = TriggerIf.SERIALIZER.create([

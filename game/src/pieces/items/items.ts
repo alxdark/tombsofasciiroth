@@ -258,7 +258,7 @@ export class Fish extends Item {
   }
   onSteppedOn(event: GameEvent, agentLoc: Cell, agent: Agent) {
     // Carnivore agents eat fish on the ground (just removes it, no damage)
-    if (agent.is?.(1 << 12 /* CARNIVORE */)) {
+    if (agent.is(CARNIVORE)) {
       agentLoc.removeItem(this);
     }
   }
@@ -288,7 +288,7 @@ export class Salmon extends Item {
   }
   onSteppedOn(event: GameEvent, agentLoc: Cell, agent: Agent) {
     // Carnivore agents eat fish on the ground (just removes it, no damage)
-    if (agent.is?.(1 << 12 /* CARNIVORE */)) {
+    if (agent.is(CARNIVORE)) {
       agentLoc.removeItem(this);
     }
   }
@@ -924,7 +924,7 @@ export class Scroll extends Item {
   }
   onUse(event: GameEvent) {
     if (this.url) {
-      const fullUrl = (event.player.scenarioURL ?? "") + this.url;
+      const fullUrl = event.player.scenarioURL + this.url;
       events.fireScrollPage(fullUrl, this.scrollName);
     } else {
       const cell = event.board.getCurrentCell();
@@ -1049,7 +1049,7 @@ export class HelmOfTheAsciiroth extends Item implements Animatable {
   }
   onFrame(_event: GameEvent, cell: Cell, frame: number) {
     const outside = cell.board.outside;
-    const bg = cell.terrain?.symbol?.getBackground(outside) ?? NONE;
+    const bg = cell.terrain?.symbol.getBackground(outside) ?? NONE;
     const nbg = oscillate(bg, GREEN, 10, frame);
     cell._animItemSymbol = Sym.of("Ω", WHITE, nbg, BLACK, nbg);
     cell.board.notifyCellChange(cell);
@@ -1104,7 +1104,7 @@ export class Bomb extends Item {
       agentLoc.removeAgent(agent);
     }
     agentLoc.removeItem(this);
-    agentLoc.explosion?.(event.player);
+    agentLoc.explosion(event.player);
     events.fireMessage(agentLoc, "The bomb explodes!");
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {

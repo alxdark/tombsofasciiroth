@@ -162,7 +162,7 @@ export class AbstractAgent extends Agent {
 
   onDie(event: GameEvent, cell: Cell) {
     // Fire this agent's color event on death (mirrors AbstractAgent.onDie)
-    if (this.color && this.color !== NONE) {
+    if (this.color !== NONE) {
       event.board.fireColorEvent(event, this.color, cell);
     }
   }
@@ -173,17 +173,14 @@ export class AbstractAgent extends Agent {
         event.cancelWithMessage("You're too weak to push anything");
       } else {
         // agentLoc = attacker's cell (Java convention); our cell = agentLoc + dir
-        const myCell =
-          agentLoc.board.getAdjacentCell(agentLoc.x, agentLoc.y, dir) ??
-          agentLoc;
+        const myCell = agentLoc.board.getAdjacentCell(agentLoc.x, agentLoc.y, dir)!;
         game.agentMoveInDirection(event, myCell, this, dir);
       }
     } else if (
       agent instanceof RollingBoulder &&
       !(this instanceof ImmobileAgent)
     ) {
-      const myCell =
-        agentLoc.board.getAdjacentCell(agentLoc.x, agentLoc.y, dir) ?? agentLoc;
+      const myCell = agentLoc.board.getAdjacentCell(agentLoc.x, agentLoc.y, dir)!;
       game.agentMoveInDirection(event, myCell, this, dir);
       if (event.isCancelled) {
         event.board.fireColorEvent(event, this.color, agentLoc);
@@ -397,8 +394,7 @@ export class Slider extends AbstractAgent {
       (this._direction.isEastWest() && dir.isEastWest())
     ) {
       // agentLoc = attacker's cell (Java convention); our cell = agentLoc + dir
-      const myCell =
-        agentLoc.board.getAdjacentCell(agentLoc.x, agentLoc.y, dir) ?? agentLoc;
+      const myCell = agentLoc.board.getAdjacentCell(agentLoc.x, agentLoc.y, dir)!;
       game.agentMoveInDirection(event, myCell, this, dir);
     } else {
       event.cancel();
@@ -543,7 +539,7 @@ export class Cephalid extends AbstractAgent implements Animatable {
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 5 === 0) game.agentMove(cell, this, this._movTargeting);
     else if (frame % 7 === 0) {
-      if (game.player?.bag?.getSelected()?.name !== "The Mirror Shield") {
+      if (game.player?.bag.getSelected().name !== "The Mirror Shield") {
         game.agentShoot(
           cell,
           this,
@@ -568,9 +564,9 @@ export class Corvid extends AbstractAgent implements Animatable {
   static _running = new Targeting().fleePlayer(12).dodgeBullets(60);
   item: Item | null;
 
-  constructor(color: Color, item: Item | null) {
+  constructor(color: Color, item: Item | null = null) {
     super("Corvid", FLIER | ORGANIC, color, CTBH.CORVID, Corvid.SYMBOLS[0]);
-    this.item = item ?? null;
+    this.item = item;
   }
   onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
     const player = event.player;
@@ -823,7 +819,7 @@ export class LavaWorm extends AbstractAgent implements Animatable {
     return true;
   }
   canEnter(direction: Direction, from: Cell, to: Cell): boolean {
-    return (to.terrain) ? to.terrain.is(LAVITIC) : false;
+    return to.terrain.is(LAVITIC);
   }
   onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
     agent.changeHealth(DAMAGE.LAVA_WORM);
@@ -885,7 +881,7 @@ export class Optilisk extends AbstractAgent implements Animatable {
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 6 === 0) {
-      if (game.player?.bag?.getSelected()?.name !== "The Mirror Shield") {
+      if (game.player?.bag.getSelected().name !== "The Mirror Shield") {
         game.agentShoot(
           cell,
           this,
@@ -966,8 +962,7 @@ export class Tetrite extends AbstractAgent implements Animatable {
   _generation: number;
   _targeting: Targeting;
   constructor(generation: number) {
-    const g = generation ?? 0;
-    const color = g === 0 ? SEAGREEN : g === 1 ? MEDIUMSEAGREEN : DARKSEAGREEN;
+    const color = generation === 0 ? SEAGREEN : generation === 1 ? MEDIUMSEAGREEN : DARKSEAGREEN;
     super(
       "Tetrite",
       CARNIVORE | ORGANIC,
@@ -975,7 +970,7 @@ export class Tetrite extends AbstractAgent implements Animatable {
       CTBH.TETRITE,
       Sym.of("∂", color),
     );
-    this._generation = g;
+    this._generation = generation;
     this._targeting = new Targeting()
       .dodgeBullets(50)
       .attackPlayer(14)
@@ -1111,9 +1106,6 @@ export class Tumbleweed extends AbstractAgent implements Animatable {
       INDESTRUCTIBLE,
       Sym.of("*", SADDLEBROWN),
     );
-    if (!direction) {
-      throw new Error("Tumbleweed needs a direction");
-    }
     this.direction = direction;
     this._targeting = new Targeting();
   }
@@ -1209,7 +1201,7 @@ export class Statue extends AgentProxy implements Animatable {
     this.name = `${agent.name} Statue`;
     this.color = color;
     this.symbol = Sym.of(
-      agent.symbol.entity ?? "\u2503",
+      agent.symbol.entity,
       LESSNEARBLACK,
       null,
       BUILDING_WALL,

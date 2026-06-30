@@ -130,6 +130,7 @@ function makeAgent(flagsSet = 0, extra = {}) {
     is: vi.fn((f) => (flagsSet & f) === f),
     not: vi.fn((f) => (flagsSet & f) === 0),
     name: "Agent",
+    symbol: Sym.of("@", WHITE),
     changeHealth: vi.fn(() => 1),
     onDie: vi.fn(),
     ...extra,
@@ -155,11 +156,6 @@ describe("oscillate", () => {
     expect(result.hex.toUpperCase()).toBe(result.hex);
     // start===end means component returns start unchanged
     expect(typeof result.hex).toBe("string");
-  });
-
-  it("handles null/undefined gracefully via fallback", () => {
-    const result = oscillate(null, null, 5, 0);
-    expect(result).toHaveProperty("hex");
   });
 
   it("oscillates between frames symmetrically", () => {
@@ -690,16 +686,6 @@ describe("Hit", () => {
     expect(hit.frames[0].entity).toBe("@");
   });
 
-  it("defaults to 'x' when symbol has no getEntity", () => {
-    const hit = new Hit(null);
-    expect(hit.frames[0].entity).toBe("x");
-  });
-
-  it("defaults to 'x' when agentSymbol is undefined", () => {
-    const hit = new Hit(undefined);
-    expect(hit.frames[0].entity).toBe("x");
-  });
-
   it("randomSeed returns false", () => {
     expect(new Hit({ symbol: { entity: "@" } }).randomSeed()).toBe(false);
   });
@@ -748,7 +734,7 @@ describe("Open", () => {
   });
 
   it("removes itself when frame >= frames.length", () => {
-    const open = new Open();
+    const open = new Open(() => {});
     const cell = makeCell();
 
     open.onFrame(null, cell, 3);
@@ -772,13 +758,6 @@ describe("Open", () => {
     open.onFrame(null, cell, 1);
     open.onFrame(null, cell, 2);
     expect(cell.removeEffect).not.toHaveBeenCalled();
-  });
-
-  it("works with no onComplete callback", () => {
-    const open = new Open();
-    const cell = makeCell();
-
-    expect(() => open.onFrame(null, cell, 3)).not.toThrow();
   });
 
   it("SERIALIZER creates a new Open", () => {
@@ -854,11 +833,6 @@ describe("Fade", () => {
     expect(fade.frames[0].entity).toBe("@");
   });
 
-  it("defaults to 'x' when symbol is null", () => {
-    const fade = new Fade(null);
-    expect(fade.frames[0].entity).toBe("x");
-  });
-
   it("randomSeed returns false", () => {
     expect(new Fade(Sym.of("@", WHITE)).randomSeed()).toBe(false);
   });
@@ -876,7 +850,7 @@ describe("Fade", () => {
   });
 
   it("removes itself when frame >= frames.length", () => {
-    const fade = new Fade(Sym.of("@", WHITE));
+    const fade = new Fade(Sym.of("@", WHITE), () => {});
     const cell = makeCell();
 
     fade.onFrame(null, cell, 3);
@@ -897,12 +871,6 @@ describe("Fade", () => {
     vi.useRealTimers();
   });
 
-  it("works with no onComplete", () => {
-    const fade = new Fade(Sym.of("@", WHITE));
-    const cell = makeCell();
-
-    expect(() => fade.onFrame(null, cell, 3)).not.toThrow();
-  });
 });
 
 // ── InFlightItem ──────────────────────────────────────────────────────────────
@@ -948,7 +916,7 @@ describe("InFlightItem", () => {
     };
   }
 
-  function makeFlightEvent(game = null) {
+  function makeFlightEvent(game = { _runAgentTurns: vi.fn(), _showCancelMessage: vi.fn() }) {
     return new GameEvent(makePlayer(), null, game);
   }
 
@@ -1030,7 +998,7 @@ describe("InFlightItem", () => {
   it("intercepts a non-penetrable agent and lands", () => {
     const item = makeFlightItem();
     item.is = vi.fn((f) => (f & AMMUNITION) === f);
-    const flight = new InFlightItem(item, EAST, null);
+    const flight = new InFlightItem(item, EAST, makeFlightAgent(0));
     const agent = makeFlightAgent(0);
     const nextCell = makeFlightCell(1, 0, {}, { terrain: null, agent });
     const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
@@ -1051,7 +1019,7 @@ describe("InFlightItem", () => {
 
   it("calls item.onHit when the hit agent is the player", () => {
     const item = makeFlightItem();
-    const flight = new InFlightItem(item, EAST, null);
+    const flight = new InFlightItem(item, EAST, makeFlightAgent(0));
     const nextCell = makeFlightCell(1, 0, {}, { terrain: null, agent: makeFlightAgent(PLAYER) });
     const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
     flight.onFrame(makeFlightEvent(), cell, 0);
@@ -1079,7 +1047,7 @@ describe("InFlightItem", () => {
   });
 
   it("processes kills: calls onDie and removeAgent for each killed agent", () => {
-    const flight = new InFlightItem(makeFlightItem(), EAST, null);
+    const flight = new InFlightItem(makeFlightItem(), EAST, makeFlightAgent(0));
     const deadAgent = makeFlightAgent(0);
     const deadCell = makeFlightCell(2, 2);
     const interceptor = makeFlightAgent(0);
@@ -1092,7 +1060,7 @@ describe("InFlightItem", () => {
   });
 
   it("keeps flying through a PENETRABLE agent", () => {
-    const flight = new InFlightItem(makeFlightItem(), EAST, null);
+    const flight = new InFlightItem(makeFlightItem(), EAST, makeFlightAgent(0));
     const agent = makeFlightAgent(PENETRABLE);
     const nextCell = makeFlightCell(1, 0, {}, { terrain: null, agent });
     const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
@@ -1141,11 +1109,6 @@ describe("InFlightItem", () => {
     expect(mockGame._runAgentTurns).toHaveBeenCalled();
   });
 
-  it("does not throw when event.game is null (no _runAgentTurns available)", () => {
-    const flight = new InFlightItem(makeFlightItem(), EAST, null);
-    const cell = makeFlightCell(0, 0);
-    expect(() => flight.onFrame(makeFlightEvent(null), cell, 0)).not.toThrow();
-  });
 });
 
 // ── registerEffects ───────────────────────────────────────────────────────────

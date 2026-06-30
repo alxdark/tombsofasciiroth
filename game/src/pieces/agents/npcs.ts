@@ -96,7 +96,7 @@ export class NPC extends AbstractAgent implements Animatable {
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (this._state.isOff()) {
-      const playerCell = event.board?.getCurrentCell();
+      const playerCell = event.board.getCurrentCell();
       if (
         this._hasColor(this._questColor) &&
         playerCell &&
@@ -123,8 +123,8 @@ export class NPC extends AbstractAgent implements Animatable {
 
   onHitBy(event: GameEvent, agentLoc: Cell, agent: Agent, dir: Direction) {
     if (this._state.isOff()) {
-      const selected = event.player?.bag?.getSelected?.();
-      if (selected?.is?.(MELEE_WEAPON) && !this._isQuestProvider()) {
+      const selected = event.player.bag.getSelected();
+      if (selected.is(MELEE_WEAPON) && !this._isQuestProvider()) {
         this._alert(event.board);
       } else {
         const cell = agentLoc.getAdjacentCell(dir);
@@ -136,14 +136,13 @@ export class NPC extends AbstractAgent implements Animatable {
   }
 
   onHitByItem(event: GameEvent, itemLoc: Cell, item: Item, dir: Direction) {
-    super.onHitByItem?.(event, itemLoc, item, dir);
+    super.onHitByItem(event, itemLoc, item, dir);
     if (this._state.isOff() && item.is(AMMUNITION)) {
       this._alert(event.board);
     }
   }
 
   _alert(board: Board) {
-    if (!board) return;
     board.visit((cell) => {
       const agent = cell.agent;
       if (
@@ -172,12 +171,12 @@ export class NPC extends AbstractAgent implements Animatable {
     const board = event.board;
     const player = event.player;
     if (this._hasColor(this._questColor)) {
-      board?.fireColorEvent(event, this._questColor, cell);
+      board.fireColorEvent(event, this._questColor, cell);
     } else if (
       this._hasColor(this._doneColor) &&
       player.matchesFlagOrItem(this._flag)
     ) {
-      board?.fireColorEvent(event, this._doneColor, cell);
+      board.fireColorEvent(event, this._doneColor, cell);
     } else if (this._message) {
       events.fireModalMessage(this._message);
     }

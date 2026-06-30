@@ -147,7 +147,7 @@ export class DualTerrain extends Terrain {
   state: State;
   constructor(terrain1: Terrain, terrain2: Terrain, state: State, color: Color) {
     const active = state.isOn() ? terrain1 : terrain2;
-    super(active.name, active.flags, color ?? NONE, active.symbol);
+    super(active.name, active.flags, color, active.symbol);
     this.terrain1 = terrain1;
     this.terrain2 = terrain2;
     this.state = state;
@@ -663,10 +663,8 @@ export class PieceCreator extends Decorator {
   onColorEventInternal(event: GameEvent, color: Color, cell: Cell) {
     if (color !== this.color) return;
     const target = this.atOrigin ? (event._originCell ?? cell) : cell;
-    if (target) {
-      if (this.piece instanceof Agent && target.agent == null) target.setAgent(this.piece);
-      else if (this.piece instanceof Item) target.addItem(this.piece);
-    }
+    if (this.piece instanceof Agent && target.agent == null) target.setAgent(this.piece);
+    else if (this.piece instanceof Item) target.addItem(this.piece);
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain, color, piece, atOrigin]: string[]) {
@@ -718,7 +716,7 @@ export class AgentDestroyer extends Decorator {
    * it entered from as soon as it steps onto this cell.
    */
   onAgentEnterInternal(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
-    if (!this.color || this.color === NONE) {
+    if (this.color === NONE) {
       cell.getAdjacentCell(dir.reverse)?.removeAgent(agent);
     }
   }
@@ -1176,7 +1174,7 @@ export class Cliff extends Decorator {
     if (!super.canEnter(agent, cell, dir)) {
       return false;
     }
-    const behind = cell.getAdjacentCell?.(dir?.reverse);
+    const behind = cell.getAdjacentCell(dir.reverse);
     if (!behind) {
       return true;
     }
@@ -1200,7 +1198,7 @@ export class Cliff extends Decorator {
     }
   }
   onExitInternal(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    const ahead = cell.getAdjacentCell?.(dir);
+    const ahead = cell.getAdjacentCell(dir);
     if (ahead?.getApparentTerrain()?.name !== this.terrain.name) {
       events.fireMessage(cell, "It's too steep to climb down here.");
       event.cancel();

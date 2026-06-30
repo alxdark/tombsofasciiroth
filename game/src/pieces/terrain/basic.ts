@@ -511,7 +511,7 @@ export class Fence extends ImmobileAgent {
       return new Fence(directionByName(dir) ?? NORTH);
     }
     store(f: Fence) {
-      return `Fence|${f.direction?.name ?? f.direction}`;
+      return `Fence|${f.direction.name}`;
     }
     example() {
       return new Fence(NORTH);
@@ -835,16 +835,12 @@ export class WishingWell extends Terrain {
   }
   onDrop(event: GameEvent, cell: Cell, item: Item) {
     if (!(item instanceof Grenade)) {
-      event.cancelWithMessage(
-        item?.getDefiniteNoun("{0} falls into the well") ??
-        "It falls into the well",
-        cell
-      );
+      event.cancelWithMessage(item.getDefiniteNoun("{0} falls into the well"), cell);
     }
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     event.cancel();
-    const sel = player.bag.getSelected() ?? null;
+    const sel = player.bag.getSelected();
     if (sel instanceof GoldCoin) {
       player.bag.remove(sel);
       if (this._state.isOn()) {
@@ -860,7 +856,7 @@ export class WishingWell extends Terrain {
         cell,
         "You toss a rock into the well. Calming, isn't it?",
       );
-    } else if (sel && sel.name !== EMPTY_HANDED) {
+    } else if (sel.name !== EMPTY_HANDED) {
       events.fireMessage(cell, "Try a coin...");
     }
   }
@@ -966,7 +962,7 @@ export class ForceField extends Terrain implements Animatable {
     const bg = terrain.symbol.getBackground(false);
     const bgOut = terrain.symbol.getBackground(true);
     const sym = state.isOff()
-      ? (terrain.symbol ?? Sym.of("\u2003", NONE))
+      ? terrain.symbol
       : direction === NORTH
         ? Sym.of("|", RED, bg, RED, bgOut)
         : Sym.of("—", RED, bg, RED, bgOut);
@@ -999,20 +995,17 @@ export class ForceField extends Terrain implements Animatable {
       return;
     }
     const bag = player.bag;
-    if (!bag) {
-      return;
-    }
     const entries = [...bag.entries].filter(
       (e) => e.piece.name !== EMPTY_HANDED,
     );
     if (entries.length === 0) {
       return;
     }
-    const prevCell = cell.getAdjacentCell?.(dir?.reverse);
+    const prevCell = cell.getAdjacentCell(dir.reverse);
     for (const entry of entries) {
       const count = entry.count;
       for (let j = 0; j < count; j++) {
-        prevCell?.addItem?.(entry.piece);
+        prevCell?.addItem(entry.piece);
         bag.remove(entry.piece);
       }
     }
@@ -1043,7 +1036,7 @@ export class ForceField extends Terrain implements Animatable {
       );
     }
     store(ff: ForceField) {
-      return `ForceField|${this.esc(ff._terrain)}|${ff._direction?.name ?? "none"}|${ff.color.name}|${ff._state.name}`;
+      return `ForceField|${this.esc(ff._terrain)}|${ff._direction.name}|${ff.color.name}|${ff._state.name}`;
     }
     example() {
       return new ForceField(new Floor(), DIR_NONE, NONE, OFF);
@@ -1073,7 +1066,7 @@ export class Reflector extends Terrain {
             ? "\u2014"
             : "\\";
     super(
-      (color && color !== NONE ? color.name + " " : "") + "Reflector",
+      (color !== NONE ? color.name + " " : "") + "Reflector",
       ETHEREAL | AMMO_ENLIVENER,
       color,
       Sym.of(entity, color, SILVER),
@@ -1090,12 +1083,8 @@ export class Reflector extends Terrain {
     }
   }
   onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
-    if (flier.direction) {
-      const reflected = _reflectedDir(this._reflectorDir, flier.direction);
-      if (reflected) {
-        flier.direction = reflected;
-      }
-    }
+    const reflected = _reflectedDir(this._reflectorDir, flier.direction);
+    flier.direction = reflected;
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([dir, color]: string[]) {
@@ -1105,7 +1094,7 @@ export class Reflector extends Terrain {
       );
     }
     store(r: Reflector) {
-      return `Reflector|${r._reflectorDir?.name ?? r._reflectorDir}|${r.color.name}`;
+      return `Reflector|${r._reflectorDir.name}|${r.color.name}`;
     }
     example() {
       return new Reflector(NORTH, RED);
@@ -1121,7 +1110,7 @@ export class Reflector extends Terrain {
 
 function _reflectorRotate(cell: Cell, reflector: Reflector) {
   const dirNames = ["north", "northeast", "east", "southeast"];
-  const curName = reflector._reflectorDir?.name ?? "east";
+  const curName = reflector._reflectorDir.name;
   const idx = dirNames.indexOf(curName);
   const nextName = dirNames[(idx + 1) % dirNames.length];
   try {
@@ -1153,14 +1142,11 @@ const map: Record<string, Record<string, string>> = {
 };
 
 function _reflectedDir(mirror: Direction, incoming: Direction) {
-  const mirrorName = mirror.name ?? String(mirror);
-  const incomingName = incoming.name ?? String(incoming);
-  const row = map[mirrorName];
-
-  if (!row || !row[incomingName]) {
-    return incoming.reverse ?? incoming;
+  const row = map[mirror.name];
+  if (!row || !row[incoming.name]) {
+    return incoming.reverse;
   }
-  return directionByName(row[incomingName]) ?? incoming;
+  return directionByName(row[incoming.name]) ?? incoming;
 }
 
 /**
@@ -1175,7 +1161,7 @@ export class BeeHive extends Terrain {
     this._hiveColor = color;
   }
   canExit(agent: Agent, cell: Cell, dir: Direction) {
-    return agent?.name === "Killer Bee";
+    return agent.name === "Killer Bee";
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     event.cancel();
@@ -1251,7 +1237,7 @@ export class FarthapodNest extends Terrain {
     this._nestColor = color;
   }
   canExit(agent: Agent, cell: Cell, dir: Direction) {
-    return agent?.name === "Farthapod";
+    return agent.name === "Farthapod";
   }
   onColorEvent(event: GameEvent, color: Color, cell: Cell) {
     if (color !== this._nestColor) return;
@@ -1365,7 +1351,7 @@ export class Turnstile extends Terrain implements Animatable {
       return new Turnstile(directionByName(dir) ?? EAST, colorByName(color) ?? NONE);
     }
     store(t: Turnstile) {
-      return `Turnstile|${t.#direction?.name ?? t.#direction}|${t.color.name}`;
+      return `Turnstile|${t.#direction.name}|${t.color.name}`;
     }
     example() {
       return new Turnstile(EAST, NONE);
@@ -1439,7 +1425,7 @@ export class Shooter extends Terrain implements Animatable {
       );
     }
     store(s: Shooter) {
-      return `Shooter|${this.esc(s._shootAmmo)}|${s._shootDir?.name ?? "none"}|${s.color.name}|${s._shootState.name}`;
+      return `Shooter|${this.esc(s._shootAmmo)}|${s._shootDir.name}|${s.color.name}|${s._shootState.name}`;
     }
     example() {
       return new Shooter(Registry.get("Bullet") as Bullet, NORTH, NONE, ON);
@@ -1595,7 +1581,7 @@ export class EuclideanEngine extends Terrain implements Animatable {
           "The shard is not the right color for this engine",
         );
       }
-    } else if (sel && sel.name !== EMPTY_HANDED) {
+    } else if (sel.name !== EMPTY_HANDED) {
       events.fireMessage(
         cell,
         `It isn't working, and the ${sel.name} doesn't seem to help`,
@@ -1756,7 +1742,7 @@ export class Exchanger extends Terrain {
     if (!otherCell) {
       return;
     }
-    const otherItem = otherCell.topItem ?? null;
+    const otherItem = otherCell.topItem;
     const sel = player.bag.getSelected();
     if (sel instanceof Rock) {
       events.fireMessage(cell, "The exchanger does not accept rocks");

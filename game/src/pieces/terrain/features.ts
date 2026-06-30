@@ -134,7 +134,7 @@ export class Door extends Terrain {
     if (dir.isDiagonal() || dir.isVertical()) event.cancel();
   }
   onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
-    if (this.state.isOff() || flier.direction?.isDiagonal()) event.cancel();
+    if (this.state.isOff() || flier.direction.isDiagonal()) event.cancel();
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([color, state]: string[]) {
@@ -204,7 +204,7 @@ export class Gate extends Terrain {
     TerrainUtils.toggleCellState(cell, this, this.state);
   }
   onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
-    if (flier.direction?.isDiagonal()) event.cancel();
+    if (flier.direction.isDiagonal()) event.cancel();
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([state]: string[]) {
@@ -322,7 +322,7 @@ class CaveEntrance extends Terrain {
     );
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    const msg = event.board?.outside
+    const msg = event.board.outside
       ? "Use 'z' to enter the cave"
       : "Use 'z' to exit the cave";
     events.fireMessage(cell, msg);
@@ -331,8 +331,8 @@ class CaveEntrance extends Terrain {
     if (!dir.isVertical()) return;
     // Outside: can only go DOWN into the cave; inside: can only go UP out of it
     if (
-      (event.board?.outside && dir.name === "up") ||
-      (!event.board?.outside && dir.name === "down")
+      (event.board.outside && dir.name === "up") ||
+      (!event.board.outside && dir.name === "down")
     ) {
       event.cancel();
     }
@@ -365,7 +365,7 @@ export class Chest extends Terrain {
       Sym.of("⊠", color, null, color, BUILDING_FLOOR),
     );
     this.item = item;
-    this.count = count ?? 1;
+    this.count = count;
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (!cell.isBagEmpty) return;
@@ -534,7 +534,7 @@ export class Urn extends Terrain {
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     const sel = player.bag.getSelected();
-    if (sel?.is(MELEE_WEAPON)) {
+    if (sel.is(MELEE_WEAPON)) {
       events.fireMessage(cell, "You smash open the urn");
       this.#smashUrn(cell);
     } else {
@@ -720,7 +720,7 @@ export class Altar extends Terrain {
     if (direction === WEST || direction.name === "west") {
       entity = "[";
       fg = DARKGRAY;
-    } else if (direction === EAST || direction?.name === "east") {
+    } else if (direction === EAST || direction.name === "east") {
       entity = "]";
       fg = DARKGRAY;
     } else {
@@ -735,7 +735,7 @@ export class Altar extends Terrain {
       return new Altar(directionByName(direction) ?? DIR_NONE);
     }
     store(a: Altar) {
-      return `Altar|${a._direction?.name ?? String(a._direction)}`;
+      return `Altar|${a._direction.name}`;
     }
     example() {
       return new Altar(DIR_NONE);
@@ -916,7 +916,7 @@ export class Pylon extends Terrain implements Animatable {
       } else {
         event.cancelWithMessage("The pylon must be activated.", cell);
       }
-    } else if (dir != null) {
+    } else {
       player.teleport(event, dir, this._boardID, this._x, this._y);
     }
   }
@@ -928,11 +928,11 @@ export class Pylon extends Terrain implements Animatable {
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (this.state.isOn()) {
-      const outside = cell.board.outside ?? false;
-      const bg = cell.terrain?.symbol.getBackground(outside);
+      const outside = cell.board.outside;
+      const bg = cell.terrain.symbol.getBackground(outside);
       if (bg) {
         const nfg = oscillate(this.color, NONE, 15, frame);
-        const nbg = oscillate(bg ?? NONE, this.color, 15, frame);
+        const nbg = oscillate(bg, this.color, 15, frame);
         cell._animTerrainSymbol = Sym.of("Δ", nfg, nbg, nfg, nbg);
         cell.board.notifyCellChange(cell);
       }

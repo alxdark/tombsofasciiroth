@@ -309,7 +309,6 @@ class BubblingLava extends Terrain implements Animatable {
   }
   /** @private */
   _findAdjacentLava(cell: Cell): Cell | null {
-    if (!cell) return null;
     const dirs = [
       [1, 0],
       [-1, 0],

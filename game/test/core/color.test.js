@@ -107,8 +107,8 @@ describe("nameByColor", () => {
     expect(nameByColor("#0000FF")).toBe(BLUE);
   });
 
-  it("returns undefined for an unknown hex", () => {
-    expect(nameByColor("#123456")).toBeUndefined();
+  it("returns null for an unknown hex", () => {
+    expect(nameByColor("#123456")).toBeNull();
   });
 
   it("returns null for falsy input", () => {

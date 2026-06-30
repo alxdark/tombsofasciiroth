@@ -59,8 +59,8 @@ function oscillateComponent(start: number, end: number, frames: number, frame: n
 }
 
 export function oscillate(from: Color, to: Color, rate: number, frame: number): Color {
-  const fHex = from?.hex ?? from?.toString() ?? "#000000";
-  const tHex = to?.hex ?? to?.toString() ?? "#000000";
+  const fHex = from.hex;
+  const tHex = to.hex;
   const [fr, fg, fb] = hexToRgb(fHex);
   const [tr, tg, tb] = hexToRgb(tHex);
   const r = oscillateComponent(fr, tr, rate, frame);
@@ -107,7 +107,7 @@ export class Fire extends Effect implements Animatable {
       const agent = cell.agent;
       if (agent && agent.is(ORGANIC) && agent.not(FIRE_RESISTANT)) {
         if (agent.changeHealth(FIRE_DAMAGE) === 0) {
-          agent.onDie?.(event, cell);
+          agent.onDie(event, cell);
           cell.removeAgent(agent);
           cell.addEffect(new Hit(agent));
         }
@@ -159,7 +159,7 @@ export class PoisonCloud extends Effect implements Animatable {
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     const outside = cell.board.outside;
-    const terrainBg = cell.terrain?.symbol?.getBackground(outside) ?? NONE;
+    const terrainBg = cell.terrain?.symbol.getBackground(outside) ?? NONE;
     const cloudBg = this.frames[0].getBackground(outside) as Color;
     const newBg = oscillate(terrainBg, cloudBg, 5, frame);
     cell._animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
@@ -206,7 +206,7 @@ export class EnergyCloud extends Effect implements Animatable {
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     const outside = cell.board.outside;
-    const terrainBg = cell.terrain?.symbol?.getBackground(outside) ?? NONE;
+    const terrainBg = cell.terrain?.symbol.getBackground(outside) ?? NONE;
     const cloudBg = this.frames[0].getBackground(outside) as Color;
     const newBg = oscillate(terrainBg, cloudBg, 7, frame);
     cell._animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
@@ -249,7 +249,7 @@ export class ResistancesCloud extends Effect {
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     const outside = cell.board.outside;
-    const terrainBg = cell.terrain?.symbol?.getBackground(outside) ?? NONE;
+    const terrainBg = cell.terrain?.symbol.getBackground(outside) ?? NONE;
     const cloudBg = this.frames[0].getBackground(outside) as Color;
     const newBg = oscillate(terrainBg, cloudBg, 7, frame);
     cell._animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
@@ -300,8 +300,7 @@ export class ResistancesCloud extends Effect {
  */
 export class Hit extends Effect {
   constructor(agent: Agent) {
-    // this is complicated for a test, but seems spurious: there should always be an agent
-    const entity = agent?.symbol?.entity ?? 'x';
+    const entity = agent.symbol.entity;
     super("Hit", [Sym.of(entity, BLACK, RED)], NONE);
   }
   isAboveAgent() {
@@ -334,9 +333,7 @@ export class Open extends Effect {
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame >= this.frames.length) {
-      if (this._onComplete) {
-        this._onComplete();
-      }
+      this._onComplete();
       cell.removeEffect(this);
       return;
     }
@@ -402,14 +399,14 @@ export class Smash extends Effect {
 export class Fade extends Effect {
   private _onComplete: () => void;
   constructor(symbol: Sym, onComplete: () => void) {
-    const entity = symbol?.entity ?? "x";
+    const entity = symbol.entity;
     const symbols = [
       Sym.of(entity, WHITE),
       Sym.of(entity, LESSNEARBLACK),
       Sym.of(entity, BLACK),
     ];
     super("Fade", symbols, NONE);
-    this._onComplete = onComplete ?? null;
+    this._onComplete = onComplete;
   }
   isAboveAgent() {
     return true;
@@ -420,7 +417,7 @@ export class Fade extends Effect {
       // Defer so the callback runs after the current animation tick completes.
       // This mirrors Java's loadingTimer pattern: the board swap never happens
       // mid-tick, so the old board's animation loop finishes cleanly first.
-      if (this._onComplete) setTimeout(this._onComplete, 0);
+      setTimeout(this._onComplete, 0);
       return;
     }
     this.frameIndex = frame;
@@ -448,7 +445,7 @@ export class InFlightItem extends Effect {
     this.originator = originator;
   }
   get currentSymbol() {
-    return this.item.symbol ?? this.frames[this.frameIndex];
+    return this.item.symbol;
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     const board = cell.board;
@@ -458,7 +455,7 @@ export class InFlightItem extends Effect {
     cell.terrain?.onFlyOut(projEvent, cell, this);
     cell.removeEffect(this);
     if (projEvent.isCancelled) {
-      projEvent.game?._showCancelMessage(projEvent);
+      projEvent.game._showCancelMessage(projEvent);
       return;
     }
 
@@ -478,14 +475,14 @@ export class InFlightItem extends Effect {
     if (nextCell.agent) {
       const agent = nextCell.agent;
       agent.onHitByItem(projEvent, nextCell, this.item, this.direction);
-      const isPlayerOriginator = this.originator?.is?.(PLAYER);
+      const isPlayerOriginator = this.originator.is(PLAYER);
       const isPlayerTarget = agent.is(PLAYER);
       if (agent !== this.originator && (isPlayerOriginator || isPlayerTarget)) {
-        this.item.onHit?.(projEvent, nextCell, agent);
+        this.item.onHit(projEvent, nextCell, agent);
       }
       if (projEvent.kills) {
         for (const { cell: killCell, agent: killed } of projEvent.kills) {
-          killed.onDie?.(projEvent, killCell);
+          killed.onDie(projEvent, killCell);
           killCell.removeAgent(killed);
           killCell.addEffect(new Hit(killed));
         }
@@ -499,21 +496,21 @@ export class InFlightItem extends Effect {
   }
   #land(event: GameEvent, cell: Cell) {
     if (this.item.is(AMMUNITION)) {
-      this.item.onThrowEnd?.(event, cell);
+      this.item.onThrowEnd(event, cell);
     } else {
       const landEvent = new GameEvent(event.player, cell.board, event.game);
       this.item.onThrowEnd(landEvent, cell);
       if (!landEvent.isCancelled) {
         cell.terrain?.onDrop(landEvent, cell, this.item);
         if (landEvent.isCancelled) {
-          event.game?._showCancelMessage(landEvent);
+          event.game._showCancelMessage(landEvent);
         }
         if (!landEvent.isCancelled) {
           cell.addItem(this.item);
         }
       }
     }
-    event.game?._runAgentTurns(event);
+    event.game._runAgentTurns(event);
   }
 }
 

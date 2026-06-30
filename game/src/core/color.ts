@@ -228,10 +228,7 @@ export function colorByName(name: string): Color | null {
  * @returns {string|null}
  */
 export function nameByColor(hex: string): Color | null {
-  if (hex) {
-    return byHex.get(hex);
-  }
-  return null;
+  return byHex.get(hex) ?? null;
 }
 
 /** All registered color names → Color instances. */

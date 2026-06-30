@@ -75,7 +75,6 @@ export function getDistance(cell1: Cell, cell2: Cell) {
 }
 
 export function getDirectionToCell(origin: Cell, target: Cell) {
-  if (!target) return null;
   const dx = target.x - origin.x;
   const dy = target.y - origin.y;
   if (dx === 0 && dy === 0) return null;
@@ -114,9 +113,9 @@ function isMoveViable(board: Board, from: Cell, agent: Agent, dir: Direction, ta
   if (!next) {
     return false;
   }
-  if (from.terrain && !from.terrain.canExit(agent, from, dir)) return false;
+  if (!from.terrain.canExit(agent, from, dir)) return false;
 
-  const isAttackingPlayer = targeting._attackPlayer && next.agent?.is?.(PLAYER);
+  const isAttackingPlayer = targeting._attackPlayer && next.agent?.is(PLAYER);
   if (!next.canEnter(from, agent, dir, isAttackingPlayer)) {
     return false;
   }

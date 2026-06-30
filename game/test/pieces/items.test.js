@@ -128,7 +128,7 @@ function makeCell(overrides = {}) {
     x: 5,
     y: 5,
     board,
-    terrain: { is: vi.fn(() => false), name: "Floor" },
+    terrain: { is: vi.fn(() => false), name: "Floor", symbol: { getBackground: vi.fn(() => NONE) } },
     agent: null,
     addItem: vi.fn(),
     removeItem: vi.fn(),

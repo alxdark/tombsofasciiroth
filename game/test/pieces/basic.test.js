@@ -119,7 +119,7 @@ function makeEvent(overrides = {}) {
   };
 }
 
-function makeBag(selected = null, entries = []) {
+function makeBag(selected = { name: "Empty-handed", is: vi.fn(() => false) }, entries = []) {
   return {
     getSelected: vi.fn(() => selected),
     selected,
@@ -457,12 +457,6 @@ describe("Fence", () => {
     expect(Fence.SERIALIZER.store(f)).toBe("Fence|north");
   });
 
-  it("serializer store falls back to direction when name is absent", () => {
-    const f = new Fence(NORTH);
-    f.direction = { toString: () => "east" }; // no .name → triggers ?? fallback
-    expect(Fence.SERIALIZER.store(f)).toBe("Fence|east");
-  });
-
   it("serializer example returns a Fence", () => {
     expect(Fence.SERIALIZER.example()).toBeInstanceOf(Fence);
   });
@@ -630,14 +624,6 @@ describe("WishingWell", () => {
     expect(event.cancelWithMessage).not.toHaveBeenCalled();
   });
 
-  it("onDrop cancels for null item with fallback message", () => {
-    const event = makeEvent();
-    wellOn.onDrop(event, makeCell(), null);
-    expect(event.cancelWithMessage).toHaveBeenCalledWith(
-      "It falls into the well", expect.anything()
-    );
-  });
-
   it("onEnter always cancels", () => {
     const player = makePlayer({ bag: makeBag() });
     const event = makeEvent();
@@ -737,13 +723,6 @@ describe("WishingWell", () => {
     expect(messageSpy).not.toHaveBeenCalled();
   });
 
-  it("null selection does not fire message", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
-    const player = makePlayer({ bag: makeBag(null) });
-    wellOn.onEnter(makeEvent(), player, makeCell(), NORTH);
-    expect(messageSpy).not.toHaveBeenCalled();
-  });
-
   it("serializer roundtrips", () => {
     expect(Registry.serialize(wellOn)).toBe("WishingWell|Floor|on");
     expect(Registry.serialize(wellOff)).toBe("WishingWell|Floor|off");
@@ -838,13 +817,6 @@ describe("ForceField", () => {
     expect(modalSpy).not.toHaveBeenCalled();
   });
 
-  it("onEnter ON with no bag (null) returns early", () => {
-    const modalSpy = vi.spyOn(events, "fireModalMessage");
-    const player = { bag: null }; // bag is null → if (!bag) return
-    ffOn.onEnter(makeEvent(), player, makeCell(), EAST);
-    expect(modalSpy).not.toHaveBeenCalled();
-  });
-
   it("onEnter ON with items strips them and fires modal message", () => {
     const modalSpy = vi.spyOn(events, "fireModalMessage");
     const item = new Rock();
@@ -883,11 +855,6 @@ describe("ForceField", () => {
 
   it("serializer roundtrips 4-arg format", () => {
     expect(Registry.serialize(ffOn)).toBe("ForceField|Floor|north|Red|on");
-  });
-
-  it("serializer store with null direction uses 'none'", () => {
-    const ff = new ForceField(Registry.get("Floor"), null, RED, ON);
-    expect(ForceField.SERIALIZER.store(ff)).toContain("|none|");
   });
 
   it("serializer 3-arg legacy create", () => {
@@ -943,12 +910,6 @@ describe("Reflector", () => {
     r.onFlyOver(makeEvent(), makeCell(), flier);
     expect(flier.direction).not.toBe(NORTHWEST);
     expect(flier.direction).toBe(SOUTHWEST);
-  });
-
-  it("onFlyOver does nothing if flier has no direction", () => {
-    const flier = {};
-    r.onFlyOver(makeEvent(), makeCell(), flier);
-    expect(flier.direction).toBeUndefined();
   });
 
   it("onFlyOver uses reverse for unmapped direction", () => {
@@ -1022,20 +983,6 @@ describe("Reflector rotation via Registry", () => {
     expect(next._reflectorDir?.name).toBe("southeast");
   });
 
-  it("rotation with null _reflectorDir defaults to east in curName", () => {
-    // Create a fresh registered key instance and nullify _reflectorDir
-    const r = Registry.get("Reflector|east|None");
-    const r2 = new Reflector(EAST, NONE);
-    // Temporarily swap the _reflectorDir to null to trigger ?? "east" fallback
-    // Store key is looked up from r2 directly (not in registry)
-    // Instead, mock serialize to return a valid key
-    vi.spyOn(Registry, "serialize").mockReturnValueOnce("Reflector|east|None");
-    r2._reflectorDir = null; // triggers ?. ?? "east" fallback on line 1106
-    const cell = makeCell({ setTerrain: vi.fn() });
-    r2.onEnter(makeEvent(), null, cell, NORTH);
-    // "east" → next is "southeast"
-    expect(cell.setTerrain).toHaveBeenCalled();
-  });
 });
 
 // ── BeeHive ───────────────────────────────────────────────────────────────────
@@ -1616,15 +1563,6 @@ describe("EuclideanEngine", () => {
     expect(TerrainUtils.toggleCellState).not.toHaveBeenCalled();
   });
 
-  it("onEnter with null selection does nothing extra", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
-    const bag = makeBag(null);
-    const player = makePlayer({ bag });
-    const event = makeEvent({ board: makeBoard({ visit: vi.fn() }) });
-    engineOff.onEnter(event, player, makeCell(), NORTH);
-    expect(messageSpy).not.toHaveBeenCalled();
-  });
-
   it("_checkAllEnginesOn activates transporter when 4 engines on", () => {
     const messageSpy = vi.spyOn(events, "fireMessage");
     const fakeEngine = new EuclideanEngine(RED, ON);
@@ -2006,12 +1944,6 @@ describe("Serializer store() methods", () => {
     expect(Reflector.SERIALIZER.store(r)).toBe("Reflector|east|None");
   });
 
-  it("Reflector.SERIALIZER.store with null _reflectorDir uses fallback", () => {
-    const r = new Reflector(EAST, NONE);
-    r._reflectorDir = null; // nullify to trigger ?. and ?? fallback
-    const result = Reflector.SERIALIZER.store(r);
-    expect(result).toBe("Reflector|null|None");
-  });
   it("BeeHive.SERIALIZER.store returns correct key", () => {
     const bh = Registry.get("BeeHive|Red|off");
     expect(BeeHive.SERIALIZER.store(bh)).toBe("BeeHive|Red|off");
@@ -2196,8 +2128,4 @@ describe("Serializer create() fallback branches", () => {
     expect(t.color).toBe(NONE);
   });
 
-  it("Shooter.SERIALIZER.store with null _shootDir uses 'none'", () => {
-    const s = new Shooter(Registry.get("Floor"), null, RED, ON);
-    expect(Shooter.SERIALIZER.store(s)).toContain("|none|");
-  });
 });

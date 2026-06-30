@@ -129,7 +129,7 @@ function makeEvent(overrides = {}) {
   };
 }
 
-function makeBag(selected = null) {
+function makeBag(selected = { is: vi.fn(() => false) }) {
   return {
     getSelected: vi.fn(() => selected),
     selected,
@@ -561,11 +561,6 @@ describe("Gate", () => {
       expect(event.cancel).not.toHaveBeenCalled();
     });
 
-    it("null direction → no cancel", () => {
-      const event = makeEvent();
-      new Gate(ON).onFlyOver(event, makeCell(), { direction: null });
-      expect(event.cancel).not.toHaveBeenCalled();
-    });
   });
 
   describe("serializer", () => {
@@ -820,9 +815,7 @@ describe("Chest", () => {
       expect(chest.count).toBe(3);
     });
 
-    it("count defaults to 1 when null", () => {
-      expect(new Chest(null, null, RED).count).toBe(1);
-    });
+
   });
 
   describe("onEnter", () => {
@@ -1851,13 +1844,6 @@ describe("Pylon", () => {
       );
     });
 
-    it("ON + null dir → no teleport", () => {
-      const player = makePlayer();
-      const pylon = new Pylon(RED, ON, "board1", 3, 7);
-      const event = makeEvent();
-      pylon.onEnter(event, player, makeCell(), null);
-      expect(player.teleport).not.toHaveBeenCalled();
-    });
   });
 
   describe("onExit", () => {

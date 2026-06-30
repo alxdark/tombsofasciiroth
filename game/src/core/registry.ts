@@ -92,7 +92,7 @@ export const Registry = {
       } catch (e) {
         continue; // legacy shim with no example
       }
-      if (ex?.is?.(NOT_EDITABLE)) continue;
+      if (ex.is(NOT_EDITABLE)) continue;
       if (ex instanceof Effect) continue;
       let tag;
       try {

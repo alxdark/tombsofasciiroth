@@ -1411,6 +1411,7 @@ describe("_meleeAttack", () => {
         ev.kill(targetCell, target);
       }),
       onDie: vi.fn(),
+      symbol: { entity: "@" },
     };
     targetCell.agent = target;
     const fromCell = makeCell({ agent: player });

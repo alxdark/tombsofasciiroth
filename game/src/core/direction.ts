@@ -20,7 +20,7 @@ export class Direction {
 
   /** Direction in the opposite direction. */
   get reverse(): Direction {
-    return byName.get(this.#reverseName) ?? UP;
+    return byName.get(this.#reverseName)!;
   }
 
   isDiagonal(): boolean {

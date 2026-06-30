@@ -27,7 +27,7 @@ function makeCell(x = 5, y = 5, overrides = {}) {
     x,
     y,
     visited: 0,
-    terrain: null,
+    terrain: { canExit: vi.fn(() => true) },
     agent: null,
     isBagEmpty: true,
     containsMeat: vi.fn(() => false),
@@ -155,10 +155,6 @@ describe("getDistance", () => {
 // ── getDirectionToCell ────────────────────────────────────────────────────────
 
 describe("getDirectionToCell", () => {
-  it("returns null when target is null", () => {
-    expect(getDirectionToCell(makeCell(5, 5), null)).toBeNull();
-  });
-
   it("returns null when origin and target are the same position", () => {
     expect(getDirectionToCell(makeCell(5, 5), makeCell(5, 5))).toBeNull();
   });

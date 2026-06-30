@@ -47,7 +47,10 @@ function makeEvent(overrides = {}) {
       return false;
     },
     board: { fireColorEvent: vi.fn() },
-    player: { matchesFlagOrItem: vi.fn(() => false) },
+    player: {
+      bag: { getSelected: vi.fn(() => ({ is: vi.fn(() => false) })) },
+      matchesFlagOrItem: vi.fn(() => false),
+    },
     ...overrides,
   };
 }
@@ -295,20 +298,6 @@ describe("NPC._talk", () => {
     expect(modalSpy).toHaveBeenCalledWith("Plain message");
   });
 
-  it("does nothing when board is null/undefined and questColor is set", () => {
-    const npc = new Commoner(
-      stateFromString("off"),
-      NONE,
-      "Hi",
-      RED,
-      BLUE,
-      "msg",
-      "flag",
-    );
-    const event = { board: null, player: { matchesFlagOrItem: vi.fn() } };
-    // Should not throw (uses optional chaining board?.fireColorEvent)
-    expect(() => npc._talk(event, null)).not.toThrow();
-  });
 
   it("does nothing when message is falsy and no colors", () => {
     const npc = new Commoner(stateFromString("off"), NONE, "");

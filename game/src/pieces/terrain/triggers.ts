@@ -504,7 +504,7 @@ function _resolveTerrain(arg: string | Terrain): Terrain {
 }
 
 function _playerHas(player: Player, test: string) {
-  if (!player || !test) {
+  if (!test) {
     return false;
   }
   const flag = getFlag(test);

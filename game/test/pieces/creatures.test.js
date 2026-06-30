@@ -76,6 +76,7 @@ function makeCell(x = 5, y = 5) {
     x,
     y,
     board,
+    terrain: { canExit: vi.fn(() => true) },
     addItem: vi.fn(),
     removeAgent: vi.fn(),
     setAgent: vi.fn(),
@@ -162,13 +163,6 @@ describe("AbstractAgent", () => {
       expect(event.board.fireColorEvent).not.toHaveBeenCalled();
     });
 
-    it("does not fire color event when color is null", () => {
-      const a = new AbstractAgent("T", 0, null, 0, Sym.of("X", RED));
-      const event = makeEvent();
-      const cell = makeCell();
-      a.onDie(event, cell);
-      expect(event.board.fireColorEvent).not.toHaveBeenCalled();
-    });
   });
 
   describe("onHitBy", () => {
@@ -1436,12 +1430,6 @@ describe("Tetrite", () => {
     expect(t.is(ORGANIC)).toBe(true);
   });
 
-  it("null generation defaults to 0 with SEAGREEN color", () => {
-    const t = new Tetrite(null);
-    expect(t._generation).toBe(0);
-    expect(t.symbol.color).toBe(SEAGREEN);
-  });
-
   it("onHit deals 10 damage", () => {
     const agent = { changeHealth: vi.fn() };
     new Tetrite(0).onHit({}, {}, {}, agent);
@@ -1597,10 +1585,6 @@ describe("Triffid", () => {
 // ── Tumbleweed ────────────────────────────────────────────────────────────────
 
 describe("Tumbleweed", () => {
-  it("throws if constructed without a direction", () => {
-    expect(() => new Tumbleweed(null)).toThrow();
-  });
-
   it("has name 'Tumbleweed' and '*' glyph", () => {
     const tw = new Tumbleweed(NORTH);
     expect(tw.name).toBe("Tumbleweed");
