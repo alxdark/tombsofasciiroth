@@ -149,15 +149,15 @@ const DAMAGE = {
  * INDESTRUCTIBLE agents have chanceToHit = -500 (virtually impossible to kill).
  */
 export class AbstractAgent extends Agent {
-  #chanceToHit: number;
-  get chanceToHit(): number { return this.#chanceToHit; }
+  chanceToHit: number;
+
   constructor(name: string, flags: number, color: Color, chanceToHit: number, symbol: Sym) {
     super(name, flags, color, symbol);
-    this.#chanceToHit = chanceToHit;
+    this.chanceToHit = chanceToHit;
   }
 
   changeHealth(delta: number): number {
-    const test = this.#chanceToHit + delta;
+    const test = this.chanceToHit + delta;
     return Math.random() * 100 <= test ? 0 : 1;
   }
 
@@ -241,14 +241,12 @@ export class Boulder extends AbstractBoulder {
 }
 
 export class RollingBoulder extends AbstractBoulder implements Animatable {
-  #direction: Direction;
-  #state: State;
-  get direction(): Direction { return this.#direction; }
-  get state(): State { return this.#state; }
+  direction: Direction;
+  state: State;
   constructor(direction: Direction, color: Color, state: State) {
     super("Rolling Boulder", 0, color, INDESTRUCTIBLE, Sym.of("O", BROWN));
-    this.#direction = direction;
-    this.#state = state;
+    this.direction = direction;
+    this.state = state;
   }
   randomSeed(): boolean {
     return true;
@@ -257,25 +255,25 @@ export class RollingBoulder extends AbstractBoulder implements Animatable {
     // Deal rolling damage; if it kills the player stop here.
     if (player.changeHealth(DAMAGE.BOULDER) === 0) return;
     // Push the player one step further in the rolling direction if possible.
-    const beyond = playerCell.getAdjacentCell(this.#direction);
-    if (beyond && beyond.canEnter(playerCell, player, this.#direction)) {
-      game.movePlayer(this.#direction);
+    const beyond = playerCell.getAdjacentCell(this.direction);
+    if (beyond && beyond.canEnter(playerCell, player, this.direction)) {
+      game.movePlayer(this.direction);
     } else {
       // Player is trapped between boulder and obstacle — crush damage.
       player.changeHealth(500);
     }
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
-    if (this.#state.isOn() && frame % 5 === 0) {
+    if (this.state.isOn() && frame % 5 === 0) {
       const event = game.createEvent();
-      game.agentMoveInDirection(event, cell, this, this.#direction);
+      game.agentMoveInDirection(event, cell, this, this.direction);
     }
   }
   onColorEvent(event: GameEvent, color: Color, cell: Cell) {
-    if (color === this.color && this.#state.isOff()) {
+    if (color === this.color && this.state.isOff()) {
       cell.removeAgent(this);
       const next = Registry.get(
-        `RollingBoulder|${this.#direction.name}|${this.color.name}|on`,
+        `RollingBoulder|${this.direction.name}|${this.color.name}|on`,
       ) as Agent;
       cell.setAgent(next);
     }
@@ -292,7 +290,7 @@ export class RollingBoulder extends AbstractBoulder implements Animatable {
       );
     }
     store(b: RollingBoulder) {
-      return `RollingBoulder|${b.#direction.name}|${b.color.name}|${b.#state}`;
+      return `RollingBoulder|${b.direction.name}|${b.color.name}|${b.state}`;
     }
     example() {
       return new RollingBoulder(EAST, NONE, stateFromString("off"));
@@ -313,10 +311,8 @@ export class Pusher extends AbstractAgent implements Animatable {
     [EAST.name]: "►",
     [WEST.name]: "◄",
   };
-  #direction: Direction;
-  #state: State;
-  get direction(): Direction { return this.#direction; }
-  get state(): State { return this.#state; }
+  direction: Direction;
+  state: State;
   constructor(direction: Direction, color: Color, state: State) {
     const glyph = Pusher.SYMBOLS[direction.name];
     super(
@@ -326,23 +322,23 @@ export class Pusher extends AbstractAgent implements Animatable {
       INDESTRUCTIBLE,
       Sym.of(glyph, LIGHTSTEELBLUE, null, MIDNIGHTBLUE, null),
     );
-    this.#direction = direction;
-    this.#state = state;
+    this.direction = direction;
+    this.state = state;
   }
   onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
     agent.changeHealth(DAMAGE.PUSHER);
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
-    if (this.#state.isOn() && frame % 6 === 0) {
+    if (this.state.isOn() && frame % 6 === 0) {
       const event = game.createEvent();
-      game.agentMoveInDirection(event, cell, this, this.#direction);
+      game.agentMoveInDirection(event, cell, this, this.direction);
     }
   }
   onColorEvent(event: GameEvent, color: Color, cell: Cell) {
-    if (color === this.color && this.#state.isOff()) {
+    if (color === this.color && this.state.isOff()) {
       cell.removeAgent(this);
       const next = Registry.get(
-        `Pusher|${this.#direction.name}|${this.color.name}|on`,
+        `Pusher|${this.direction.name}|${this.color.name}|on`,
       ) as Pusher;
       cell.setAgent(next);
     }
@@ -362,7 +358,7 @@ export class Pusher extends AbstractAgent implements Animatable {
       );
     }
     store(p: Pusher) {
-      return `Pusher|${p.#direction.name}|${p.color.name}|${p.#state}`;
+      return `Pusher|${p.direction.name}|${p.color.name}|${p.state}`;
     }
     example() {
       return new Pusher(NORTH, NONE, stateFromString("off"));
@@ -377,8 +373,7 @@ export class Pusher extends AbstractAgent implements Animatable {
 }
 
 export class Slider extends AbstractAgent {
-  #direction: Direction;
-  get direction(): Direction { return this.#direction; }
+  direction: Direction;
   constructor(direction: Direction) {
     const glyph = direction === NORTH ? "↕" : "↔";
     super(
@@ -388,15 +383,15 @@ export class Slider extends AbstractAgent {
       INDESTRUCTIBLE,
       Sym.of(glyph, VIOLET, null, MAROON, null),
     );
-    this.#direction = direction;
+    this.direction = direction;
   }
   changeHealth(v: number): number {
     return 100;
   }
   onHitBy(event: GameEvent, agentLoc: Cell, agent: Agent, dir: Direction) {
     if (
-      (this.#direction.isNorthSouth() && dir.isNorthSouth()) ||
-      (this.#direction.isEastWest() && dir.isEastWest())
+      (this.direction.isNorthSouth() && dir.isNorthSouth()) ||
+      (this.direction.isEastWest() && dir.isEastWest())
     ) {
       // agentLoc = attacker's cell (Java convention); our cell = agentLoc + dir
       const myCell = agentLoc.board.getAdjacentCell(agentLoc.x, agentLoc.y, dir)!;
@@ -410,7 +405,7 @@ export class Slider extends AbstractAgent {
       return new Slider(directionByName(dir) ?? NORTH);
     }
     store(s: Slider) {
-      return `Slider|${s.#direction.name}`;
+      return `Slider|${s.direction.name}`;
     }
     example() {
       return new Slider(NORTH);
@@ -964,9 +959,8 @@ export class Sleestak extends AbstractAgent implements Animatable {
 }
 
 export class Tetrite extends AbstractAgent implements Animatable {
-  #generation: number;
+  generation: number;
   #targeting: Targeting;
-  get generation(): number { return this.#generation; }
   constructor(generation: number) {
     const color = generation === 0 ? SEAGREEN : generation === 1 ? MEDIUMSEAGREEN : DARKSEAGREEN;
     super(
@@ -976,7 +970,7 @@ export class Tetrite extends AbstractAgent implements Animatable {
       CTBH.TETRITE,
       Sym.of("∂", color),
     );
-    this.#generation = generation;
+    this.generation = generation;
     this.#targeting = new Targeting()
       .dodgeBullets(50)
       .attackPlayer(14)
@@ -989,8 +983,8 @@ export class Tetrite extends AbstractAgent implements Animatable {
     agent.changeHealth(DAMAGE.TETRITE);
   }
   onDie(event: GameEvent, cell: Cell) {
-    if (this.#generation < 2) {
-      this.#createTwoMore(cell, new Tetrite(this.#generation + 1));
+    if (this.generation < 2) {
+      this.#createTwoMore(cell, new Tetrite(this.generation + 1));
     }
   }
   #createTwoMore(center: Cell, child: Tetrite) {
@@ -1005,7 +999,7 @@ export class Tetrite extends AbstractAgent implements Animatable {
     while (count > 0) {
       const idx = Math.floor(Math.random() * adj.length);
       const c = adj.splice(idx, 1)[0];
-      c.setAgent(new Tetrite(child.#generation));
+      c.setAgent(new Tetrite(child.generation));
       count--;
     }
   }
@@ -1019,7 +1013,7 @@ export class Tetrite extends AbstractAgent implements Animatable {
       return new Tetrite(parseInt(gen) || 0);
     }
     store(t: Tetrite) {
-      return `Tetrite|${t.#generation}`;
+      return `Tetrite|${t.generation}`;
     }
     example() {
       return new Tetrite(0);

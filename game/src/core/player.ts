@@ -110,11 +110,11 @@ type Entry = {
  */
 export class PlayerBag {
   #entries: Entry[];
-  #selectedIndex: number;
+  selectedIndex: number;
   #createEvent: (() => GameEvent) | undefined;
   constructor() {
     this.#entries = [{ piece: EMPTY_HANDED, count: 1, ammo: 0 }];
-    this.#selectedIndex = 0;
+    this.selectedIndex = 0;
   }
 
   last() {
@@ -124,8 +124,6 @@ export class PlayerBag {
     }
     return item;
   }
-
-  get selectedIndex(): number { return this.#selectedIndex; }
 
   setEventFactory(fn: () => GameEvent) {
     this.#createEvent = fn;
@@ -140,12 +138,12 @@ export class PlayerBag {
 
   /** The currently selected item (or EMPTY_HANDED). */
   getSelected() {
-    return this.#entries[this.#selectedIndex].piece;
+    return this.#entries[this.selectedIndex].piece;
   }
 
   /** True if this entry is the selected one. */
   isSelected(entry: Entry) {
-    return this.#entries[this.#selectedIndex] === entry;
+    return this.#entries[this.selectedIndex] === entry;
   }
 
   selectUp() {
@@ -190,7 +188,7 @@ export class PlayerBag {
       entry.count++;
     } else {
       this.#entries.splice(index, 0, { piece: item, count: 1, ammo: 0 });
-      if (index <= this.#selectedIndex) this.#selectedIndex++;
+      if (index <= this.selectedIndex) this.selectedIndex++;
     }
     events.fireInventoryChanged(this);
   }
@@ -200,7 +198,7 @@ export class PlayerBag {
     const entry = this.findEntry(item);
     if (!entry) return;
 
-    if (entry === this.#entries[this.#selectedIndex] && entry.count <= 1) {
+    if (entry === this.#entries[this.selectedIndex] && entry.count <= 1) {
       this.selectUp();
     }
     this.#splitAmmoIfNecessary(item);
@@ -208,8 +206,8 @@ export class PlayerBag {
     if (entry.count <= 0) {
       const i = this.#entries.indexOf(entry);
       this.#entries.splice(i, 1);
-      if (this.#selectedIndex >= this.#entries.length) {
-        this.#selectedIndex = this.#entries.length - 1;
+      if (this.selectedIndex >= this.#entries.length) {
+        this.selectedIndex = this.#entries.length - 1;
       }
     }
     events.fireInventoryChanged(this);
@@ -250,24 +248,24 @@ export class PlayerBag {
   }
 
   moveSelectedUp() {
-    const sel = this.#entries[this.#selectedIndex];
+    const sel = this.#entries[this.selectedIndex];
     if (sel.piece === EMPTY_HANDED) return;
-    let i = this.#selectedIndex;
+    let i = this.selectedIndex;
     this.#entries.splice(i, 1);
     i = i - 1 < 1 ? this.#entries.length : i - 1;
     this.#entries.splice(i, 0, sel);
-    this.#selectedIndex = i;
+    this.selectedIndex = i;
     events.fireInventoryChanged(this);
   }
 
   moveSelectedDown() {
-    const sel = this.#entries[this.#selectedIndex];
+    const sel = this.#entries[this.selectedIndex];
     if (sel.piece === EMPTY_HANDED) return;
-    let i = this.#selectedIndex;
+    let i = this.selectedIndex;
     this.#entries.splice(i, 1);
     i = i + 1 > this.#entries.length ? 1 : i + 1;
     this.#entries.splice(i, 0, sel);
-    this.#selectedIndex = i;
+    this.selectedIndex = i;
     events.fireInventoryChanged(this);
   }
 
@@ -275,7 +273,7 @@ export class PlayerBag {
    * Exchange the current selection for a new item.
    */
   exchange(item: Item): Item | null {
-    const sel = this.#entries[this.#selectedIndex];
+    const sel = this.#entries[this.selectedIndex];
     if (sel.piece === EMPTY_HANDED) return null;
     const old = sel.piece;
     this.remove(old);
@@ -288,7 +286,7 @@ export class PlayerBag {
    * Quietly set the selection index (during deserialization, no events).
    */
   setInitialSelection(index: number) {
-    this.#selectedIndex = Math.max(
+    this.selectedIndex = Math.max(
       0,
       Math.min(index, this.#entries.length - 1),
     );
@@ -303,7 +301,7 @@ export class PlayerBag {
   }
 
   #changeIndex(delta: number) {
-    let i = this.#selectedIndex + delta;
+    let i = this.selectedIndex + delta;
     if (i < 0) i = this.#entries.length - 1;
     else if (i >= this.#entries.length) i = 0;
     this.#changeSelection(i);
@@ -318,7 +316,7 @@ export class PlayerBag {
     const cell = event.board?.getCurrentCell()
     if (!cell) return;
 
-    const oldItem = this.#entries[this.#selectedIndex].piece;
+    const oldItem = this.#entries[this.selectedIndex].piece;
     oldItem.onDeselect(event, cell);
     if (event.isCancelled) return;
 
@@ -326,7 +324,7 @@ export class PlayerBag {
     newEntry.piece.onSelect(event, cell);
     if (event.isCancelled) return;
 
-    this.#selectedIndex = newIndex;
+    this.selectedIndex = newIndex;
     events.fireInventoryChanged(this);
   }
 
@@ -362,8 +360,8 @@ export class PlayerBag {
     ammoEntry.count = 0;
     const i = this.#entries.indexOf(ammoEntry);
     if (i !== -1) this.#entries.splice(i, 1);
-    if (this.#selectedIndex >= this.#entries.length) {
-      this.#selectedIndex = this.#entries.length - 1;
+    if (this.selectedIndex >= this.#entries.length) {
+      this.selectedIndex = this.#entries.length - 1;
     }
   }
 

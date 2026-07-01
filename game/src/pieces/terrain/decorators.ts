@@ -1234,8 +1234,7 @@ export class Cliff extends Decorator {
  * @extends Decorator
  */
 export class Timer extends Decorator implements Animatable {
-  #frames: number;
-  get frames(): number { return this.#frames; }
+  frames: number;
   /**
    * @param {Terrain} terrain - The underlying terrain this decorator wraps.
    * @param {Color}   color   - The color event broadcast on each tick.
@@ -1244,14 +1243,14 @@ export class Timer extends Decorator implements Animatable {
    */
   constructor(terrain: Terrain, color: Color, frames: number) {
     super(terrain, terrain.name, 0, color, terrain.symbol);
-    this.#frames = frames > 0 ? frames : 1;
+    this.frames = frames > 0 ? frames : 1;
   }
   randomSeed(): boolean {
     return false;
   }
   /** Returns a new {@link Timer} wrapping the given terrain, preserving color and interval. */
   proxy(terrain: Terrain) {
-    return new Timer(terrain, this.color, this.#frames);
+    return new Timer(terrain, this.color, this.frames);
   }
   /**
    * Called by the {@link AnimationManager} on each animation tick. Fires
@@ -1259,7 +1258,7 @@ export class Timer extends Decorator implements Animatable {
    * multiple of {@link Timer#_frames}.
    */
   onFrame(event: GameEvent, cell: Cell, frame: number) {
-    if (frame > 0 && frame % this.#frames === 0) {
+    if (frame > 0 && frame % this.frames === 0) {
       cell.board.fireColorEvent(event, this.color, cell);
     }
   }
@@ -1272,7 +1271,7 @@ export class Timer extends Decorator implements Animatable {
       );
     }
     store(t: Timer) {
-      return `Timer|${this.esc(t.terrain)}|${t.color.name}|${t.#frames}`;
+      return `Timer|${this.esc(t.terrain)}|${t.color.name}|${t.frames}`;
     }
     example() {
       return new Timer(Registry.get("Floor") as Floor, NONE, 10);

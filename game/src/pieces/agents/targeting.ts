@@ -27,56 +27,48 @@ const RIGHT_FIRST = [1, -1, 2, -2, 3, -3];
  * a conflict between the builder method and its backing field.
  */
 export class Targeting {
-  #range: number;
-  #distance: number;
-  #attacksPlayer: boolean;
-  #fleesPlayer: boolean;
-  #movesRandom: boolean;
-  #tracksPlayer: boolean;
-  #bulletDodgePct: number;
+  range: number;
+  distance: number;
+  attacksPlayer: boolean;
+  fleesPlayer: boolean;
+  movesRandom: boolean;
+  tracksPlayer: boolean;
+  bulletDodgePct: number;
 
   constructor() {
-    this.#range = 1;
-    this.#distance = -1;
-    this.#attacksPlayer = false;
-    this.#fleesPlayer = false;
-    this.#movesRandom = false;
-    this.#tracksPlayer = false;
-    this.#bulletDodgePct = 0;
+    this.range = 1;
+    this.distance = -1;
+    this.attacksPlayer = false;
+    this.fleesPlayer = false;
+    this.movesRandom = false;
+    this.tracksPlayer = false;
+    this.bulletDodgePct = 0;
   }
 
-  get range(): number { return this.#range; }
-  get distance(): number { return this.#distance; }
-  get attacksPlayer(): boolean { return this.#attacksPlayer; }
-  get fleesPlayer(): boolean { return this.#fleesPlayer; }
-  get movesRandom(): boolean { return this.#movesRandom; }
-  get tracksPlayer(): boolean { return this.#tracksPlayer; }
-  get bulletDodgePct(): number { return this.#bulletDodgePct; }
-
   attackPlayer(range: number): Targeting {
-    this.#attacksPlayer = true;
-    this.#range = range;
+    this.attacksPlayer = true;
+    this.range = range;
     return this;
   }
   fleePlayer(range: number): Targeting {
-    this.#fleesPlayer = true;
-    this.#range = range;
+    this.fleesPlayer = true;
+    this.range = range;
     return this;
   }
   moveRandomly(): Targeting {
-    this.#movesRandom = true;
+    this.movesRandom = true;
     return this;
   }
   trackPlayer(): Targeting {
-    this.#tracksPlayer = true;
+    this.tracksPlayer = true;
     return this;
   }
   keepDistance(d: number): Targeting {
-    this.#distance = d;
+    this.distance = d;
     return this;
   }
   dodgeBullets(pct: number): Targeting {
-    this.#bulletDodgePct = pct;
+    this.bulletDodgePct = pct;
     return this;
   }
 }
