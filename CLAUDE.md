@@ -2,9 +2,11 @@
 
 ## Project Overview
 
-This is a JavaScript port of a Java roguelike puzzle game. The original Java source is in `java/asciiroth/` and serves as the reference implementation. It is important to keep the JS port’s implementation in line with the Java implementation because the Java version has been extensively tested and is well-known to the human programmers on this project. The JS port lives in `game/src/` and is a faithful translation that mirrors Java class names, method signatures, and behavioral semantics as exactly as possible.
+This is a TypeScript port of a Java roguelike puzzle game. The original Java source is in `java/asciiroth/` and serves as the reference implementation. It is important to keep the JS port’s implementation in line with the Java implementation because the Java version has been extensively tested and is well-known to the human programmers on this project. The port lives in `game/src/` and is a faithful translation that mirrors Java class names, method signatures, and behavioral semantics as exactly as possible.
 
 The game is real-time (not turn-based): monsters move on their own, animations run at ~12.5 fps. It is ESM-only, no build step for the game code itself. Vite is used only for the dev server and tests.
+
+**New code must be written in TypeScript.** All files under `game/src/core/` and `game/src/pieces/` are `.ts`. The UI layer (`game/src/ui/`) and `main.js` are the remaining JavaScript files and are candidates for future migration.
 
 ## Commands
 
@@ -42,10 +44,10 @@ Piece
 
 Concrete pieces live in `game/src/pieces/`:
 
-- `terrain/basic.js`, `terrain/decorators.ts`, `terrain/features.js`, `terrain/triggers.js`, `terrain/water.js`
-- `agents/creatures.js`, `agents/npcs.ts`, `agents/trees.js`, `agents/targeting.js`
-- `items/items.js`
-- `effects/effects.js`
+- `terrain/basic.ts`, `terrain/decorators.ts`, `terrain/features.ts`, `terrain/triggers.ts`, `terrain/water.ts`
+- `agents/creatures.ts`, `agents/npcs.ts`, `agents/trees.ts`, `agents/targeting.ts`
+- `items/items.ts`
+- `effects/effects.ts`
 
 ### Registry & Serialization
 
@@ -69,11 +71,11 @@ Each piece type has a `Serializer` (from `game/src/core/serializer.ts`) that imp
 
 ### Rendering
 
-`Symbol` carries an HTML entity/character plus `(color, background)` pairs for underground and outside lighting modes. `Board.outside = true` switches to natural outside colors. `BoardView` (in `game/src/ui/board-view.js`) renders the grid using CSS grid with `<span>` elements.
+`Sym` carries an HTML entity/character plus `(color, background)` pairs for underground and outside lighting modes. `Board.outside = true` switches to natural outside colors. `BoardView` (in `game/src/ui/board-view.js`, still JavaScript) renders the grid using CSS grid with `<span>` elements.
 
 ### Persistence
 
-`store.js` wraps IndexedDB for save slots. `serializeBoard` / `deserializeBoard` convert a live Board to/from a plain JSON-safe object. Scenario boards are loaded from JSON files under `public/scenarios/` via `game/src/scenarios/loader.js`.
+`store.ts` wraps IndexedDB for save slots. `serializeBoard` / `deserializeBoard` convert a live Board to/from a plain JSON-safe object. Scenario boards are loaded from JSON files under `public/scenarios/` via `game/src/scenarios/loader.ts`.
 
 ## Key Conventions
 
