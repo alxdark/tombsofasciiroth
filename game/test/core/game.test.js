@@ -516,7 +516,7 @@ describe("_runAgentTurns", () => {
     game.board = board;
     game.player = makePlayer();
 
-    game._runAgentTurns(new GameEvent(game.player, board));
+    game.runAgentTurns(new GameEvent(game.player, board));
 
     expect(agent.onTurn).toHaveBeenCalled();
   });
@@ -528,7 +528,7 @@ describe("_runAgentTurns", () => {
     game.player = makePlayer();
 
     // Should not throw
-    game._runAgentTurns(new GameEvent(game.player, board));
+    game.runAgentTurns(new GameEvent(game.player, board));
   });
 
   it("skips player agents", () => {
@@ -541,7 +541,7 @@ describe("_runAgentTurns", () => {
     game.board = board;
     game.player = makePlayer();
 
-    game._runAgentTurns(new GameEvent(game.player, board));
+    game.runAgentTurns(new GameEvent(game.player, board));
 
     expect(playerAgent.onTurn).not.toHaveBeenCalled();
   });
@@ -554,7 +554,7 @@ describe("_runAgentTurns", () => {
     game.player = makePlayer();
 
     const outerEvent = new GameEvent(game.player, board);
-    game._runAgentTurns(outerEvent);
+    game.runAgentTurns(outerEvent);
 
     const [passedEvent] = agent.onTurn.mock.calls[0];
     expect(passedEvent).toBeInstanceOf(GameEvent);
@@ -597,63 +597,63 @@ describe("handleInput action routes", () => {
   });
 
   it("move routes to _movePlayer when dir given", async () => {
-    vi.spyOn(game, "_movePlayer").mockResolvedValue(undefined);
+    vi.spyOn(game, "movePlayer").mockResolvedValue(undefined);
     await game.handleInput("move", NORTH);
-    expect(game._movePlayer).toHaveBeenCalledWith(NORTH);
+    expect(game.movePlayer).toHaveBeenCalledWith(NORTH);
   });
 
   it("move does nothing when dir is missing", async () => {
-    vi.spyOn(game, "_movePlayer").mockResolvedValue(undefined);
+    vi.spyOn(game, "movePlayer").mockResolvedValue(undefined);
     await game.handleInput("move");
-    expect(game._movePlayer).not.toHaveBeenCalled();
+    expect(game.movePlayer).not.toHaveBeenCalled();
   });
 
   it("pickup routes to _pickup", async () => {
-    vi.spyOn(game, "_pickup").mockReturnValue(undefined);
+    vi.spyOn(game, "pickup").mockReturnValue(undefined);
     await game.handleInput("pickup");
-    expect(game._pickup).toHaveBeenCalled();
+    expect(game.pickup).toHaveBeenCalled();
   });
 
   it("drop routes to _drop", async () => {
-    vi.spyOn(game, "_drop").mockReturnValue(undefined);
+    vi.spyOn(game, "drop").mockReturnValue(undefined);
     await game.handleInput("drop", NORTH);
-    expect(game._drop).toHaveBeenCalled();
+    expect(game.drop).toHaveBeenCalled();
   });
 
   it("use routes to _useSelected", async () => {
-    vi.spyOn(game, "_useSelected").mockReturnValue(undefined);
+    vi.spyOn(game, "useSelected").mockReturnValue(undefined);
     await game.handleInput("use");
-    expect(game._useSelected).toHaveBeenCalled();
+    expect(game.useSelected).toHaveBeenCalled();
   });
 
   it("throw routes to _throwItem when dir given", async () => {
-    vi.spyOn(game, "_throwItem").mockReturnValue(undefined);
+    vi.spyOn(game, "throwItem").mockReturnValue(undefined);
     await game.handleInput("throw", NORTH);
-    expect(game._throwItem).toHaveBeenCalledWith(NORTH);
+    expect(game.throwItem).toHaveBeenCalledWith(NORTH);
   });
 
   it("throw does nothing when dir is missing", async () => {
-    vi.spyOn(game, "_throwItem").mockReturnValue(undefined);
+    vi.spyOn(game, "throwItem").mockReturnValue(undefined);
     await game.handleInput("throw");
-    expect(game._throwItem).not.toHaveBeenCalled();
+    expect(game.throwItem).not.toHaveBeenCalled();
   });
 
   it("fire routes to _fireRanged when dir given", async () => {
-    vi.spyOn(game, "_fireRanged").mockReturnValue(undefined);
+    vi.spyOn(game, "fireRanged").mockReturnValue(undefined);
     await game.handleInput("fire", NORTH);
-    expect(game._fireRanged).toHaveBeenCalledWith(NORTH);
+    expect(game.fireRanged).toHaveBeenCalledWith(NORTH);
   });
 
   it("vertical routes to _verticalMove", async () => {
-    vi.spyOn(game, "_verticalMove").mockResolvedValue(undefined);
+    vi.spyOn(game, "verticalMove").mockResolvedValue(undefined);
     await game.handleInput("vertical");
-    expect(game._verticalMove).toHaveBeenCalled();
+    expect(game.verticalMove).toHaveBeenCalled();
   });
 
   it("pickup-index routes to _pickupAtIndex with the index dir arg", async () => {
-    vi.spyOn(game, "_pickupAtIndex").mockReturnValue(undefined);
+    vi.spyOn(game, "pickupAtIndex").mockReturnValue(undefined);
     await game.handleInput("pickup-index", 2);
-    expect(game._pickupAtIndex).toHaveBeenCalledWith(2);
+    expect(game.pickupAtIndex).toHaveBeenCalledWith(2);
   });
 });
 
@@ -814,7 +814,7 @@ describe("_movePlayer", () => {
     const player = makePlayer({ is: vi.fn((f) => f === PARALYZED) });
     game.player = player;
     game.board = makeBoard();
-    await game._movePlayer(NORTH);
+    await game.movePlayer(NORTH);
     expect(game.board.getCurrentCell).not.toHaveBeenCalled();
   });
 
@@ -822,14 +822,14 @@ describe("_movePlayer", () => {
     const player = makePlayer({ is: vi.fn((f) => f === TURNED_TO_STONE) });
     game.player = player;
     game.board = makeBoard();
-    await game._movePlayer(NORTH);
+    await game.movePlayer(NORTH);
     expect(game.board.getCurrentCell).not.toHaveBeenCalled();
   });
 
   it("returns early when fromCell is null", async () => {
     game.player = makePlayer();
     game.board = makeBoard({ getCurrentCell: vi.fn(() => null) });
-    await game._movePlayer(NORTH);
+    await game.movePlayer(NORTH);
     expect(game.board.getAdjacentCell).not.toHaveBeenCalled();
   });
 
@@ -841,21 +841,21 @@ describe("_movePlayer", () => {
     game.board = makeBoard({ getCurrentCell: vi.fn(() => fromCell) });
     let msg = null;
     events.onMessage((_c, m) => (msg = m));
-    await game._movePlayer(NORTH);
+    await game.movePlayer(NORTH);
     expect(fromCell.moveAgentTo).not.toHaveBeenCalled();
     expect(msg).toBe("Blocked!");
   });
 
   it("calls _navigateBoard when toCell is null", async () => {
-    vi.spyOn(game, "_navigateBoard").mockResolvedValue(undefined);
+    vi.spyOn(game, "navigateBoard").mockResolvedValue(undefined);
     const fromCell = makeCell();
     game.player = makePlayer();
     game.board = makeBoard({
       getCurrentCell: vi.fn(() => fromCell),
       getAdjacentCell: vi.fn(() => null),
     });
-    await game._movePlayer(NORTH);
-    expect(game._navigateBoard).toHaveBeenCalledWith(NORTH, fromCell);
+    await game.movePlayer(NORTH);
+    expect(game.navigateBoard).toHaveBeenCalledWith(NORTH, fromCell);
   });
 
   it("performs melee attack when toCell has a non-player agent", async () => {
@@ -868,7 +868,7 @@ describe("_movePlayer", () => {
       getCurrentCell: vi.fn(() => fromCell),
       getAdjacentCell: vi.fn(() => toCell),
     });
-    await game._movePlayer(NORTH);
+    await game.movePlayer(NORTH);
     expect(player.onHit).toHaveBeenCalled();
     expect(enemy.onHitBy).toHaveBeenCalled();
   });
@@ -889,7 +889,7 @@ describe("_movePlayer", () => {
       getCurrentCell: vi.fn(() => fromCell),
       getAdjacentCell: vi.fn(() => toCell),
     });
-    await game._movePlayer(NORTH);
+    await game.movePlayer(NORTH);
     expect(fromCell.moveAgentTo).toHaveBeenCalledWith(toCell, player);
   });
 
@@ -911,7 +911,7 @@ describe("_movePlayer", () => {
       getCurrentCell: vi.fn(() => fromCell),
       getAdjacentCell: vi.fn(() => toCell),
     });
-    await game._movePlayer(NORTH);
+    await game.movePlayer(NORTH);
     expect(onEnterSpy).toHaveBeenCalledWith(
       expect.anything(),
       player,
@@ -938,7 +938,7 @@ describe("_movePlayer", () => {
       getCurrentCell: vi.fn(() => fromCell),
       getAdjacentCell: vi.fn(() => toCell),
     });
-    await game._movePlayer(NORTH);
+    await game.movePlayer(NORTH);
     expect(player.onHit).not.toHaveBeenCalled();
     expect(fromCell.moveAgentTo).not.toHaveBeenCalled();
   });
@@ -953,7 +953,7 @@ describe("_movePlayer", () => {
       getCurrentCell: vi.fn(() => fromCell),
       getAdjacentCell: vi.fn(() => toCell),
     });
-    await game._movePlayer(NORTH);
+    await game.movePlayer(NORTH);
     expect(fromCell.moveAgentTo).not.toHaveBeenCalled();
   });
 
@@ -965,7 +965,7 @@ describe("_movePlayer", () => {
       getCurrentCell: vi.fn(() => fromCell),
       getAdjacentCell: vi.fn(() => toCell),
     });
-    await game._movePlayer(NORTH);
+    await game.movePlayer(NORTH);
     expect(fromCell.moveAgentTo).not.toHaveBeenCalled();
   });
 
@@ -978,7 +978,7 @@ describe("_movePlayer", () => {
       getCurrentCell: vi.fn(() => fromCell),
       getAdjacentCell: vi.fn(() => toCell),
     });
-    await game._movePlayer(NORTH);
+    await game.movePlayer(NORTH);
     expect(fromCell.moveAgentTo).toHaveBeenCalledWith(toCell, player);
   });
 
@@ -990,7 +990,7 @@ describe("_movePlayer", () => {
       getCurrentCell: vi.fn(() => fromCell),
       getAdjacentCell: vi.fn(() => toCell),
     });
-    await game._movePlayer(NORTH);
+    await game.movePlayer(NORTH);
     expect(toCell.onSteppedOn).toHaveBeenCalled();
   });
 });
@@ -1003,7 +1003,7 @@ describe("_notifyAdjacent", () => {
     const cell = makeCell({ terrain });
     game.board = makeBoard({ getAdjacentCell: vi.fn(() => null) });
     game.player = makePlayer();
-    game._notifyAdjacent(cell);
+    game.notifyAdjacent(cell);
     expect(terrain.onAdjacentTo).toHaveBeenCalled();
   });
 
@@ -1013,7 +1013,7 @@ describe("_notifyAdjacent", () => {
     const cell = makeCell();
     game.board = makeBoard({ getAdjacentCell: vi.fn(() => adjCell) });
     game.player = makePlayer();
-    game._notifyAdjacent(cell);
+    game.notifyAdjacent(cell);
     expect(adjTerrain.onAdjacentTo).toHaveBeenCalled();
   });
 
@@ -1021,7 +1021,7 @@ describe("_notifyAdjacent", () => {
     const cell = makeCell({ terrain: null });
     game.board = makeBoard({ getAdjacentCell: vi.fn(() => null) });
     game.player = makePlayer();
-    expect(() => game._notifyAdjacent(cell)).not.toThrow();
+    expect(() => game.notifyAdjacent(cell)).not.toThrow();
   });
 });
 
@@ -1031,7 +1031,7 @@ describe("_notifyNotAdjacent", () => {
     const cell = makeCell({ terrain });
     game.board = makeBoard({ getAdjacentCell: vi.fn(() => null) });
     game.player = makePlayer();
-    game._notifyNotAdjacent(cell);
+    game.notifyNotAdjacent(cell);
     expect(terrain.onNotAdjacentTo).toHaveBeenCalled();
   });
 
@@ -1041,7 +1041,7 @@ describe("_notifyNotAdjacent", () => {
     const cell = makeCell();
     game.board = makeBoard({ getAdjacentCell: vi.fn(() => adjCell) });
     game.player = makePlayer();
-    game._notifyNotAdjacent(cell);
+    game.notifyNotAdjacent(cell);
     expect(adjTerrain.onNotAdjacentTo).toHaveBeenCalled();
   });
 });
@@ -1052,7 +1052,7 @@ describe("_pickupAtIndex", () => {
   it("returns early when current cell is null", () => {
     game.player = makePlayer();
     game.board = makeBoard({ getCurrentCell: vi.fn(() => null) });
-    game._pickupAtIndex(0);
+    game.pickupAtIndex(0);
     expect(game.player.bag.add).not.toHaveBeenCalled();
   });
 
@@ -1060,7 +1060,7 @@ describe("_pickupAtIndex", () => {
     const cell = makeCell({ isBagEmpty: true });
     game.player = makePlayer();
     game.board = makeBoard({ getCurrentCell: vi.fn(() => cell) });
-    game._pickupAtIndex(0);
+    game.pickupAtIndex(0);
     expect(game.player.bag.add).not.toHaveBeenCalled();
   });
 
@@ -1068,7 +1068,7 @@ describe("_pickupAtIndex", () => {
     const cell = makeCell({ isBagEmpty: false, items: [] });
     game.player = makePlayer();
     game.board = makeBoard({ getCurrentCell: vi.fn(() => cell) });
-    game._pickupAtIndex(0);
+    game.pickupAtIndex(0);
     expect(game.player.bag.add).not.toHaveBeenCalled();
   });
 
@@ -1080,7 +1080,7 @@ describe("_pickupAtIndex", () => {
       getCurrentCell: vi.fn(() => cell),
       getAdjacentCell: vi.fn(() => null),
     });
-    game._pickupAtIndex(0);
+    game.pickupAtIndex(0);
     expect(cell.removeItem).toHaveBeenCalledWith(item);
     expect(game.player.bag.add).toHaveBeenCalledWith(item);
   });
@@ -1095,7 +1095,7 @@ describe("_pickupAtIndex", () => {
       getCurrentCell: vi.fn(() => cell),
       getAdjacentCell: vi.fn(() => null),
     });
-    game._pickupAtIndex(1); // visual index 1 = Shield
+    game.pickupAtIndex(1); // visual index 1 = Shield
     expect(game.player.bag.add).toHaveBeenCalledWith(item3);
   });
 
@@ -1112,7 +1112,7 @@ describe("_pickupAtIndex", () => {
     game.board = makeBoard({ getCurrentCell: vi.fn(() => cell) });
     let msg = null;
     events.onMessage((_c, m) => (msg = m));
-    game._pickupAtIndex(0);
+    game.pickupAtIndex(0);
     expect(game.player.bag.add).not.toHaveBeenCalled();
     expect(msg).toBe("Can't take that");
   });
@@ -1123,18 +1123,18 @@ describe("_pickupAtIndex", () => {
     const player = makePlayer({ enforceWeakness: vi.fn(() => true) });
     game.player = player;
     game.board = makeBoard({ getCurrentCell: vi.fn(() => cell) });
-    game._pickupAtIndex(0);
+    game.pickupAtIndex(0);
     expect(player.bag.add).not.toHaveBeenCalled();
   });
 });
 
 describe("_pickup", () => {
   it("picks up the first item (delegates to _pickupAtIndex(0))", () => {
-    vi.spyOn(game, "_pickupAtIndex").mockReturnValue(undefined);
+    vi.spyOn(game, "pickupAtIndex").mockReturnValue(undefined);
     game.player = makePlayer();
     game.board = makeBoard();
-    game._pickup();
-    expect(game._pickupAtIndex).toHaveBeenCalledWith(0);
+    game.pickup();
+    expect(game.pickupAtIndex).toHaveBeenCalledWith(0);
   });
 });
 
@@ -1145,7 +1145,7 @@ describe("_drop", () => {
     const bag = makeBag({ getSelected: vi.fn(() => makeItem()) });
     game.player = makePlayer({ bag });
     game.board = makeBoard({ getCurrentCell: vi.fn(() => null) });
-    game._drop(null);
+    game.drop(null);
     expect(bag.remove).not.toHaveBeenCalled();
   });
 
@@ -1156,7 +1156,7 @@ describe("_drop", () => {
     game.player = makePlayer({ bag });
     const cell = makeCell();
     game.board = makeBoard({ getCurrentCell: vi.fn(() => cell) });
-    game._drop(null);
+    game.drop(null);
     expect(bag.remove).not.toHaveBeenCalled();
   });
 
@@ -1173,7 +1173,7 @@ describe("_drop", () => {
     });
     let msg = null;
     events.onMessage((_c, m) => (msg = m));
-    game._drop(null);
+    game.drop(null);
     expect(bag.remove).not.toHaveBeenCalled();
     expect(msg).toBe("Can't drop here");
   });
@@ -1188,7 +1188,7 @@ describe("_drop", () => {
       getCurrentCell: vi.fn(() => cell),
       getAdjacentCell: vi.fn(() => null),
     });
-    game._drop(null);
+    game.drop(null);
     expect(bag.remove).toHaveBeenCalledWith(item);
     expect(cell.addItem).not.toHaveBeenCalled();
   });
@@ -1202,7 +1202,7 @@ describe("_drop", () => {
       getCurrentCell: vi.fn(() => cell),
       getAdjacentCell: vi.fn(() => null),
     });
-    game._drop(null);
+    game.drop(null);
     expect(bag.remove).toHaveBeenCalledWith(item);
     expect(cell.addItem).toHaveBeenCalledWith(item);
   });
@@ -1216,7 +1216,7 @@ describe("_useSelected", () => {
     const bag = makeBag({ getSelected: vi.fn(() => item) });
     game.player = makePlayer({ bag });
     game.board = makeBoard({ getCurrentCell: vi.fn(() => null) });
-    game._useSelected();
+    game.useSelected();
     expect(item.onUse).not.toHaveBeenCalled();
   });
 
@@ -1226,7 +1226,7 @@ describe("_useSelected", () => {
     });
     game.player = makePlayer({ bag });
     game.board = makeBoard({ getCurrentCell: vi.fn(() => makeCell()) });
-    game._useSelected();
+    game.useSelected();
     // no crash, nothing happens
   });
 
@@ -1242,7 +1242,7 @@ describe("_useSelected", () => {
     });
     let msg = null;
     events.onMessage((_c, m) => (msg = m));
-    game._useSelected();
+    game.useSelected();
     expect(msg).toBe("Nothing happens");
   });
 
@@ -1254,7 +1254,7 @@ describe("_useSelected", () => {
       getCurrentCell: vi.fn(() => makeCell()),
       getAdjacentCell: vi.fn(() => null),
     });
-    game._useSelected();
+    game.useSelected();
     expect(item.onUse).toHaveBeenCalled();
   });
 });
@@ -1266,7 +1266,7 @@ describe("_throwItem", () => {
     const bag = makeBag({ getSelected: vi.fn(() => makeItem()) });
     game.player = makePlayer({ bag });
     game.board = makeBoard({ getCurrentCell: vi.fn(() => null) });
-    game._throwItem(NORTH);
+    game.throwItem(NORTH);
     expect(bag.remove).not.toHaveBeenCalled();
   });
 
@@ -1277,7 +1277,7 @@ describe("_throwItem", () => {
     game.player = makePlayer({ bag });
     const cell = makeCell();
     game.board = makeBoard({ getCurrentCell: vi.fn(() => cell) });
-    game._throwItem(NORTH);
+    game.throwItem(NORTH);
     expect(bag.remove).not.toHaveBeenCalled();
   });
 
@@ -1287,7 +1287,7 @@ describe("_throwItem", () => {
     game.player = makePlayer({ bag });
     const cell = makeCell();
     game.board = makeBoard({ getCurrentCell: vi.fn(() => cell) });
-    game._throwItem(NORTH);
+    game.throwItem(NORTH);
     expect(bag.remove).toHaveBeenCalledWith(item);
     expect(cell.addEffect).toHaveBeenCalledWith(expect.any(InFlightItem));
   });
@@ -1300,14 +1300,14 @@ describe("_fireRanged", () => {
     const player = makePlayer({ is: vi.fn((f) => f === PARALYZED) });
     game.player = player;
     game.board = makeBoard({ getCurrentCell: vi.fn(() => makeCell()) });
-    game._fireRanged(NORTH);
+    game.fireRanged(NORTH);
     expect(game.board.getCurrentCell).not.toHaveBeenCalled();
   });
 
   it("returns early when current cell is null", () => {
     game.player = makePlayer();
     game.board = makeBoard({ getCurrentCell: vi.fn(() => null) });
-    game._fireRanged(NORTH);
+    game.fireRanged(NORTH);
     // no crash
   });
 
@@ -1321,7 +1321,7 @@ describe("_fireRanged", () => {
     });
     let msg = null;
     events.onMessage((_c, m) => (msg = m));
-    game._fireRanged(NORTH);
+    game.fireRanged(NORTH);
     expect(msg).toContain("ranged weapon");
   });
 
@@ -1341,7 +1341,7 @@ describe("_fireRanged", () => {
     });
     let msg = null;
     events.onMessage((_c, m) => (msg = m));
-    game._fireRanged(NORTH);
+    game.fireRanged(NORTH);
     expect(msg).toBe("Out of range");
   });
 
@@ -1358,7 +1358,7 @@ describe("_fireRanged", () => {
     });
     let msg = null;
     events.onMessage((_c, m) => (msg = m));
-    game._fireRanged(NORTH);
+    game.fireRanged(NORTH);
     expect(msg).toContain("ammunition");
   });
 
@@ -1372,7 +1372,7 @@ describe("_fireRanged", () => {
     game.player = makePlayer({ bag });
     const cell = makeCell();
     game.board = makeBoard({ getCurrentCell: vi.fn(() => cell) });
-    game._fireRanged(NORTH);
+    game.fireRanged(NORTH);
     expect(cell.addEffect).toHaveBeenCalledWith(expect.any(InFlightItem));
   });
 });
@@ -1387,7 +1387,7 @@ describe("_meleeAttack", () => {
     const toCell = makeCell({ agent: target });
     game.player = player;
     game.board = makeBoard({ getAdjacentCell: vi.fn(() => null) });
-    game._meleeAttack(fromCell, toCell, NORTH);
+    game.meleeAttack(fromCell, toCell, NORTH);
     expect(player.onHit).toHaveBeenCalled();
     expect(target.onHitBy).toHaveBeenCalled();
   });
@@ -1399,7 +1399,7 @@ describe("_meleeAttack", () => {
     const toCell = makeCell({ agent: target });
     game.player = player;
     game.board = makeBoard({ getAdjacentCell: vi.fn(() => null) });
-    const result = game._meleeAttack(fromCell, toCell, NORTH);
+    const result = game.meleeAttack(fromCell, toCell, NORTH);
     expect(result).toBeInstanceOf(GameEvent);
   });
 
@@ -1417,7 +1417,7 @@ describe("_meleeAttack", () => {
     const fromCell = makeCell({ agent: player });
     game.player = player;
     game.board = makeBoard({ getAdjacentCell: vi.fn(() => null) });
-    game._meleeAttack(fromCell, targetCell, NORTH);
+    game.meleeAttack(fromCell, targetCell, NORTH);
     expect(target.onDie).toHaveBeenCalled();
     expect(targetCell.removeAgent).toHaveBeenCalledWith(target);
   });
@@ -1437,7 +1437,7 @@ describe("_meleeAttack", () => {
     });
     let msg = null;
     events.onMessage((_c, m) => (msg = m));
-    game._meleeAttack(fromCell, toCell, NORTH);
+    game.meleeAttack(fromCell, toCell, NORTH);
     expect(msg).toBe("Blocked by shield");
   });
 });
@@ -1459,7 +1459,7 @@ describe("_navigateBoard", () => {
     const fromCell = makeCell({ removeAgent: vi.fn() });
     game.board = makeBoard({ getAdjacentBoard: vi.fn(() => null) });
     game.player = makePlayer();
-    await game._navigateBoard(NORTH, fromCell);
+    await game.navigateBoard(NORTH, fromCell);
     expect(fromCell.removeAgent).not.toHaveBeenCalled();
   });
 
@@ -1472,7 +1472,7 @@ describe("_navigateBoard", () => {
       boardID: "dungeon/room1",
     });
     game.player = makePlayer({ unsavedMaps: new Map() });
-    await game._navigateBoard(NORTH, fromCell);
+    await game.navigateBoard(NORTH, fromCell);
     expect(fromCell.removeAgent).toHaveBeenCalledWith(game.player);
   });
 
@@ -1485,7 +1485,7 @@ describe("_navigateBoard", () => {
       boardID: "dungeon/room1",
     });
     game.player = makePlayer({ unsavedMaps: new Map() });
-    await game._navigateBoard(NORTH, fromCell);
+    await game.navigateBoard(NORTH, fromCell);
     expect(loadBoard).toHaveBeenCalledWith("dungeon/room2");
     expect(game.board).toBe(newBoard);
   });
@@ -1500,7 +1500,7 @@ describe("_navigateBoard", () => {
     game.player = makePlayer({
       unsavedMaps: new Map([["dungeon/room2", savedJSON]]),
     });
-    await game._navigateBoard(NORTH, fromCell);
+    await game.navigateBoard(NORTH, fromCell);
     expect(deserializeBoard).toHaveBeenCalled();
     expect(loadBoard).not.toHaveBeenCalled();
   });
@@ -1521,7 +1521,7 @@ describe("_navigateBoard", () => {
       boardID: "dungeon/a",
     });
     game.player = makePlayer({ unsavedMaps: new Map() });
-    await game._navigateBoard(NORTH, fromCell);
+    await game.navigateBoard(NORTH, fromCell);
     // NORTH entry: x=fromCell.x, y=ROWS-1
     expect(newBoard.getCellAt).toHaveBeenCalledWith(7, expect.any(Number));
   });
@@ -1542,7 +1542,7 @@ describe("_navigateBoard", () => {
       boardID: "dungeon/a",
     });
     game.player = makePlayer({ unsavedMaps: new Map() });
-    await game._navigateBoard(SOUTH, fromCell);
+    await game.navigateBoard(SOUTH, fromCell);
     expect(newBoard.getCellAt).toHaveBeenCalledWith(3, 0);
   });
 
@@ -1563,7 +1563,7 @@ describe("_navigateBoard", () => {
       boardID: "dungeon/a",
     });
     game.player = makePlayer({ unsavedMaps: new Map() });
-    await game._navigateBoard(NORTH, fromCell);
+    await game.navigateBoard(NORTH, fromCell);
     expect(fallbackCell.setAgent).toHaveBeenCalled();
   });
 });
@@ -1660,22 +1660,22 @@ describe("_verticalMove", () => {
     const cell = makeCell({ terrain: { is: vi.fn(() => false) } });
     game.board = makeBoard({ getCurrentCell: vi.fn(() => cell) });
     game.player = makePlayer();
-    vi.spyOn(game, "_navigateBoard").mockResolvedValue(undefined);
-    await game._verticalMove();
-    expect(game._navigateBoard).not.toHaveBeenCalled();
+    vi.spyOn(game, "navigateBoard").mockResolvedValue(undefined);
+    await game.verticalMove();
+    expect(game.navigateBoard).not.toHaveBeenCalled();
   });
 
   it("returns early when terrain is null on current cell", async () => {
     const cell = makeCell({ terrain: null });
     game.board = makeBoard({ getCurrentCell: vi.fn(() => cell) });
     game.player = makePlayer();
-    vi.spyOn(game, "_navigateBoard").mockResolvedValue(undefined);
-    await game._verticalMove();
-    expect(game._navigateBoard).not.toHaveBeenCalled();
+    vi.spyOn(game, "navigateBoard").mockResolvedValue(undefined);
+    await game.verticalMove();
+    expect(game.navigateBoard).not.toHaveBeenCalled();
   });
 
   it("calls _navigateBoard with UP when adjacent UP board exists and exit is not cancelled", async () => {
-    vi.spyOn(game, "_navigateBoard").mockResolvedValue(undefined);
+    vi.spyOn(game, "navigateBoard").mockResolvedValue(undefined);
     const terrain = {
       is: vi.fn((f) => f === VERTICAL),
       onExit: vi.fn(), // does NOT cancel
@@ -1686,12 +1686,12 @@ describe("_verticalMove", () => {
       getAdjacentBoard: vi.fn((d) => (d === UP ? "dungeon/upstairs" : null)),
     });
     game.player = makePlayer();
-    await game._verticalMove();
-    expect(game._navigateBoard).toHaveBeenCalledWith(UP, cell);
+    await game.verticalMove();
+    expect(game.navigateBoard).toHaveBeenCalledWith(UP, cell);
   });
 
   it("tries DOWN when UP exit is cancelled", async () => {
-    vi.spyOn(game, "_navigateBoard").mockResolvedValue(undefined);
+    vi.spyOn(game, "navigateBoard").mockResolvedValue(undefined);
     const terrain = {
       is: vi.fn((f) => f === VERTICAL),
       onExit: vi.fn((ev, _p, _c, dir) => {
@@ -1704,8 +1704,8 @@ describe("_verticalMove", () => {
       getAdjacentBoard: vi.fn(() => "dungeon/stairboard"),
     });
     game.player = makePlayer();
-    await game._verticalMove();
-    expect(game._navigateBoard).toHaveBeenCalledWith(DOWN, cell);
+    await game.verticalMove();
+    expect(game.navigateBoard).toHaveBeenCalledWith(DOWN, cell);
   });
 });
 

@@ -144,7 +144,7 @@ describe("PlayerBag", () => {
   it("setEventFactory() replaces the event creator", () => {
     const fakeEvent = { isCancelled: false };
     bag.setEventFactory(() => fakeEvent);
-    expect(bag._createEvent()).toBe(fakeEvent);
+    expect(bag.createEvent()).toBe(fakeEvent);
   });
 
   it("isSelected() returns true for the selected entry and false for others", () => {
@@ -192,7 +192,7 @@ describe("PlayerBag", () => {
     const sword = new TestItem("Sword", 0, NONE, dot);
     bag.addAt(1, sword); // insert before rock
     expect(bag.getSelected()).toBe(rock);
-    expect(bag._selectedIndex).toBe(2);
+    expect(bag.selectedIndex).toBe(2);
   });
 
   it("find() returns first item matching predicate", () => {
@@ -244,9 +244,9 @@ describe("PlayerBag", () => {
     const rock = new TestItem("Rock", 0, NONE, dot);
     bag.add(rock);
     bag.setInitialSelection(99);
-    expect(bag._selectedIndex).toBe(1);
+    expect(bag.selectedIndex).toBe(1);
     bag.setInitialSelection(-5);
-    expect(bag._selectedIndex).toBe(0);
+    expect(bag.selectedIndex).toBe(0);
   });
 
   it("remove() calls selectUp() when the selected item is the last copy", () => {
@@ -455,11 +455,11 @@ describe("Player", () => {
   it("onFrame() decrements damageCountDown and notifies cell when it expires", () => {
     const notifyCellChange = vi.fn();
     const cell = { board: { notifyCellChange } };
-    player.changeHealth(10); // sets _damageCountDown = 2
+    player.changeHealth(10); // sets damageCountDown = 2
     player.onFrame(cell);
-    expect(player._damageCountDown).toBe(1);
+    expect(player.isDamaged).toBe(true); // still counting down
     player.onFrame(cell);
-    expect(player._damageCountDown).toBe(0);
+    expect(player.isDamaged).toBe(false); // expired
     expect(notifyCellChange).toHaveBeenCalledWith(cell);
   });
 
@@ -467,10 +467,10 @@ describe("Player", () => {
     const notifyCellChange = vi.fn();
     const cell = { board: { notifyCellChange } };
     player.setHealth(100);
-    player.changeHealth(-50); // sets _healCountDown = 2
+    player.changeHealth(-50); // sets healCountDown = 2
     player.onFrame(cell);
     player.onFrame(cell);
-    expect(player._healCountDown).toBe(0);
+    expect(player.isHealing).toBe(false); // expired
     expect(notifyCellChange).toHaveBeenCalledWith(cell);
   });
 

@@ -303,8 +303,8 @@ describe("RollingBoulder", () => {
 
   it("stores direction and state", () => {
     const rb = new RollingBoulder(EAST, NONE, stateFromString("on"));
-    expect(rb._direction).toBe(EAST);
-    expect(rb._state.isOn()).toBe(true);
+    expect(rb.direction).toBe(EAST);
+    expect(rb.state.isOn()).toBe(true);
   });
 
   it("changeHealth always returns 100", () => {
@@ -315,12 +315,12 @@ describe("RollingBoulder", () => {
   describe("onHit", () => {
     it("pushes player forward when adjacent cell is enterable", () => {
       const rb = new RollingBoulder(EAST, NONE, stateFromString("on"));
-      vi.spyOn(game, "_movePlayer").mockReturnValue(undefined);
+      vi.spyOn(game, "movePlayer").mockReturnValue(undefined);
       const beyond = { canEnter: () => true };
       const playerCell = { getAdjacentCell: vi.fn(() => beyond) };
       const player = { changeHealth: vi.fn(() => 1) };
       rb.onHit({}, {}, playerCell, player);
-      expect(game._movePlayer).toHaveBeenCalledWith(EAST);
+      expect(game.movePlayer).toHaveBeenCalledWith(EAST);
     });
 
     it("deals crush damage when player cannot be pushed further", () => {
@@ -333,13 +333,13 @@ describe("RollingBoulder", () => {
 
     it("stops immediately when first hit kills the player", () => {
       const rb = new RollingBoulder(EAST, NONE, stateFromString("on"));
-      vi.spyOn(game, "_movePlayer").mockReturnValue(undefined);
+      vi.spyOn(game, "movePlayer").mockReturnValue(undefined);
       const playerCell = {
         getAdjacentCell: vi.fn(() => ({ canEnter: () => true })),
       };
       const player = { changeHealth: vi.fn(() => 0) };
       rb.onHit({}, {}, playerCell, player);
-      expect(game._movePlayer).not.toHaveBeenCalled();
+      expect(game.movePlayer).not.toHaveBeenCalled();
     });
   });
 
@@ -386,8 +386,8 @@ describe("RollingBoulder", () => {
         "None",
         "on",
       ]);
-      expect(restored._direction).toBe(NORTH);
-      expect(restored._state.isOn()).toBe(true);
+      expect(restored.direction).toBe(NORTH);
+      expect(restored.state.isOn()).toBe(true);
     });
 
     it("template() returns 'RollingBoulder|{direction}|{color}|{state}'", () => {
@@ -432,8 +432,8 @@ describe("Pusher", () => {
   it("has name 'Pusher' and stores direction and state", () => {
     const p = new Pusher(EAST, NONE, stateFromString("on"));
     expect(p.name).toBe("Pusher");
-    expect(p._direction).toBe(EAST);
-    expect(p._state.isOn()).toBe(true);
+    expect(p.direction).toBe(EAST);
+    expect(p.state.isOn()).toBe(true);
   });
 
   it("changeHealth always returns 100", () => {
@@ -470,8 +470,8 @@ describe("Pusher", () => {
       const key = Pusher.SERIALIZER.store(p);
       expect(key).toBe("Pusher|south|None|on");
       const restored = Pusher.SERIALIZER.create(["south", "None", "on"]);
-      expect(restored._direction).toBe(SOUTH);
-      expect(restored._state.isOn()).toBe(true);
+      expect(restored.direction).toBe(SOUTH);
+      expect(restored.state.isOn()).toBe(true);
     });
 
     it("template() returns 'Pusher|{direction}|{color}|{state}'", () => {
@@ -559,7 +559,7 @@ describe("Slider", () => {
       const s = new Slider(EAST);
       expect(Slider.SERIALIZER.store(s)).toBe("Slider|east");
       const restored = Slider.SERIALIZER.create(["east"]);
-      expect(restored._direction).toBe(EAST);
+      expect(restored.direction).toBe(EAST);
     });
 
     it("template() returns 'Slider|{direction}'", () => {
@@ -886,7 +886,7 @@ describe("Corvid", () => {
       expect(game.agentMove).toHaveBeenCalledWith(
         expect.anything(),
         c,
-        Corvid._running,
+        Corvid.RUNNING,
       );
     });
   });
@@ -1480,12 +1480,12 @@ describe("Tetrite", () => {
       expect(Tetrite.SERIALIZER.store(t)).toBe("Tetrite|1");
       const restored = Tetrite.SERIALIZER.create(["1"]);
       expect(restored).toBeInstanceOf(Tetrite);
-      expect(restored._generation).toBe(1);
+      expect(restored.generation).toBe(1);
     });
 
     it("create() with '0' uses 0 for generation (covers || 0 branch)", () => {
       const t = Tetrite.SERIALIZER.create(["0"]);
-      expect(t._generation).toBe(0);
+      expect(t.generation).toBe(0);
     });
 
     it("example() returns a Tetrite", () => {

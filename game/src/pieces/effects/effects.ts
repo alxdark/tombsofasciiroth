@@ -162,7 +162,7 @@ export class PoisonCloud extends Effect implements Animatable {
     const terrainBg = cell.terrain?.symbol.getBackground(outside) ?? NONE;
     const cloudBg = this.frames[0].getBackground(outside) as Color;
     const newBg = oscillate(terrainBg, cloudBg, 5, frame);
-    cell._animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
+    cell.animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
     const agent = cell.agent;
     if (agent?.is(PLAYER)) {
       if (!event.player.testResistance(POISON_RESISTANT)) {
@@ -170,7 +170,7 @@ export class PoisonCloud extends Effect implements Animatable {
       }
     }
     if (frame >= 5) {
-      cell._animTerrainSymbol = null;
+      cell.animTerrainSymbol = null;
       cell.removeEffect(this);
     } else {
       cell.board.notifyCellChange(cell);
@@ -209,13 +209,13 @@ export class EnergyCloud extends Effect implements Animatable {
     const terrainBg = cell.terrain?.symbol.getBackground(outside) ?? NONE;
     const cloudBg = this.frames[0].getBackground(outside) as Color;
     const newBg = oscillate(terrainBg, cloudBg, 7, frame);
-    cell._animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
+    cell.animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
     const agent = cell.agent;
     if (agent?.is(PLAYER)) {
       event.player.weaken(cell);
     }
     if (frame >= 7) {
-      cell._animTerrainSymbol = null;
+      cell.animTerrainSymbol = null;
       cell.removeEffect(this);
     } else {
       cell.board.notifyCellChange(cell);
@@ -252,7 +252,7 @@ export class ResistancesCloud extends Effect {
     const terrainBg = cell.terrain?.symbol.getBackground(outside) ?? NONE;
     const cloudBg = this.frames[0].getBackground(outside) as Color;
     const newBg = oscillate(terrainBg, cloudBg, 7, frame);
-    cell._animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
+    cell.animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
     const agent = cell.agent;
     if (agent?.is(PLAYER)) {
       const player = event.player;
@@ -274,7 +274,7 @@ export class ResistancesCloud extends Effect {
       }
     }
     if (frame >= 7) {
-      cell._animTerrainSymbol = null;
+      cell.animTerrainSymbol = null;
       cell.removeEffect(this);
     } else {
       cell.board.notifyCellChange(cell);
@@ -326,14 +326,14 @@ export class Open extends Effect {
     Sym.of("∠", WHITE, null, BUILDING_WALL, null),
     Sym.of("∟", WHITE, null, BUILDING_WALL, null),
   ];
-  private _onComplete: () => void;
+  #onComplete: () => void;
   constructor(onComplete: () => void) {
     super("Open", Open.SYMBOLS, NONE);
-    this._onComplete = onComplete;
+    this.#onComplete = onComplete;
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame >= this.frames.length) {
-      this._onComplete();
+      this.#onComplete();
       cell.removeEffect(this);
       return;
     }
@@ -397,7 +397,7 @@ export class Smash extends Effect {
  * @implements {Animatable}
  */
 export class Fade extends Effect {
-  private _onComplete: () => void;
+  #onComplete: () => void;
   constructor(symbol: Sym, onComplete: () => void) {
     const entity = symbol.entity;
     const symbols = [
@@ -406,7 +406,7 @@ export class Fade extends Effect {
       Sym.of(entity, BLACK),
     ];
     super("Fade", symbols, NONE);
-    this._onComplete = onComplete;
+    this.#onComplete = onComplete;
   }
   isAboveAgent() {
     return true;
@@ -417,7 +417,7 @@ export class Fade extends Effect {
       // Defer so the callback runs after the current animation tick completes.
       // This mirrors Java's loadingTimer pattern: the board swap never happens
       // mid-tick, so the old board's animation loop finishes cleanly first.
-      setTimeout(this._onComplete, 0);
+      setTimeout(this.#onComplete, 0);
       return;
     }
     this.frameIndex = frame;
@@ -455,7 +455,7 @@ export class InFlightItem extends Effect {
     cell.terrain?.onFlyOut(projEvent, cell, this);
     cell.removeEffect(this);
     if (projEvent.isCancelled) {
-      projEvent.game._showCancelMessage(projEvent);
+      projEvent.game.showCancelMessage(projEvent);
       return;
     }
 
@@ -503,14 +503,14 @@ export class InFlightItem extends Effect {
       if (!landEvent.isCancelled) {
         cell.terrain?.onDrop(landEvent, cell, this.item);
         if (landEvent.isCancelled) {
-          event.game._showCancelMessage(landEvent);
+          event.game.showCancelMessage(landEvent);
         }
         if (!landEvent.isCancelled) {
           cell.addItem(this.item);
         }
       }
     }
-    event.game._runAgentTurns(event);
+    event.game.runAgentTurns(event);
   }
 }
 

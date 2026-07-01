@@ -116,17 +116,17 @@ describe("NPC constructor – symbol selection", () => {
 describe("NPC constructor – field storage", () => {
   it("stores state, message, and damage", () => {
     const npc = new Commoner(stateFromString("off"), NONE, "Test message");
-    expect(npc._state.isOff()).toBe(true);
-    expect(npc._message).toBe("Test message");
-    expect(npc._damage).toBe(5); // DAMAGE.COMMONER
+    expect(npc.state.isOff()).toBe(true);
+    expect(npc.message).toBe("Test message");
+    expect(npc.damage).toBe(5); // DAMAGE.COMMONER
   });
 
   it("stores quest fields as null when not provided", () => {
     const npc = new Commoner(stateFromString("off"), NONE, "Hi");
-    expect(npc._questColor).toBeNull();
-    expect(npc._doneColor).toBeNull();
-    expect(npc._inQuestMsg).toBeNull();
-    expect(npc._flag).toBeNull();
+    expect(npc.questColor).toBeNull();
+    expect(npc.doneColor).toBeNull();
+    expect(npc.inQuestMsg).toBeNull();
+    expect(npc.flag).toBeNull();
   });
 
   it("stores quest fields when all provided", () => {
@@ -139,10 +139,10 @@ describe("NPC constructor – field storage", () => {
       "InQuestMsg",
       "myFlag",
     );
-    expect(npc._questColor).toBe(RED);
-    expect(npc._doneColor).toBe(BLUE);
-    expect(npc._inQuestMsg).toBe("InQuestMsg");
-    expect(npc._flag).toBe("myFlag");
+    expect(npc.questColor).toBe(RED);
+    expect(npc.doneColor).toBe(BLUE);
+    expect(npc.inQuestMsg).toBe("InQuestMsg");
+    expect(npc.flag).toBe("myFlag");
   });
 });
 
@@ -220,7 +220,7 @@ describe("NPC._talk", () => {
     );
     const event = makeEvent();
     const cell = makeCell();
-    npc._talk(event, cell);
+    npc.talk(event, cell);
     expect(event.board.fireColorEvent).toHaveBeenCalledWith(event, RED, cell);
   });
 
@@ -241,7 +241,7 @@ describe("NPC._talk", () => {
       player: { matchesFlagOrItem: vi.fn(() => true) },
     });
     const cell = makeCell();
-    npc._talk(event, cell);
+    npc.talk(event, cell);
     expect(event.board.fireColorEvent).toHaveBeenCalledWith(event, BLUE, cell);
   });
 
@@ -260,7 +260,7 @@ describe("NPC._talk", () => {
       player: { matchesFlagOrItem: vi.fn(() => true) },
     });
     const cell = makeCell();
-    npc._talk(event, cell);
+    npc.talk(event, cell);
     expect(event.board.fireColorEvent).toHaveBeenCalledWith(event, GREEN, cell);
     expect(event.player.matchesFlagOrItem).toHaveBeenCalledWith("someFlag");
   });
@@ -282,7 +282,7 @@ describe("NPC._talk", () => {
       .spyOn(events, "fireModalMessage")
       .mockReturnValue(undefined);
     const cell = makeCell();
-    npc._talk(event, cell);
+    npc.talk(event, cell);
     expect(event.board.fireColorEvent).not.toHaveBeenCalled();
     expect(modalSpy).toHaveBeenCalledWith("Quest message");
   });
@@ -294,7 +294,7 @@ describe("NPC._talk", () => {
       .mockReturnValue(undefined);
     const event = makeEvent();
     const cell = makeCell();
-    npc._talk(event, cell);
+    npc.talk(event, cell);
     expect(modalSpy).toHaveBeenCalledWith("Plain message");
   });
 
@@ -305,7 +305,7 @@ describe("NPC._talk", () => {
       .spyOn(events, "fireModalMessage")
       .mockReturnValue(undefined);
     const event = makeEvent();
-    npc._talk(event, makeCell());
+    npc.talk(event, makeCell());
     expect(modalSpy).not.toHaveBeenCalled();
   });
 });
@@ -330,11 +330,11 @@ describe("Commoner", () => {
   });
 
   it("has correct chanceToHit (50)", () => {
-    expect(Registry.get("Commoner|off|White|Hello")._chanceToHit).toBe(50);
+    expect(Registry.get("Commoner|off|White|Hello").chanceToHit).toBe(50);
   });
 
   it("has correct damage (5)", () => {
-    expect(Registry.get("Commoner|off|White|Hello")._damage).toBe(5);
+    expect(Registry.get("Commoner|off|White|Hello").damage).toBe(5);
   });
 
   it("has glyph 'A'", () => {
@@ -405,11 +405,11 @@ describe("Noble", () => {
   });
 
   it("has correct chanceToHit (20)", () => {
-    expect(Registry.get("Noble|off|White|Hello")._chanceToHit).toBe(20);
+    expect(Registry.get("Noble|off|White|Hello").chanceToHit).toBe(20);
   });
 
   it("has correct damage (20)", () => {
-    expect(Registry.get("Noble|off|White|Hello")._damage).toBe(20);
+    expect(Registry.get("Noble|off|White|Hello").damage).toBe(20);
   });
 
   it("has glyph 'Ä'", () => {
@@ -441,11 +441,11 @@ describe("Archer", () => {
   });
 
   it("has correct chanceToHit (30)", () => {
-    expect(Registry.get("Archer|off|White|Hello")._chanceToHit).toBe(30);
+    expect(Registry.get("Archer|off|White|Hello").chanceToHit).toBe(30);
   });
 
   it("has correct damage (20)", () => {
-    expect(Registry.get("Archer|off|White|Hello")._damage).toBe(20);
+    expect(Registry.get("Archer|off|White|Hello").damage).toBe(20);
   });
 
   it("has glyph 'Å'", () => {
@@ -479,11 +479,11 @@ describe("Rifleman", () => {
   });
 
   it("has correct chanceToHit (30)", () => {
-    expect(Registry.get("Rifleman|off|White|Hello")._chanceToHit).toBe(30);
+    expect(Registry.get("Rifleman|off|White|Hello").chanceToHit).toBe(30);
   });
 
   it("has correct damage (20)", () => {
-    expect(Registry.get("Rifleman|off|White|Hello")._damage).toBe(20);
+    expect(Registry.get("Rifleman|off|White|Hello").damage).toBe(20);
   });
 
   it("has glyph 'Â'", () => {
@@ -521,11 +521,11 @@ describe("Wizard", () => {
   });
 
   it("has correct chanceToHit (40)", () => {
-    expect(Registry.get("Wizard|off|White|Hello")._chanceToHit).toBe(40);
+    expect(Registry.get("Wizard|off|White|Hello").chanceToHit).toBe(40);
   });
 
   it("has correct damage (15)", () => {
-    expect(Registry.get("Wizard|off|White|Hello")._damage).toBe(15);
+    expect(Registry.get("Wizard|off|White|Hello").damage).toBe(15);
   });
 
   it("has glyph 'Ã'", () => {
@@ -561,13 +561,13 @@ describe("MallocCommoner", () => {
   });
 
   it("has correct chanceToHit (50)", () => {
-    expect(Registry.get("MallocCommoner|off|White|Hello")._chanceToHit).toBe(
+    expect(Registry.get("MallocCommoner|off|White|Hello").chanceToHit).toBe(
       50,
     );
   });
 
   it("has correct damage (5)", () => {
-    expect(Registry.get("MallocCommoner|off|White|Hello")._damage).toBe(5);
+    expect(Registry.get("MallocCommoner|off|White|Hello").damage).toBe(5);
   });
 
   it("has glyph 'O'", () => {
@@ -609,11 +609,11 @@ describe("MallocNoble", () => {
   });
 
   it("has correct chanceToHit (20)", () => {
-    expect(Registry.get("MallocNoble|off|White|Hello")._chanceToHit).toBe(20);
+    expect(Registry.get("MallocNoble|off|White|Hello").chanceToHit).toBe(20);
   });
 
   it("has correct damage (20)", () => {
-    expect(Registry.get("MallocNoble|off|White|Hello")._damage).toBe(20);
+    expect(Registry.get("MallocNoble|off|White|Hello").damage).toBe(20);
   });
 
   it("has glyph 'Ö'", () => {
@@ -645,11 +645,11 @@ describe("MallocArcher", () => {
   });
 
   it("has correct chanceToHit (30)", () => {
-    expect(Registry.get("MallocArcher|off|White|Hello")._chanceToHit).toBe(30);
+    expect(Registry.get("MallocArcher|off|White|Hello").chanceToHit).toBe(30);
   });
 
   it("has correct damage (20)", () => {
-    expect(Registry.get("MallocArcher|off|White|Hello")._damage).toBe(20);
+    expect(Registry.get("MallocArcher|off|White|Hello").damage).toBe(20);
   });
 
   it("has glyph 'Ó'", () => {
@@ -683,13 +683,13 @@ describe("MallocRifleman", () => {
   });
 
   it("has correct chanceToHit (30)", () => {
-    expect(Registry.get("MallocRifleman|off|White|Hello")._chanceToHit).toBe(
+    expect(Registry.get("MallocRifleman|off|White|Hello").chanceToHit).toBe(
       30,
     );
   });
 
   it("has correct damage (20)", () => {
-    expect(Registry.get("MallocRifleman|off|White|Hello")._damage).toBe(20);
+    expect(Registry.get("MallocRifleman|off|White|Hello").damage).toBe(20);
   });
 
   it("has glyph 'Ô'", () => {
@@ -731,11 +731,11 @@ describe("MallocWizard", () => {
   });
 
   it("has correct chanceToHit (40)", () => {
-    expect(Registry.get("MallocWizard|off|White|Hello")._chanceToHit).toBe(40);
+    expect(Registry.get("MallocWizard|off|White|Hello").chanceToHit).toBe(40);
   });
 
   it("has correct damage (15)", () => {
-    expect(Registry.get("MallocWizard|off|White|Hello")._damage).toBe(15);
+    expect(Registry.get("MallocWizard|off|White|Hello").damage).toBe(15);
   });
 
   it("has glyph 'Õ'", () => {
@@ -766,8 +766,8 @@ describe("makeNpc (via serializer.create)", () => {
     const ser = Registry.get("Commoner|off|White|Hello").constructor.SERIALIZER;
     const npc = ser.create(["off", "White", "Hi there"]);
     expect(npc).toBeInstanceOf(Commoner);
-    expect(npc._questColor).toBeNull();
-    expect(npc._doneColor).toBeNull();
+    expect(npc.questColor).toBeNull();
+    expect(npc.doneColor).toBeNull();
   });
 
   it("7-arg path creates NPC with full quest data", () => {
@@ -782,10 +782,10 @@ describe("makeNpc (via serializer.create)", () => {
       "myFlag",
     ]);
     expect(npc).toBeInstanceOf(Commoner);
-    expect(npc._questColor).toBe(RED);
-    expect(npc._doneColor).toBe(BLUE);
-    expect(npc._inQuestMsg).toBe("InProgress");
-    expect(npc._flag).toBe("myFlag");
+    expect(npc.questColor).toBe(RED);
+    expect(npc.doneColor).toBe(BLUE);
+    expect(npc.inQuestMsg).toBe("InProgress");
+    expect(npc.flag).toBe("myFlag");
   });
 
   it("7-arg path falls back to NONE for unknown color names", () => {
@@ -799,8 +799,8 @@ describe("makeNpc (via serializer.create)", () => {
       "msg",
       "flag",
     ]);
-    expect(npc._questColor).toBe(NONE);
-    expect(npc._doneColor).toBe(NONE);
+    expect(npc.questColor).toBe(NONE);
+    expect(npc.doneColor).toBe(NONE);
   });
 
   it("7-arg path uses NONE when args[1] (creature color) is unknown", () => {

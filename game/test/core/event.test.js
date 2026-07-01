@@ -26,11 +26,11 @@ describe("GameEvent constructor", () => {
   });
 
   it("starts with null cancelMessage", () => {
-    expect(makeEvent()._cancelMessage).toBeNull();
+    expect(makeEvent().cancelMessage).toBeNull();
   });
 
   it("starts with null cancelCell", () => {
-    expect(makeEvent()._cancelCell).toBeNull();
+    expect(makeEvent().cancelCell).toBeNull();
   });
 
   it("starts with null kills list", () => {
@@ -94,7 +94,7 @@ describe("GameEvent.cancelWithMessage — single-argument form", () => {
   it("stores the message", () => {
     const ev = makeEvent();
     ev.cancelWithMessage("blocked");
-    expect(ev._cancelMessage).toBe("blocked");
+    expect(ev.cancelMessage).toBe("blocked");
   });
 
 });
@@ -109,13 +109,13 @@ describe("GameEvent.cancelWithMessage — two-argument form (cell, message)", ()
   it("stores the cell reference", () => {
     const ev = makeEvent();
     ev.cancelWithMessage("blocked", mockCell);
-    expect(ev._cancelCell).toBe(mockCell);
+    expect(ev.cancelCell).toBe(mockCell);
   });
 
   it("stores the message", () => {
     const ev = makeEvent();
     ev.cancelWithMessage("blocked", mockCell);
-    expect(ev._cancelMessage).toBe("blocked");
+    expect(ev.cancelMessage).toBe("blocked");
   });
 });
 
@@ -140,7 +140,7 @@ describe("GameEvent.suppressCancel", () => {
     const ev = makeEvent();
     ev.cancelWithMessage("oops");
     ev.suppressCancel();
-    expect(ev._cancelMessage).toBeNull();
+    expect(ev.cancelMessage).toBeNull();
   });
 
   it("is a no-op on an already-uncancelled event", () => {

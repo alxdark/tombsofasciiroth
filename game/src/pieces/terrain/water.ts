@@ -291,16 +291,16 @@ class BubblingLava extends Terrain implements Animatable {
     if (frame % 4 !== 0) return;
     const t = ((frame % 36) / 4) | 0; // 0..8
     if (t < 8) {
-      cell._animTerrainSymbol = BubblingLava.SYMBOLS[t];
+      cell.animTerrainSymbol = BubblingLava.SYMBOLS[t];
       cell.board.notifyCellChange(cell);
     } else {
       // t === 8: flow — find a lava cell adjacent to an adjacent lava cell (two hops)
       const lava = Registry.get("Lava") as Lava;
-      let dest = this._findAdjacentLava(cell);
+      let dest = this.#findAdjacentLava(cell);
       if (dest) {
-        dest = this._findAdjacentLava(dest);
+        dest = this.#findAdjacentLava(dest);
         if (dest) {
-          cell._animTerrainSymbol = null;
+          cell.animTerrainSymbol = null;
           cell.setTerrain(lava);
           dest.setTerrain(this);
         }
@@ -308,7 +308,7 @@ class BubblingLava extends Terrain implements Animatable {
     }
   }
   /** @private */
-  _findAdjacentLava(cell: Cell): Cell | null {
+  #findAdjacentLava(cell: Cell): Cell | null {
     const dirs = [
       [1, 0],
       [-1, 0],
@@ -378,7 +378,7 @@ class Raft extends Terrain {
       Sym.of("\u2263", SIENNA, DARKKHAKI),
     );
   }
-  _moveRaft(event: GameEvent, cell: Cell, dir: Direction) {
+  #moveRaft(event: GameEvent, cell: Cell, dir: Direction) {
     const next = cell.getAdjacentCell(dir);
     if (!next) return;
     const t = next.terrain;
@@ -392,10 +392,10 @@ class Raft extends Terrain {
     }
   }
   onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    this._moveRaft(event, cell, dir);
+    this.#moveRaft(event, cell, dir);
   }
   onAgentExit(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
-    this._moveRaft(event, cell, dir);
+    this.#moveRaft(event, cell, dir);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -432,7 +432,7 @@ class Fountain extends Terrain implements Animatable {
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 3 === 0) {
-      cell._animTerrainSymbol = Fountain.SYMBOLS[(frame % 15) / 3];
+      cell.animTerrainSymbol = Fountain.SYMBOLS[(frame % 15) / 3];
       cell.board.notifyCellChange(cell);
     }
   }

@@ -51,11 +51,11 @@ export class Game {
   board!: Board;
   boardView!: BoardView;
   state: string = STATE.MENU;
-  private _agentCells: Cell[];
+  #agentCells: Cell[];
   onGameOver: Function | null;
   onWon: ((s: string) => void) | null;
   constructor() {
-    this._agentCells = [];
+    this.#agentCells = [];
     /** Fired when the game transitions to GAME_OVER. */
     this.onGameOver = null;
     /** Fired when the game transitions to WON. */
@@ -64,7 +64,7 @@ export class Game {
     // Listen for player death
     events.onPlayerChanged((player) => {
       if (this.state === STATE.PLAYING && player.health <= 0) {
-        this._transitionTo(STATE.GAME_OVER);
+        this.#transitionTo(STATE.GAME_OVER);
         if (this.onGameOver) this.onGameOver();
       }
     });
@@ -73,7 +73,7 @@ export class Game {
     events.onFallThrough((x, y) => {
       if (this.state === STATE.PLAYING) {
         const cell = this.board.getCellAt(x, y);
-        if (cell) this._navigateBoard(DOWN, cell);
+        if (cell) this.navigateBoard(DOWN, cell);
       }
     });
   }
@@ -98,15 +98,15 @@ export class Game {
         console.warn(`could not find ${key} to add to player inventory`);
       }
     }
-    this._setContext(player, board);
+    this.#setContext(player, board);
 
     // Place the player
     const startCell = board.getCellAt(startX, startY);
     if (startCell) {
       startCell.setAgent(player);
     }
-    this._transitionTo(STATE.PLAYING);
-    this._fireFull();
+    this.#transitionTo(STATE.PLAYING);
+    this.#fireFull();
   }
 
   /**
@@ -137,7 +137,7 @@ export class Game {
     player.flags = (player.flags & MASK) | ((pd.flags ?? 0) & ~MASK);
 
     // Restore bag
-    player.bag._entries.length = 1; // keep EMPTY_HANDED
+    player.bag.entries.length = 1; // keep EMPTY_HANDED
     for (const e of pd.bagEntries ?? []) {
       const item = Registry.get(e.key);
       if (item instanceof Item) {
@@ -159,7 +159,7 @@ export class Game {
       board = result.board;
     }
 
-    this._setContext(player, board);
+    this.#setContext(player, board);
 
     // Re-place player at their last position
     const px = pd.playerX ?? board.startX;
@@ -167,12 +167,12 @@ export class Game {
     const cell = board.getCellAt(px, py);
     if (cell) cell.setAgent(player);
 
-    this._transitionTo(STATE.PLAYING);
-    this._fireFull();
+    this.#transitionTo(STATE.PLAYING);
+    this.#fireFull();
     return true;
   }
 
-  _setContext(player: Player, board: Board) {
+  #setContext(player: Player, board: Board) {
     this.player = player;
     this.board = board;
     animation.setContext(board, player, this);
@@ -189,7 +189,7 @@ export class Game {
    * Mirrors Java's Game.gameOver(url, hasWon).
    */
   gameOver(url: string, hasWon: boolean) {
-    this._transitionTo(hasWon ? STATE.WON : STATE.GAME_OVER);
+    this.#transitionTo(hasWon ? STATE.WON : STATE.GAME_OVER);
     animation.stop();
     const fullUrl = this.player.scenarioURL + url;
     if (!hasWon) {
@@ -210,13 +210,11 @@ export class Game {
     }, 100);
   }
 
-  /** @private */
-  _transitionTo(newState: string) {
+  #transitionTo(newState: string) {
     this.state = newState;
   }
 
-  /** @private */
-  _showLoadingOverlay() {
+  #showLoadingOverlay() {
     if (this.boardView && typeof document !== "undefined") {
       const el = document.getElementById("loading-overlay");
       if (el) {
@@ -225,8 +223,7 @@ export class Game {
     }
   }
 
-  /** @private */
-  _hideLoadingOverlay() {
+  #hideLoadingOverlay() {
     if (typeof document !== "undefined") {
       const el = document.getElementById("loading-overlay");
       if (el) {
@@ -247,25 +244,25 @@ export class Game {
 
     switch (action) {
       case "move":
-        if (dir) await this._movePlayer(dir);
+        if (dir) await this.movePlayer(dir);
         break;
       case "pickup":
-        this._pickup();
+        this.pickup();
         break;
       case "drop":
-        this._drop();
+        this.drop();
         break;
       case "use":
-        this._useSelected();
+        this.useSelected();
         break;
       case "throw":
-        if (dir) this._throwItem(dir);
+        if (dir) this.throwItem(dir);
         break;
       case "fire":
-        if (dir) this._fireRanged(dir);
+        if (dir) this.fireRanged(dir);
         break;
       case "vertical":
-        await this._verticalMove();
+        await this.verticalMove();
         break;
       case "cycle-up":
         this.player.bag.selectUp();
@@ -286,7 +283,7 @@ export class Game {
         this.player.bag.moveSelectedDown();
         break;
       case "pickup-index":
-        this._pickupAtIndex(index);
+        this.pickupAtIndex(index);
         break;
       case "bag-select":
         this.player.bag.select(index);
@@ -297,8 +294,7 @@ export class Game {
 
   // ── Movement ────────────────────────────────────────────────────────────────
 
-  /** @private */
-  async _movePlayer(dir: Direction) {
+  async movePlayer(dir: Direction) {
     const { player, board } = this;
     // Block movement while the player is paralyzed or turned to stone.
     if (player.is(PARALYZED) || player.is(TURNED_TO_STONE)) return;
@@ -310,7 +306,7 @@ export class Game {
     // Ask current terrain if we may leave
     fromCell.terrain?.onExit(event, player, fromCell, dir);
     if (event.isCancelled) {
-      this._showCancelMessage(event);
+      this.showCancelMessage(event);
       return;
     }
 
@@ -318,7 +314,7 @@ export class Game {
 
     if (!toCell) {
       // Player walked off the board edge — try to navigate to adjacent board
-      await this._navigateBoard(dir, fromCell);
+      await this.navigateBoard(dir, fromCell);
       return;
     }
 
@@ -330,10 +326,10 @@ export class Game {
       const enterEvent = new GameEvent(player, board, this);
       toCell.terrain?.onEnter(enterEvent, player, toCell, dir);
       if (enterEvent.isCancelled) {
-        this._showCancelMessage(enterEvent);
+        this.showCancelMessage(enterEvent);
         return;
       }
-      const meleeEvent = this._meleeAttack(fromCell, toCell, dir);
+      const meleeEvent = this.meleeAttack(fromCell, toCell, dir);
       // If the agent was pushed out (cell now empty) and the event wasn't
       // cancelled, move the player into the vacated cell (mirrors Java move()).
       if (
@@ -342,9 +338,9 @@ export class Game {
         toCell.canEnter(fromCell, player, dir)
       ) {
         fromCell.moveAgentTo(toCell, player);
-        this._notifyAdjacent(toCell);
+        this.notifyAdjacent(toCell);
       }
-      this._runAgentTurns(event);
+      this.runAgentTurns(event);
       return;
     }
 
@@ -352,7 +348,7 @@ export class Game {
     const enterEvent = new GameEvent(player, board, this);
     toCell.terrain?.onEnter(enterEvent, player, toCell, dir);
     if (enterEvent.isCancelled) {
-      this._showCancelMessage(enterEvent);
+      this.showCancelMessage(enterEvent);
       return;
     }
 
@@ -362,7 +358,7 @@ export class Game {
     }
 
     // Notify terrain that is no longer adjacent
-    this._notifyNotAdjacent(fromCell);
+    this.notifyNotAdjacent(fromCell);
 
     // Move
     fromCell.moveAgentTo(toCell, player);
@@ -372,13 +368,12 @@ export class Game {
     toCell.onSteppedOn(stepEvent, fromCell, player);
 
     // Notify adjacent terrain
-    this._notifyAdjacent(toCell);
+    this.notifyAdjacent(toCell);
 
-    this._runAgentTurns(new GameEvent(player, board, this));
+    this.runAgentTurns(new GameEvent(player, board, this));
   }
 
-  /** @private */
-  _notifyAdjacent(cell: Cell) {
+  notifyAdjacent(cell: Cell) {
     const event = new GameEvent(this.player, this.board, this);
     if (cell.terrain) cell.terrain.onAdjacentTo(event, cell);
     for (const dir of ADJ_DIRECTIONS) {
@@ -389,8 +384,7 @@ export class Game {
     }
   }
 
-  /** @private */
-  _notifyNotAdjacent(cell: Cell) {
+  notifyNotAdjacent(cell: Cell) {
     const event = new GameEvent(this.player, this.board, this);
     if (cell.terrain) cell.terrain.onNotAdjacentTo(event, cell);
     for (const dir of ADJ_DIRECTIONS) {
@@ -401,27 +395,25 @@ export class Game {
     }
   }
 
-  /** @private */
-  async _loadOrRestoreBoard(boardID: string) {
+  async #loadOrRestoreBoard(boardID: string) {
     const savedJSON = this.player.unsavedMaps.get(boardID);
     if (savedJSON) {
       const board = new Board();
       deserializeBoard(JSON.parse(savedJSON), board);
       return board;
     }
-    this._showLoadingOverlay();
+    this.#showLoadingOverlay();
     try {
       const { board } = await loadBoard(boardID);
       return board;
     } finally {
-      this._hideLoadingOverlay();
+      this.#hideLoadingOverlay();
     }
   }
 
-  /** @private */
-  _switchBoard(newBoardID: string, newBoard: Board, entryX: number, entryY: number) {
+  #switchBoard(newBoardID: string, newBoard: Board, entryX: number, entryY: number) {
     this.player.boardID = newBoardID;
-    this._setContext(this.player, newBoard);
+    this.#setContext(this.player, newBoard);
     const entryCell = newBoard.getCellAt(entryX, entryY);
     if (entryCell) {
       if (entryCell.agent) {
@@ -431,11 +423,10 @@ export class Game {
         entryCell.setAgent(this.player);
       }
     }
-    this._fireFull();
+    this.#fireFull();
   }
 
-  /** @private */
-  async _navigateBoard(dir: Direction, fromCell: Cell) {
+  async navigateBoard(dir: Direction, fromCell: Cell) {
     const adjacentPath = this.board.getAdjacentBoard(dir);
     if (!adjacentPath) return;
 
@@ -446,7 +437,7 @@ export class Game {
     );
     fromCell.removeAgent(player);
 
-    const newBoard = await this._loadOrRestoreBoard(adjacentPath);
+    const newBoard = await this.#loadOrRestoreBoard(adjacentPath);
 
     // Determine entry position
     let entryX, entryY;
@@ -471,7 +462,7 @@ export class Game {
       entryX = newBoard.startX;
       entryY = newBoard.startY;
     }
-    this._switchBoard(adjacentPath, newBoard, entryX, entryY);
+    this.#switchBoard(adjacentPath, newBoard, entryX, entryY);
   }
 
   /**
@@ -494,15 +485,14 @@ export class Game {
       JSON.stringify(serializeBoard(oldBoard)),
     );
 
-    const newBoard = await this._loadOrRestoreBoard(fullBoardID);
+    const newBoard = await this.#loadOrRestoreBoard(fullBoardID);
 
     player.startX = x;
     player.startY = y;
-    this._switchBoard(fullBoardID, newBoard, x, y);
+    this.#switchBoard(fullBoardID, newBoard, x, y);
   }
 
-  /** @private */
-  async _verticalMove() {
+  async verticalMove() {
     const cell = this.board.getCurrentCell();
     if (!cell?.terrain?.is(VERTICAL)) return;
 
@@ -517,22 +507,21 @@ export class Game {
       const testEvent = new GameEvent(player, board, this);
       cell.terrain.onExit(testEvent, player, cell, dir);
       if (!testEvent.isCancelled) {
-        await this._navigateBoard(dir, cell);
+        await this.navigateBoard(dir, cell);
         return;
       }
     }
   }
 
-  /** @private */
-  _pickup() {
-    this._pickupAtIndex(0);
+  pickup() {
+    this.pickupAtIndex(0);
   }
 
   /**
    * Pick up the item at the given display-list index on the current cell.
    * Index 0 = first item in the grouped display list (same as pressing 'p').
    */
-  _pickupAtIndex(index: number) {
+  pickupAtIndex(index: number) {
     const { player, board } = this;
     const cell = board.getCurrentCell();
     if (!cell || cell.isBagEmpty) return;
@@ -545,7 +534,7 @@ export class Game {
     // Let terrain react (e.g., deny pickup on lava)
     cell.terrain?.onPickup(event, cell, player, item);
     if (event.isCancelled) {
-      this._showCancelMessage(event);
+      this.showCancelMessage(event);
       return;
     }
 
@@ -555,11 +544,10 @@ export class Game {
     cell.removeItem(item);
     player.bag.add(item);
 
-    this._runAgentTurns(event);
+    this.runAgentTurns(event);
   }
 
-  /** @private */
-  _drop() {
+  drop() {
     const { player, board } = this;
     const cell = board.getCurrentCell();
     if (!cell) return;
@@ -570,7 +558,7 @@ export class Game {
     const event = new GameEvent(player, board, this);
     item.onDrop(event, cell);
     if (event.isCancelled) {
-      this._showCancelMessage(event);
+      this.showCancelMessage(event);
       return;
     }
 
@@ -584,10 +572,10 @@ export class Game {
     player.bag.remove(item);
     cell.addItem(item);
 
-    this._runAgentTurns(event);
+    this.runAgentTurns(event);
   }
 
-  _useSelected() {
+  useSelected() {
     const { player, board } = this;
     const cell = board.getCurrentCell();
     if (!cell) return;
@@ -598,14 +586,14 @@ export class Game {
     const event = new GameEvent(player, board, this);
     item.onUse(event);
     if (event.isCancelled) {
-      this._showCancelMessage(event);
+      this.showCancelMessage(event);
       return;
     }
 
-    this._runAgentTurns(event);
+    this.runAgentTurns(event);
   }
 
-  _throwItem(dir: Direction) {
+  throwItem(dir: Direction) {
     const { player, board } = this;
     const cell = board.getCurrentCell();
     if (!cell) return;
@@ -618,7 +606,7 @@ export class Game {
     cell.addEffect(projectile);
   }
 
-  _fireRanged(dir: Direction) {
+  fireRanged(dir: Direction) {
     const { player, board } = this;
     if (player.is(PARALYZED) || player.is(TURNED_TO_STONE)) return;
     const cell = board.getCurrentCell();
@@ -633,7 +621,7 @@ export class Game {
     const event = new GameEvent(player, board, this);
     const ammoItem = weapon.onFire(event);
     if (event.isCancelled) {
-      this._showCancelMessage(event);
+      this.showCancelMessage(event);
       return;
     }
     if (!ammoItem) {
@@ -645,8 +633,7 @@ export class Game {
     cell.addEffect(projectile);
   }
 
-  /** @private */
-  _meleeAttack(attackerCell: Cell, targetCell: Cell, dir: Direction) {
+  meleeAttack(attackerCell: Cell, targetCell: Cell, dir: Direction) {
     const { player, board } = this;
     const event = new GameEvent(player, board, this);
     const target = targetCell.agent;
@@ -668,7 +655,7 @@ export class Game {
     }
 
     if (event.isCancelled) {
-      this._showCancelMessage(event);
+      this.showCancelMessage(event);
     }
     return event;
   }
@@ -732,7 +719,7 @@ export class Game {
     if (!playerCell) return;
 
     const d = getDistance(cell, playerCell);
-    if (d > targeting._range) return;
+    if (d > targeting.range) return;
 
     const dir = getDirectionToCell(cell, playerCell);
     if (!dir) return;
@@ -753,19 +740,19 @@ export class Game {
     }
   }
 
-  _runAgentTurns(event: GameEvent) {
+  runAgentTurns(event: GameEvent) {
     const board = this.board;
 
     // Collect all non-player agents
-    this._agentCells.length = 0;
+    this.#agentCells.length = 0;
     board.visit((cell: Cell, n: number) => {
       if (cell.agent && !cell.agent.is(PLAYER_FLAG)) {
-        this._agentCells.push(cell);
+        this.#agentCells.push(cell);
       }
       return true;
     });
 
-    for (const cell of this._agentCells) {
+    for (const cell of this.#agentCells) {
       const agent = cell.agent;
       if (!agent) continue;
       const agentEvent = new GameEvent(this.player, board, this);
@@ -779,13 +766,13 @@ export class Game {
     }
   }
 
-  _showCancelMessage(event: GameEvent) {
-    const msg = event._cancelMessage;
-    const cell = event._cancelCell ?? this.board.getCurrentCell();
+  showCancelMessage(event: GameEvent) {
+    const msg = event.cancelMessage;
+    const cell = event.cancelCell ?? this.board.getCurrentCell();
     if (msg && cell) events.fireMessage(cell, msg);
   }
 
-  _fireFull() {
+  #fireFull() {
     events.firePlayerChanged(this.player);
     events.fireInventoryChanged(this.player.bag);
     events.fireFlagsChanged(this.player);

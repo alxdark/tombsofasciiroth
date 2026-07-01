@@ -149,14 +149,15 @@ const DAMAGE = {
  * INDESTRUCTIBLE agents have chanceToHit = -500 (virtually impossible to kill).
  */
 export class AbstractAgent extends Agent {
-  private _chanceToHit: number;
+  #chanceToHit: number;
+  get chanceToHit(): number { return this.#chanceToHit; }
   constructor(name: string, flags: number, color: Color, chanceToHit: number, symbol: Sym) {
     super(name, flags, color, symbol);
-    this._chanceToHit = chanceToHit;
+    this.#chanceToHit = chanceToHit;
   }
 
   changeHealth(delta: number): number {
-    const test = this._chanceToHit + delta;
+    const test = this.#chanceToHit + delta;
     return Math.random() * 100 <= test ? 0 : 1;
   }
 
@@ -240,12 +241,14 @@ export class Boulder extends AbstractBoulder {
 }
 
 export class RollingBoulder extends AbstractBoulder implements Animatable {
-  private _direction: Direction;
-  private _state: State;
+  #direction: Direction;
+  #state: State;
+  get direction(): Direction { return this.#direction; }
+  get state(): State { return this.#state; }
   constructor(direction: Direction, color: Color, state: State) {
     super("Rolling Boulder", 0, color, INDESTRUCTIBLE, Sym.of("O", BROWN));
-    this._direction = direction;
-    this._state = state;
+    this.#direction = direction;
+    this.#state = state;
   }
   randomSeed(): boolean {
     return true;
@@ -254,25 +257,25 @@ export class RollingBoulder extends AbstractBoulder implements Animatable {
     // Deal rolling damage; if it kills the player stop here.
     if (player.changeHealth(DAMAGE.BOULDER) === 0) return;
     // Push the player one step further in the rolling direction if possible.
-    const beyond = playerCell.getAdjacentCell(this._direction);
-    if (beyond && beyond.canEnter(playerCell, player, this._direction)) {
-      game._movePlayer(this._direction);
+    const beyond = playerCell.getAdjacentCell(this.#direction);
+    if (beyond && beyond.canEnter(playerCell, player, this.#direction)) {
+      game.movePlayer(this.#direction);
     } else {
       // Player is trapped between boulder and obstacle — crush damage.
       player.changeHealth(500);
     }
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
-    if (this._state.isOn() && frame % 5 === 0) {
+    if (this.#state.isOn() && frame % 5 === 0) {
       const event = game.createEvent();
-      game.agentMoveInDirection(event, cell, this, this._direction);
+      game.agentMoveInDirection(event, cell, this, this.#direction);
     }
   }
   onColorEvent(event: GameEvent, color: Color, cell: Cell) {
-    if (color === this.color && this._state.isOff()) {
+    if (color === this.color && this.#state.isOff()) {
       cell.removeAgent(this);
       const next = Registry.get(
-        `RollingBoulder|${this._direction.name}|${this.color.name}|on`,
+        `RollingBoulder|${this.#direction.name}|${this.color.name}|on`,
       ) as Agent;
       cell.setAgent(next);
     }
@@ -289,7 +292,7 @@ export class RollingBoulder extends AbstractBoulder implements Animatable {
       );
     }
     store(b: RollingBoulder) {
-      return `RollingBoulder|${b._direction.name}|${b.color.name}|${b._state}`;
+      return `RollingBoulder|${b.#direction.name}|${b.color.name}|${b.#state}`;
     }
     example() {
       return new RollingBoulder(EAST, NONE, stateFromString("off"));
@@ -310,8 +313,10 @@ export class Pusher extends AbstractAgent implements Animatable {
     [EAST.name]: "►",
     [WEST.name]: "◄",
   };
-  private _direction: Direction;
-  private _state: State;
+  #direction: Direction;
+  #state: State;
+  get direction(): Direction { return this.#direction; }
+  get state(): State { return this.#state; }
   constructor(direction: Direction, color: Color, state: State) {
     const glyph = Pusher.SYMBOLS[direction.name];
     super(
@@ -321,23 +326,23 @@ export class Pusher extends AbstractAgent implements Animatable {
       INDESTRUCTIBLE,
       Sym.of(glyph, LIGHTSTEELBLUE, null, MIDNIGHTBLUE, null),
     );
-    this._direction = direction;
-    this._state = state;
+    this.#direction = direction;
+    this.#state = state;
   }
   onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
     agent.changeHealth(DAMAGE.PUSHER);
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
-    if (this._state.isOn() && frame % 6 === 0) {
+    if (this.#state.isOn() && frame % 6 === 0) {
       const event = game.createEvent();
-      game.agentMoveInDirection(event, cell, this, this._direction);
+      game.agentMoveInDirection(event, cell, this, this.#direction);
     }
   }
   onColorEvent(event: GameEvent, color: Color, cell: Cell) {
-    if (color === this.color && this._state.isOff()) {
+    if (color === this.color && this.#state.isOff()) {
       cell.removeAgent(this);
       const next = Registry.get(
-        `Pusher|${this._direction.name}|${this.color.name}|on`,
+        `Pusher|${this.#direction.name}|${this.color.name}|on`,
       ) as Pusher;
       cell.setAgent(next);
     }
@@ -357,7 +362,7 @@ export class Pusher extends AbstractAgent implements Animatable {
       );
     }
     store(p: Pusher) {
-      return `Pusher|${p._direction.name}|${p.color.name}|${p._state}`;
+      return `Pusher|${p.#direction.name}|${p.color.name}|${p.#state}`;
     }
     example() {
       return new Pusher(NORTH, NONE, stateFromString("off"));
@@ -372,8 +377,8 @@ export class Pusher extends AbstractAgent implements Animatable {
 }
 
 export class Slider extends AbstractAgent {
-  // TODO: Get rid of _ here and everywhere
-  private _direction: Direction;
+  #direction: Direction;
+  get direction(): Direction { return this.#direction; }
   constructor(direction: Direction) {
     const glyph = direction === NORTH ? "↕" : "↔";
     super(
@@ -383,15 +388,15 @@ export class Slider extends AbstractAgent {
       INDESTRUCTIBLE,
       Sym.of(glyph, VIOLET, null, MAROON, null),
     );
-    this._direction = direction;
+    this.#direction = direction;
   }
   changeHealth(v: number): number {
     return 100;
   }
   onHitBy(event: GameEvent, agentLoc: Cell, agent: Agent, dir: Direction) {
     if (
-      (this._direction.isNorthSouth() && dir.isNorthSouth()) ||
-      (this._direction.isEastWest() && dir.isEastWest())
+      (this.#direction.isNorthSouth() && dir.isNorthSouth()) ||
+      (this.#direction.isEastWest() && dir.isEastWest())
     ) {
       // agentLoc = attacker's cell (Java convention); our cell = agentLoc + dir
       const myCell = agentLoc.board.getAdjacentCell(agentLoc.x, agentLoc.y, dir)!;
@@ -405,7 +410,7 @@ export class Slider extends AbstractAgent {
       return new Slider(directionByName(dir) ?? NORTH);
     }
     store(s: Slider) {
-      return `Slider|${s._direction.name}`;
+      return `Slider|${s.#direction.name}`;
     }
     example() {
       return new Slider(NORTH);
@@ -445,7 +450,7 @@ export class Campfire extends AbstractAgent implements Animatable {
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 4 === 0) {
-      cell._animAgentSymbol = Campfire.SYMBOLS[Math.floor(frame / 4) % 4];
+      cell.animAgentSymbol = Campfire.SYMBOLS[Math.floor(frame / 4) % 4];
       cell.board.notifyCellChange(cell);
     }
   }
@@ -485,15 +490,15 @@ export class Pillar extends ImmobileAgent {
 }
 
 export class Asciiroth extends AbstractAgent implements Animatable {
-  private _movTargeting: Targeting;
-  private _fireTargeting: Targeting;
+  #movTargeting: Targeting;
+  #fireTargeting: Targeting;
   constructor(color: Color) {
     super("Asciiroth", 0, color, CTBH.ASCIIROTH, Sym.of("א", CYAN));
-    this._movTargeting = new Targeting()
+    this.#movTargeting = new Targeting()
       .attackPlayer(25)
       .keepDistance(6)
       .moveRandomly();
-    this._fireTargeting = new Targeting().attackPlayer(20);
+    this.#fireTargeting = new Targeting().attackPlayer(20);
   }
   randomSeed(): boolean {
     return true;
@@ -507,18 +512,18 @@ export class Asciiroth extends AbstractAgent implements Animatable {
         cell,
         this,
         Registry.get("Fireball") as Fireball,
-        this._fireTargeting,
+        this.#fireTargeting,
       );
     } else if (frame % 7 === 0) {
-      game.agentMove(cell, this, this._movTargeting);
+      game.agentMove(cell, this, this.#movTargeting);
     }
   }
   static SERIALIZER = colorSerializer("Asciiroth", Asciiroth);
 }
 
 export class Cephalid extends AbstractAgent implements Animatable {
-  _movTargeting: Targeting;
-  _shootTargeting: Targeting;
+  #movTargeting: Targeting;
+  #shootTargeting: Targeting;
   constructor(color: Color) {
     super(
       "Cephalid",
@@ -527,24 +532,24 @@ export class Cephalid extends AbstractAgent implements Animatable {
       CTBH.CEPHALID,
       Sym.of("€", ORCHID, null, DARKORCHID, null),
     );
-    this._movTargeting = new Targeting()
+    this.#movTargeting = new Targeting()
       .attackPlayer(14)
       .moveRandomly()
       .trackPlayer();
-    this._shootTargeting = new Targeting().attackPlayer(14);
+    this.#shootTargeting = new Targeting().attackPlayer(14);
   }
   randomSeed(): boolean {
     return true;
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
-    if (frame % 5 === 0) game.agentMove(cell, this, this._movTargeting);
+    if (frame % 5 === 0) game.agentMove(cell, this, this.#movTargeting);
     else if (frame % 7 === 0) {
       if (game.player?.bag.getSelected().name !== "The Mirror Shield") {
         game.agentShoot(
           cell,
           this,
           Registry.get("Stoneray") as Stoneray,
-          this._shootTargeting,
+          this.#shootTargeting,
         );
       }
     }
@@ -557,11 +562,11 @@ export class Corvid extends AbstractAgent implements Animatable {
     Sym.of("∧", POWDERBLUE, null, MIDNIGHTBLUE, null),
     Sym.of("∨", POWDERBLUE, null, MIDNIGHTBLUE, null),
   ];
-  static _stealing = new Targeting()
+  static STEALING = new Targeting()
     .attackPlayer(12)
     .moveRandomly()
     .dodgeBullets(60);
-  static _running = new Targeting().fleePlayer(12).dodgeBullets(60);
+  static RUNNING = new Targeting().fleePlayer(12).dodgeBullets(60);
   item: Item | null;
 
   constructor(color: Color, item: Item | null = null) {
@@ -606,13 +611,13 @@ export class Corvid extends AbstractAgent implements Animatable {
     super.onDie(event, cell);
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
-    cell._animAgentSymbol = Corvid.SYMBOLS[frame % 2];
+    cell.animAgentSymbol = Corvid.SYMBOLS[frame % 2];
     cell.board.notifyCellChange(cell);
     if (frame % 3 === 0) {
       game.agentMove(
         cell,
         this,
-        this.item ? Corvid._running : Corvid._stealing,
+        this.item ? Corvid.RUNNING : Corvid.STEALING,
       );
     }
   }
@@ -639,7 +644,7 @@ export class Corvid extends AbstractAgent implements Animatable {
 }
 
 export class Farthapod extends AbstractAgent implements Animatable {
-  _targeting: Targeting;
+  #targeting: Targeting;
   constructor(color: Color) {
     super(
       "Farthapod",
@@ -648,7 +653,7 @@ export class Farthapod extends AbstractAgent implements Animatable {
       CTBH.FARTHAPOD,
       Sym.of("¤", SILVER, null, DARKSLATEBLUE, null),
     );
-    this._targeting = new Targeting()
+    this.#targeting = new Targeting()
       .dodgeBullets(90)
       .attackPlayer(7)
       .moveRandomly()
@@ -662,7 +667,7 @@ export class Farthapod extends AbstractAgent implements Animatable {
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 5 === 0) {
-      game.agentMove(cell, this, this._targeting);
+      game.agentMove(cell, this, this.#targeting);
     }
   }
   static SERIALIZER = colorSerializer("Farthapod", Farthapod);
@@ -674,7 +679,7 @@ export class GreatOldOne extends AbstractAgent implements Animatable {
     Sym.of("ξ", WHITE, null, BLACK, null),
     Sym.of("Ⲍ", WHITE, null, BLACK, null),
   ];
-  _targeting: Targeting;
+  #targeting: Targeting;
   constructor(color: Color) {
     super(
       "Great Old One",
@@ -683,7 +688,7 @@ export class GreatOldOne extends AbstractAgent implements Animatable {
       INDESTRUCTIBLE,
       Sym.of("ξ", WHITE, null, BLACK, null),
     );
-    this._targeting = new Targeting()
+    this.#targeting = new Targeting()
       .attackPlayer(12)
       .moveRandomly()
       .trackPlayer();
@@ -695,17 +700,17 @@ export class GreatOldOne extends AbstractAgent implements Animatable {
     agent.changeHealth(DAMAGE.GREAT_OLD_ONE);
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
-    cell._animAgentSymbol = GreatOldOne.SYMBOLS[frame % 3];
+    cell.animAgentSymbol = GreatOldOne.SYMBOLS[frame % 3];
     cell.board.notifyCellChange(cell);
     if (frame % 5 === 0) {
-      game.agentMove(cell, this, this._targeting);
+      game.agentMove(cell, this, this.#targeting);
     }
   }
   static SERIALIZER = colorSerializer("GreatOldOne", GreatOldOne);
 }
 
 export class Hooloovoo extends AbstractAgent implements Animatable {
-  _targeting: Targeting;
+  #targeting: Targeting;
   constructor() {
     super(
       "Hooloovoo",
@@ -714,7 +719,7 @@ export class Hooloovoo extends AbstractAgent implements Animatable {
       CTBH.HOOLOOVOO,
       Sym.of("H", SLATEBLUE, DARKSLATEBLUE),
     );
-    this._targeting = new Targeting().attackPlayer(8).moveRandomly();
+    this.#targeting = new Targeting().attackPlayer(8).moveRandomly();
   }
   onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
     const player = event.player;
@@ -755,7 +760,7 @@ export class Hooloovoo extends AbstractAgent implements Animatable {
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 6 === 0) {
-      game.agentMove(cell, this, this._targeting);
+      game.agentMove(cell, this, this.#targeting);
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -772,7 +777,7 @@ export class Hooloovoo extends AbstractAgent implements Animatable {
 }
 
 export class KillerBee extends AbstractAgent implements Animatable {
-  _targeting: Targeting;
+  #targeting: Targeting;
   constructor(color: Color) {
     super(
       "Killer Bee",
@@ -781,7 +786,7 @@ export class KillerBee extends AbstractAgent implements Animatable {
       CTBH.KILLER_BEE,
       Sym.of("a", GOLD),
     );
-    this._targeting = new Targeting().attackPlayer(7).moveRandomly();
+    this.#targeting = new Targeting().attackPlayer(7).moveRandomly();
   }
   randomSeed(): boolean {
     return true;
@@ -794,14 +799,14 @@ export class KillerBee extends AbstractAgent implements Animatable {
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 3 === 0) {
-      game.agentMove(cell, this, this._targeting);
+      game.agentMove(cell, this, this.#targeting);
     }
   }
   static SERIALIZER = colorSerializer("KillerBee", KillerBee);
 }
 
 export class LavaWorm extends AbstractAgent implements Animatable {
-  _targeting: Targeting;
+  #targeting: Targeting;
   constructor(color: Color) {
     super(
       "Lava Worm",
@@ -810,7 +815,7 @@ export class LavaWorm extends AbstractAgent implements Animatable {
       CTBH.LAVA_WORM,
       Sym.of("z", RED),
     );
-    this._targeting = new Targeting()
+    this.#targeting = new Targeting()
       .attackPlayer(8)
       .moveRandomly()
       .trackPlayer();
@@ -826,14 +831,14 @@ export class LavaWorm extends AbstractAgent implements Animatable {
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 3 === 0) {
-      game.agentMove(cell, this, this._targeting);
+      game.agentMove(cell, this, this.#targeting);
     }
   }
   static SERIALIZER = colorSerializer("LavaWorm", LavaWorm);
 }
 
 export class LightningLizard extends AbstractAgent implements Animatable {
-  _targeting: Targeting;
+  #targeting: Targeting;
   constructor(color: Color) {
     super(
       "Lightning Lizard",
@@ -842,7 +847,7 @@ export class LightningLizard extends AbstractAgent implements Animatable {
       CTBH.LIGHTNING_LIZARD,
       Sym.of("£", ORANGE, null, DARKORANGE, null),
     );
-    this._targeting = new Targeting().attackPlayer(12).dodgeBullets(90);
+    this.#targeting = new Targeting().attackPlayer(12).dodgeBullets(90);
   }
   randomSeed(): boolean {
     return true;
@@ -851,14 +856,14 @@ export class LightningLizard extends AbstractAgent implements Animatable {
     agent.changeHealth(DAMAGE.LIGHTNING_LIZARD);
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
-    game.agentMove(cell, this, this._targeting);
+    game.agentMove(cell, this, this.#targeting);
   }
   static SERIALIZER = colorSerializer("LightningLizard", LightningLizard);
 }
 
 export class Optilisk extends AbstractAgent implements Animatable {
-  _movTargeting: Targeting;
-  _shootTargeting: Targeting;
+  #movTargeting: Targeting;
+  #shootTargeting: Targeting;
   constructor(color: Color) {
     super(
       "Optilisk",
@@ -867,11 +872,11 @@ export class Optilisk extends AbstractAgent implements Animatable {
       CTBH.OPTILISK,
       Sym.of("e", BLUE, null, DARKBLUE, null),
     );
-    this._movTargeting = new Targeting()
+    this.#movTargeting = new Targeting()
       .attackPlayer(14)
       .moveRandomly()
       .trackPlayer();
-    this._shootTargeting = new Targeting().attackPlayer(10);
+    this.#shootTargeting = new Targeting().attackPlayer(10);
   }
   randomSeed(): boolean {
     return true;
@@ -886,18 +891,18 @@ export class Optilisk extends AbstractAgent implements Animatable {
           cell,
           this,
           Registry.get("Parabullet") as Parabullet,
-          this._shootTargeting,
+          this.#shootTargeting,
         );
       }
     } else if (frame % 8 === 0) {
-      game.agentMove(cell, this, this._movTargeting);
+      game.agentMove(cell, this, this.#movTargeting);
     }
   }
   static SERIALIZER = colorSerializer("Optilisk", Optilisk);
 }
 
 export class Rhindle extends AbstractAgent implements Animatable {
-  _targeting: Targeting;
+  #targeting: Targeting;
   constructor(color: Color) {
     super(
       "Rhindle",
@@ -906,7 +911,7 @@ export class Rhindle extends AbstractAgent implements Animatable {
       CTBH.RHINDLE,
       Sym.of("𐁙", WHITE, null, BLACK, null), // &
     );
-    this._targeting = new Targeting()
+    this.#targeting = new Targeting()
       .dodgeBullets(90)
       .attackPlayer(10)
       .moveRandomly()
@@ -919,14 +924,14 @@ export class Rhindle extends AbstractAgent implements Animatable {
     agent.changeHealth(DAMAGE.RHINDLE);
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
-    if (frame % 5 === 0) game.agentMove(cell, this, this._targeting);
+    if (frame % 5 === 0) game.agentMove(cell, this, this.#targeting);
   }
   static SERIALIZER = colorSerializer("Rhindle", Rhindle);
 }
 
 export class Sleestak extends AbstractAgent implements Animatable {
-  _movTargeting: Targeting;
-  _shootTargeting: Targeting;
+  #movTargeting: Targeting;
+  #shootTargeting: Targeting;
   constructor(color: Color) {
     super(
       "Sleestak",
@@ -935,12 +940,12 @@ export class Sleestak extends AbstractAgent implements Animatable {
       CTBH.SLEESTAK,
       Sym.of("S", OLIVEDRAB, null, DARKOLIVEGREEN, null),
     );
-    this._movTargeting = new Targeting()
+    this.#movTargeting = new Targeting()
       .dodgeBullets(90)
       .attackPlayer(12)
       .moveRandomly()
       .trackPlayer();
-    this._shootTargeting = new Targeting().attackPlayer(10);
+    this.#shootTargeting = new Targeting().attackPlayer(10);
   }
   randomSeed(): boolean {
     return true;
@@ -950,17 +955,18 @@ export class Sleestak extends AbstractAgent implements Animatable {
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 7 === 0) {
-      game.agentMove(cell, this, this._movTargeting);
+      game.agentMove(cell, this, this.#movTargeting);
     } else if (frame % 6 === 0) {
-      game.agentShoot(cell, this, Registry.get("Arrow") as Arrow, this._shootTargeting);
+      game.agentShoot(cell, this, Registry.get("Arrow") as Arrow, this.#shootTargeting);
     }
   }
   static SERIALIZER = colorSerializer("Sleestak", Sleestak);
 }
 
 export class Tetrite extends AbstractAgent implements Animatable {
-  _generation: number;
-  _targeting: Targeting;
+  #generation: number;
+  #targeting: Targeting;
+  get generation(): number { return this.#generation; }
   constructor(generation: number) {
     const color = generation === 0 ? SEAGREEN : generation === 1 ? MEDIUMSEAGREEN : DARKSEAGREEN;
     super(
@@ -970,8 +976,8 @@ export class Tetrite extends AbstractAgent implements Animatable {
       CTBH.TETRITE,
       Sym.of("∂", color),
     );
-    this._generation = generation;
-    this._targeting = new Targeting()
+    this.#generation = generation;
+    this.#targeting = new Targeting()
       .dodgeBullets(50)
       .attackPlayer(14)
       .moveRandomly();
@@ -983,11 +989,11 @@ export class Tetrite extends AbstractAgent implements Animatable {
     agent.changeHealth(DAMAGE.TETRITE);
   }
   onDie(event: GameEvent, cell: Cell) {
-    if (this._generation < 2) {
-      this._createTwoMore(cell, new Tetrite(this._generation + 1));
+    if (this.#generation < 2) {
+      this.#createTwoMore(cell, new Tetrite(this.#generation + 1));
     }
   }
-  _createTwoMore(center: Cell, child: Tetrite) {
+  #createTwoMore(center: Cell, child: Tetrite) {
     const adj = [];
     for (const dir of ADJ_DIRECTIONS) {
       const c = center.getAdjacentCell(dir);
@@ -999,13 +1005,13 @@ export class Tetrite extends AbstractAgent implements Animatable {
     while (count > 0) {
       const idx = Math.floor(Math.random() * adj.length);
       const c = adj.splice(idx, 1)[0];
-      c.setAgent(new Tetrite(child._generation));
+      c.setAgent(new Tetrite(child.#generation));
       count--;
     }
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 5 === 0) {
-      game.agentMove(cell, this, this._targeting);
+      game.agentMove(cell, this, this.#targeting);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -1013,7 +1019,7 @@ export class Tetrite extends AbstractAgent implements Animatable {
       return new Tetrite(parseInt(gen) || 0);
     }
     store(t: Tetrite) {
-      return `Tetrite|${t._generation}`;
+      return `Tetrite|${t.#generation}`;
     }
     example() {
       return new Tetrite(0);
@@ -1028,8 +1034,8 @@ export class Tetrite extends AbstractAgent implements Animatable {
 }
 
 export class Thermadon extends AbstractAgent implements Animatable {
-  _movTargeting: Targeting;
-  _shootTargeting: Targeting;
+  #movTargeting: Targeting;
+  #shootTargeting: Targeting;
   constructor(color: Color) {
     super(
       "Thermadon",
@@ -1038,12 +1044,12 @@ export class Thermadon extends AbstractAgent implements Animatable {
       CTBH.THERMADON,
       Sym.of("Ð", FIREBRICK),
     );
-    this._movTargeting = new Targeting()
+    this.#movTargeting = new Targeting()
       .dodgeBullets(90)
       .attackPlayer(14)
       .moveRandomly()
       .trackPlayer();
-    this._shootTargeting = new Targeting().attackPlayer(6);
+    this.#shootTargeting = new Targeting().attackPlayer(6);
   }
   randomSeed(): boolean {
     return true;
@@ -1057,22 +1063,22 @@ export class Thermadon extends AbstractAgent implements Animatable {
         cell,
         this,
         Registry.get("Fireball") as Fireball,
-        this._shootTargeting,
+        this.#shootTargeting,
       );
     } else if (frame % 7 === 0) {
-      game.agentMove(cell, this, this._movTargeting);
+      game.agentMove(cell, this, this.#movTargeting);
     }
   }
   static SERIALIZER = colorSerializer("Thermadon", Thermadon);
 }
 
 export class Triffid extends AbstractAgent implements Animatable {
-  _movTargeting: Targeting;
-  _dartTargeting: Targeting;
+  #movTargeting: Targeting;
+  #dartTargeting: Targeting;
   constructor(color: Color) {
     super("A Triffid", ORGANIC, color, CTBH.TRIFFID, Sym.of("¥", DARKGREEN));
-    this._movTargeting = new Targeting().attackPlayer(20).moveRandomly();
-    this._dartTargeting = new Targeting().attackPlayer(10);
+    this.#movTargeting = new Targeting().attackPlayer(20).moveRandomly();
+    this.#dartTargeting = new Targeting().attackPlayer(10);
   }
   randomSeed(): boolean {
     return true;
@@ -1082,13 +1088,13 @@ export class Triffid extends AbstractAgent implements Animatable {
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 25 === 0) {
-      game.agentMove(cell, this, this._movTargeting);
+      game.agentMove(cell, this, this.#movTargeting);
     } else if (frame % 8 === 0) {
       game.agentShoot(
         cell,
         this,
         Registry.get("PoisonDart") as PoisonDart,
-        this._dartTargeting,
+        this.#dartTargeting,
       );
     }
   }
@@ -1097,7 +1103,7 @@ export class Triffid extends AbstractAgent implements Animatable {
 
 export class Tumbleweed extends AbstractAgent implements Animatable {
   direction: Direction;
-  _targeting: Targeting;
+  #targeting: Targeting;
   constructor(direction: Direction) {
     super(
       "Tumbleweed",
@@ -1107,7 +1113,7 @@ export class Tumbleweed extends AbstractAgent implements Animatable {
       Sym.of("*", SADDLEBROWN),
     );
     this.direction = direction;
-    this._targeting = new Targeting();
+    this.#targeting = new Targeting();
   }
   randomSeed(): boolean {
     return true;
@@ -1125,7 +1131,7 @@ export class Tumbleweed extends AbstractAgent implements Animatable {
           this,
           null,
           this.direction,
-          this._targeting,
+          this.#targeting,
         );
         if (dir != null) {
           const event = game.createEvent();
@@ -1146,7 +1152,7 @@ export class Tumbleweed extends AbstractAgent implements Animatable {
           this,
           null,
           this.direction,
-          this._targeting,
+          this.#targeting,
         );
         if (dir != null) {
           const lateralCell = cell.board.getAdjacentCell(cell.x, cell.y, dir);

@@ -13,20 +13,20 @@ export class GameEvent {
   player: Player;
   board: Board;
   game: Game;
-  _cancelled: boolean;
-  _cancelMessage: string | null;
-  _cancelCell: Cell | null;
-  _originCell: Cell | null;
-  _kills: Array<{ cell: Cell, agent: Agent }> | null;
+  #cancelled: boolean;
+  cancelMessage: string | null;
+  cancelCell: Cell | null;
+  originCell: Cell | null;
+  #kills: Array<{ cell: Cell, agent: Agent }> | null;
   constructor(player: Player, board: Board, game: Game) {
     this.player = player;
     this.board = board;
     this.game = game;
-    this._cancelled = false;
-    this._cancelMessage = null;
-    this._cancelCell = null;
-    this._originCell = null;
-    this._kills = null;
+    this.#cancelled = false;
+    this.cancelMessage = null;
+    this.cancelCell = null;
+    this.originCell = null;
+    this.#kills = null;
   }
 
   /**
@@ -35,38 +35,38 @@ export class GameEvent {
    * processing all callbacks.
    */
   kill(cell: Cell, agent: Agent) {
-    if (!this._kills) {
-      this._kills = [];
+    if (!this.#kills) {
+      this.#kills = [];
     }
-    this._kills.push({ cell, agent });
+    this.#kills.push({ cell, agent });
   }
 
   get kills(): Array<{ cell: Cell, agent: Agent }> | null {
-    return this._kills;
+    return this.#kills;
   }
 
   /** Cancel this event (prevents the default action). */
   cancel() {
-    this._cancelled = true;
+    this.#cancelled = true;
   }
 
   /**
    * Cancel and queue a message to display to the player.
    */
   cancelWithMessage(message: string, cell?: Cell) {
-    this._cancelled = true;
-    this._cancelCell = cell ?? null;
-    this._cancelMessage = message;
+    this.#cancelled = true;
+    this.cancelCell = cell ?? null;
+    this.cancelMessage = message;
   }
 
   /** True if the event has been cancelled. */
   get isCancelled(): boolean {
-    return this._cancelled;
+    return this.#cancelled;
   }
 
   /** Allow a cancelled event to proceed (used by Game controller). */
   suppressCancel() {
-    this._cancelled = false;
-    this._cancelMessage = null;
+    this.#cancelled = false;
+    this.cancelMessage = null;
   }
 }

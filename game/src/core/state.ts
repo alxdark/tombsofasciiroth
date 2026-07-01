@@ -34,5 +34,6 @@ export const OFF = new State("off");
 
 /** Parse a state string (case-insensitive) to a State constant. */
 export function stateFromString(str: string): State {
+  console.log(str);
   return str.toLowerCase() == "on" ? ON : OFF;
 }

@@ -916,7 +916,7 @@ describe("InFlightItem", () => {
     };
   }
 
-  function makeFlightEvent(game = { _runAgentTurns: vi.fn(), _showCancelMessage: vi.fn() }) {
+  function makeFlightEvent(game = { runAgentTurns: vi.fn(), showCancelMessage: vi.fn() }) {
     return new GameEvent(makePlayer(), null, game);
   }
 
@@ -1099,14 +1099,14 @@ describe("InFlightItem", () => {
     expect(cell.addItem).not.toHaveBeenCalled();
   });
 
-  it("calls _runAgentTurns on event.game after landing", () => {
+  it("calls runAgentTurns on event.game after landing", () => {
     const item = makeFlightItem();
     item.is = vi.fn((f) => (f & AMMUNITION) === f);
     const flight = new InFlightItem(item, EAST, null);
-    const mockGame = { _runAgentTurns: vi.fn() };
+    const mockGame = { runAgentTurns: vi.fn() };
     const cell = makeFlightCell(0, 0);
     flight.onFrame(makeFlightEvent(mockGame), cell, 0);
-    expect(mockGame._runAgentTurns).toHaveBeenCalled();
+    expect(mockGame.runAgentTurns).toHaveBeenCalled();
   });
 
 });

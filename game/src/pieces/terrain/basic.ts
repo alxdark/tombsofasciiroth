@@ -204,11 +204,11 @@ class Crevasse extends Terrain {
     event.cancelWithMessage("A deep crevasse spans before you", cell);
   }
   onAdjacentTo(event: GameEvent, cell: Cell) {
-    cell._animTerrainSymbol = Crevasse.REVEALED;
+    cell.animTerrainSymbol = Crevasse.REVEALED;
     cell.board.notifyCellChange(cell);
   }
   onNotAdjacentTo(event: GameEvent, cell: Cell) {
-    cell._animTerrainSymbol = null;
+    cell.animTerrainSymbol = null;
     cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -552,7 +552,8 @@ class Boards extends Terrain {
  * The background mirrors the terrain below it (water, lava, etc.).
  */
 export class Bridge extends Terrain {
-  private _terrain: Terrain;
+  #terrain: Terrain;
+  get terrain(): Terrain { return this.#terrain; }
   constructor(terrain: Terrain) {
     super(
       "Bridge",
@@ -566,7 +567,7 @@ export class Bridge extends Terrain {
         terrain.symbol.getBackground(true),
       ),
     );
-    this._terrain = terrain;
+    this.#terrain = terrain;
   }
   canEnter(agent: Agent, cell: Cell, direction: Direction) {
     return !direction.isDiagonal() && !direction.isVertical();
@@ -585,7 +586,7 @@ export class Bridge extends Terrain {
       return new Bridge(_rt(args[0]) as Terrain);
     }
     store(b: Bridge) {
-      return `Bridge|${this.esc(b._terrain)}`;
+      return `Bridge|${this.esc(b.#terrain)}`;
     }
     example() {
       return new Bridge(new Floor());
@@ -775,7 +776,8 @@ class Bushes extends Terrain {
  * and only exitable in the facing direction.
  */
 export class Throne extends Terrain {
-  private _direction: Direction;
+  #direction: Direction;
+  get direction(): Direction { return this.#direction; }
   constructor(direction: Direction) {
     super(
       "Throne",
@@ -789,21 +791,21 @@ export class Throne extends Terrain {
         BUILDING_FLOOR,
       ),
     );
-    this._direction = direction;
+    this.#direction = direction;
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    const required = this._direction === NORTH ? SOUTH : NORTH;
+    const required = this.#direction === NORTH ? SOUTH : NORTH;
     if (dir !== required) event.cancel();
   }
   onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    if (dir !== this._direction) event.cancel();
+    if (dir !== this.#direction) event.cancel();
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([dir]: string[]) {
       return new Throne(directionByName(dir) ?? NORTH);
     }
     store(t: Throne) {
-      return `Throne|${t._direction.name}`;
+      return `Throne|${t.#direction.name}`;
     }
     example() {
       return new Throne(NORTH);
@@ -821,8 +823,8 @@ export class Throne extends Terrain {
  * WishingWell — drop a GoldCoin to get healed. Wraps underlying terrain.
  */
 export class WishingWell extends Terrain {
-  private _terrain: Terrain;
-  private _state: State;
+  #terrain: Terrain;
+  #state: State;
   constructor(terrain: Terrain, state: State) {
     super(
       "Well",
@@ -830,8 +832,8 @@ export class WishingWell extends Terrain {
       NONE,
       Sym.of("Ф", OCEAN, terrain.symbol.getBackground(false)),
     );
-    this._terrain = terrain;
-    this._state = state;
+    this.#terrain = terrain;
+    this.#state = state;
   }
   onDrop(event: GameEvent, cell: Cell, item: Item) {
     if (!(item instanceof Grenade)) {
@@ -843,8 +845,8 @@ export class WishingWell extends Terrain {
     const sel = player.bag.getSelected();
     if (sel instanceof GoldCoin) {
       player.bag.remove(sel);
-      if (this._state.isOn()) {
-        _wishingWellHeal(player, cell, this, this._state);
+      if (this.#state.isOn()) {
+        _wishingWellHeal(player, cell, this, this.#state);
       } else {
         events.fireMessage(
           cell,
@@ -865,7 +867,7 @@ export class WishingWell extends Terrain {
       return new WishingWell(_rt(args[0]) as Terrain, stateFromString(args[1]) ?? ON);
     }
     store(w: WishingWell) {
-      return `WishingWell|${this.esc(w._terrain)}|${w._state.name}`;
+      return `WishingWell|${this.esc(w.#terrain)}|${w.#state.name}`;
     }
     example() {
       return new WishingWell(new Floor(), ON);
@@ -911,23 +913,26 @@ export class Teleporter extends Terrain implements Animatable {
     Sym.of("∞", ORANGE, null, ORANGE, BUILDING_FLOOR),
     Sym.of("∞", WHITE, null, WHITE, BUILDING_FLOOR),
   ];
-  _boardID: string;
-  _x: number;
-  _y: number;
+  #boardID: string;
+  #x: number;
+  #y: number;
+  get boardID(): string { return this.#boardID; }
+  get x(): number { return this.#x; }
+  get y(): number { return this.#y; }
   constructor(boardID: string, x: number, y: number) {
     super("Teleporter", TRAVERSABLE | PENETRABLE, NONE, Teleporter.SYMBOLS[0]);
-    this._boardID = boardID;
-    this._x = x;
-    this._y = y;
+    this.#boardID = boardID;
+    this.#x = x;
+    this.#y = y;
   }
   randomSeed(): boolean {
     return true;
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    player.teleport(event, dir, this._boardID, this._x, this._y);
+    player.teleport(event, dir, this.#boardID, this.#x, this.#y);
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
-    cell._animTerrainSymbol = Teleporter.SYMBOLS[frame % 4];
+    cell.animTerrainSymbol = Teleporter.SYMBOLS[frame % 4];
     cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -935,7 +940,7 @@ export class Teleporter extends Terrain implements Animatable {
       return new Teleporter(boardID, parseInt(x) || 0, parseInt(y) || 0);
     }
     store(t: Teleporter) {
-      return `Teleporter|${t._boardID}|${t._x}|${t._y}`;
+      return `Teleporter|${t.#boardID}|${t.#x}|${t.#y}`;
     }
     example() {
       return new Teleporter("board1", 0, 0);
@@ -955,9 +960,10 @@ export class Teleporter extends Terrain implements Animatable {
  */
 export class ForceField extends Terrain implements Animatable {
   static COLORS = [RED, YELLOW, ORANGE, VIOLET];
-  _direction: Direction;
-  _state: State;
-  _terrain: Terrain;
+  #direction: Direction;
+  #state: State;
+  #terrain: Terrain;
+  get direction(): Direction { return this.#direction; }
   constructor(terrain: Terrain, direction: Direction, color: Color, state: State) {
     const bg = terrain.symbol.getBackground(false);
     const bgOut = terrain.symbol.getBackground(true);
@@ -967,31 +973,31 @@ export class ForceField extends Terrain implements Animatable {
         ? Sym.of("|", RED, bg, RED, bgOut)
         : Sym.of("—", RED, bg, RED, bgOut);
     super("Force Field", TRAVERSABLE | PENETRABLE, color, sym);
-    this._direction = direction;
-    this._state = state;
-    this._terrain = terrain;
+    this.#direction = direction;
+    this.#state = state;
+    this.#terrain = terrain;
   }
   onColorEvent(event: GameEvent, color: Color, cell: Cell) {
     if (color !== this.color) {
       return;
     }
-    TerrainUtils.toggleCellState(cell, this, this._state);
+    TerrainUtils.toggleCellState(cell, this, this.#state);
   }
   randomSeed() {
     return true;
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
-    if (!this._state.isOn()) {
+    if (!this.#state.isOn()) {
       return;
     }
     const outside = cell.board.outside;
-    const bg = this._terrain.symbol.getBackground(outside);
-    const char = this._direction === NORTH ? "|" : "\u2014";
-    cell._animTerrainSymbol = Sym.of(char, ForceField.COLORS[frame % 4], bg);
+    const bg = this.#terrain.symbol.getBackground(outside);
+    const char = this.#direction === NORTH ? "|" : "\u2014";
+    cell.animTerrainSymbol = Sym.of(char, ForceField.COLORS[frame % 4], bg);
     cell.board.notifyCellChange(cell);
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    if (!this._state.isOn()) {
+    if (!this.#state.isOn()) {
       return;
     }
     const bag = player.bag;
@@ -1014,7 +1020,7 @@ export class ForceField extends Terrain implements Animatable {
     );
   }
   onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
-    if (this._state.isOn()) {
+    if (this.#state.isOn()) {
       event.cancel();
     }
   }
@@ -1036,7 +1042,7 @@ export class ForceField extends Terrain implements Animatable {
       );
     }
     store(ff: ForceField) {
-      return `ForceField|${this.esc(ff._terrain)}|${ff._direction.name}|${ff.color.name}|${ff._state.name}`;
+      return `ForceField|${this.esc(ff.#terrain)}|${ff.#direction.name}|${ff.color.name}|${ff.#state.name}`;
     }
     example() {
       return new ForceField(new Floor(), DIR_NONE, NONE, OFF);
@@ -1055,7 +1061,8 @@ export class ForceField extends Terrain implements Animatable {
  * Direction: north=|, northeast=/, east=—, southeast=\
  */
 export class Reflector extends Terrain {
-  _reflectorDir: Direction;
+  #reflectorDir: Direction;
+  get reflectorDir(): Direction { return this.#reflectorDir; }
   constructor(direction: Direction, color: Color) {
     const entity =
       direction === NORTH
@@ -1071,20 +1078,34 @@ export class Reflector extends Terrain {
       color,
       Sym.of(entity, color, SILVER),
     );
-    this._reflectorDir = direction;
+    this.#reflectorDir = direction;
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     event.cancel();
-    _reflectorRotate(cell, this);
+    this.#rotate(cell);
   }
   onColorEvent(event: GameEvent, color: Color, cell: Cell) {
     if (color === this.color) {
-      _reflectorRotate(cell, this);
+      this.#rotate(cell);
     }
   }
   onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
-    const reflected = _reflectedDir(this._reflectorDir, flier.direction);
+    const reflected = _reflectedDir(this.#reflectorDir, flier.direction);
     flier.direction = reflected;
+  }
+  #rotate(cell: Cell) {
+    const dirNames = ["north", "northeast", "east", "southeast"];
+    const curName = this.#reflectorDir.name;
+    const idx = dirNames.indexOf(curName);
+    const nextName = dirNames[(idx + 1) % dirNames.length];
+    try {
+      const key = Registry.serialize(this);
+      const parts = key.split("|");
+      const colorPart = parts[2] ?? parts[1];
+      cell.setTerrain(Registry.get(`Reflector|${nextName}|${colorPart}`) as Reflector);
+    } catch (_) {
+      /* ignore if rotation fails */
+    }
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([dir, color]: string[]) {
@@ -1094,7 +1115,7 @@ export class Reflector extends Terrain {
       );
     }
     store(r: Reflector) {
-      return `Reflector|${r._reflectorDir.name}|${r.color.name}`;
+      return `Reflector|${r.#reflectorDir.name}|${r.color.name}`;
     }
     example() {
       return new Reflector(NORTH, RED);
@@ -1106,22 +1127,6 @@ export class Reflector extends Terrain {
       return "Room Features";
     }
   })();
-}
-
-function _reflectorRotate(cell: Cell, reflector: Reflector) {
-  const dirNames = ["north", "northeast", "east", "southeast"];
-  const curName = reflector._reflectorDir.name;
-  const idx = dirNames.indexOf(curName);
-  const nextName = dirNames[(idx + 1) % dirNames.length];
-  try {
-    const key = Registry.serialize(reflector);
-    const parts = key.split("|");
-    // key = Reflector|{dir}|{color}
-    const colorPart = parts[2] ?? parts[1];
-    cell.setTerrain(Registry.get(`Reflector|${nextName}|${colorPart}`) as Reflector);
-  } catch (_) {
-    /* ignore if rotation fails */
-  }
 }
 
 const map: Record<string, Record<string, string>> = {
@@ -1153,29 +1158,30 @@ function _reflectedDir(mirror: Direction, incoming: Direction) {
  * BeeHive — impassable, spawns KillerBees on color event.
  */
 export class BeeHive extends Terrain {
-  _hiveState: State;
-  _hiveColor: Color;
+  #hiveState: State;
+  #hiveColor: Color;
+  get hiveColor(): Color { return this.#hiveColor; }
   constructor(color: Color, state: State) {
     super("Bee Hive", 0, color, Sym.of("⌂", DARKGOLDENROD, GOLD));
-    this._hiveState = state;
-    this._hiveColor = color;
+    this.#hiveState = state;
+    this.#hiveColor = color;
   }
   canExit(agent: Agent, cell: Cell, dir: Direction) {
     return agent.name === "Killer Bee";
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     event.cancel();
-    _annoyHive(cell, this._hiveColor, this._hiveState);
+    _annoyHive(cell, this.#hiveColor, this.#hiveState);
   }
   onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
     event.cancel();
-    _annoyHive(cell, this._hiveColor, this._hiveState);
+    _annoyHive(cell, this.#hiveColor, this.#hiveState);
   }
   onColorEvent(event: GameEvent, color: Color, cell: Cell) {
-    if (color !== this._hiveColor) return;
+    if (color !== this.#hiveColor) return;
     if (cell.agent == null) {
       try {
-        cell.setAgent(Registry.get(`KillerBee|${this._hiveColor.name}`) as KillerBee);
+        cell.setAgent(Registry.get(`KillerBee|${this.#hiveColor.name}`) as KillerBee);
       } catch (_) {
         /* bee not available */
       }
@@ -1189,7 +1195,7 @@ export class BeeHive extends Terrain {
       );
     }
     store(bh: BeeHive) {
-      return `BeeHive|${bh._hiveColor.name}|${bh._hiveState.name}`;
+      return `BeeHive|${bh.#hiveColor.name}|${bh.#hiveState.name}`;
     }
     example() {
       return new BeeHive(NONE, OFF);
@@ -1226,7 +1232,8 @@ function _annoyHive(cell: Cell, color: Color, state: State) {
  * FarthapodNest — impassable, spawns Farthapods on color event.
  */
 export class FarthapodNest extends Terrain {
-  _nestColor: Color;
+  #nestColor: Color;
+  get nestColor(): Color { return this.#nestColor; }
   constructor(color: Color) {
     super(
       "Farthapod Nest",
@@ -1234,16 +1241,16 @@ export class FarthapodNest extends Terrain {
       color,
       Sym.of("≡", LIGHTSTEELBLUE, BLACK, DARKSLATEBLUE, GRASS),
     );
-    this._nestColor = color;
+    this.#nestColor = color;
   }
   canExit(agent: Agent, cell: Cell, dir: Direction) {
     return agent.name === "Farthapod";
   }
   onColorEvent(event: GameEvent, color: Color, cell: Cell) {
-    if (color !== this._nestColor) return;
+    if (color !== this.#nestColor) return;
     if (cell.agent == null) {
       try {
-        cell.setAgent(Registry.get(`Farthapod|${this._nestColor.name}`) as Farthapod);
+        cell.setAgent(Registry.get(`Farthapod|${this.#nestColor.name}`) as Farthapod);
       } catch (_) {
         /* ignore */
       }
@@ -1254,7 +1261,7 @@ export class FarthapodNest extends Terrain {
       return new FarthapodNest(colorByName(color) ?? NONE);
     }
     store(fn: FarthapodNest) {
-      return `FarthapodNest|${fn._nestColor.name}`;
+      return `FarthapodNest|${fn.#nestColor.name}`;
     }
     example() {
       return new FarthapodNest(NONE);
@@ -1294,7 +1301,7 @@ export class Turnstile extends Terrain implements Animatable {
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 30 === 0) {
-      cell._animTerrainSymbol = Sym.of(
+      cell.animTerrainSymbol = Sym.of(
         this.#direction === WEST ? "«" : "»",
         WHITE,
         BLACK,
@@ -1303,7 +1310,7 @@ export class Turnstile extends Terrain implements Animatable {
       );
       cell.board.notifyCellChange(cell);
     } else if (frame % 15 === 0) {
-      cell._animTerrainSymbol = this.#coloredSymbol;
+      cell.animTerrainSymbol = this.#coloredSymbol;
       cell.board.notifyCellChange(cell);
     }
   }
@@ -1369,9 +1376,11 @@ export class Turnstile extends Terrain implements Animatable {
  * Shooter — fires an ammo item in a direction (animated via board's turn cycle).
  */
 export class Shooter extends Terrain implements Animatable {
-  _shootAmmo: Item;
-  _shootDir: Direction;
-  _shootState: State;
+  #shootAmmo: Item;
+  #shootDir: Direction;
+  #shootState: State;
+  get shootAmmo(): Item { return this.#shootAmmo; }
+  get shootDir(): Direction { return this.#shootDir; }
   constructor(ammo: Item, direction: Direction, color: Color, state: State) {
     super(
       "Shooter",
@@ -1379,32 +1388,32 @@ export class Shooter extends Terrain implements Animatable {
       color,
       Sym.of("ж", SALMON, NEARBLACK, SALMON, BUILDING_WALL),
     );
-    this._shootAmmo = ammo;
-    this._shootDir = direction;
-    this._shootState = state;
+    this.#shootAmmo = ammo;
+    this.#shootDir = direction;
+    this.#shootState = state;
   }
   onColorEvent(event: GameEvent, color: Color, cell: Cell) {
     if (color !== this.color) {
       return;
     }
-    TerrainUtils.toggleCellState(cell, this, this._shootState);
+    TerrainUtils.toggleCellState(cell, this, this.#shootState);
   }
   randomSeed(): boolean {
     return true;
   }
   onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
     // Allow only the shooter's own ammo to leave
-    if (flier.item !== this._shootAmmo) {
+    if (flier.item !== this.#shootAmmo) {
       event.cancel();
     }
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
-    if (frame % 5 !== 0 || !this._shootState.isOn()) {
+    if (frame % 5 !== 0 || !this.#shootState.isOn()) {
       return;
     }
     const dir =
-      this._shootDir === DIR_NONE ? getRandomDirection() : this._shootDir;
-    game.shoot(event, cell, this, this._shootAmmo, dir);
+      this.#shootDir === DIR_NONE ? getRandomDirection() : this.#shootDir;
+    game.shoot(event, cell, this, this.#shootAmmo, dir);
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create(args: string[]) {
@@ -1425,7 +1434,7 @@ export class Shooter extends Terrain implements Animatable {
       );
     }
     store(s: Shooter) {
-      return `Shooter|${this.esc(s._shootAmmo)}|${s._shootDir.name}|${s.color.name}|${s._shootState.name}`;
+      return `Shooter|${this.esc(s.#shootAmmo)}|${s.#shootDir.name}|${s.color.name}|${s.#shootState.name}`;
     }
     example() {
       return new Shooter(Registry.get("Bullet") as Bullet, NORTH, NONE, ON);
@@ -1534,8 +1543,8 @@ export class FishPool extends Terrain implements Animatable {
  * EuclideanEngine — accepts a matching-color EuclideanShard to power up.
  */
 export class EuclideanEngine extends Terrain implements Animatable {
-  _engineState: State;
-  _symbols: Sym[] = [];
+  #engineState: State;
+  #symbols: Sym[] = [];
   constructor(color: Color, state: State) {
     super(
       `Euclidean Engine`,
@@ -1543,38 +1552,38 @@ export class EuclideanEngine extends Terrain implements Animatable {
       color,
       Sym.of("◊", color, null, color, BUILDING_FLOOR),
     );
-    this._engineState = state;
+    this.#engineState = state;
     if (state.isOn()) {
       // can’t be static because the engine has a specific color
-      this._symbols = [
+      this.#symbols = [
         Sym.of("◊", color, null, color, BUILDING_FLOOR),
         Sym.of("◆", color, null, color, BUILDING_FLOOR),
         Sym.of("◊", BLACK, color, BUILDING_FLOOR, color),
       ];
     } else {
-      this._symbols = [Sym.of("◊", color, null, color, BUILDING_FLOOR)];
+      this.#symbols = [Sym.of("◊", color, null, color, BUILDING_FLOOR)];
     }
   }
   randomSeed() {
     return true;
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
-    if (this._engineState.isOn()) {
-      cell._animTerrainSymbol = this._symbols[frame % 3];
+    if (this.#engineState.isOn()) {
+      cell.animTerrainSymbol = this.#symbols[frame % 3];
       cell.board.notifyCellChange(cell);
     }
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     event.cancel();
-    if (this._engineState.isOn()) {
+    if (this.#engineState.isOn()) {
       return;
     }
     const sel = player.bag.getSelected();
     if (sel instanceof EuclideanShard) {
       if (sel.color === this.color) {
         player.bag.remove(sel);
-        TerrainUtils.toggleCellState(cell, this, this._engineState);
-        _checkAllEnginesOn(event);
+        TerrainUtils.toggleCellState(cell, this, this.#engineState);
+        this.#checkAllEnginesOn(event);
       } else {
         events.fireMessage(
           cell,
@@ -1596,7 +1605,7 @@ export class EuclideanEngine extends Terrain implements Animatable {
       );
     }
     store(ee: EuclideanEngine) {
-      return `EuclideanEngine|${ee.color.name}|${ee._engineState.name}`;
+      return `EuclideanEngine|${ee.color.name}|${ee.#engineState.name}`;
     }
     example() {
       return new EuclideanEngine(NONE, OFF);
@@ -1608,33 +1617,32 @@ export class EuclideanEngine extends Terrain implements Animatable {
       return "Room Features";
     }
   })();
-}
-
-function _checkAllEnginesOn(event: GameEvent) {
-  let count = 0;
-  event.board.visit((cell: Cell) => {
-    if (
-      cell.terrain instanceof EuclideanEngine &&
-      cell.terrain._engineState.isOn()
-    ) {
-      count++;
-    }
-    return false;
-  });
-  if (count >= 4) {
-    event.board.visit((cell) => {
+  #checkAllEnginesOn(event: GameEvent) {
+    let count = 0;
+    event.board.visit((cell: Cell) => {
       if (
-        cell.terrain instanceof EuclideanTransporter &&
-        !cell.terrain._etState.isOn()
+        cell.terrain instanceof EuclideanEngine &&
+        cell.terrain.#engineState.isOn()
       ) {
-        events.fireMessage(
-          cell,
-          "As the last engine starts, the Euclidean Transporter powers up.",
-        );
-        TerrainUtils.toggleCellState(cell, cell.terrain, cell.terrain._etState);
+        count++;
       }
       return false;
     });
+    if (count >= 4) {
+      event.board.visit((cell) => {
+        if (
+          cell.terrain instanceof EuclideanTransporter &&
+          !cell.terrain.etState.isOn()
+        ) {
+          events.fireMessage(
+            cell,
+            "As the last engine starts, the Euclidean Transporter powers up.",
+          );
+          TerrainUtils.toggleCellState(cell, cell.terrain, cell.terrain.etState);
+        }
+        return false;
+      });
+    }
   }
 }
 
@@ -1652,10 +1660,10 @@ export class EuclideanTransporter extends Terrain implements Animatable {
     Sym.of("⨵", RED, null, RED, BUILDING_FLOOR),
     Sym.of("⨵", BLUE, null, BLUE, BUILDING_FLOOR),
   ];
-  _etBoardID: string;
-  _etX: number;
-  _etY: number;
-  _etState: State;
+  #etBoardID: string;
+  #etX: number;
+  #etY: number;
+  etState: State;
   constructor(boardID: string, x: number, y: number, state: State) {
     super(
       "Euclidean Transporter",
@@ -1663,10 +1671,10 @@ export class EuclideanTransporter extends Terrain implements Animatable {
       NONE,
       EuclideanTransporter.SYMBOLS[0],
     );
-    this._etBoardID = boardID;
-    this._etX = x;
-    this._etY = y;
-    this._etState = state;
+    this.#etBoardID = boardID;
+    this.#etX = x;
+    this.#etY = y;
+    this.etState = state;
   }
   animate(keyframes: Keyframe[] | PropertyIndexedKeyframes | null, options?: number | KeyframeAnimationOptions): Animation {
     throw new Error("Method not implemented.");
@@ -1675,14 +1683,14 @@ export class EuclideanTransporter extends Terrain implements Animatable {
     throw new Error("Method not implemented.");
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    if (this._etState.isOn()) {
-      player.teleport(event, dir, this._etBoardID, this._etX, this._etY);
+    if (this.etState.isOn()) {
+      player.teleport(event, dir, this.#etBoardID, this.#etX, this.#etY);
     } else {
       events.fireMessage(cell, "You're standing on a complex device");
     }
   }
   onAgentEnter(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
-    if (this._etState.isOn()) {
+    if (this.etState.isOn()) {
       event.cancel();
     }
   }
@@ -1692,8 +1700,8 @@ export class EuclideanTransporter extends Terrain implements Animatable {
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     const syms = EuclideanTransporter.SYMBOLS;
     // note that slowing down the animation with a mod function means that some symbols are skipped
-    if (this._etState.isOn() /*&& frame % syms.length === 0*/) {
-      cell._animTerrainSymbol = syms[frame % syms.length];
+    if (this.etState.isOn() /*&& frame % syms.length === 0*/) {
+      cell.animTerrainSymbol = syms[frame % syms.length];
       cell.board.notifyCellChange(cell);
     }
   }
@@ -1707,7 +1715,7 @@ export class EuclideanTransporter extends Terrain implements Animatable {
       );
     }
     store(et: EuclideanTransporter) {
-      return `EuclideanTransporter|${et._etBoardID}|${et._etX}|${et._etY}|${et._etState.name}`;
+      return `EuclideanTransporter|${et.#etBoardID}|${et.#etX}|${et.#etY}|${et.etState.name}`;
     }
     example() {
       return new EuclideanTransporter("board1", 0, 0, OFF);
@@ -1770,7 +1778,8 @@ export class Exchanger extends Terrain {
  * Format: VendingMachine|{cost}
  */
 export class VendingMachine extends Terrain {
-  _cost: number;
+  #cost: number;
+  get cost(): number { return this.#cost; }
   constructor(cost: number) {
     super(
       `Vending Machine (${cost} coins)`,
@@ -1778,7 +1787,7 @@ export class VendingMachine extends Terrain {
       NONE,
       Sym.of("\u00F7", GOLD, NEARBLACK, GOLDENROD, BUILDING_WALL),
     );
-    this._cost = cost;
+    this.#cost = cost;
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     event.cancel();
@@ -1796,11 +1805,11 @@ export class VendingMachine extends Terrain {
     }
     const goldCoin = player.bag.find((item) => item.name === "Gold Coin") as GoldCoin;
     const goldCount = goldCoin ? player.bag.getCount(goldCoin) : 0;
-    if (goldCount < this._cost) {
-      events.fireMessage(cell, `You need ${this._cost} gold coins`);
+    if (goldCount < this.#cost) {
+      events.fireMessage(cell, `You need ${this.#cost} gold coins`);
       return;
     }
-    for (let i = 0; i < this._cost; i++) {
+    for (let i = 0; i < this.#cost; i++) {
       player.bag.remove(goldCoin);
     }
     otherCell.removeItem(otherItem);
@@ -1812,7 +1821,7 @@ export class VendingMachine extends Terrain {
       return new VendingMachine(parseInt(cost) || 1);
     }
     store(vm: VendingMachine) {
-      return `VendingMachine|${vm._cost}`;
+      return `VendingMachine|${vm.#cost}`;
     }
     example() {
       return new VendingMachine(1);

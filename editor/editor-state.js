@@ -253,7 +253,7 @@ export const editorState = {
    * @param {import('../src/core/direction.ts').Direction} direction
    */
   async navigateTo(direction) {
-    const adjacentPath = this.board._adjacentBoards.get(direction.name);
+    const adjacentPath = this.board.adjacentBoards.get(direction.name);
     if (!adjacentPath) {
       const { showError } = await import("./dialogs.js");
       showError(`No adjacent board linked in the ${direction.name} direction.`);

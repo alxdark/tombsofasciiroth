@@ -62,7 +62,7 @@ export function serializeBoard(board: Board): object {
     creator: board.creator,
     description: board.description,
     startInv: board.startInv,
-    adjacentBoards: Object.fromEntries(board._adjacentBoards),
+    adjacentBoards: Object.fromEntries(board.adjacentBoards),
   };
 }
 
@@ -141,7 +141,7 @@ export function deserializePlayer(data: any, player: Player) {
   player.flags = BASE_FLAGS | ((data.flags ?? 0) & ~0b1111111);
 
   // Restore bag (clear and re-add, keeping EMPTY_HANDED at index 0)
-  player.bag._entries.length = 1;
+  player.bag.entries.length = 1;
 
   for (const entry of data.bagEntries ?? []) {
     const item = Registry.get(entry.key);

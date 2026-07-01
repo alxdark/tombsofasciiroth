@@ -162,43 +162,43 @@ describe("Board", () => {
   it("addAnimated registers an animation proxy", () => {
     const piece = { onFrame: () => { }, randomSeed: () => false };
     board.addAnimated(3, 4, piece);
-    expect(board._animated.length).toBe(1);
-    expect(board._animated[0].x).toBe(3);
-    expect(board._animated[0].y).toBe(4);
-    expect(board._animated[0].piece).toBe(piece);
+    expect(board.animated.length).toBe(1);
+    expect(board.animated[0].x).toBe(3);
+    expect(board.animated[0].y).toBe(4);
+    expect(board.animated[0].piece).toBe(piece);
   });
 
   it("addAnimated uses piece.randomSeed when provided", () => {
     const piece = { onFrame: () => { }, randomSeed: () => false };
     board.addAnimated(1, 2, piece);
-    expect(board._animated[0].frame).toBe(0);
+    expect(board.animated[0].frame).toBe(0);
   });
 
   it("removeAnimated removes the proxy for the given piece", () => {
     const piece = { onFrame: () => { }, randomSeed: () => false };
     board.addAnimated(3, 4, piece);
     board.removeAnimated(3, 4, piece);
-    expect(board._animated.length).toBe(0);
+    expect(board.animated.length).toBe(0);
   });
 
   it("removeAnimated does nothing when piece is not found", () => {
     const piece = { onFrame: () => { }, randomSeed: () => false };
     board.removeAnimated(3, 4, piece);
-    expect(board._animated.length).toBe(0);
+    expect(board.animated.length).toBe(0);
   });
 
   it("moveAnimated updates the proxy position", () => {
     const piece = { onFrame: () => { }, randomSeed: () => false };
     board.addAnimated(3, 4, piece);
     board.moveAnimated(3, 4, 5, 6, piece);
-    expect(board._animated[0].x).toBe(5);
-    expect(board._animated[0].y).toBe(6);
+    expect(board.animated[0].x).toBe(5);
+    expect(board.animated[0].y).toBe(6);
   });
 
   it("moveAnimated does nothing when proxy is not found", () => {
     const piece = { onFrame: () => { }, randomSeed: () => false };
     board.moveAnimated(3, 4, 5, 6, piece);
-    expect(board._animated.length).toBe(0);
+    expect(board.animated.length).toBe(0);
   });
 
   it("findRandomCell returns a traversable unoccupied cell", () => {
@@ -238,7 +238,7 @@ describe("Board", () => {
     const cell = board.getCellAt(2, 2);
     cell.setTerrain(new ColorTerrain("CT", TRAVERSABLE, RED, dot));
     cell.setAgent(new ColorAgent("CA", 0, RED, dot));
-    board.fireColorEvent({ _originCell: null }, RED, null);
+    board.fireColorEvent({ originCell: null }, RED, null);
     expect(terrainCalls.length).toBe(1);
     expect(terrainCalls[0].color).toBe(RED);
     expect(agentCalls.length).toBe(1);

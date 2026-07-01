@@ -302,17 +302,17 @@ describe("Crevasse", () => {
 
   it("onAdjacentTo reveals the cell", () => {
     const cell = makeCell();
-    cell._animTerrainSymbol = null;
+    cell.animTerrainSymbol = null;
     crevasse.onAdjacentTo({}, cell);
-    expect(cell._animTerrainSymbol).not.toBeNull();
+    expect(cell.animTerrainSymbol).not.toBeNull();
     expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
   });
 
   it("onNotAdjacentTo hides the cell", () => {
     const cell = makeCell();
-    cell._animTerrainSymbol = "something";
+    cell.animTerrainSymbol = "something";
     crevasse.onNotAdjacentTo({}, cell);
-    expect(cell._animTerrainSymbol).toBeNull();
+    expect(cell.animTerrainSymbol).toBeNull();
     expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
   });
 
@@ -749,16 +749,16 @@ describe("Teleporter", () => {
   });
 
   it("onFrame cycles through 4 symbols", () => {
-    const cell = { ...makeCell(), _animTerrainSymbol: null };
+    const cell = { ...makeCell(), animTerrainSymbol: null };
     const t = new Teleporter("b", 0, 0);
     t.onFrame(makeEvent(), cell, 0);
     expect(cell.board.notifyCellChange).toHaveBeenCalled();
     t.onFrame(makeEvent(), cell, 1);
     t.onFrame(makeEvent(), cell, 2);
     t.onFrame(makeEvent(), cell, 3);
-    expect(cell._animTerrainSymbol).toBe(Teleporter.SYMBOLS[3]);
+    expect(cell.animTerrainSymbol).toBe(Teleporter.SYMBOLS[3]);
     t.onFrame(makeEvent(), cell, 4);
-    expect(cell._animTerrainSymbol).toBe(Teleporter.SYMBOLS[0]);
+    expect(cell.animTerrainSymbol).toBe(Teleporter.SYMBOLS[0]);
   });
 
   it("serializer roundtrips", () => {
@@ -953,7 +953,7 @@ describe("Reflector rotation via Registry", () => {
     expect(cell.setTerrain).toHaveBeenCalled();
     const next = cell.setTerrain.mock.calls[0][0];
     // should be northeast reflector
-    expect(next._reflectorDir?.name).toBe("northeast");
+    expect(next.reflectorDir?.name).toBe("northeast");
   });
 
   it("rotates east→southeast", () => {
@@ -961,7 +961,7 @@ describe("Reflector rotation via Registry", () => {
     const cell = makeCell({ setTerrain: vi.fn() });
     rEast.onEnter(makeEvent(), null, cell, NORTH);
     const next = cell.setTerrain.mock.calls[0][0];
-    expect(next._reflectorDir?.name).toBe("southeast");
+    expect(next.reflectorDir?.name).toBe("southeast");
   });
 
   it("rotates southeast→north (wraps)", () => {
@@ -969,7 +969,7 @@ describe("Reflector rotation via Registry", () => {
     const cell = makeCell({ setTerrain: vi.fn() });
     rSE.onEnter(makeEvent(), null, cell, NORTH);
     const next = cell.setTerrain.mock.calls[0][0];
-    expect(next._reflectorDir?.name).toBe("north");
+    expect(next.reflectorDir?.name).toBe("north");
   });
 
   it("directly-constructed reflector rotates via SERIALIZER fallback", () => {
@@ -980,7 +980,7 @@ describe("Reflector rotation via Registry", () => {
     r.onEnter(makeEvent(), null, cell, NORTH);
     expect(cell.setTerrain).toHaveBeenCalled();
     const next = cell.setTerrain.mock.calls[0][0];
-    expect(next._reflectorDir?.name).toBe("southeast");
+    expect(next.reflectorDir?.name).toBe("southeast");
   });
 
 });
@@ -1239,11 +1239,11 @@ describe("Turnstile", () => {
   });
 
   it("onFrame at multiple of 30 switches to white symbol", () => {
-    const cell = { ...makeCell(), _animTerrainSymbol: null };
+    const cell = { ...makeCell(), animTerrainSymbol: null };
     turnE.onFrame(null, cell, 30);
     expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
-    expect(cell._animTerrainSymbol).not.toBeNull();
-    expect(cell._animTerrainSymbol.entity).toBe("»");
+    expect(cell.animTerrainSymbol).not.toBeNull();
+    expect(cell.animTerrainSymbol.entity).toBe("»");
   });
 
   it("onFrame at multiple of 15 (not 30) switches to colored symbol", () => {
@@ -1299,7 +1299,7 @@ describe("Shooter", () => {
 
   it("onFlyOver does not cancel for owned ammo", () => {
     const event = makeEvent();
-    const ammo = shooterOn._shootAmmo;
+    const ammo = shooterOn.shootAmmo;
     shooterOn.onFlyOver(event, makeCell(), { item: ammo });
     expect(event.cancel).not.toHaveBeenCalled();
   });
@@ -1330,7 +1330,7 @@ describe("Shooter", () => {
       event,
       cell,
       shooterOn,
-      shooterOn._shootAmmo,
+      shooterOn.shootAmmo,
       NORTH,
     );
   });
@@ -1350,7 +1350,7 @@ describe("Shooter", () => {
   it("serializer 3-arg create (no direction)", () => {
     const s = Shooter.SERIALIZER.create(["Floor", "Red", "on"]);
     expect(s).toBeInstanceOf(Shooter);
-    expect(s._shootDir).toBe(DIR_NONE);
+    expect(s.shootDir).toBe(DIR_NONE);
   });
 
   it("serializer tag is Room Features", () => {
@@ -1614,14 +1614,14 @@ describe("EuclideanEngine", () => {
 
   it("onFrame when ON cycles symbols and notifies", () => {
     const notifySpy = vi.fn();
-    const cell = { ...makeCell({ board: { notifyCellChange: notifySpy } }), _animTerrainSymbol: null };
+    const cell = { ...makeCell({ board: { notifyCellChange: notifySpy } }), animTerrainSymbol: null };
     engineOn.onFrame(makeEvent(), cell, 0);
     expect(notifySpy).toHaveBeenCalledWith(cell);
-    const sym0 = cell._animTerrainSymbol;
+    const sym0 = cell.animTerrainSymbol;
     engineOn.onFrame(makeEvent(), cell, 1);
-    expect(cell._animTerrainSymbol).not.toBe(sym0);
+    expect(cell.animTerrainSymbol).not.toBe(sym0);
     engineOn.onFrame(makeEvent(), cell, 3);
-    expect(cell._animTerrainSymbol).toStrictEqual(sym0);
+    expect(cell.animTerrainSymbol).toStrictEqual(sym0);
   });
 
   it("serializer roundtrips", () => {
@@ -2000,8 +2000,8 @@ describe("Serializer create() fallback branches", () => {
 
   it("Bridge.SERIALIZER.create with known terrain stores _terrain", () => {
     const b = Bridge.SERIALIZER.create(["Floor"]);
-    expect(b._terrain).not.toBeNull();
-    expect(b._terrain.name).toBe("Floor");
+    expect(b.terrain).not.toBeNull();
+    expect(b.terrain.name).toBe("Floor");
   });
 
   it("Flowers.SERIALIZER.create with unknown color defaults to NONE", () => {
@@ -2011,7 +2011,7 @@ describe("Serializer create() fallback branches", () => {
 
   it("Throne.SERIALIZER.create with unknown direction defaults to NORTH", () => {
     const t = Throne.SERIALIZER.create(["XxUnknownXx"]);
-    expect(t._direction).toBe(NORTH);
+    expect(t.direction).toBe(NORTH);
   });
 
   it("ForceField.SERIALIZER.create 4-arg with unknown dir and color uses fallback defaults", () => {
@@ -2021,19 +2021,19 @@ describe("Serializer create() fallback branches", () => {
       "XxColor",
       "on",
     ]);
-    expect(ff._direction).toBe(DIR_NONE);
+    expect(ff.direction).toBe(DIR_NONE);
     expect(ff.color).toBe(NONE);
   });
 
   it("ForceField.SERIALIZER.create 3-arg with unknown dir and color uses fallback defaults", () => {
     const ff = ForceField.SERIALIZER.create(["XxDir", "XxColor", "on"]);
-    expect(ff._direction).toBe(DIR_NONE);
+    expect(ff.direction).toBe(DIR_NONE);
     expect(ff.color).toBe(NONE);
   });
 
   it("Reflector.SERIALIZER.create with unknown dir defaults to EAST", () => {
     const r = Reflector.SERIALIZER.create(["XxUnknownXx", "None"]);
-    expect(r._reflectorDir).toBe(EAST);
+    expect(r.reflectorDir).toBe(EAST);
   });
 
   it("Reflector.SERIALIZER.create with unknown color defaults to NONE", () => {
@@ -2043,18 +2043,18 @@ describe("Serializer create() fallback branches", () => {
 
   it("BeeHive.SERIALIZER.create with unknown color defaults to NONE", () => {
     const bh = BeeHive.SERIALIZER.create(["XxUnknownXx", "off"]);
-    expect(bh._hiveColor).toBe(NONE);
+    expect(bh.hiveColor).toBe(NONE);
   });
 
   it("FarthapodNest.SERIALIZER.create with unknown color defaults to NONE", () => {
     const fn = FarthapodNest.SERIALIZER.create(["XxUnknownXx"]);
-    expect(fn._nestColor).toBe(NONE);
+    expect(fn.nestColor).toBe(NONE);
   });
 
   it("Teleporter.SERIALIZER.create with non-numeric coords defaults to 0", () => {
     const t = Teleporter.SERIALIZER.create(["board", "abc", "xyz"]);
-    expect(t._x).toBe(0);
-    expect(t._y).toBe(0);
+    expect(t.x).toBe(0);
+    expect(t.y).toBe(0);
   });
 
   it("EuclideanEngine.SERIALIZER.create with unknown color defaults to NONE", () => {
@@ -2064,7 +2064,7 @@ describe("Serializer create() fallback branches", () => {
 
   it("VendingMachine.SERIALIZER.create with non-numeric cost defaults to 1", () => {
     const vm = VendingMachine.SERIALIZER.create(["abc"]);
-    expect(vm._cost).toBe(1);
+    expect(vm.cost).toBe(1);
   });
 
   it("_rt handles an already-resolved Piece object (non-string arg)", () => {
@@ -2076,7 +2076,7 @@ describe("Serializer create() fallback branches", () => {
 
   it("Shooter.SERIALIZER.create 4-arg with unknown dir defaults to DIR_NONE", () => {
     const s = Shooter.SERIALIZER.create(["Floor", "XxUnknownXx", "Red", "on"]);
-    expect(s._shootDir).toBe(DIR_NONE);
+    expect(s.shootDir).toBe(DIR_NONE);
   });
 
   it("Shooter.SERIALIZER.create 4-arg with unknown color defaults to NONE", () => {

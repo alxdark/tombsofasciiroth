@@ -263,14 +263,14 @@ describe("buildBoard", () => {
   it("registers adjacent boards with the board directory as prefix", () => {
     const data = makeData({ north: "level2", east: "level3" });
     const { board } = buildBoard(data, "tutorial/start");
-    expect(board._adjacentBoards.get("north")).toBe("tutorial/level2");
-    expect(board._adjacentBoards.get("east")).toBe("tutorial/level3");
+    expect(board.adjacentBoards.get("north")).toBe("tutorial/level2");
+    expect(board.adjacentBoards.get("east")).toBe("tutorial/level3");
   });
 
   it("registers adjacent board paths without prefix for top-level boardPath", () => {
     const data = makeData({ south: "next" });
     const { board } = buildBoard(data, "start");
-    expect(board._adjacentBoards.get("south")).toBe("next");
+    expect(board.adjacentBoards.get("south")).toBe("next");
   });
 
   it("supports all six direction keys", () => {
@@ -283,12 +283,12 @@ describe("buildBoard", () => {
       down: "d",
     });
     const { board } = buildBoard(data, "map");
-    expect(board._adjacentBoards.size).toBe(6);
+    expect(board.adjacentBoards.size).toBe(6);
   });
 
   it("does not register directions absent from data", () => {
     const { board } = buildBoard(makeData({}), "path");
-    expect(board._adjacentBoards.size).toBe(0);
+    expect(board.adjacentBoards.size).toBe(0);
   });
 });
 

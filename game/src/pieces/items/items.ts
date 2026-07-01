@@ -437,7 +437,7 @@ export class TerminusEst extends Item implements Animatable {
     const color = !cell.board.outside
       ? oscillate(RED, ORANGE, 8, frame)
       : oscillate(DARKRED, DARKORANGE, 8, frame);
-    cell._animItemSymbol = Sym.of(this.symbol.entity, color);
+    cell.animItemSymbol = Sym.of(this.symbol.entity, color);
     cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -521,7 +521,7 @@ export class Hammer extends Item {
  * message and return null.
  */
 function assessAmmo(event: GameEvent, weapon: Item, ammoItem: Item): Item | null {
-  const entry = event.player.bag._findEntry(weapon);
+  const entry = event.player.bag.findEntry(weapon);
   if (entry && entry.ammo > 0) {
     entry.ammo--;
     events.fireInventoryChanged(event.player.bag);
@@ -535,13 +535,13 @@ function assessAmmo(event: GameEvent, weapon: Item, ammoItem: Item): Item | null
 }
 
 export class Bow extends Item {
-  private _arrow: Arrow | undefined;
+    #arrow: Arrow | undefined;
   constructor() {
     super("Bow", RANGED_WEAPON, NONE, Sym.of(")", SADDLEBROWN));
-    this._arrow = Registry.get("Arrow") as Arrow;
+    this.#arrow = Registry.get("Arrow") as Arrow;
   }
   onFire(): Arrow {
-    return this._arrow!;
+    return this.#arrow!;
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
@@ -628,13 +628,13 @@ export class SlingRock extends Item {
 }
 
 export class Sling extends Item {
-  private _rock: Item;
+    #rock: Item;
   constructor() {
     super("Sling", RANGED_WEAPON, NONE, Sym.of("ϑ", SADDLEBROWN));
-    this._rock = Registry.get("SlingRock") as Item;
+    this.#rock = Registry.get("SlingRock") as Item;
   }
   onFire(_event: GameEvent): Item | null {
-    return this._rock;
+    return this.#rock;
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
@@ -663,13 +663,13 @@ export class Sling extends Item {
  * arrows loaded; each shot consumes one arrow from the weapon's ammo count.
  */
 export class AmmoBow extends Item implements HasAmmo {
-  private _arrow: Item;
+    #arrow: Item;
   constructor() {
     super("Bow", RANGED_WEAPON | REQUIRES_AMMO, NONE, Sym.of(")", SADDLEBROWN));
-    this._arrow = Registry.get("Arrow") as Item;
+    this.#arrow = Registry.get("Arrow") as Item;
   }
   onFire(event: GameEvent): Item | null {
-    return assessAmmo(event, this, this._arrow);
+    return assessAmmo(event, this, this.#arrow);
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
@@ -681,7 +681,7 @@ export class AmmoBow extends Item implements HasAmmo {
     }
   }
   getAmmoType(): Item {
-    return this._arrow;
+    return this.#arrow;
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -701,7 +701,7 @@ export class AmmoBow extends Item implements HasAmmo {
  * bullets loaded; each shot consumes one bullet from the weapon's ammo count.
  */
 export class AmmoGun extends Item implements HasAmmo {
-  private _bullet: Item;
+    #bullet: Item;
   constructor() {
     super(
       "Gun",
@@ -709,10 +709,10 @@ export class AmmoGun extends Item implements HasAmmo {
       NONE,
       Sym.of("¬", WHITE, null, BLACK, null),
     );
-    this._bullet = Registry.get("Bullet") as Item;
+    this.#bullet = Registry.get("Bullet") as Item;
   }
   onFire(event: GameEvent): Item | null {
-    return assessAmmo(event, this, this._bullet);
+    return assessAmmo(event, this, this.#bullet);
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
@@ -724,7 +724,7 @@ export class AmmoGun extends Item implements HasAmmo {
     }
   }
   getAmmoType(): Item {
-    return this._bullet;
+    return this.#bullet;
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -744,13 +744,13 @@ export class AmmoGun extends Item implements HasAmmo {
  * the player has parabullets loaded; each shot consumes one from the ammo count.
  */
 export class AmmoParalyzer extends Item implements HasAmmo {
-  private _bullet: Item;
+    #bullet: Item;
   constructor() {
     super("Paralyzer", RANGED_WEAPON | REQUIRES_AMMO, NONE, Sym.of("¬", DARKVIOLET));
-    this._bullet = Registry.get("Parabullet") as Item;
+    this.#bullet = Registry.get("Parabullet") as Item;
   }
   onFire(event: GameEvent): Item | null {
-    return assessAmmo(event, this, this._bullet);
+    return assessAmmo(event, this, this.#bullet);
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
@@ -762,7 +762,7 @@ export class AmmoParalyzer extends Item implements HasAmmo {
     }
   }
   getAmmoType(): Item {
-    return this._bullet;
+    return this.#bullet;
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -782,13 +782,13 @@ export class AmmoParalyzer extends Item implements HasAmmo {
  * has rocks loaded; each shot consumes one rock from the weapon's ammo count.
  */
 export class AmmoSling extends Item implements HasAmmo {
-  private _rock: Item;
+    #rock: Item;
   constructor() {
     super("Sling", RANGED_WEAPON | REQUIRES_AMMO, NONE, Sym.of("ϑ", SADDLEBROWN));
-    this._rock = Registry.get("SlingRock") as Item;
+    this.#rock = Registry.get("SlingRock") as Item;
   }
   onFire(event: GameEvent): Item | null {
-    return assessAmmo(event, this, this._rock);
+    return assessAmmo(event, this, this.#rock);
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
@@ -1011,7 +1011,7 @@ export class Chalice extends Item implements Animatable {
     return true;
   }
   onFrame(_event: GameEvent, cell: Cell, frame: number) {
-    cell._animItemSymbol = Chalice.SYMBOLS[frame % 5];
+    cell.animItemSymbol = Chalice.SYMBOLS[frame % 5];
     cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -1028,10 +1028,10 @@ export class Chalice extends Item implements Animatable {
 }
 
 export class HelmOfTheAsciiroth extends Item implements Animatable {
-  private _stoneray: Item;
+    #stoneray: Item;
   constructor() {
     super("Helm of the Asciiroth", 0, NONE, Sym.of("Ω", WHITE, null, BLACK, null));
-    this._stoneray = Registry.get("Stoneray") as Item;
+    this.#stoneray = Registry.get("Stoneray") as Item;
   }
   randomSeed() {
     return true;
@@ -1041,7 +1041,7 @@ export class HelmOfTheAsciiroth extends Item implements Animatable {
     if (cell) {
       for (const dir of ADJ_DIRECTIONS) {
         const e = game.createEvent();
-        game.shoot(e, cell, event.player, this._stoneray, dir);
+        game.shoot(e, cell, event.player, this.#stoneray, dir);
       }
     }
     event.player.changeHealth(10);
@@ -1051,7 +1051,7 @@ export class HelmOfTheAsciiroth extends Item implements Animatable {
     const outside = cell.board.outside;
     const bg = cell.terrain?.symbol.getBackground(outside) ?? NONE;
     const nbg = oscillate(bg, GREEN, 10, frame);
-    cell._animItemSymbol = Sym.of("Ω", WHITE, nbg, BLACK, nbg);
+    cell.animItemSymbol = Sym.of("Ω", WHITE, nbg, BLACK, nbg);
     cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {

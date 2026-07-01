@@ -44,7 +44,7 @@ function makeCell(overrides = {}) {
     setTerrain: vi.fn(),
     getAdjacentCell: vi.fn(() => null),
     containsPlayer: vi.fn(() => false),
-    _animTerrainSymbol: null,
+    animTerrainSymbol: null,
     ...overrides,
     board,
   };
@@ -541,7 +541,7 @@ describe("BubblingLava", () => {
         const frame = t * 4; // frame % 36 = t*4, t = (frame%36/4)|0
         const cell = makeCell();
         bl.onFrame({}, cell, frame);
-        expect(cell._animTerrainSymbol).toBe(bl.constructor.SYMBOLS[t]);
+        expect(cell.animTerrainSymbol).toBe(bl.constructor.SYMBOLS[t]);
         expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
       }
     });
@@ -549,7 +549,7 @@ describe("BubblingLava", () => {
     it("flows lava when t === 8 (frame 32 mod 36) — no adjacent lava", () => {
       const bl = Registry.get("BubblingLava");
       const cell = makeCell(); // getCellAt returns null -> no adjacent lava
-      cell._animTerrainSymbol = bl.constructor.SYMBOLS[0];
+      cell.animTerrainSymbol = bl.constructor.SYMBOLS[0];
       bl.onFrame({}, cell, 32); // 32 % 36 = 32, (32/4)|0 = 8
       // dest will be null, so no setTerrain calls
       expect(cell.setTerrain).not.toHaveBeenCalled();
@@ -584,7 +584,7 @@ describe("BubblingLava", () => {
       expect(lavaCell2.setTerrain).toHaveBeenCalledWith(bl);
       // cell should get lava terrain
       expect(cell.setTerrain).toHaveBeenCalledWith(lava);
-      expect(cell._animTerrainSymbol).toBeNull();
+      expect(cell.animTerrainSymbol).toBeNull();
     });
 
     it("flows lava when t === 8 — first hop finds lava but second hop returns null", () => {
@@ -811,7 +811,7 @@ describe("Fountain", () => {
         const frame = i * 3; // frame % 15 = i*3, index = i*3/3 = i
         const cell = makeCell();
         fountain.onFrame({}, cell, frame);
-        expect(cell._animTerrainSymbol).toBe(fountain.constructor.SYMBOLS[i]);
+        expect(cell.animTerrainSymbol).toBe(fountain.constructor.SYMBOLS[i]);
         expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
       }
     });
@@ -820,7 +820,7 @@ describe("Fountain", () => {
       const fountain = Registry.get("Fountain");
       const cell = makeCell();
       fountain.onFrame({}, cell, 15); // 15 % 3 === 0, (15 % 15) / 3 = 0
-      expect(cell._animTerrainSymbol).toBe(fountain.constructor.SYMBOLS[0]);
+      expect(cell.animTerrainSymbol).toBe(fountain.constructor.SYMBOLS[0]);
     });
   });
 });

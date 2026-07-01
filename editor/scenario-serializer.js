@@ -109,7 +109,7 @@ export function serializeBoardForScenario(board) {
 
   // Adjacent boards: write only the basename stem (e.g. "under", not the full
   // server path that buildBoard prefixes for game navigation).
-  for (const [dirName, path] of board._adjacentBoards) {
+  for (const [dirName, path] of board.adjacentBoards) {
     result[dirName] = path.split("/").pop();
   }
 

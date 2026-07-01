@@ -52,7 +52,7 @@ function makeBoard(overrides = {}) {
     getCurrentCell: vi.fn().mockReturnValue(makeCell()),
     getAdjacentCell: vi.fn().mockReturnValue(null),
     notifyCellChange: vi.fn(),
-    _animated: [],
+    animated: [],
     ...overrides,
   };
 }
@@ -219,7 +219,7 @@ describe("AnimationManager.tick()", () => {
     const proxy0 = { tick: vi.fn(() => calls.push(0)) };
     const proxy1 = { tick: vi.fn(() => calls.push(1)) };
     const proxy2 = { tick: vi.fn(() => calls.push(2)) };
-    const board = makeBoard({ _animated: [proxy0, proxy1, proxy2] });
+    const board = makeBoard({ animated: [proxy0, proxy1, proxy2] });
     const player = makePlayer();
     mgr.setContext(board, player);
     mgr.tick();

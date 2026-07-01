@@ -35,16 +35,16 @@ export class Board {
   startX: number;
   startY: number;
   visitCount: number;
-  _adjacentBoards: Map<any, any>;
-  _animated: AnimationProxy[];
-  _changeListeners: Array<(c: Cell) => void>;
+  adjacentBoards: Map<any, any>;
+  animated: AnimationProxy[];
+  #changeListeners: Array<(c: Cell) => void>;
   constructor() {
     this.cells = Array.from({ length: COLUMNS }, (_, x) =>
       Array.from({ length: ROWS }, (_, y) => new Cell(this, x, y)),
     );
 
     /** direction name → board path stem (e.g. "north" → "desert.rimmos") */
-    this._adjacentBoards = new Map();
+    this.adjacentBoards = new Map();
 
     /** True if the board is set outdoors (affects symbol color rendering). */
     this.outside = false;
@@ -81,21 +81,20 @@ export class Board {
      * board. Maintained by Cell as agents/terrain are placed and removed.
      * @type {AnimationProxy[]}
      */
-    this._animated = [];
+    this.animated = [];
 
-    /** @type {Array<function(Cell): void>} */
-    this._changeListeners = [];
+    this.#changeListeners = [];
   }
 
   /**
    * Register a callback invoked whenever a cell's state changes.
    */
   onCellChange(fn: (c: Cell) => void) {
-    this._changeListeners.push(fn);
+    this.#changeListeners.push(fn);
   }
 
   notifyCellChange(cell: Cell) {
-    for (const fn of this._changeListeners) {
+    for (const fn of this.#changeListeners) {
       fn(cell);
     }
   }
@@ -105,7 +104,7 @@ export class Board {
    * terrain with an onFrame method is placed.
    */
   addAnimated(x: number, y: number, piece: Piece) {
-    this._animated.push(
+    this.animated.push(
       new AnimationProxy(x, y, piece, isAnimatable(piece) ? piece.randomSeed() : true),
     );
   }
@@ -115,9 +114,9 @@ export class Board {
    * or animated terrain is removed.
    */
   removeAnimated(x: number, y: number, piece: Piece) {
-    const i = this._animated.findIndex((p) => p.proxyFor(x, y, piece));
+    const i = this.animated.findIndex((p) => p.proxyFor(x, y, piece));
     if (i !== -1) {
-      this._animated.splice(i, 1);
+      this.animated.splice(i, 1);
     }
   }
 
@@ -126,7 +125,7 @@ export class Board {
    * cell without being removed and re-added. Called by Cell.moveAgentTo.
    */
   moveAnimated(fromX: number, fromY: number, toX: number, toY: number, piece: Piece) {
-    const proxy = this._animated.find((p) => p.proxyFor(fromX, fromY, piece));
+    const proxy = this.animated.find((p) => p.proxyFor(fromX, fromY, piece));
     if (proxy) {
       proxy.setXY(toX, toY);
     }
@@ -153,11 +152,11 @@ export class Board {
   }
 
   setAdjacentBoard(directionName: string, boardPath: string) {
-    this._adjacentBoards.set(directionName, boardPath);
+    this.adjacentBoards.set(directionName, boardPath);
   }
 
   getAdjacentBoard(direction: Direction): string | null {
-    return this._adjacentBoards.get(direction.name) ?? null;
+    return this.adjacentBoards.get(direction.name) ?? null;
   }
 
   /**
@@ -268,7 +267,7 @@ export class Board {
     if (color === NONE) {
       return;
     }
-    event._originCell = origin;
+    event.originCell = origin;
     for (let x = 0; x < COLUMNS; x++) {
       for (let y = 0; y < ROWS; y++) {
         const cell = this.cells[x][y];
@@ -276,6 +275,6 @@ export class Board {
         cell.agent?.onColorEvent(event, color, cell);
       }
     }
-    event._originCell = null;
+    event.originCell = null;
   }
 }

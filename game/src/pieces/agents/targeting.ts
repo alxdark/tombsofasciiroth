@@ -21,49 +21,62 @@ const RIGHT_FIRST = [1, -1, 2, -2, 3, -3];
 /**
  * Targeting — describes how an agent chooses a movement or attack direction.
  * Mirrors the Java Targeting parameter object / builder pattern.
+ *
+ * Builder methods set up the targeting; read properties expose the result.
+ * The naming asymmetry (attackPlayer() method vs attacksPlayer property) avoids
+ * a conflict between the builder method and its backing field.
  */
 export class Targeting {
-  _range: number;
-  _distance: number;
-  _attackPlayer: boolean;
-  _fleePlayer: boolean;
-  _moveRandom: boolean;
-  _trackPlayer: boolean;
-  _dodgeBullets: number;
+  #range: number;
+  #distance: number;
+  #attacksPlayer: boolean;
+  #fleesPlayer: boolean;
+  #movesRandom: boolean;
+  #tracksPlayer: boolean;
+  #bulletDodgePct: number;
+
   constructor() {
-    this._range = 1;
-    this._distance = -1;
-    this._attackPlayer = false;
-    this._fleePlayer = false;
-    this._moveRandom = false;
-    this._trackPlayer = false;
-    this._dodgeBullets = 0;
+    this.#range = 1;
+    this.#distance = -1;
+    this.#attacksPlayer = false;
+    this.#fleesPlayer = false;
+    this.#movesRandom = false;
+    this.#tracksPlayer = false;
+    this.#bulletDodgePct = 0;
   }
 
+  get range(): number { return this.#range; }
+  get distance(): number { return this.#distance; }
+  get attacksPlayer(): boolean { return this.#attacksPlayer; }
+  get fleesPlayer(): boolean { return this.#fleesPlayer; }
+  get movesRandom(): boolean { return this.#movesRandom; }
+  get tracksPlayer(): boolean { return this.#tracksPlayer; }
+  get bulletDodgePct(): number { return this.#bulletDodgePct; }
+
   attackPlayer(range: number): Targeting {
-    this._attackPlayer = true;
-    this._range = range;
+    this.#attacksPlayer = true;
+    this.#range = range;
     return this;
   }
   fleePlayer(range: number): Targeting {
-    this._fleePlayer = true;
-    this._range = range;
+    this.#fleesPlayer = true;
+    this.#range = range;
     return this;
   }
   moveRandomly(): Targeting {
-    this._moveRandom = true;
+    this.#movesRandom = true;
     return this;
   }
   trackPlayer(): Targeting {
-    this._trackPlayer = true;
+    this.#tracksPlayer = true;
     return this;
   }
   keepDistance(d: number): Targeting {
-    this._distance = d;
+    this.#distance = d;
     return this;
   }
   dodgeBullets(pct: number): Targeting {
-    this._dodgeBullets = pct;
+    this.#bulletDodgePct = pct;
     return this;
   }
 }
@@ -115,16 +128,16 @@ function isMoveViable(board: Board, from: Cell, agent: Agent, dir: Direction, ta
   }
   if (!from.terrain.canExit(agent, from, dir)) return false;
 
-  const isAttackingPlayer = targeting._attackPlayer && next.agent?.is(PLAYER);
+  const isAttackingPlayer = targeting.attacksPlayer && next.agent?.is(PLAYER);
   if (!next.canEnter(from, agent, dir, isAttackingPlayer)) {
     return false;
   }
-  if (targeting._dodgeBullets > 0) {
+  if (targeting.bulletDodgePct > 0) {
     const playerCell = board.getCurrentCell();
     if (
       playerCell &&
       isStraightPath(next, playerCell) &&
-      Math.random() * 100 < targeting._dodgeBullets
+      Math.random() * 100 < targeting.bulletDodgePct
     ) {
       return false;
     }
@@ -189,8 +202,8 @@ export function findPathToTarget(board: Board, agentCell: Cell, agent: Agent, ta
   let targetCell = null;
 
   // Carnivores prefer meat over the player — mirrors Java's TargetingVisitor priority.
-  if (targeting._attackPlayer && agent.is(CARNIVORE)) {
-    board.visitRange(agentCell, targeting._range, false, (cell, _dist) => {
+  if (targeting.attacksPlayer && agent.is(CARNIVORE)) {
+    board.visitRange(agentCell, targeting.range, false, (cell, _dist) => {
       if (!cell.isBagEmpty && cell.containsMeat()) {
         targetCell = cell;
         return false;
@@ -202,11 +215,11 @@ export function findPathToTarget(board: Board, agentCell: Cell, agent: Agent, ta
   let playerDist = -1;
   if (
     targetCell == null &&
-    (targeting._attackPlayer || targeting._fleePlayer) &&
+    (targeting.attacksPlayer || targeting.fleesPlayer) &&
     playerCell
   ) {
     playerDist = getDistance(agentCell, playerCell);
-    if (playerDist <= targeting._range) targetCell = playerCell;
+    if (playerDist <= targeting.range) targetCell = playerCell;
   }
 
   if (targetCell != null) {
@@ -218,8 +231,8 @@ export function findPathToTarget(board: Board, agentCell: Cell, agent: Agent, ta
     // Flee: reverse direction; keepDistance: also reverse when too close
     if (
       dir &&
-      (targeting._fleePlayer ||
-        (targeting._distance >= 0 && distToTarget <= targeting._distance))
+      (targeting.fleesPlayer ||
+        (targeting.distance >= 0 && distToTarget <= targeting.distance))
     ) {
       dir = getDirectionAtOffset(dir, 4); // +4 = opposite direction in 8-compass
     }
@@ -236,12 +249,12 @@ export function findPathToTarget(board: Board, agentCell: Cell, agent: Agent, ta
     }
   }
 
-  if (targeting._trackPlayer) {
+  if (targeting.tracksPlayer) {
     const dir = findBreadcrumbDirection(board, agentCell, agent, targeting);
     if (dir) return dir;
   }
 
-  if (targeting._moveRandom) {
+  if (targeting.movesRandom) {
     for (let i = 0; i < 6; i++) {
       const d = getRandomDirection();
       if (isMoveViable(board, agentCell, agent, d, targeting)) return d;

@@ -41,12 +41,12 @@ describe("registerAllPieces()", () => {
     const floor = Registry.get("Floor");
     const notifyCalls = [];
     const cell = {
-      _animTerrainSymbol: null,
+      animTerrainSymbol: null,
       board: { notifyCellChange: (c) => notifyCalls.push(c) },
     };
     const event = { player: { is: (flag) => flag === DETECT_HIDDEN } };
     passage.onAdjacentTo(event, cell);
-    expect(cell._animTerrainSymbol).toBe(floor.symbol);
+    expect(cell.animTerrainSymbol).toBe(floor.symbol);
     expect(notifyCalls).toContain(cell);
   });
 
@@ -54,23 +54,23 @@ describe("registerAllPieces()", () => {
     const passage = Registry.get("SecretPassage");
     const notifyCalls = [];
     const cell = {
-      _animTerrainSymbol: Registry.get("Floor").symbol,
+      animTerrainSymbol: Registry.get("Floor").symbol,
       board: { notifyCellChange: (c) => notifyCalls.push(c) },
     };
     passage.onNotAdjacentTo({}, cell);
-    expect(cell._animTerrainSymbol).toBeNull();
+    expect(cell.animTerrainSymbol).toBeNull();
     expect(notifyCalls).toContain(cell);
   });
 
   it("SecretPassage does not reveal when player lacks DETECT_HIDDEN", () => {
     const passage = Registry.get("SecretPassage");
     const cell = {
-      _animTerrainSymbol: null,
+      animTerrainSymbol: null,
       board: { notifyCellChange: () => { } },
     };
     const event = { player: { is: () => false } };
     passage.onAdjacentTo(event, cell);
-    expect(cell._animTerrainSymbol).toBeNull();
+    expect(cell.animTerrainSymbol).toBeNull();
   });
 
   it("registers triggers", () => {

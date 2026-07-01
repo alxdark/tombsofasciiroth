@@ -57,57 +57,57 @@ beforeEach(() => {
 describe("Targeting", () => {
   it("has correct default values", () => {
     const t = new Targeting();
-    expect(t._range).toBe(1);
-    expect(t._distance).toBe(-1);
-    expect(t._attackPlayer).toBe(false);
-    expect(t._fleePlayer).toBe(false);
-    expect(t._moveRandom).toBe(false);
-    expect(t._trackPlayer).toBe(false);
-    expect(t._dodgeBullets).toBe(0);
+    expect(t.range).toBe(1);
+    expect(t.distance).toBe(-1);
+    expect(t.attacksPlayer).toBe(false);
+    expect(t.fleesPlayer).toBe(false);
+    expect(t.movesRandom).toBe(false);
+    expect(t.tracksPlayer).toBe(false);
+    expect(t.bulletDodgePct).toBe(0);
   });
 
   it("attackPlayer sets flag and range, returns this", () => {
     const t = new Targeting();
     const result = t.attackPlayer(5);
     expect(result).toBe(t);
-    expect(t._attackPlayer).toBe(true);
-    expect(t._range).toBe(5);
+    expect(t.attacksPlayer).toBe(true);
+    expect(t.range).toBe(5);
   });
 
   it("fleePlayer sets flag and range, returns this", () => {
     const t = new Targeting();
     const result = t.fleePlayer(3);
     expect(result).toBe(t);
-    expect(t._fleePlayer).toBe(true);
-    expect(t._range).toBe(3);
+    expect(t.fleesPlayer).toBe(true);
+    expect(t.range).toBe(3);
   });
 
   it("moveRandomly sets flag, returns this", () => {
     const t = new Targeting();
     const result = t.moveRandomly();
     expect(result).toBe(t);
-    expect(t._moveRandom).toBe(true);
+    expect(t.movesRandom).toBe(true);
   });
 
   it("trackPlayer sets flag, returns this", () => {
     const t = new Targeting();
     const result = t.trackPlayer();
     expect(result).toBe(t);
-    expect(t._trackPlayer).toBe(true);
+    expect(t.tracksPlayer).toBe(true);
   });
 
   it("keepDistance sets distance, returns this", () => {
     const t = new Targeting();
     const result = t.keepDistance(2);
     expect(result).toBe(t);
-    expect(t._distance).toBe(2);
+    expect(t.distance).toBe(2);
   });
 
   it("dodgeBullets sets percentage, returns this", () => {
     const t = new Targeting();
     const result = t.dodgeBullets(75);
     expect(result).toBe(t);
-    expect(t._dodgeBullets).toBe(75);
+    expect(t.bulletDodgePct).toBe(75);
   });
 
   it("supports method chaining", () => {
@@ -116,11 +116,11 @@ describe("Targeting", () => {
       .keepDistance(1)
       .dodgeBullets(50)
       .moveRandomly();
-    expect(t._attackPlayer).toBe(true);
-    expect(t._range).toBe(4);
-    expect(t._distance).toBe(1);
-    expect(t._dodgeBullets).toBe(50);
-    expect(t._moveRandom).toBe(true);
+    expect(t.attacksPlayer).toBe(true);
+    expect(t.range).toBe(4);
+    expect(t.distance).toBe(1);
+    expect(t.bulletDodgePct).toBe(50);
+    expect(t.movesRandom).toBe(true);
   });
 });
 

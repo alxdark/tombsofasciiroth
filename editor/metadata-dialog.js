@@ -115,7 +115,7 @@ function _populateForm() {
     ["md-down", DOWN],
   ];
   for (const [id, dir] of dirMap) {
-    const full = board._adjacentBoards.get(dir.name) ?? "";
+    const full = board.adjacentBoards.get(dir.name) ?? "";
     d.querySelector(`#${id}`).value = full.split("/").pop();
   }
 
@@ -158,7 +158,7 @@ function _applyToBoard() {
     if (val) {
       board.setAdjacentBoard(dir.name, val);
     } else {
-      board._adjacentBoards.delete(dir.name);
+      board.adjacentBoards.delete(dir.name);
     }
   }
 

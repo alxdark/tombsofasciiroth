@@ -17,154 +17,146 @@ import { Agent } from "./agent";
 import { Cell } from "./cell";
 import { Player, PlayerBag } from "./player";
 
-/** @typedef {function(): void} VoidFn */
-/** @typedef {function(Player): void} PlayerFn */
-/** @typedef {function(Player): void} InventoryFn */
-/** @typedef {function(Agent): void} FlagsFn */
-/** @typedef {function(Cell): void} CellFn */
-/** @typedef {function(Cell, string): void} MessageFn */
-/** @typedef {function(string): void} ModalFn */
-
 class Events {
-  _gamePaused: Array<() => void>;
-  _gameResumed: Array<() => void>;
-  _playerChanged: Array<(p: Player) => void>;
-  _inventoryChanged: Array<(p: PlayerBag) => void>;
-  _flagsChanged: Array<(a: Agent) => void>;
-  _cellChanged: Array<(c: Cell) => void>;
-  _message: Array<(c: Cell, s: string) => void>;
-  _modalMessage: Array<(s: string) => void>;
-  _clearCell: Array<(c: Cell) => void>;
-  _clearCurrentCell: Array<() => void>;
-  _clearAllCells: Array<() => void>;
-  _handleInventoryMessaging: Array<() => void>;
-  _handleModalMessage: Array<() => void>;
-  _fallThrough: Array<(n1: number, n2: number) => void>;
-  _scrollPage: Array<(s1: string, s2: string) => void>;
+  #gamePaused: Array<() => void>;
+  #gameResumed: Array<() => void>;
+  #playerChanged: Array<(p: Player) => void>;
+  #inventoryChanged: Array<(p: PlayerBag) => void>;
+  #flagsChanged: Array<(a: Agent) => void>;
+  #cellChanged: Array<(c: Cell) => void>;
+  #message: Array<(c: Cell, s: string) => void>;
+  #modalMessage: Array<(s: string) => void>;
+  #clearCell: Array<(c: Cell) => void>;
+  #clearCurrentCell: Array<() => void>;
+  #clearAllCells: Array<() => void>;
+  #handleInventoryMessaging: Array<() => void>;
+  #handleModalMessage: Array<() => void>;
+  #fallThrough: Array<(n1: number, n2: number) => void>;
+  #scrollPage: Array<(s1: string, s2: string) => void>;
   constructor() {
-    this._gamePaused = [];
-    this._gameResumed = [];
-    this._playerChanged = [];
-    this._inventoryChanged = [];
-    this._flagsChanged = [];
-    this._cellChanged = [];
-    this._message = [];
-    this._modalMessage = [];
-    this._clearCell = [];
-    this._clearCurrentCell = [];
-    this._clearAllCells = [];
-    this._handleInventoryMessaging = [];
-    this._handleModalMessage = [];
-    this._fallThrough = [];
-    this._scrollPage = [];
+    this.#gamePaused = [];
+    this.#gameResumed = [];
+    this.#playerChanged = [];
+    this.#inventoryChanged = [];
+    this.#flagsChanged = [];
+    this.#cellChanged = [];
+    this.#message = [];
+    this.#modalMessage = [];
+    this.#clearCell = [];
+    this.#clearCurrentCell = [];
+    this.#clearAllCells = [];
+    this.#handleInventoryMessaging = [];
+    this.#handleModalMessage = [];
+    this.#fallThrough = [];
+    this.#scrollPage = [];
   }
 
   // ── Registration ──────────────────────────────────────────────────────────
 
   onGamePaused(fn: () => void) {
-    this._gamePaused.push(fn);
+    this.#gamePaused.push(fn);
   }
   onGameResumed(fn: () => void) {
-    this._gameResumed.push(fn);
+    this.#gameResumed.push(fn);
   }
   onPlayerChanged(fn: (p: Player) => void) {
-    this._playerChanged.push(fn);
+    this.#playerChanged.push(fn);
   }
   onInventoryChanged(fn: (p: PlayerBag) => void) {
-    this._inventoryChanged.push(fn);
+    this.#inventoryChanged.push(fn);
   }
   onFlagsChanged(fn: (a: Agent) => void) {
-    this._flagsChanged.push(fn);
+    this.#flagsChanged.push(fn);
   }
   onCellChanged(fn: (c: Cell) => void) {
-    this._cellChanged.push(fn);
+    this.#cellChanged.push(fn);
   }
   onMessage(fn: (c: Cell, s: string) => void) {
-    this._message.push(fn);
+    this.#message.push(fn);
   }
   onModalMessage(fn: (s: string) => void) {
-    this._modalMessage.push(fn);
+    this.#modalMessage.push(fn);
   }
   onScrollPage(fn: (s1: string, s2: string) => void) {
-    this._scrollPage.push(fn);
+    this.#scrollPage.push(fn);
   }
   onClearCell(fn: (c: Cell) => void) {
-    this._clearCell.push(fn);
+    this.#clearCell.push(fn);
   }
   onClearCurrentCell(fn: () => void) {
-    this._clearCurrentCell.push(fn);
+    this.#clearCurrentCell.push(fn);
   }
   onClearAllCells(fn: () => void) {
-    this._clearAllCells.push(fn);
+    this.#clearAllCells.push(fn);
   }
   onHandleInventoryMessaging(fn: () => void) {
-    this._handleInventoryMessaging.push(fn);
+    this.#handleInventoryMessaging.push(fn);
   }
   onHandleModalMessage(fn: () => void) {
-    this._handleModalMessage.push(fn);
+    this.#handleModalMessage.push(fn);
   }
   onFallThrough(fn: (n1: number, n2: number) => void) {
-    this._fallThrough.push(fn);
+    this.#fallThrough.push(fn);
   }
   fireGamePaused() {
-    for (const fn of this._gamePaused) fn();
+    for (const fn of this.#gamePaused) fn();
   }
   fireGameResumed() {
-    for (const fn of this._gameResumed) fn();
+    for (const fn of this.#gameResumed) fn();
   }
   firePlayerChanged(player: Player) {
-    for (const fn of this._playerChanged) fn(player);
+    for (const fn of this.#playerChanged) fn(player);
   }
   fireInventoryChanged(bag: PlayerBag) {
-    for (const fn of this._inventoryChanged) fn(bag);
+    for (const fn of this.#inventoryChanged) fn(bag);
   }
   fireFlagsChanged(agent: Agent) {
-    for (const fn of this._flagsChanged) fn(agent);
+    for (const fn of this.#flagsChanged) fn(agent);
   }
   fireMessage(cell: Cell, message: string) {
-    for (const fn of this._message) fn(cell, message);
+    for (const fn of this.#message) fn(cell, message);
   }
   fireModalMessage(message: string) {
-    for (const fn of this._modalMessage) fn(message);
+    for (const fn of this.#modalMessage) fn(message);
   }
   fireScrollPage(url: string, title: string) {
-    for (const fn of this._scrollPage) fn(url, title);
+    for (const fn of this.#scrollPage) fn(url, title);
   }
   fireHandleInventoryMessaging() {
-    for (const fn of this._handleInventoryMessaging) fn();
+    for (const fn of this.#handleInventoryMessaging) fn();
   }
   fireClearCurrentCell() {
-    for (const fn of this._clearCurrentCell) fn();
+    for (const fn of this.#clearCurrentCell) fn();
   }
   fireClearCell(cell: Cell) {
-    for (const fn of this._clearCell) fn(cell);
+    for (const fn of this.#clearCell) fn(cell);
   }
   fireHideAllMessages() {
-    for (const fn of this._clearAllCells) fn();
+    for (const fn of this.#clearAllCells) fn();
   }
   fireHandleModalMessage() {
-    for (const fn of this._handleModalMessage) fn();
+    for (const fn of this.#handleModalMessage) fn();
   }
   fireFallThrough(x: number, y: number) {
-    for (const fn of this._fallThrough) fn(x, y);
+    for (const fn of this.#fallThrough) fn(x, y);
   }
   /** Remove all listeners. Useful in tests and on game teardown. */
   reset() {
-    this._gamePaused = [];
-    this._gameResumed = [];
-    this._playerChanged = [];
-    this._inventoryChanged = [];
-    this._flagsChanged = [];
-    this._cellChanged = [];
-    this._message = [];
-    this._modalMessage = [];
-    this._clearCell = [];
-    this._clearCurrentCell = [];
-    this._clearAllCells = [];
-    this._handleInventoryMessaging = [];
-    this._handleModalMessage = [];
-    this._fallThrough = [];
-    this._scrollPage = [];
+    this.#gamePaused = [];
+    this.#gameResumed = [];
+    this.#playerChanged = [];
+    this.#inventoryChanged = [];
+    this.#flagsChanged = [];
+    this.#cellChanged = [];
+    this.#message = [];
+    this.#modalMessage = [];
+    this.#clearCell = [];
+    this.#clearCurrentCell = [];
+    this.#clearAllCells = [];
+    this.#handleInventoryMessaging = [];
+    this.#handleModalMessage = [];
+    this.#fallThrough = [];
+    this.#scrollPage = [];
   }
 }
 

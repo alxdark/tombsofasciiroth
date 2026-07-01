@@ -30,15 +30,15 @@ export class Cell {
   board: Board;
   x: number;
   y: number;
-  terrain!: Terrain | null;
+  terrain!: Terrain;
   agent: Agent | null;
   items: Item[];
   effects: Effect[];
-  _animTerrainSymbol: Sym | null;
-  _animItemSymbol: Sym | null;
-  _animAgentSymbol: Sym | null;
+  animTerrainSymbol: Sym | null;
+  animItemSymbol: Sym | null;
+  animAgentSymbol: Sym | null;
   visited: number;
-  _meatCount: number;
+  #meatCount: number;
 
   constructor(board: Board, x: number, y: number) {
     this.board = board;
@@ -47,31 +47,30 @@ export class Cell {
     this.agent = null;
     this.items = [];
     this.effects = [];
-    this.terrain = null;
     /**
      * Per-cell animated terrain symbol set by onFrame. Equivalent to Java's
      * fireRerender(cell, piece, symbol) — lets singleton terrain pieces render
      * different symbols at different positions without lock-step.
      */
-    this._animTerrainSymbol = null;
+    this.animTerrainSymbol = null;
     /**
      * Per-cell animated item symbol set by onFrame. Same mechanism as
-     * _animTerrainSymbol but for the topmost item.
+     * animTerrainSymbol but for the topmost item.
      */
-    this._animItemSymbol = null;
+    this.animItemSymbol = null;
     /**
      * Per-cell animated agent symbol set by onFrame. Same mechanism as
-     * _animTerrainSymbol but for the agent layer, allowing singleton agents
+     * animTerrainSymbol but for the agent layer, allowing singleton agents
      * to animate independently on each cell.
      */
-    this._animAgentSymbol = null;
+    this.animAgentSymbol = null;
     /**
      * Breadcrumb counter: updated each time the player steps here.
      * Used for pathfinding heuristics.
      */
     this.visited = 0;
     /** Count of MEAT-flagged items on this cell. Mirrors Java's ItemBag.meatCount. */
-    this._meatCount = 0;
+    this.#meatCount = 0;
   }
 
   /** True if the player is currently standing on this cell. */
@@ -112,7 +111,7 @@ export class Cell {
     if (isAnimatable(this.terrain)) {
       this.board.removeAnimated(this.x, this.y, this.terrain);
     }
-    this._animTerrainSymbol = null;
+    this.animTerrainSymbol = null;
     this.terrain = terrain;
     if (isAnimatable(terrain)) {
       this.board.addAnimated(this.x, this.y, terrain);
@@ -134,7 +133,7 @@ export class Cell {
    */
   setAgent(agent: Agent) {
     if (this.agent != null) {
-      this._clearAgent(this.agent);
+      this.#clearAgent(this.agent);
     }
     this.agent = agent;
     if (agent.is(PLAYER)) {
@@ -157,7 +156,7 @@ export class Cell {
    */
   removeAgent(agent: Agent | null) {
     if (agent != null && this.agent === agent) {
-      this._clearAgent(agent);
+      this.#clearAgent(agent);
       this.agent = null;
       this.board.notifyCellChange(this);
     }
@@ -172,7 +171,7 @@ export class Cell {
       this.board.moveAnimated(this.x, this.y, next.x, next.y, agent);
     }
     this.agent = null;
-    this._animAgentSymbol = null;
+    this.animAgentSymbol = null;
     next.agent = agent;
     if (agent.is(PLAYER)) {
       this.board.playerX = next.x;
@@ -183,8 +182,7 @@ export class Cell {
     this.board.notifyCellChange(next);
   }
 
-  /** @private */
-  _clearAgent(agent: Agent) {
+  #clearAgent(agent: Agent) {
     // Deregister from animation if it was ever registered. Regular players are
     // not in the animated list (their onFrame has a different signature and is
     // called separately). Proxy-wrapped players (isAgentProxy) ARE registered,
@@ -192,7 +190,7 @@ export class Cell {
     if (isAnimatable(agent) && (!agent.is(PLAYER) || agent instanceof AgentProxy)) {
       this.board.removeAnimated(this.x, this.y, agent);
     }
-    this._animAgentSymbol = null;
+    this.animAgentSymbol = null;
   }
 
   /** True if there are no items on the ground in this cell. */
@@ -202,7 +200,7 @@ export class Cell {
 
   /** True if at least one MEAT-flagged item is on the ground here. Mirrors Java's ItemBag.containsMeat(). */
   containsMeat() {
-    return this._meatCount > 0;
+    return this.#meatCount > 0;
   }
 
   /** The topmost item, or null. */
@@ -214,10 +212,10 @@ export class Cell {
     if (isAnimatable(item)) {
       this.board.addAnimated(this.x, this.y, item);
     }
-    this._animItemSymbol = null;
+    this.animItemSymbol = null;
     this.items.push(item);
     if (item.is(MEAT)) {
-      this._meatCount++;
+      this.#meatCount++;
     }
     this.board.notifyCellChange(this);
   }
@@ -229,12 +227,12 @@ export class Cell {
     if (isAnimatable(item)) {
       this.board.removeAnimated(this.x, this.y, item);
     }
-    this._animItemSymbol = null;
+    this.animItemSymbol = null;
     const i = this.items.lastIndexOf(item);
     if (i !== -1) {
       this.items.splice(i, 1);
       if (item.is(MEAT)) {
-        this._meatCount--;
+        this.#meatCount--;
       }
     }
     this.board.notifyCellChange(this);
@@ -346,7 +344,7 @@ export class Cell {
    */
   getDisplaySymbol(outside: boolean): { entity: string, fg: Color | null, bg: Color | null } {
     const t = this.getApparentTerrain();
-    const tSym = this._animTerrainSymbol ?? t?.symbol;
+    const tSym = this.animTerrainSymbol ?? t?.symbol;
 
     let entity = tSym?.entity ?? " ";
     let fg = tSym?.getColor(outside) ?? null;
@@ -362,8 +360,8 @@ export class Cell {
     };
 
     if (t && !t.is(HIDES_ITEMS)) {
-      if (this._animItemSymbol) {
-        layer(this._animItemSymbol);
+      if (this.animItemSymbol) {
+        layer(this.animItemSymbol);
       } else {
         layer(this.topItem?.symbol as Sym);
       }
@@ -374,8 +372,8 @@ export class Cell {
       layer(topFx.currentSymbol);
     }
 
-    if (this._animAgentSymbol) {
-      layer(this._animAgentSymbol);
+    if (this.animAgentSymbol) {
+      layer(this.animAgentSymbol);
     } else {
       layer(this.agent?.symbol as Sym);
     }

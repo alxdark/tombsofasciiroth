@@ -1575,25 +1575,25 @@ describe("Bookshelf", () => {
   describe("onAdjacentTo", () => {
     it("item + player with DETECT_HIDDEN → marks cell anim symbol + notifyCellChange", () => {
       const shelf = new Bookshelf(new Key(RED));
-      const cell = { ...makeCell(), _animTerrainSymbol: null };
+      const cell = { ...makeCell(), animTerrainSymbol: null };
       const event = { player: { is: vi.fn(() => true) } };
       shelf.onAdjacentTo(event, cell);
-      expect(cell._animTerrainSymbol).toBe(Bookshelf.MARKED_SYM);
+      expect(cell.animTerrainSymbol).toBe(Bookshelf.MARKED_SYM);
       expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
     });
 
     it("item + player without DETECT_HIDDEN → no change", () => {
       const shelf = new Bookshelf(new Key(RED));
-      const cell = { ...makeCell(), _animTerrainSymbol: null };
+      const cell = { ...makeCell(), animTerrainSymbol: null };
       const event = { player: { is: vi.fn(() => false) } };
       shelf.onAdjacentTo(event, cell);
-      expect(cell._animTerrainSymbol).toBeNull();
+      expect(cell.animTerrainSymbol).toBeNull();
       expect(cell.board.notifyCellChange).not.toHaveBeenCalled();
     });
 
     it("no item → no change", () => {
       const shelf = new Bookshelf(null);
-      const cell = { ...makeCell(), _animTerrainSymbol: null };
+      const cell = { ...makeCell(), animTerrainSymbol: null };
       const event = { player: { is: vi.fn(() => true) } };
       shelf.onAdjacentTo(event, cell);
       expect(cell.board.notifyCellChange).not.toHaveBeenCalled();
@@ -1603,9 +1603,9 @@ describe("Bookshelf", () => {
   describe("onNotAdjacentTo", () => {
     it("clears cell anim symbol + notifyCellChange", () => {
       const shelf = new Bookshelf(new Key(RED));
-      const cell = { ...makeCell(), _animTerrainSymbol: Bookshelf.MARKED_SYM };
+      const cell = { ...makeCell(), animTerrainSymbol: Bookshelf.MARKED_SYM };
       shelf.onNotAdjacentTo({}, cell);
-      expect(cell._animTerrainSymbol).toBeNull();
+      expect(cell.animTerrainSymbol).toBeNull();
       expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
     });
   });
@@ -1875,7 +1875,7 @@ describe("Pylon", () => {
         },
       });
       pylon.onFrame(makeEvent(), cell, 1);
-      expect(cell._animTerrainSymbol).toBeDefined();
+      expect(cell.animTerrainSymbol).toBeDefined();
       expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
     });
 
@@ -1883,7 +1883,7 @@ describe("Pylon", () => {
       const pylon = new Pylon(RED, OFF, "board1", 3, 7);
       const cell = makeCell();
       pylon.onFrame(makeEvent(), cell, 1);
-      expect(cell._animTerrainSymbol).toBeUndefined();
+      expect(cell.animTerrainSymbol).toBeUndefined();
       expect(cell.board.notifyCellChange).not.toHaveBeenCalled();
     });
   });

@@ -714,7 +714,7 @@ export class PressurePlate extends Terrain {
  * Pass direction string "west", "none", or "east".
  */
 export class Altar extends Terrain {
-  private _direction: Direction;
+  #direction: Direction;
   constructor(direction: Direction) {
     let entity, fg;
     if (direction === WEST || direction.name === "west") {
@@ -728,14 +728,14 @@ export class Altar extends Terrain {
       fg = LIGHTSLATEGRAY;
     }
     super("Altar", TRAVERSABLE | PENETRABLE, NONE, Sym.of(entity, fg, DARKSLATEGRAY));
-    this._direction = direction;
+    this.#direction = direction;
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([direction]: string[]) {
       return new Altar(directionByName(direction) ?? DIR_NONE);
     }
     store(a: Altar) {
-      return `Altar|${a._direction.name}`;
+      return `Altar|${a.#direction.name}`;
     }
     example() {
       return new Altar(DIR_NONE);
@@ -787,12 +787,12 @@ export class Bookshelf extends Terrain {
   }
   onAdjacentTo(event: GameEvent, cell: Cell) {
     if (this.item != null && event.player.is(DETECT_HIDDEN)) {
-      cell._animTerrainSymbol = Bookshelf.MARKED_SYM;
+      cell.animTerrainSymbol = Bookshelf.MARKED_SYM;
       cell.board.notifyCellChange(cell);
     }
   }
   onNotAdjacentTo(event: GameEvent, cell: Cell) {
-    cell._animTerrainSymbol = null;
+    cell.animTerrainSymbol = null;
     cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -880,9 +880,9 @@ export class Pit extends Terrain {
  */
 export class Pylon extends Terrain implements Animatable {
   state: State;
-  private _boardID: string;
-  private _x: number;
-  private _y: number;
+  #boardID: string;
+  #x: number;
+  #y: number;
   constructor(color: Color, state: State, boardID: string, x: number, y: number) {
     super(
       color.name + " Pylon",
@@ -891,9 +891,9 @@ export class Pylon extends Terrain implements Animatable {
       Sym.of("Δ", color, null, color, BUILDING_FLOOR),
     );
     this.state = state;
-    this._boardID = boardID;
-    this._x = x;
-    this._y = y;
+    this.#boardID = boardID;
+    this.#x = x;
+    this.#y = y;
   }
   animate(keyframes: Keyframe[] | PropertyIndexedKeyframes | null, options?: number | KeyframeAnimationOptions): Animation {
     throw new Error("Method not implemented.");
@@ -917,7 +917,7 @@ export class Pylon extends Terrain implements Animatable {
         event.cancelWithMessage("The pylon must be activated.", cell);
       }
     } else {
-      player.teleport(event, dir, this._boardID, this._x, this._y);
+      player.teleport(event, dir, this.#boardID, this.#x, this.#y);
     }
   }
   onExit(_event: GameEvent, player: Player, cell: Cell, dir: Direction) {
@@ -933,7 +933,7 @@ export class Pylon extends Terrain implements Animatable {
       if (bg) {
         const nfg = oscillate(this.color, NONE, 15, frame);
         const nbg = oscillate(bg, this.color, 15, frame);
-        cell._animTerrainSymbol = Sym.of("Δ", nfg, nbg, nfg, nbg);
+        cell.animTerrainSymbol = Sym.of("Δ", nfg, nbg, nfg, nbg);
         cell.board.notifyCellChange(cell);
       }
     }
@@ -949,7 +949,7 @@ export class Pylon extends Terrain implements Animatable {
       );
     }
     store(p: Pylon) {
-      return `Pylon|${p.color.name}|${p.state.name}|${p._boardID}|${p._x}|${p._y}`;
+      return `Pylon|${p.color.name}|${p.state.name}|${p.#boardID}|${p.#x}|${p.#y}`;
     }
     example() {
       return new Pylon(STEELBLUE, OFF, "", 0, 0);

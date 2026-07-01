@@ -164,7 +164,7 @@ function makeBag(opts = {}) {
     remove: vi.fn(),
     find: vi.fn(() => null),
     count: vi.fn(() => 0),
-    _findEntry: vi.fn(() => opts.entry ?? null),
+    findEntry: vi.fn(() => opts.entry ?? null),
     ...opts.extra,
   };
 }
@@ -591,7 +591,7 @@ describe("TerminusEst", () => {
     const te = new TerminusEst();
     const cell = makeCell();
     te.onFrame(null, cell, 0);
-    expect(cell._animItemSymbol).toBeDefined();
+    expect(cell.animItemSymbol).toBeDefined();
     expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
   });
 
@@ -1147,9 +1147,9 @@ describe("Chalice", () => {
     const chalice = new Chalice();
     const cell = makeCell();
     chalice.onFrame(null, cell, 0);
-    expect(cell._animItemSymbol).toBe(Chalice.SYMBOLS[0]);
+    expect(cell.animItemSymbol).toBe(Chalice.SYMBOLS[0]);
     chalice.onFrame(null, cell, 3);
-    expect(cell._animItemSymbol).toBe(Chalice.SYMBOLS[3]);
+    expect(cell.animItemSymbol).toBe(Chalice.SYMBOLS[3]);
     expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
   });
 
@@ -1183,7 +1183,7 @@ describe("HelmOfTheAsciiroth", () => {
     const helm = new HelmOfTheAsciiroth();
     const cell = makeCell();
     helm.onFrame(null, cell, 5);
-    expect(cell._animItemSymbol).toBeDefined();
+    expect(cell.animItemSymbol).toBeDefined();
     expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
   });
 

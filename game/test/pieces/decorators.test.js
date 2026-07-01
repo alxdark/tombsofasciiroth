@@ -104,7 +104,7 @@ function makeCell(overrides = {}) {
     removeAgent: vi.fn(),
     getAdjacentCell: vi.fn(() => null),
     getApparentTerrain: vi.fn(() => ({ name: "Floor" })),
-    _animTerrainSymbol: null,
+    animTerrainSymbol: null,
     ...overrides,
     board,
   };
@@ -1059,7 +1059,7 @@ describe("PieceCreator", () => {
     const creator = new PieceCreator(new FloorTerrain(), RED, item, true);
     const originCell = makeCell();
     const cell = makeCell();
-    const event = makeEvent({ _originCell: originCell });
+    const event = makeEvent({ originCell: originCell });
     creator.onColorEventInternal(event, RED, cell);
     expect(originCell.addItem).toHaveBeenCalledWith(item);
     expect(cell.addItem).not.toHaveBeenCalled();
@@ -1377,7 +1377,7 @@ describe("Mimic", () => {
     const cell = makeCell();
     const event = { player: { is: (flag) => flag === DETECT_HIDDEN } };
     mimic.onAdjacentToInternal(event, cell);
-    expect(cell._animTerrainSymbol).toBe(actual.symbol);
+    expect(cell.animTerrainSymbol).toBe(actual.symbol);
     expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
   });
 
@@ -1386,14 +1386,14 @@ describe("Mimic", () => {
     const cell = makeCell();
     const event = { player: { is: () => false } };
     mimic.onAdjacentToInternal(event, cell);
-    expect(cell._animTerrainSymbol).toBeNull();
+    expect(cell.animTerrainSymbol).toBeNull();
   });
 
   it("onNotAdjacentToInternal clears anim symbol", () => {
     const mimic = new Mimic(appearsAs, actual, NONE);
-    const cell = makeCell({ _animTerrainSymbol: actual.symbol });
+    const cell = makeCell({ animTerrainSymbol: actual.symbol });
     mimic.onNotAdjacentToInternal(makeEvent(), cell);
-    expect(cell._animTerrainSymbol).toBeNull();
+    expect(cell.animTerrainSymbol).toBeNull();
     expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
   });
 
@@ -1448,13 +1448,13 @@ describe("SecretPassage", () => {
     const cell = makeCell();
     const event = { player: { is: (flag) => flag === DETECT_HIDDEN } };
     passage.onAdjacentTo(event, cell);
-    expect(cell._animTerrainSymbol).toBe(floor.symbol);
+    expect(cell.animTerrainSymbol).toBe(floor.symbol);
   });
 
   it("clears anim symbol on notAdjacentTo", () => {
-    const cell = makeCell({ _animTerrainSymbol: {} });
+    const cell = makeCell({ animTerrainSymbol: {} });
     passage.onNotAdjacentTo({}, cell);
-    expect(cell._animTerrainSymbol).toBeNull();
+    expect(cell.animTerrainSymbol).toBeNull();
   });
 
   it("serializer tag is Terrain", () => {
@@ -1588,20 +1588,20 @@ describe("PitTrap", () => {
     const cell = makeCell();
     const event = { player: { is: (flag) => flag === DETECT_HIDDEN } };
     pitTrap.onAdjacentTo(event, cell);
-    expect(cell._animTerrainSymbol).not.toBeNull();
+    expect(cell.animTerrainSymbol).not.toBeNull();
     expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
   });
 
   it("onAdjacentTo does nothing when player lacks DETECT_HIDDEN", () => {
     const cell = makeCell();
     pitTrap.onAdjacentTo({ player: { is: () => false } }, cell);
-    expect(cell._animTerrainSymbol).toBeNull();
+    expect(cell.animTerrainSymbol).toBeNull();
   });
 
   it("onNotAdjacentTo clears anim symbol", () => {
-    const cell = makeCell({ _animTerrainSymbol: {} });
+    const cell = makeCell({ animTerrainSymbol: {} });
     pitTrap.onNotAdjacentTo({}, cell);
-    expect(cell._animTerrainSymbol).toBeNull();
+    expect(cell.animTerrainSymbol).toBeNull();
     expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
   });
 
@@ -1970,14 +1970,14 @@ describe("Timer", () => {
     const proxied = timer.proxy(other);
     expect(proxied).toBeInstanceOf(Timer);
     expect(proxied.color).toBe(RED);
-    expect(proxied._frames).toBe(10);
+    expect(proxied.frames).toBe(10);
     expect(proxied.terrain).toBe(other);
   });
 
   it("serializer create from registry", () => {
     const t = Registry.get("Timer|Floor|Red|5");
     expect(t).toBeInstanceOf(Timer);
-    expect(t._frames).toBe(5);
+    expect(t.frames).toBe(5);
   });
 
   it("serializer store roundtrip", () => {

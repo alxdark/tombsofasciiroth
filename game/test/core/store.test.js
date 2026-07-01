@@ -271,7 +271,7 @@ describe("deserializeBoard", () => {
 
     deserializeBoard(data, board);
 
-    expect(board._adjacentBoards.get("east")).toBe("plains/meadow");
+    expect(board.adjacentBoards.get("east")).toBe("plains/meadow");
   });
 
   it("restores cell terrain", () => {
@@ -397,7 +397,7 @@ describe("deserializeBoard", () => {
     expect(restored.outside).toBe(true);
     expect(restored.startX).toBe(10);
     expect(restored.startY).toBe(12);
-    expect(restored._adjacentBoards.get("west")).toBe("other/board");
+    expect(restored.adjacentBoards.get("west")).toBe("other/board");
     expect(restored.cells[5][6].terrain).toBeInstanceOf(TestTerrain);
     expect(restored.cells[5][6].terrain.name).toBe("Grass");
     expect(restored.cells[7][8].agent).toBeInstanceOf(TestAgent);

@@ -45,9 +45,9 @@ function playerColor(outside: boolean, health: number): Color {
 }
 
 function playerBg(player: Player): Color | null {
-  if (player._healCountDown > 0) {
+  if (player.isHealing) {
     return GREEN;
-  } else if (player._damageCountDown > 0) {
+  } else if (player.isDamaged) {
     return RED;
   }
   return null;
@@ -65,7 +65,7 @@ function playerBg(player: Player): Color | null {
  *   GREEN during heal flash, RED during damage flash, otherwise none
  */
 class PlayerSymbol extends Sym {
-  _player: Player;
+  #player: Player;
   backgroundColor: Color;
   constructor(player: Player) {
     super(
@@ -75,13 +75,13 @@ class PlayerSymbol extends Sym {
       playerColor(true, player.health),
       playerBg(player),
     );
-    this._player = player;
+    this.#player = player;
     this.entity = "@";
     this.color = NONE;
     this.backgroundColor = NONE;
   }
   getColor(outside: boolean): Color | null {
-    const hex = playerColor(outside, this._player.health);
+    const hex = playerColor(outside, this.#player.health);
     if (hex === null) {
       return null;
     }
@@ -89,7 +89,7 @@ class PlayerSymbol extends Sym {
     return this.color;
   }
   getBackground(outside: boolean): Color | null {
-    const hex = playerBg(this._player);
+    const hex = playerBg(this.#player);
     if (hex === null) return null;
     this.backgroundColor = hex;
     return this.backgroundColor;
@@ -109,157 +109,165 @@ type Entry = {
  * Entries are {piece, count, ammo} objects (not Piece subclasses).
  */
 export class PlayerBag {
-  _entries: Entry[];
-  _selectedIndex: number;
-  _createEvent: (() => GameEvent) | undefined;
+  #entries: Entry[];
+  #selectedIndex: number;
+  #createEvent: (() => GameEvent) | undefined;
   constructor() {
-    /** @type {Array<{piece: Item, count: number, ammo: number}>} */
-    this._entries = [{ piece: EMPTY_HANDED, count: 1, ammo: 0 }];
-    this._selectedIndex = 0;
+    this.#entries = [{ piece: EMPTY_HANDED, count: 1, ammo: 0 }];
+    this.#selectedIndex = 0;
   }
 
   last() {
-    const item = this._entries[this._entries.length - 1].piece;
+    const item = this.#entries[this.#entries.length - 1].piece;
     if (item instanceof EmptyHanded) {
       return null;
     }
     return item;
   }
 
+  get selectedIndex(): number { return this.#selectedIndex; }
+
   setEventFactory(fn: () => GameEvent) {
-    this._createEvent = fn;
+    this.#createEvent = fn;
+  }
+
+  createEvent(): GameEvent {
+    if (typeof this.#createEvent !== "function") {
+      throw new Error("Event factory not set");
+    }
+    return this.#createEvent();
   }
 
   /** The currently selected item (or EMPTY_HANDED). */
   getSelected() {
-    return this._entries[this._selectedIndex].piece;
+    return this.#entries[this.#selectedIndex].piece;
   }
 
   /** True if this entry is the selected one. */
   isSelected(entry: Entry) {
-    return this._entries[this._selectedIndex] === entry;
+    return this.#entries[this.#selectedIndex] === entry;
   }
 
   selectUp() {
-    this._changeIndex(-1);
+    this.#changeIndex(-1);
   }
 
   selectDown() {
-    this._changeIndex(1);
+    this.#changeIndex(1);
   }
 
   selectEmptyHanded() {
-    this._changeSelection(0);
+    this.#changeSelection(0);
   }
 
   select(index: number) {
-    this._changeSelection(index);
+    this.#changeSelection(index);
   }
 
   selectFirstWeapon() {
-    for (let i = 1; i < this._entries.length; i++) {
-      if (this._entries[i].piece.is(WEAPON)) {
-        this._changeSelection(i);
+    for (let i = 1; i < this.#entries.length; i++) {
+      if (this.#entries[i].piece.is(WEAPON)) {
+        this.#changeSelection(i);
         break;
       }
     }
   }
 
   add(item: Item) {
-    const entry = this._findEntry(item);
+    const entry = this.findEntry(item);
     if (entry) {
       entry.count++;
     } else {
-      this._entries.push({ piece: item, count: 1, ammo: 0 });
+      this.#entries.push({ piece: item, count: 1, ammo: 0 });
     }
-    this._combineAmmoIfNecessary(item);
+    this.#combineAmmoIfNecessary(item);
     events.fireInventoryChanged(this);
   }
 
   addAt(index: number, item: Item) {
-    const entry = this._findEntry(item);
+    const entry = this.findEntry(item);
     if (entry) {
       entry.count++;
     } else {
-      this._entries.splice(index, 0, { piece: item, count: 1, ammo: 0 });
-      if (index <= this._selectedIndex) this._selectedIndex++;
+      this.#entries.splice(index, 0, { piece: item, count: 1, ammo: 0 });
+      if (index <= this.#selectedIndex) this.#selectedIndex++;
     }
     events.fireInventoryChanged(this);
   }
 
   remove(item: Item) {
     if (item === EMPTY_HANDED) return;
-    const entry = this._findEntry(item);
+    const entry = this.findEntry(item);
     if (!entry) return;
 
-    if (entry === this._entries[this._selectedIndex] && entry.count <= 1) {
+    if (entry === this.#entries[this.#selectedIndex] && entry.count <= 1) {
       this.selectUp();
     }
-    this._splitAmmoIfNecessary(item);
+    this.#splitAmmoIfNecessary(item);
     entry.count--;
     if (entry.count <= 0) {
-      const i = this._entries.indexOf(entry);
-      this._entries.splice(i, 1);
-      if (this._selectedIndex >= this._entries.length) {
-        this._selectedIndex = this._entries.length - 1;
+      const i = this.#entries.indexOf(entry);
+      this.#entries.splice(i, 1);
+      if (this.#selectedIndex >= this.#entries.length) {
+        this.#selectedIndex = this.#entries.length - 1;
       }
     }
     events.fireInventoryChanged(this);
   }
 
   contains(item: Item) {
-    return this._findEntry(item) != null;
+    return this.findEntry(item) != null;
   }
 
   /**
    * Returns the first item matching predicate fn, or null.
    */
   find(fn: (i: Item) => boolean) {
-    for (const entry of this._entries) {
+    for (const entry of this.#entries) {
       if (fn(entry.piece)) return entry.piece;
     }
     return null;
   }
 
   getByName(name: string): Item | null {
-    for (const entry of this._entries) {
+    for (const entry of this.#entries) {
       if (entry.piece.name === name) return entry.piece;
     }
     return null;
   }
 
   getCount(item: Item) {
-    const entry = this._findEntry(item);
+    const entry = this.findEntry(item);
     return entry ? entry.count : 0;
   }
 
   size() {
-    return this._entries.length;
+    return this.#entries.length;
   }
 
   get entries(): Entry[] {
-    return this._entries;
+    return this.#entries;
   }
 
   moveSelectedUp() {
-    const sel = this._entries[this._selectedIndex];
+    const sel = this.#entries[this.#selectedIndex];
     if (sel.piece === EMPTY_HANDED) return;
-    let i = this._selectedIndex;
-    this._entries.splice(i, 1);
-    i = i - 1 < 1 ? this._entries.length : i - 1;
-    this._entries.splice(i, 0, sel);
-    this._selectedIndex = i;
+    let i = this.#selectedIndex;
+    this.#entries.splice(i, 1);
+    i = i - 1 < 1 ? this.#entries.length : i - 1;
+    this.#entries.splice(i, 0, sel);
+    this.#selectedIndex = i;
     events.fireInventoryChanged(this);
   }
 
   moveSelectedDown() {
-    const sel = this._entries[this._selectedIndex];
+    const sel = this.#entries[this.#selectedIndex];
     if (sel.piece === EMPTY_HANDED) return;
-    let i = this._selectedIndex;
-    this._entries.splice(i, 1);
-    i = i + 1 > this._entries.length ? 1 : i + 1;
-    this._entries.splice(i, 0, sel);
-    this._selectedIndex = i;
+    let i = this.#selectedIndex;
+    this.#entries.splice(i, 1);
+    i = i + 1 > this.#entries.length ? 1 : i + 1;
+    this.#entries.splice(i, 0, sel);
+    this.#selectedIndex = i;
     events.fireInventoryChanged(this);
   }
 
@@ -267,12 +275,12 @@ export class PlayerBag {
    * Exchange the current selection for a new item.
    */
   exchange(item: Item): Item | null {
-    const sel = this._entries[this._selectedIndex];
+    const sel = this.#entries[this.#selectedIndex];
     if (sel.piece === EMPTY_HANDED) return null;
     const old = sel.piece;
     this.remove(old);
     this.add(item);
-    this._changeSelection(this._getIndex(item));
+    this.#changeSelection(this.#getIndex(item));
     return old;
   }
 
@@ -280,49 +288,49 @@ export class PlayerBag {
    * Quietly set the selection index (during deserialization, no events).
    */
   setInitialSelection(index: number) {
-    this._selectedIndex = Math.max(
+    this.#selectedIndex = Math.max(
       0,
-      Math.min(index, this._entries.length - 1),
+      Math.min(index, this.#entries.length - 1),
     );
   }
 
-  _findEntry(piece: Item) {
-    return this._entries.find((e) => e.piece === piece) ?? null;
+  findEntry(piece: Item) {
+    return this.#entries.find((e) => e.piece === piece) ?? null;
   }
 
-  _getIndex(piece: Item) {
-    return this._entries.findIndex((e) => e.piece === piece);
+  #getIndex(piece: Item) {
+    return this.#entries.findIndex((e) => e.piece === piece);
   }
 
-  _changeIndex(delta: number) {
-    let i = this._selectedIndex + delta;
-    if (i < 0) i = this._entries.length - 1;
-    else if (i >= this._entries.length) i = 0;
-    this._changeSelection(i);
+  #changeIndex(delta: number) {
+    let i = this.#selectedIndex + delta;
+    if (i < 0) i = this.#entries.length - 1;
+    else if (i >= this.#entries.length) i = 0;
+    this.#changeSelection(i);
   }
 
-  _changeSelection(newIndex: number) {
-    if (newIndex < 0 || newIndex >= this._entries.length) return;
-    if (typeof this._createEvent !== "function") {
+  #changeSelection(newIndex: number) {
+    if (newIndex < 0 || newIndex >= this.#entries.length) return;
+    if (typeof this.#createEvent !== "function") {
       return;
     }
-    const event = this._createEvent();
+    const event = this.#createEvent();
     const cell = event.board?.getCurrentCell()
     if (!cell) return;
 
-    const oldItem = this._entries[this._selectedIndex].piece;
+    const oldItem = this.#entries[this.#selectedIndex].piece;
     oldItem.onDeselect(event, cell);
     if (event.isCancelled) return;
 
-    const newEntry = this._entries[newIndex];
+    const newEntry = this.#entries[newIndex];
     newEntry.piece.onSelect(event, cell);
     if (event.isCancelled) return;
 
-    this._selectedIndex = newIndex;
+    this.#selectedIndex = newIndex;
     events.fireInventoryChanged(this);
   }
 
-  _combineAmmoIfNecessary(item: Item) {
+  #combineAmmoIfNecessary(item: Item) {
     // Duck-typed ConsumesAmmo: weapon has getAmmoType()
     // Duck-typed ProvidesAmmo: ammo item is AMMUNITION and some weapon in bag has getAmmoType() === item
     let weapon = null;
@@ -334,7 +342,7 @@ export class PlayerBag {
       ammo = item.getAmmoType();
     } else {
       // item might be ammo for a weapon already in the bag
-      for (const e of this._entries) {
+      for (const e of this.#entries) {
         if (hasAmmo(e.piece) && e.piece.getAmmoType() === item) {
           weapon = e.piece;
           ammo = item;
@@ -345,42 +353,42 @@ export class PlayerBag {
 
     if (weapon === null || ammo === null) return;
 
-    const weaponEntry = this._findEntry(weapon);
-    const ammoEntry = this._findEntry(ammo);
+    const weaponEntry = this.findEntry(weapon);
+    const ammoEntry = this.findEntry(ammo);
     if (weaponEntry === null || ammoEntry === null) return;
 
     // Transfer all ammo counts into the weapon entry and remove the ammo item.
     weaponEntry.ammo += ammoEntry.count;
     ammoEntry.count = 0;
-    const i = this._entries.indexOf(ammoEntry);
-    if (i !== -1) this._entries.splice(i, 1);
-    if (this._selectedIndex >= this._entries.length) {
-      this._selectedIndex = this._entries.length - 1;
+    const i = this.#entries.indexOf(ammoEntry);
+    if (i !== -1) this.#entries.splice(i, 1);
+    if (this.#selectedIndex >= this.#entries.length) {
+      this.#selectedIndex = this.#entries.length - 1;
     }
   }
 
-  _splitAmmoIfNecessary(item: Item) {
+  #splitAmmoIfNecessary(item: Item) {
     // When the last copy of a ConsumesAmmo weapon is removed and it has loaded
     // ammo, split that ammo back into individual items at the same position.
     if (!hasAmmo(item)) {
       return;
     }
-    const weaponEntry = this._findEntry(item);
+    const weaponEntry = this.findEntry(item);
     if (weaponEntry === null) return;
     if (weaponEntry.count !== 1 || weaponEntry.ammo <= 0) return;
 
     const ammoItem = item.getAmmoType();
-    const index = this._entries.indexOf(weaponEntry);
+    const index = this.#entries.indexOf(weaponEntry);
     const ammoCount = weaponEntry.ammo;
     weaponEntry.ammo = 0;
 
     // Insert ammo items directly without triggering another combine cycle.
     for (let i = 0; i < ammoCount; i++) {
-      const existing = this._findEntry(ammoItem);
+      const existing = this.findEntry(ammoItem);
       if (existing) {
         existing.count++;
       } else {
-        this._entries.splice(index, 0, { piece: ammoItem, count: 1, ammo: 0 });
+        this.#entries.splice(index, 0, { piece: ammoItem, count: 1, ammo: 0 });
       }
     }
   }
@@ -397,8 +405,8 @@ export class PlayerBag {
  *   returns current health after the change
  */
 export class Player extends Agent {
-  _healCountDown: number;
-  _damageCountDown: number;
+  #healCountDown: number;
+  #damageCountDown: number;
   bag: PlayerBag;
   scenarioURL: string;
   boardID: string;
@@ -418,8 +426,16 @@ export class Player extends Agent {
     this.startX = startX;
     this.startY = startY;
     this.unsavedMaps = new Map();
-    this._damageCountDown = 0;
-    this._healCountDown = 0;
+    this.#damageCountDown = 0;
+    this.#healCountDown = 0;
+  }
+
+  get isHealing(): boolean {
+    return this.#healCountDown > 0;
+  }
+
+  get isDamaged(): boolean {
+    return this.#damageCountDown > 0;
   }
 
   add(flag: number) {
@@ -446,11 +462,11 @@ export class Player extends Agent {
     const old = this.health;
     this.health = Math.max(0, Math.min(MAX_HEALTH, this.health - delta));
     if (this.health < old) {
-      this._damageCountDown = 2;
+      this.#damageCountDown = 2;
       const cell = game.board?.getCurrentCell();
       if (cell) cell.board.notifyCellChange(cell);
     } else if (this.health > old) {
-      this._healCountDown = 2;
+      this.#healCountDown = 2;
       const cell = game.board?.getCurrentCell();
       if (cell) cell.board.notifyCellChange(cell);
     }
@@ -510,10 +526,10 @@ export class Player extends Agent {
    * triggers a re-render when they expire.
    */
   onFrame(cell: Cell) {
-    if (this._damageCountDown > 0 && --this._damageCountDown === 0) {
+    if (this.#damageCountDown > 0 && --this.#damageCountDown === 0) {
       cell.board.notifyCellChange(cell);
     }
-    if (this._healCountDown > 0 && --this._healCountDown === 0) {
+    if (this.#healCountDown > 0 && --this.#healCountDown === 0) {
       cell.board.notifyCellChange(cell);
     }
   }

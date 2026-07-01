@@ -84,7 +84,7 @@ export class AnimationManager {
     // Dispatch onFrame to all animated pieces (terrain, agents, items, effects).
     // Walking backwards mirrors Java: animations can remove themselves mid-tick
     // without corrupting the forward iteration.
-    const animated = board._animated;
+    const animated = board.animated;
     for (let i = animated.length - 1; i >= 0; i--) {
       animated[i].tick(event, board);
     }

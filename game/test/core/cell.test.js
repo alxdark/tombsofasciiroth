@@ -101,29 +101,29 @@ describe("Cell", () => {
     it("registers an animated terrain in the board animation list", () => {
       const cell = board.getCellAt(0, 0);
       cell.setTerrain(new AnimTerrain("AT", TRAVERSABLE, NONE, dot));
-      expect(board._animated.length).toBe(1);
+      expect(board.animated.length).toBe(1);
     });
 
     it("deregisters old animated terrain and registers new one", () => {
       const cell = board.getCellAt(0, 0);
       cell.setTerrain(new AnimTerrain("AT1", TRAVERSABLE, NONE, dot));
       cell.setTerrain(new AnimTerrain("AT2", TRAVERSABLE, NONE, dot));
-      expect(board._animated.length).toBe(1);
+      expect(board.animated.length).toBe(1);
     });
 
     it("deregisters animated terrain when replaced by non-animated terrain", () => {
       const cell = board.getCellAt(0, 0);
       cell.setTerrain(new AnimTerrain("AT", TRAVERSABLE, NONE, dot));
       cell.setTerrain(new Floor("Floor", TRAVERSABLE, NONE, dot));
-      expect(board._animated.length).toBe(0);
+      expect(board.animated.length).toBe(0);
     });
 
     it("clears _animTerrainSymbol when terrain is replaced", () => {
       const cell = board.getCellAt(0, 0);
       cell.setTerrain(new Floor("Floor", TRAVERSABLE, NONE, dot));
-      cell._animTerrainSymbol = dot;
+      cell.animTerrainSymbol = dot;
       cell.setTerrain(new Floor("Floor2", TRAVERSABLE, NONE, star));
-      expect(cell._animTerrainSymbol).toBeNull();
+      expect(cell.animTerrainSymbol).toBeNull();
     });
   });
 
@@ -133,14 +133,14 @@ describe("Cell", () => {
     it("registers an animated non-player agent in the board animation list", () => {
       const cell = board.getCellAt(0, 0);
       cell.setAgent(new AnimAgent("Anim", 0, NONE, dot));
-      expect(board._animated.length).toBe(1);
+      expect(board.animated.length).toBe(1);
     });
 
     it("deregisters old animated agent and registers the new one", () => {
       const cell = board.getCellAt(0, 0);
       cell.setAgent(new AnimAgent("A1", 0, NONE, dot));
       cell.setAgent(new AnimAgent("A2", 0, NONE, dot));
-      expect(board._animated.length).toBe(1);
+      expect(board.animated.length).toBe(1);
       expect(cell.agent.name).toBe("A2");
     });
 
@@ -148,7 +148,7 @@ describe("Cell", () => {
       const cell = board.getCellAt(0, 0);
       cell.setAgent(new TestAgent("A1", 0, NONE, dot));
       cell.setAgent(new TestAgent("A2", 0, NONE, dot));
-      expect(board._animated.length).toBe(0);
+      expect(board.animated.length).toBe(0);
       expect(cell.agent.name).toBe("A2");
     });
 
@@ -156,7 +156,7 @@ describe("Cell", () => {
       const cell = board.getCellAt(0, 0);
       const proxyPlayer = new AgentProxy(new AnimAgent("ProxyPlayer", PLAYER, NONE, at), 0);
       cell.setAgent(proxyPlayer);
-      expect(board._animated.length).toBe(1);
+      expect(board.animated.length).toBe(1);
     });
 
     it("increments board.visitCount when the player is placed", () => {
@@ -199,9 +199,9 @@ describe("Cell", () => {
       const cell = board.getCellAt(0, 0);
       const anim = new AnimAgent("Anim", 0, NONE, dot);
       cell.setAgent(anim);
-      expect(board._animated.length).toBe(1);
+      expect(board.animated.length).toBe(1);
       cell.removeAgent(anim);
-      expect(board._animated.length).toBe(0);
+      expect(board.animated.length).toBe(0);
     });
   });
 
@@ -212,8 +212,8 @@ describe("Cell", () => {
       const anim = new AnimAgent("Anim", 0, NONE, dot);
       from.setAgent(anim);
       from.moveAgentTo(to, anim);
-      expect(board._animated[0].x).toBe(2);
-      expect(board._animated[0].y).toBe(1);
+      expect(board.animated[0].x).toBe(2);
+      expect(board.animated[0].y).toBe(1);
     });
   });
 
@@ -255,7 +255,7 @@ describe("Cell", () => {
     it("registers an animated item in the board animation list", () => {
       const cell = board.getCellAt(0, 0);
       cell.addItem(new AnimItem("Anim", 0, NONE, dot));
-      expect(board._animated.length).toBe(1);
+      expect(board.animated.length).toBe(1);
     });
 
     it("deregisters an animated item on remove", () => {
@@ -263,23 +263,23 @@ describe("Cell", () => {
       const anim = new AnimItem("Anim", 0, NONE, dot);
       cell.addItem(anim);
       cell.removeItem(anim);
-      expect(board._animated.length).toBe(0);
+      expect(board.animated.length).toBe(0);
     });
 
     it("clears _animItemSymbol when an item is added", () => {
       const cell = board.getCellAt(0, 0);
-      cell._animItemSymbol = star;
+      cell.animItemSymbol = star;
       cell.addItem(new TestItem("Sword", 0, NONE, dot));
-      expect(cell._animItemSymbol).toBeNull();
+      expect(cell.animItemSymbol).toBeNull();
     });
 
     it("clears _animItemSymbol when an item is removed", () => {
       const cell = board.getCellAt(0, 0);
       const item = new TestItem("Sword", 0, NONE, dot);
       cell.addItem(item);
-      cell._animItemSymbol = star;
+      cell.animItemSymbol = star;
       cell.removeItem(item);
-      expect(cell._animItemSymbol).toBeNull();
+      expect(cell.animItemSymbol).toBeNull();
     });
 
     it("removeItem of an absent item is a no-op", () => {
@@ -505,7 +505,7 @@ describe("Cell", () => {
       cell.setTerrain(
         new Floor("Floor", TRAVERSABLE, NONE, Sym.of(".", RED)),
       );
-      cell._animTerrainSymbol = Sym.of("%", BLUE);
+      cell.animTerrainSymbol = Sym.of("%", BLUE);
       const result = cell.getDisplaySymbol(false);
       expect(result.entity).toBe("%");
       expect(result.fg).toBe(BLUE);
@@ -517,7 +517,7 @@ describe("Cell", () => {
         new Floor("Floor", TRAVERSABLE, NONE, Sym.of(".", RED)),
       );
       cell.addItem(new TestItem("Sword", 0, NONE, Sym.of("*", RED)));
-      cell._animItemSymbol = Sym.of("~", BLUE);
+      cell.animItemSymbol = Sym.of("~", BLUE);
       const result = cell.getDisplaySymbol(false);
       expect(result.entity).toBe("~");
       expect(result.fg).toBe(BLUE);

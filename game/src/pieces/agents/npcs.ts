@@ -54,13 +54,13 @@ const DAMAGE = {
  */
 export class NPC extends AbstractAgent implements Animatable {
   static #ENCOUNTER_TARGETING = new Targeting().attackPlayer(10);
-  _state: State;
-  _message: string;
-  _questColor: Color;
-  _doneColor: Color;
-  _inQuestMsg: string;
-  _flag: number;
-  _damage: number;
+  state: State;
+  message: string;
+  questColor: Color;
+  doneColor: Color;
+  inQuestMsg: string;
+  flag: number;
+  damage: number;
 
   constructor(
     name: string,
@@ -82,54 +82,54 @@ export class NPC extends AbstractAgent implements Animatable {
         ? Sym.of(glyph, LIGHTBLUE, null, BLUE, null)
         : Sym.of(glyph, WHITE, null, BLACK, null);
     super(name, flags, color, chanceToHit, sym);
-    this._state = state;
-    this._message = message;
-    this._questColor = questColor ?? null;
-    this._doneColor = doneColor ?? null;
-    this._inQuestMsg = inQuestMsg ?? null;
-    this._flag = flag ?? null;
-    this._damage = damage;
+    this.state = state;
+    this.message = message;
+    this.questColor = questColor ?? null;
+    this.doneColor = doneColor ?? null;
+    this.inQuestMsg = inQuestMsg ?? null;
+    this.flag = flag ?? null;
+    this.damage = damage;
   }
 
   randomSeed(): boolean {
     return true;
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
-    if (this._state.isOff()) {
+    if (this.state.isOff()) {
       const playerCell = event.board.getCurrentCell();
       if (
-        this._hasColor(this._questColor) &&
+        this.#hasColor(this.questColor) &&
         playerCell &&
         getDistance(cell, playerCell) < 3 &&
         Math.random() * 100 < 70
       ) {
         game.agentMove(cell, this, NPC.#ENCOUNTER_TARGETING);
       } else {
-        this._friendlyTurn(event, cell, frame);
+        this.friendlyTurn(event, cell, frame);
       }
     } else {
-      this._hostileTurn(event, cell, frame);
+      this.hostileTurn(event, cell, frame);
     }
   }
 
-  _hostileTurn(event: GameEvent, cell: Cell, frame: number) { }
-  _friendlyTurn(event: GameEvent, cell: Cell, frame: number) { }
+  protected hostileTurn(event: GameEvent, cell: Cell, frame: number) { }
+  protected friendlyTurn(event: GameEvent, cell: Cell, frame: number) { }
 
   onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
-    if (this._state.isOn()) {
-      agent.changeHealth(this._damage);
+    if (this.state.isOn()) {
+      agent.changeHealth(this.damage);
     }
   }
 
   onHitBy(event: GameEvent, agentLoc: Cell, agent: Agent, dir: Direction) {
-    if (this._state.isOff()) {
+    if (this.state.isOff()) {
       const selected = event.player.bag.getSelected();
-      if (selected.is(MELEE_WEAPON) && !this._isQuestProvider()) {
-        this._alert(event.board);
+      if (selected.is(MELEE_WEAPON) && !this.#isQuestProvider()) {
+        this.#alert(event.board);
       } else {
         const cell = agentLoc.getAdjacentCell(dir);
         if (cell) {
-          this._talk(event, cell);
+          this.talk(event, cell);
         }
       }
     }
@@ -137,18 +137,18 @@ export class NPC extends AbstractAgent implements Animatable {
 
   onHitByItem(event: GameEvent, itemLoc: Cell, item: Item, dir: Direction) {
     super.onHitByItem(event, itemLoc, item, dir);
-    if (this._state.isOff() && item.is(AMMUNITION)) {
-      this._alert(event.board);
+    if (this.state.isOff() && item.is(AMMUNITION)) {
+      this.#alert(event.board);
     }
   }
 
-  _alert(board: Board) {
+  #alert(board: Board) {
     board.visit((cell) => {
       const agent = cell.agent;
       if (
         agent instanceof NPC &&
-        !agent._isQuestProvider() &&
-        agent._state.isOff()
+        !agent.#isQuestProvider() &&
+        agent.state.isOff()
       ) {
         let key = Registry.serialize(agent);
         key = key.replace(/\boff\b/g, "on");
@@ -159,26 +159,26 @@ export class NPC extends AbstractAgent implements Animatable {
     });
   }
 
-  _isQuestProvider() {
-    return this._hasColor(this._questColor) || this._hasColor(this._doneColor);
+  #isQuestProvider() {
+    return this.#hasColor(this.questColor) || this.#hasColor(this.doneColor);
   }
 
-  _hasColor(color: Color) {
+  #hasColor(color: Color) {
     return color != null && color !== NONE;
   }
 
-  _talk(event: GameEvent, cell: Cell) {
+  talk(event: GameEvent, cell: Cell) {
     const board = event.board;
     const player = event.player;
-    if (this._hasColor(this._questColor)) {
-      board.fireColorEvent(event, this._questColor, cell);
+    if (this.#hasColor(this.questColor)) {
+      board.fireColorEvent(event, this.questColor, cell);
     } else if (
-      this._hasColor(this._doneColor) &&
-      player.matchesFlagOrItem(this._flag)
+      this.#hasColor(this.doneColor) &&
+      player.matchesFlagOrItem(this.flag)
     ) {
-      board.fireColorEvent(event, this._doneColor, cell);
-    } else if (this._message) {
-      events.fireModalMessage(this._message);
+      board.fireColorEvent(event, this.doneColor, cell);
+    } else if (this.message) {
+      events.fireModalMessage(this.message);
     }
   }
 }
@@ -209,14 +209,14 @@ function makeNpcSerializer(typeId: string, Cls: any, tag = "People") {
       return makeNpc(args, Cls);
     }
     store(n: NPC) {
-      const q = n._questColor,
-        d = n._doneColor,
-        iq = n._inQuestMsg,
-        f = n._flag;
+      const q = n.questColor,
+        d = n.doneColor,
+        iq = n.inQuestMsg,
+        f = n.flag;
       if (q != null && d != null && iq != null && f != null) {
-        return `${typeId}|${n._state}|${n.color.name}|${n._message}|${q.name}|${d.name}|${iq}|${f}`;
+        return `${typeId}|${n.state}|${n.color.name}|${n.message}|${q.name}|${d.name}|${iq}|${f}`;
       }
-      return `${typeId}|${n._state}|${n.color.name}|${n._message}`;
+      return `${typeId}|${n.state}|${n.color.name}|${n.message}`;
     }
     example() {
       return makeNpc(["off", "White", "Hello"], Cls);
@@ -261,12 +261,12 @@ export class Commoner extends NPC {
       glyph,
     );
   }
-  _friendlyTurn(event: GameEvent, cell: Cell, frame: number) {
+  friendlyTurn(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 10 === 0) {
       game.agentMove(cell, this, WANDER_TARGETING);
     }
   }
-  _hostileTurn(event: GameEvent, cell: Cell, frame: number) {
+  hostileTurn(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 4 === 0) {
       game.agentMove(cell, this, Commoner.#FLEE_TARGETING);
     }
@@ -306,12 +306,12 @@ export class Noble extends NPC {
       glyph,
     );
   }
-  _friendlyTurn(event: GameEvent, cell: Cell, frame: number) {
+  friendlyTurn(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 10 === 0) {
       game.agentMove(cell, this, WANDER_TARGETING);
     }
   }
-  _hostileTurn(event: GameEvent, cell: Cell, frame: number) {
+  hostileTurn(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 4 === 0) {
       game.agentMove(cell, this, Noble.#ATTACK_TARGETING);
     }
@@ -353,12 +353,12 @@ export class Archer extends NPC {
       glyph,
     );
   }
-  _friendlyTurn(event: GameEvent, cell: Cell, frame: number) {
+  friendlyTurn(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 10 === 0) {
       game.agentMove(cell, this, WANDER_TARGETING);
     }
   }
-  _hostileTurn(event: GameEvent, cell: Cell, frame: number) {
+  hostileTurn(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 4 === 0) {
       game.agentMove(cell, this, Archer.#ATTACK_TARGETING);
     }
@@ -408,12 +408,12 @@ export class Rifleman extends NPC {
       glyph,
     );
   }
-  _friendlyTurn(event: GameEvent, cell: Cell, frame: number) {
+  friendlyTurn(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 10 === 0) {
       game.agentMove(cell, this, WANDER_TARGETING);
     }
   }
-  _hostileTurn(event: GameEvent, cell: Cell, frame: number) {
+  hostileTurn(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 4 === 0) {
       game.agentMove(cell, this, Rifleman.#ATTACK_TARGETING);
     }
@@ -463,12 +463,12 @@ export class Wizard extends NPC {
       glyph,
     );
   }
-  _friendlyTurn(event: GameEvent, cell: Cell, frame: number) {
+  friendlyTurn(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 10 === 0) {
       game.agentMove(cell, this, WANDER_TARGETING);
     }
   }
-  _hostileTurn(event: GameEvent, cell: Cell, frame: number) {
+  hostileTurn(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 5 === 0) {
       const ammo =
         Math.random() * 3 < 1

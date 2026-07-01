@@ -153,18 +153,18 @@ export class DualTerrain extends Terrain {
     this.state = state;
   }
 
-  get _activeTerrain() {
+  get #activeTerrain() {
     return this.state.isOn() ? this.terrain1 : this.terrain2;
   }
 
   is(flag: number) {
-    return is(flag, this._activeTerrain.flags);
+    return is(flag, this.#activeTerrain.flags);
   }
   not(flag: number) {
-    return not(flag, this._activeTerrain.flags);
+    return not(flag, this.#activeTerrain.flags);
   }
   getProxiedTerrain() {
-    return this._activeTerrain;
+    return this.#activeTerrain;
   }
   onColorEvent(event: GameEvent, color: Color, cell: Cell) {
     if (color === this.color) {
@@ -172,37 +172,37 @@ export class DualTerrain extends Terrain {
     }
   }
   canEnter(agent: Agent, cell: Cell, dir: Direction) {
-    return this._activeTerrain.canEnter(agent, cell, dir);
+    return this.#activeTerrain.canEnter(agent, cell, dir);
   }
   canExit(agent: Agent, cell: Cell, dir: Direction) {
-    return this._activeTerrain.canExit(agent, cell, dir);
+    return this.#activeTerrain.canExit(agent, cell, dir);
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    this._activeTerrain.onEnter(event, player, cell, dir);
+    this.#activeTerrain.onEnter(event, player, cell, dir);
   }
   onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    this._activeTerrain.onExit(event, player, cell, dir);
+    this.#activeTerrain.onExit(event, player, cell, dir);
   }
   onAgentEnter(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
-    this._activeTerrain.onAgentEnter(event, agent, cell, dir);
+    this.#activeTerrain.onAgentEnter(event, agent, cell, dir);
   }
   onAgentExit(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
-    this._activeTerrain.onAgentExit(event, agent, cell, dir);
+    this.#activeTerrain.onAgentExit(event, agent, cell, dir);
   }
   onFlyOver(event: GameEvent, cell: Cell, flyer: InFlightItem) {
-    this._activeTerrain.onFlyOver(event, cell, flyer);
+    this.#activeTerrain.onFlyOver(event, cell, flyer);
   }
   onDrop(event: GameEvent, cell: Cell, item: Item) {
-    this._activeTerrain.onDrop(event, cell, item);
+    this.#activeTerrain.onDrop(event, cell, item);
   }
   onPickup(event: GameEvent, cell: Cell, agent: Agent, item: Item) {
-    this._activeTerrain.onPickup(event, cell, agent, item);
+    this.#activeTerrain.onPickup(event, cell, agent, item);
   }
   onAdjacentTo(event: GameEvent, cell: Cell) {
-    this._activeTerrain.onAdjacentTo(event, cell);
+    this.#activeTerrain.onAdjacentTo(event, cell);
   }
   onNotAdjacentTo(event: GameEvent, cell: Cell) {
-    this._activeTerrain.onNotAdjacentTo(event, cell);
+    this.#activeTerrain.onNotAdjacentTo(event, cell);
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([t1, t2, state, color]: string[]) {
@@ -662,7 +662,7 @@ export class PieceCreator extends Decorator {
    */
   onColorEventInternal(event: GameEvent, color: Color, cell: Cell) {
     if (color !== this.color) return;
-    const target = this.atOrigin ? (event._originCell ?? cell) : cell;
+    const target = this.atOrigin ? (event.originCell ?? cell) : cell;
     if (this.piece instanceof Agent && target.agent == null) target.setAgent(this.piece);
     else if (this.piece instanceof Item) target.addItem(this.piece);
   }
@@ -892,7 +892,7 @@ export class Mimic extends Decorator {
    */
   onAdjacentToInternal(event: GameEvent, cell: Cell) {
     if (event.player.is(DETECT_HIDDEN)) {
-      cell._animTerrainSymbol = this.terrain.symbol;
+      cell.animTerrainSymbol = this.terrain.symbol;
       cell.board.notifyCellChange(cell);
     }
   }
@@ -905,7 +905,7 @@ export class Mimic extends Decorator {
    * @param {Cell}      cell
    */
   onNotAdjacentToInternal(event: GameEvent, cell: Cell) {
-    cell._animTerrainSymbol = null;
+    cell.animTerrainSymbol = null;
     cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -1020,12 +1020,12 @@ export class PitTrap extends Mimic {
   }
   onAdjacentTo(event: GameEvent, cell: Cell) {
     if (event.player.is(DETECT_HIDDEN)) {
-      cell._animTerrainSymbol = (Registry.get("Pit") as Pit).symbol;
+      cell.animTerrainSymbol = (Registry.get("Pit") as Pit).symbol;
       cell.board.notifyCellChange(cell);
     }
   }
   onNotAdjacentTo(event: GameEvent, cell: Cell) {
-    cell._animTerrainSymbol = null;
+    cell.animTerrainSymbol = null;
     cell.board.notifyCellChange(cell);
   }
   // TODO: why can't this be typeonlyserializer? It's something to do with subclassing Mimic.
@@ -1234,7 +1234,8 @@ export class Cliff extends Decorator {
  * @extends Decorator
  */
 export class Timer extends Decorator implements Animatable {
-  _frames: number;
+  #frames: number;
+  get frames(): number { return this.#frames; }
   /**
    * @param {Terrain} terrain - The underlying terrain this decorator wraps.
    * @param {Color}   color   - The color event broadcast on each tick.
@@ -1243,14 +1244,14 @@ export class Timer extends Decorator implements Animatable {
    */
   constructor(terrain: Terrain, color: Color, frames: number) {
     super(terrain, terrain.name, 0, color, terrain.symbol);
-    this._frames = frames > 0 ? frames : 1;
+    this.#frames = frames > 0 ? frames : 1;
   }
   randomSeed(): boolean {
     return false;
   }
   /** Returns a new {@link Timer} wrapping the given terrain, preserving color and interval. */
   proxy(terrain: Terrain) {
-    return new Timer(terrain, this.color, this._frames);
+    return new Timer(terrain, this.color, this.#frames);
   }
   /**
    * Called by the {@link AnimationManager} on each animation tick. Fires
@@ -1258,7 +1259,7 @@ export class Timer extends Decorator implements Animatable {
    * multiple of {@link Timer#_frames}.
    */
   onFrame(event: GameEvent, cell: Cell, frame: number) {
-    if (frame > 0 && frame % this._frames === 0) {
+    if (frame > 0 && frame % this.#frames === 0) {
       cell.board.fireColorEvent(event, this.color, cell);
     }
   }
@@ -1271,7 +1272,7 @@ export class Timer extends Decorator implements Animatable {
       );
     }
     store(t: Timer) {
-      return `Timer|${this.esc(t.terrain)}|${t.color.name}|${t._frames}`;
+      return `Timer|${this.esc(t.terrain)}|${t.color.name}|${t.#frames}`;
     }
     example() {
       return new Timer(Registry.get("Floor") as Floor, NONE, 10);
