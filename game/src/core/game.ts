@@ -64,7 +64,7 @@ export class Game {
     // Listen for player death
     events.onPlayerChanged((player) => {
       if (this.state === STATE.PLAYING && player.health <= 0) {
-        this.#transitionTo(STATE.GAME_OVER);
+        this.transitionTo(STATE.GAME_OVER);
         if (this.onGameOver) this.onGameOver();
       }
     });
@@ -98,15 +98,15 @@ export class Game {
         console.warn(`could not find ${key} to add to player inventory`);
       }
     }
-    this.#setContext(player, board);
+    this.setContext(player, board);
 
     // Place the player
     const startCell = board.getCellAt(startX, startY);
     if (startCell) {
       startCell.setAgent(player);
     }
-    this.#transitionTo(STATE.PLAYING);
-    this.#fireFull();
+    this.transitionTo(STATE.PLAYING);
+    this.fireFull();
   }
 
   /**
@@ -159,7 +159,7 @@ export class Game {
       board = result.board;
     }
 
-    this.#setContext(player, board);
+    this.setContext(player, board);
 
     // Re-place player at their last position
     const px = pd.playerX ?? board.startX;
@@ -167,12 +167,12 @@ export class Game {
     const cell = board.getCellAt(px, py);
     if (cell) cell.setAgent(player);
 
-    this.#transitionTo(STATE.PLAYING);
-    this.#fireFull();
+    this.transitionTo(STATE.PLAYING);
+    this.fireFull();
     return true;
   }
 
-  #setContext(player: Player, board: Board) {
+  setContext(player: Player, board: Board) {
     this.player = player;
     this.board = board;
     animation.setContext(board, player, this);
@@ -189,7 +189,7 @@ export class Game {
    * Mirrors Java's Game.gameOver(url, hasWon).
    */
   gameOver(url: string, hasWon: boolean) {
-    this.#transitionTo(hasWon ? STATE.WON : STATE.GAME_OVER);
+    this.transitionTo(hasWon ? STATE.WON : STATE.GAME_OVER);
     animation.stop();
     const fullUrl = this.player.scenarioURL + url;
     if (!hasWon) {
@@ -210,7 +210,7 @@ export class Game {
     }, 100);
   }
 
-  #transitionTo(newState: string) {
+  transitionTo(newState: string) {
     this.state = newState;
   }
 
@@ -413,7 +413,7 @@ export class Game {
 
   #switchBoard(newBoardID: string, newBoard: Board, entryX: number, entryY: number) {
     this.player.boardID = newBoardID;
-    this.#setContext(this.player, newBoard);
+    this.setContext(this.player, newBoard);
     const entryCell = newBoard.getCellAt(entryX, entryY);
     if (entryCell) {
       if (entryCell.agent) {
@@ -423,7 +423,7 @@ export class Game {
         entryCell.setAgent(this.player);
       }
     }
-    this.#fireFull();
+    this.fireFull();
   }
 
   async navigateBoard(dir: Direction, fromCell: Cell) {
@@ -772,7 +772,7 @@ export class Game {
     if (msg && cell) events.fireMessage(cell, msg);
   }
 
-  #fireFull() {
+  fireFull() {
     events.firePlayerChanged(this.player);
     events.fireInventoryChanged(this.player.bag);
     events.fireFlagsChanged(this.player);

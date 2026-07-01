@@ -195,10 +195,10 @@ if (_boardParam) {
           console.warn(`could not find ${key} to add to player inventory`);
         }
       }
-      game._setContext(player, board);
+      game.setContext(player, board);
       const startCell = board.getCellAt(testX, testY);
       if (startCell) startCell.setAgent(player);
-      game._transitionTo(STATE.PLAYING);
+      game.transitionTo(STATE.PLAYING);
       game._fireFull?.();
 
       setStatus("Test play: " + _boardParam);
