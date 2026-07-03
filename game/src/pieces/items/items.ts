@@ -535,7 +535,7 @@ function assessAmmo(event: GameEvent, weapon: Item, ammoItem: Item): Item | null
 }
 
 export class Bow extends Item {
-    #arrow: Arrow | undefined;
+  #arrow: Arrow | undefined;
   constructor() {
     super("Bow", RANGED_WEAPON, NONE, Sym.of(")", SADDLEBROWN));
     this.#arrow = Registry.get("Arrow") as Arrow;
@@ -628,7 +628,7 @@ export class SlingRock extends Item {
 }
 
 export class Sling extends Item {
-    #rock: Item;
+  #rock: Item;
   constructor() {
     super("Sling", RANGED_WEAPON, NONE, Sym.of("ϑ", SADDLEBROWN));
     this.#rock = Registry.get("SlingRock") as Item;
@@ -663,7 +663,7 @@ export class Sling extends Item {
  * arrows loaded; each shot consumes one arrow from the weapon's ammo count.
  */
 export class AmmoBow extends Item implements HasAmmo {
-    #arrow: Item;
+  #arrow: Item;
   constructor() {
     super("Bow", RANGED_WEAPON | REQUIRES_AMMO, NONE, Sym.of(")", SADDLEBROWN));
     this.#arrow = Registry.get("Arrow") as Item;
@@ -701,7 +701,7 @@ export class AmmoBow extends Item implements HasAmmo {
  * bullets loaded; each shot consumes one bullet from the weapon's ammo count.
  */
 export class AmmoGun extends Item implements HasAmmo {
-    #bullet: Item;
+  #bullet: Item;
   constructor() {
     super(
       "Gun",
@@ -744,7 +744,7 @@ export class AmmoGun extends Item implements HasAmmo {
  * the player has parabullets loaded; each shot consumes one from the ammo count.
  */
 export class AmmoParalyzer extends Item implements HasAmmo {
-    #bullet: Item;
+  #bullet: Item;
   constructor() {
     super("Paralyzer", RANGED_WEAPON | REQUIRES_AMMO, NONE, Sym.of("¬", DARKVIOLET));
     this.#bullet = Registry.get("Parabullet") as Item;
@@ -782,7 +782,7 @@ export class AmmoParalyzer extends Item implements HasAmmo {
  * has rocks loaded; each shot consumes one rock from the weapon's ammo count.
  */
 export class AmmoSling extends Item implements HasAmmo {
-    #rock: Item;
+  #rock: Item;
   constructor() {
     super("Sling", RANGED_WEAPON | REQUIRES_AMMO, NONE, Sym.of("ϑ", SADDLEBROWN));
     this.#rock = Registry.get("SlingRock") as Item;
@@ -1028,7 +1028,7 @@ export class Chalice extends Item implements Animatable {
 }
 
 export class HelmOfTheAsciiroth extends Item implements Animatable {
-    #stoneray: Item;
+  #stoneray: Item;
   constructor() {
     super("Helm of the Asciiroth", 0, NONE, Sym.of("Ω", WHITE, null, BLACK, null));
     this.#stoneray = Registry.get("Stoneray") as Item;
@@ -1046,6 +1046,9 @@ export class HelmOfTheAsciiroth extends Item implements Animatable {
     }
     event.player.changeHealth(10);
     event.cancel();
+  }
+  onDrop(event: GameEvent, cell: Cell): void {
+    event.cancelWithMessage("You need this to win the game!", cell);
   }
   onFrame(_event: GameEvent, cell: Cell, frame: number) {
     const outside = cell.board.outside;
