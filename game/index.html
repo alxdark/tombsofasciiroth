@@ -398,6 +398,10 @@
       opacity: 0.6;
     }
 
+    .dialog-body {
+      padding: 1rem .5rem;
+    }
+
     .dialog-header {
       padding: 0.5rem 1rem;
       border-bottom: 1px solid var(--panel-border);
@@ -463,7 +467,7 @@
 
     #menu-dialog .menu-list li:hover {
       color: #fff;
-      background: #111;
+      background: #333;
     }
 
     /* Scenario select */
@@ -480,7 +484,7 @@
     }
 
     #scenario-dialog .scenario-list li:hover {
-      background: #111;
+      background: #333;
     }
 
     #scenario-dialog .scenario-list li .s-name {
@@ -506,15 +510,20 @@
       cursor: pointer;
       display: flex;
       justify-content: space-between;
+      align-items: center;
       font-size: 0.85rem;
     }
 
     #saveload-dialog .slot-list li:hover {
-      background: #111;
+      background: #333;
     }
 
     #saveload-dialog .slot-list li.selected {
-      background: #1a1a1a;
+      background: #333;
+      color: #fff;
+    }
+
+    #saveload-dialog #save-name-wrap label {
       color: #fff;
     }
 
@@ -685,76 +694,74 @@
   <dialog id="help-dialog" aria-modal="true">
     <div class="dialog-header">Keyboard Reference</div>
     <div class="dialog-body">
-      <div style="margin: 1rem">
-        <h3>Movement</h3>
-        <table>
-          <tr>
-            <td>Arrow keys / HJKL</td>
-            <td>Move in 4 directions</td>
-          </tr>
-          <tr>
-            <td>Y U B N / Numpad diagonals</td>
-            <td>Move diagonally</td>
-          </tr>
-        </table>
-        <h3>Items</h3>
-        <table>
-          <tr>
-            <td>A / S</td>
-            <td>Select previous / next item</td>
-          </tr>
-          <tr>
-            <td>G or P</td>
-            <td>Pick up item</td>
-          </tr>
-          <tr>
-            <td>D</td>
-            <td>Drop selected item</td>
-          </tr>
-          <tr>
-            <td>W</td>
-            <td>Select first weapon</td>
-          </tr>
-          <tr>
-            <td>E</td>
-            <td>Select empty-handed</td>
-          </tr>
-          <tr>
-            <td>C / &lt;</td>
-            <td>Move item up in bag</td>
-          </tr>
-          <tr>
-            <td>V / &gt;</td>
-            <td>Move item down in bag</td>
-          </tr>
-          <tr>
-            <td>Enter / Space</td>
-            <td>Use selected item</td>
-          </tr>
-          <tr>
-            <td>T, then direction</td>
-            <td>Throw selected item</td>
-          </tr>
-          <tr>
-            <td>F, then direction</td>
-            <td>Fire ranged weapon (or SHIFT + direction)</td>
-          </tr>
-        </table>
-        <h3>Navigation</h3>
-        <table>
-          <tr>
-            <td>Z</td>
-            <td>Use stairs / cave entrance</td>
-          </tr>
-        </table>
-        <h3>Game</h3>
-        <table>
-          <tr>
-            <td>Escape</td>
-            <td>Open menu</td>
-          </tr>
-        </table>
-      </div>
+      <h3>Movement</h3>
+      <table>
+        <tr>
+          <td>Arrow keys / HJKL</td>
+          <td>Move in 4 directions</td>
+        </tr>
+        <tr>
+          <td>Y U B N / Numpad diagonals</td>
+          <td>Move diagonally</td>
+        </tr>
+      </table>
+      <h3>Items</h3>
+      <table>
+        <tr>
+          <td>A / S</td>
+          <td>Select previous / next item</td>
+        </tr>
+        <tr>
+          <td>G or P</td>
+          <td>Pick up item</td>
+        </tr>
+        <tr>
+          <td>D</td>
+          <td>Drop selected item</td>
+        </tr>
+        <tr>
+          <td>W</td>
+          <td>Select first weapon</td>
+        </tr>
+        <tr>
+          <td>E</td>
+          <td>Select empty-handed</td>
+        </tr>
+        <tr>
+          <td>C / &lt;</td>
+          <td>Move item up in bag</td>
+        </tr>
+        <tr>
+          <td>V / &gt;</td>
+          <td>Move item down in bag</td>
+        </tr>
+        <tr>
+          <td>Enter / Space</td>
+          <td>Use selected item</td>
+        </tr>
+        <tr>
+          <td>T, then direction</td>
+          <td>Throw selected item</td>
+        </tr>
+        <tr>
+          <td>F, then direction</td>
+          <td>Fire ranged weapon (or SHIFT + direction)</td>
+        </tr>
+      </table>
+      <h3>Navigation</h3>
+      <table>
+        <tr>
+          <td>Z</td>
+          <td>Use stairs / cave entrance</td>
+        </tr>
+      </table>
+      <h3>Game</h3>
+      <table>
+        <tr>
+          <td>Escape</td>
+          <td>Open menu</td>
+        </tr>
+      </table>
     </div>
     <div class="dialog-footer">
       <button class="dialog-btn primary" data-close>Close</button>
