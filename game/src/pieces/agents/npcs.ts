@@ -22,7 +22,7 @@ import { BaseSerializer } from "../../core/serializer.ts";
 import { State, stateFromString } from "../../core/state.ts";
 import { Targeting, getDistance } from "./targeting.ts";
 import { AbstractAgent } from "./creatures.js";
-import { Animatable } from "../../core/animatable.ts";
+import { Animated } from "../../core/animated.ts";
 import { Cell } from "../../core/cell.ts";
 import { GameEvent } from "../../core/event.ts";
 import { Agent } from "../../core/agent.ts";
@@ -52,7 +52,7 @@ const DAMAGE = {
  * In friendly mode they wander; in hostile mode they attack.
  * Quest NPCs can assign and complete quests by firing color events.
  */
-export class NPC extends AbstractAgent implements Animatable {
+export class NPC extends AbstractAgent implements Animated {
   static #ENCOUNTER_TARGETING = new Targeting().attackPlayer(10);
   state: State;
   message: string;

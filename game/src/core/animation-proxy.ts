@@ -1,4 +1,4 @@
-import { isAnimatable } from "./animatable.ts";
+import { isAnimated } from "./animated.ts";
 import { Board } from "./board.js";
 import { GameEvent } from "./event.ts";
 import { Piece } from "./piece.ts";
@@ -46,7 +46,7 @@ export class AnimationProxy {
    */
   tick(event: GameEvent, board: Board) {
     const cell = board.getCellAt(this.x, this.y)!;
-    if (isAnimatable(this.piece)) {
+    if (isAnimated(this.piece)) {
       this.piece.onFrame(event, cell, this.frame);
     }
     this.frame++;

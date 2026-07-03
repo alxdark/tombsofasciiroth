@@ -93,7 +93,7 @@ import { Item } from "../../core/item.ts";
 import { InFlightItem } from "../effects/effects.ts";
 import { Agent } from "../../core/agent.ts";
 import { Piece } from "../../core/piece.ts";
-import { Animatable } from "../../core/animatable.ts";
+import { Animated } from "../../core/animated.ts";
 
 const EMPTY_HANDED = "Empty-handed";
 
@@ -903,7 +903,7 @@ function _wishingWellHeal(player: Player, cell: Cell, well: WishingWell, state: 
  * Teleporter — transports the player to a specific board/x/y on entry.
  * Animates through RED→SALMON→ORANGE→WHITE cycling (mirrors Java Animated impl).
  */
-export class Teleporter extends Terrain implements Animatable {
+export class Teleporter extends Terrain implements Animated {
   static SYMBOLS = [
     Sym.of("∞", RED, null, RED, BUILDING_FLOOR),
     Sym.of("∞", SALMON, null, SALMON, BUILDING_FLOOR),
@@ -952,7 +952,7 @@ export class Teleporter extends Terrain implements Animatable {
  * ForceField — when ON, strips all carried items on entry.
  * When OFF, behaves like the wrapped terrain.
  */
-export class ForceField extends Terrain implements Animatable {
+export class ForceField extends Terrain implements Animated {
   static COLORS = [RED, YELLOW, ORANGE, VIOLET];
   direction: Direction;
   #state: State;
@@ -1269,7 +1269,7 @@ export class FarthapodNest extends Terrain {
  * Turnstile — one-way passage (east or west only).
  * A color event reverses the direction.
  */
-export class Turnstile extends Terrain implements Animatable {
+export class Turnstile extends Terrain implements Animated {
   #coloredSymbol;
   direction: Direction;
   constructor(direction: Direction, color: Color) {
@@ -1362,7 +1362,7 @@ export class Turnstile extends Terrain implements Animatable {
 /**
  * Shooter — fires an ammo item in a direction (animated via board's turn cycle).
  */
-export class Shooter extends Terrain implements Animatable {
+export class Shooter extends Terrain implements Animated {
   shootAmmo: Item;
   shootDir: Direction;
   #shootState: State;
@@ -1433,7 +1433,7 @@ export class Shooter extends Terrain implements Animatable {
   })();
 }
 
-export class FishPool extends Terrain implements Animatable {
+export class FishPool extends Terrain implements Animated {
   #terrain;
   #state;
   constructor(terrain: Terrain, state: State) {
@@ -1527,7 +1527,7 @@ export class FishPool extends Terrain implements Animatable {
 /**
  * EuclideanEngine — accepts a matching-color EuclideanShard to power up.
  */
-export class EuclideanEngine extends Terrain implements Animatable {
+export class EuclideanEngine extends Terrain implements Animated {
   #engineState: State;
   #symbols: Sym[] = [];
   constructor(color: Color, state: State) {
@@ -1634,7 +1634,7 @@ export class EuclideanEngine extends Terrain implements Animatable {
 /**
  * EuclideanTransporter — teleports to another board when ON.
  */
-export class EuclideanTransporter extends Terrain implements Animatable {
+export class EuclideanTransporter extends Terrain implements Animated {
   static SYMBOLS = [
     Sym.of("⨁", RED, null, RED, BUILDING_FLOOR),
     Sym.of("⨁", BLUE, null, BLUE, BUILDING_FLOOR),

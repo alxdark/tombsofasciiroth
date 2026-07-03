@@ -2,11 +2,11 @@ import { Agent } from "./agent.ts";
 import { Cell } from "./cell.ts";
 import { Direction } from "./direction.ts";
 import { GameEvent } from "./event.ts";
-import { isAnimatable } from "./animatable.ts";
+import { isAnimated } from "./animated.ts";
 import { Item } from "./item.ts";
 
 /**
- * Abstract base class for agent decorators (proxies).
+ * Abstract base class for agent proxies (a kind of decorator class).
  *
  * Wraps another agent and forwards all behaviour to it, with the exception of
  * `onTurn` which is intentionally suppressed so that creature AI is disabled
@@ -65,7 +65,7 @@ export class AgentProxy extends Agent {
 
   /** Delegates to the wrapped agent's onFrame if it defines one. */
   onFrame(event: GameEvent, cell: Cell, frame: number) {
-    if (isAnimatable(this.agent)) {
+    if (isAnimated(this.agent)) {
       this.agent.onFrame(event, cell, frame);
     }
   }

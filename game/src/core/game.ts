@@ -3,8 +3,8 @@ import { Player } from "./player.ts";
 import { GameEvent } from "./event.ts";
 import { events } from "./events.ts";
 import { store, serializeBoard, deserializeBoard } from "./store.ts";
-import { animation } from "./animation.ts";
-import { loadBoard } from "../scenarios/loader.ts";
+import { animationManager } from "./animation-manager.ts";
+import { loadBoard } from "../persistence/loader.ts";
 import { Registry } from "./registry.ts";
 import { Item } from "./item.ts";
 import {
@@ -175,13 +175,13 @@ export class Game {
   setContext(player: Player, board: Board) {
     this.player = player;
     this.board = board;
-    animation.setContext(board, player, this);
+    animationManager.setContext(board, player, this);
     // why are we doing this?
     if (this.boardView) {
       this.boardView.detach();
       this.boardView.attach(board);
     }
-    animation.start();
+    animationManager.start();
   }
 
   /**
@@ -190,7 +190,7 @@ export class Game {
    */
   gameOver(url: string, hasWon: boolean) {
     this.transitionTo(hasWon ? STATE.WON : STATE.GAME_OVER);
-    animation.stop();
+    animationManager.stop();
     const fullUrl = this.player.scenarioURL + url;
     if (!hasWon) {
       if (this.onGameOver) this.onGameOver(fullUrl);

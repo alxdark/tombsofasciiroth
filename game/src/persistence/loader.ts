@@ -10,7 +10,6 @@ const BASE_URL = isNode
   ? import.meta.url.split("/game/")[0]
   : window.location.href.split("/game/")[0];
 
-// TODO: split the save file, which has every saved board in the same blob
 export type SaveFile = {
   board: Board,
   startX: number,

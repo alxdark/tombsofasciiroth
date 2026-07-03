@@ -7,7 +7,7 @@ import { Direction } from "./direction.ts";
 import { Effect } from "./effect.ts";
 import { events } from "./events.ts";
 import { GameEvent } from "./event.ts";
-import { isAnimatable } from "./animatable.ts";
+import { isAnimated } from "./animated.ts";
 import { Item } from "./item.ts";
 import { Open, Fire } from "../pieces/effects/effects.ts";
 import { Player } from "./player.ts";
@@ -15,9 +15,6 @@ import { PLAYER, HIDES_ITEMS, MEAT } from "./flags.ts";
 import { Registry } from "./registry.ts";
 import { Sym } from "./sym.ts";
 import { Terrain } from "./terrain.ts";
-import { NormalizedHotChannel } from "vite";
-import { ExpectStatic } from "vitest";
-import { KillerBee } from "../pieces/agents/creatures.ts";
 
 /**
  * A single cell on the board. Holds terrain, one optional agent, a list of
@@ -93,6 +90,9 @@ export class Cell {
     );
   }
 
+  /**
+   * Get the adjacent cells that this agent can enter from this cell.
+   */
   public getAdjacentCells(agent: Agent): Cell[] {
     const cells: Cell[] = [];
     const dirs: Direction[] = [NORTH, NORTHEAST, EAST, SOUTHEAST, SOUTH, SOUTHWEST, WEST, NORTHWEST];
@@ -109,12 +109,12 @@ export class Cell {
    * Replace the terrain on this cell. Fires a cell-change notification.
    */
   setTerrain(terrain: Terrain) {
-    if (isAnimatable(this.terrain)) {
+    if (isAnimated(this.terrain)) {
       this.board.removeAnimated(this.x, this.y, this.terrain);
     }
     this.animTerrainSymbol = null;
     this.terrain = terrain;
-    if (isAnimatable(terrain)) {
+    if (isAnimated(terrain)) {
       this.board.addAnimated(this.x, this.y, terrain);
     }
     this.board.notifyCellChange(this);
@@ -146,7 +146,7 @@ export class Cell {
       if (agent instanceof AgentProxy) {
         this.board.addAnimated(this.x, this.y, agent);
       }
-    } else if (isAnimatable(agent)) {
+    } else if (isAnimated(agent)) {
       this.board.addAnimated(this.x, this.y, agent);
     }
     this.board.notifyCellChange(this);
@@ -168,7 +168,7 @@ export class Cell {
    * efficient than remove + set, avoids creating an intermediate state).
    */
   moveAgentTo(next: Cell, agent: Agent) {
-    if (isAnimatable(agent) && !agent.is(PLAYER)) {
+    if (isAnimated(agent) && !agent.is(PLAYER)) {
       this.board.moveAnimated(this.x, this.y, next.x, next.y, agent);
     }
     this.agent = null;
@@ -188,7 +188,7 @@ export class Cell {
     // not in the animated list (their onFrame has a different signature and is
     // called separately). Proxy-wrapped players (isAgentProxy) ARE registered,
     // so include them here.
-    if (isAnimatable(agent) && (!agent.is(PLAYER) || agent instanceof AgentProxy)) {
+    if (isAnimated(agent) && (!agent.is(PLAYER) || agent instanceof AgentProxy)) {
       this.board.removeAnimated(this.x, this.y, agent);
     }
     this.animAgentSymbol = null;
@@ -210,7 +210,7 @@ export class Cell {
   }
 
   addItem(item: Item) {
-    if (isAnimatable(item)) {
+    if (isAnimated(item)) {
       this.board.addAnimated(this.x, this.y, item);
     }
     this.animItemSymbol = null;
@@ -225,7 +225,7 @@ export class Cell {
    * Remove the last occurrence of the given item from this cell.
    */
   removeItem(item: Item) {
-    if (isAnimatable(item)) {
+    if (isAnimated(item)) {
       this.board.removeAnimated(this.x, this.y, item);
     }
     this.animItemSymbol = null;
@@ -307,8 +307,6 @@ export class Cell {
     this.addEffect(new Fire());
   }
 
-  // ── Container helpers ─────────────────────────────────────────────────────
-
   /**
    * Open a container (Chest, Crate, etc.): change the terrain to the empty
    * state, add items to the player's bag, and fire a message.
@@ -344,28 +342,26 @@ export class Cell {
    *   5. above-effects (isAboveAgent === true)
    */
   getDisplaySymbol(outside: boolean): { entity: string, fg: Color | null, bg: Color | null } {
-    const t = this.getApparentTerrain();
-    const tSym = this.animTerrainSymbol ?? t?.symbol;
-
-    let entity = tSym?.entity ?? " ";
-    let fg = tSym?.getColor(outside) ?? null;
-    let bg = tSym?.getBackground(outside) ?? null;
+    let entity = " ";
+    let fg: Color | null = null;
+    let bg: Color | null = null;
 
     const layer = (sym: Sym | null | undefined) => {
-      if (!sym) return;
-      if (sym.entity && sym.entity !== " ") entity = sym.entity;
-      const c = sym.getColor(outside);
-      if (c) fg = c;
-      const b = sym.getBackground(outside);
-      if (b) bg = b;
+      if (!sym) {
+        return;
+      }
+      if (sym.entity && sym.entity !== " ") {
+        entity = sym.entity;
+      }
+      fg = sym.getColor(outside) ?? fg;
+      bg = sym.getBackground(outside) ?? bg;
     };
 
+    const t = this.getApparentTerrain();
+    layer(this.animTerrainSymbol ?? t?.symbol);
+
     if (t && !t.is(HIDES_ITEMS)) {
-      if (this.animItemSymbol) {
-        layer(this.animItemSymbol);
-      } else {
-        layer(this.topItem?.symbol as Sym);
-      }
+      layer(this.animItemSymbol ?? (this.topItem?.symbol as Sym));
     }
 
     const topFx = this.topEffect;
@@ -373,11 +369,7 @@ export class Cell {
       layer(topFx.currentSymbol);
     }
 
-    if (this.animAgentSymbol) {
-      layer(this.animAgentSymbol);
-    } else {
-      layer(this.agent?.symbol as Sym);
-    }
+    layer(this.animAgentSymbol ?? (this.agent?.symbol as Sym));
 
     if (topFx && topFx.isAboveAgent()) {
       layer(topFx.currentSymbol);

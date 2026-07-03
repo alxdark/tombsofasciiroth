@@ -75,7 +75,7 @@ Each piece type has a `Serializer` (from `game/src/core/serializer.ts`) that imp
 
 ### Persistence
 
-`store.ts` wraps IndexedDB for save slots. `serializeBoard` / `deserializeBoard` convert a live Board to/from a plain JSON-safe object. Scenario boards are loaded from JSON files under `public/scenarios/` via `game/src/scenarios/loader.ts`.
+`store.ts` wraps IndexedDB for save slots. `serializeBoard` / `deserializeBoard` convert a live Board to/from a plain JSON-safe object. Scenario boards are loaded from JSON files under `public/scenarios/` via `game/src/persistence/loader.ts`.
 
 ## Key Conventions
 

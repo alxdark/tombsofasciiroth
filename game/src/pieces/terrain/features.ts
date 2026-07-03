@@ -876,9 +876,9 @@ export class Pit extends Terrain {
  * consuming a matching Crystal. When ON, teleports the player to the
  * configured destination. Stepping off an inactive pylon auto-activates it,
  * enabling two-way travel with a single crystal.
- * @implements {Animatable}
+ * @implements {Animated}
  */
-export class Pylon extends Terrain implements Animatable {
+export class Pylon extends Terrain implements Animated {
   state: State;
   #boardID: string;
   #x: number;

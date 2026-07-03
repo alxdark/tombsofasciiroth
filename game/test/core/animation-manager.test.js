@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { AnimationManager } from "../../src/core/animation.ts";
+import { AnimationManager } from "../../src/core/animation-manager.ts";
 
-const FRAME_MS = 80; // ~12.5 fps → 80 ms per frame (matches FRAME_MS inside animation.ts)
+const FRAME_MS = 80; // ~12.5 fps → 80 ms per frame (matches FRAME_MS inside animation-manager.ts)
 
 // ── Global browser-API stubs ──────────────────────────────────────────────────
 

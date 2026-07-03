@@ -70,7 +70,7 @@ import {
   Color,
 } from "../../core/color.ts";
 import { Agent } from "../../core/agent.ts";
-import { Animatable } from "../../core/animatable.ts";
+import { Animated } from "../../core/animated.ts";
 import { Cell } from "../../core/cell.ts";
 import { GameEvent } from "../../core/event.ts";
 import { oscillate } from "../effects/effects.ts";
@@ -422,7 +422,7 @@ export class CopperPill extends Item {
   })();
 }
 
-export class TerminusEst extends Item implements Animatable {
+export class TerminusEst extends Item implements Animated {
   constructor() {
     super("Terminus Est", MELEE_WEAPON | QUEST_ITEM, NONE, Sym.of("†", RED, null, DARKRED, null));
   }
@@ -997,7 +997,7 @@ export class SilverAnkh extends Item {
   })();
 }
 
-export class Chalice extends Item implements Animatable {
+export class Chalice extends Item implements Animated {
   static SYMBOLS = [
     Sym.of("Y", GOLD),
     Sym.of("Y", RED),
@@ -1028,7 +1028,7 @@ export class Chalice extends Item implements Animatable {
   })();
 }
 
-export class HelmOfTheAsciiroth extends Item implements Animatable {
+export class HelmOfTheAsciiroth extends Item implements Animated {
   #stoneray: Item;
   constructor() {
     super("Helm of the Asciiroth", QUEST_ITEM, NONE, Sym.of("Ω", WHITE, null, BLACK, null));

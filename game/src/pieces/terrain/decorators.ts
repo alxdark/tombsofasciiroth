@@ -9,7 +9,7 @@ import { Terrain } from "../../core/terrain.ts";
 import { Registry } from "../../core/registry.ts";
 import { TerrainUtils } from "../../core/terrain-utils.ts";
 import { events } from "../../core/events.ts";
-import { Animatable } from "../../core/animatable.ts";
+import { Animated } from "../../core/animated.ts";
 import {
   is,
   not,
@@ -1233,7 +1233,7 @@ export class Cliff extends Decorator {
  *
  * @extends Decorator
  */
-export class Timer extends Decorator implements Animatable {
+export class Timer extends Decorator implements Animated {
   frames: number;
   /**
    * @param {Terrain} terrain - The underlying terrain this decorator wraps.

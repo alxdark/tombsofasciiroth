@@ -7,7 +7,7 @@ import { events } from "../../core/events.ts";
 import { EMPTY_HANDED, Player } from "../../core/player.ts";
 import { Targeting, findPathInDirection } from "./targeting.ts";
 import { TerrainUtils } from "../../core/terrain-utils.ts";
-import { Animatable, isAnimatable } from "../../core/animatable.ts";
+import { Animated, isAnimated } from "../../core/animated.ts";
 import {
   ORGANIC,
   PENETRABLE,
@@ -240,7 +240,7 @@ export class Boulder extends AbstractBoulder {
   })();
 }
 
-export class RollingBoulder extends AbstractBoulder implements Animatable {
+export class RollingBoulder extends AbstractBoulder implements Animated {
   direction: Direction;
   state: State;
   constructor(direction: Direction, color: Color, state: State) {
@@ -304,7 +304,7 @@ export class RollingBoulder extends AbstractBoulder implements Animatable {
   })();
 }
 
-export class Pusher extends AbstractAgent implements Animatable {
+export class Pusher extends AbstractAgent implements Animated {
   static SYMBOLS = {
     [NORTH.name]: "▲",
     [SOUTH.name]: "▼",
@@ -420,7 +420,7 @@ export class Slider extends AbstractAgent {
 }
 
 /** A campfire. It blocks movement but projectiles can be thrown across it. */
-export class Campfire extends AbstractAgent implements Animatable {
+export class Campfire extends AbstractAgent implements Animated {
   static SYMBOLS = [
     Sym.of("ω", RED),
     Sym.of("ω", ORANGE),
@@ -484,7 +484,7 @@ export class Pillar extends ImmobileAgent {
   })();
 }
 
-export class Asciiroth extends AbstractAgent implements Animatable {
+export class Asciiroth extends AbstractAgent implements Animated {
   #movTargeting: Targeting;
   #fireTargeting: Targeting;
   constructor(color: Color) {
@@ -516,7 +516,7 @@ export class Asciiroth extends AbstractAgent implements Animatable {
   static SERIALIZER = colorSerializer("Asciiroth", Asciiroth);
 }
 
-export class Cephalid extends AbstractAgent implements Animatable {
+export class Cephalid extends AbstractAgent implements Animated {
   #movTargeting: Targeting;
   #shootTargeting: Targeting;
   constructor(color: Color) {
@@ -552,7 +552,7 @@ export class Cephalid extends AbstractAgent implements Animatable {
   static SERIALIZER = colorSerializer("Cephalid", Cephalid);
 }
 
-export class Corvid extends AbstractAgent implements Animatable {
+export class Corvid extends AbstractAgent implements Animated {
   static SYMBOLS = [
     Sym.of("∧", POWDERBLUE, null, MIDNIGHTBLUE, null),
     Sym.of("∨", POWDERBLUE, null, MIDNIGHTBLUE, null),
@@ -638,7 +638,7 @@ export class Corvid extends AbstractAgent implements Animatable {
   })();
 }
 
-export class Farthapod extends AbstractAgent implements Animatable {
+export class Farthapod extends AbstractAgent implements Animated {
   #targeting: Targeting;
   constructor(color: Color) {
     super(
@@ -668,7 +668,7 @@ export class Farthapod extends AbstractAgent implements Animatable {
   static SERIALIZER = colorSerializer("Farthapod", Farthapod);
 }
 
-export class GreatOldOne extends AbstractAgent implements Animatable {
+export class GreatOldOne extends AbstractAgent implements Animated {
   static SYMBOLS = [
     Sym.of("Ⲝ", WHITE, null, BLACK, null),
     Sym.of("ξ", WHITE, null, BLACK, null),
@@ -704,7 +704,7 @@ export class GreatOldOne extends AbstractAgent implements Animatable {
   static SERIALIZER = colorSerializer("GreatOldOne", GreatOldOne);
 }
 
-export class Hooloovoo extends AbstractAgent implements Animatable {
+export class Hooloovoo extends AbstractAgent implements Animated {
   #targeting: Targeting;
   constructor() {
     super(
@@ -771,7 +771,7 @@ export class Hooloovoo extends AbstractAgent implements Animatable {
   })();
 }
 
-export class KillerBee extends AbstractAgent implements Animatable {
+export class KillerBee extends AbstractAgent implements Animated {
   #targeting: Targeting;
   constructor(color: Color) {
     super(
@@ -800,7 +800,7 @@ export class KillerBee extends AbstractAgent implements Animatable {
   static SERIALIZER = colorSerializer("KillerBee", KillerBee);
 }
 
-export class LavaWorm extends AbstractAgent implements Animatable {
+export class LavaWorm extends AbstractAgent implements Animated {
   #targeting: Targeting;
   constructor(color: Color) {
     super(
@@ -832,7 +832,7 @@ export class LavaWorm extends AbstractAgent implements Animatable {
   static SERIALIZER = colorSerializer("LavaWorm", LavaWorm);
 }
 
-export class LightningLizard extends AbstractAgent implements Animatable {
+export class LightningLizard extends AbstractAgent implements Animated {
   #targeting: Targeting;
   constructor(color: Color) {
     super(
@@ -856,7 +856,7 @@ export class LightningLizard extends AbstractAgent implements Animatable {
   static SERIALIZER = colorSerializer("LightningLizard", LightningLizard);
 }
 
-export class Optilisk extends AbstractAgent implements Animatable {
+export class Optilisk extends AbstractAgent implements Animated {
   #movTargeting: Targeting;
   #shootTargeting: Targeting;
   constructor(color: Color) {
@@ -896,7 +896,7 @@ export class Optilisk extends AbstractAgent implements Animatable {
   static SERIALIZER = colorSerializer("Optilisk", Optilisk);
 }
 
-export class Rhindle extends AbstractAgent implements Animatable {
+export class Rhindle extends AbstractAgent implements Animated {
   #targeting: Targeting;
   constructor(color: Color) {
     super(
@@ -924,7 +924,7 @@ export class Rhindle extends AbstractAgent implements Animatable {
   static SERIALIZER = colorSerializer("Rhindle", Rhindle);
 }
 
-export class Sleestak extends AbstractAgent implements Animatable {
+export class Sleestak extends AbstractAgent implements Animated {
   #movTargeting: Targeting;
   #shootTargeting: Targeting;
   constructor(color: Color) {
@@ -958,7 +958,7 @@ export class Sleestak extends AbstractAgent implements Animatable {
   static SERIALIZER = colorSerializer("Sleestak", Sleestak);
 }
 
-export class Tetrite extends AbstractAgent implements Animatable {
+export class Tetrite extends AbstractAgent implements Animated {
   generation: number;
   #targeting: Targeting;
   constructor(generation: number) {
@@ -1027,7 +1027,7 @@ export class Tetrite extends AbstractAgent implements Animatable {
   })();
 }
 
-export class Thermadon extends AbstractAgent implements Animatable {
+export class Thermadon extends AbstractAgent implements Animated {
   #movTargeting: Targeting;
   #shootTargeting: Targeting;
   constructor(color: Color) {
@@ -1066,7 +1066,7 @@ export class Thermadon extends AbstractAgent implements Animatable {
   static SERIALIZER = colorSerializer("Thermadon", Thermadon);
 }
 
-export class Triffid extends AbstractAgent implements Animatable {
+export class Triffid extends AbstractAgent implements Animated {
   #movTargeting: Targeting;
   #dartTargeting: Targeting;
   constructor(color: Color) {
@@ -1095,7 +1095,7 @@ export class Triffid extends AbstractAgent implements Animatable {
   static SERIALIZER = colorSerializer("Triffid", Triffid);
 }
 
-export class Tumbleweed extends AbstractAgent implements Animatable {
+export class Tumbleweed extends AbstractAgent implements Animated {
   direction: Direction;
   #targeting: Targeting;
   constructor(direction: Direction) {
@@ -1195,7 +1195,7 @@ export class Tumbleweed extends AbstractAgent implements Animatable {
  * On a color event it transforms back into the wrapped agent.
  * Visually it appears stone-grey; it cannot be destroyed.
  */
-export class Statue extends AgentProxy implements Animatable {
+export class Statue extends AgentProxy implements Animated {
   constructor(agent: Agent, color: Color) {
     super(agent, 0);
     this.name = `${agent.name} Statue`;
@@ -1257,7 +1257,7 @@ export class Statue extends AgentProxy implements Animatable {
  * `onFrame` is suppressed by AgentProxy for the duration. If wrapping the player,
  * the PARALYZED flag is removed on restoration.
  */
-export class Paralyzed extends AgentProxy implements Animatable {
+export class Paralyzed extends AgentProxy implements Animated {
   constructor(agent: Agent) {
     super(agent, NOT_EDITABLE);
     // Paralyzed symbol: same glyph and color, DARKVIOLET background
@@ -1276,7 +1276,7 @@ export class Paralyzed extends AgentProxy implements Animatable {
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame <= 40) {
       // Keep the wrapped player's animations running during paralysis.
-      if (this.is(PLAYER) && isAnimatable(this.agent)) {
+      if (this.is(PLAYER) && isAnimated(this.agent)) {
         this.agent.onFrame(event, cell, frame);
       }
       return;

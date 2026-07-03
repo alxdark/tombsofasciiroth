@@ -9,9 +9,8 @@ import { Piece } from "./piece.ts";
 /**
  * Base class for all agent types.
  *
- * Agents exclusively occupy a cell (one agent per cell at most). They may be
- * animate (monsters, NPCs) or static (boulders, pillars). All callbacks are
- * no-ops by default.
+ * Agents exclusively occupy a cell. They may be animate (monsters, NPCs) 
+ * or static (boulders, pillars). All callbacks are no-ops by default.
  */
 export class Agent extends Piece {
   onColorEvent(event: GameEvent, color: Color, cell: Cell) { }

@@ -1,11 +1,11 @@
-import { Cell } from "./cell.ts";
-import { TRANSIENT, TRAVERSABLE } from "./flags.ts";
 import { AnimationProxy } from "./animation-proxy.ts";
+import { Cell } from "./cell.ts";
 import { Color, NONE } from "./color.ts";
-import { Piece } from "./piece.ts";
-import { isAnimatable } from "./animatable.ts";
 import { Direction } from "./direction.ts";
 import { GameEvent } from "./event.ts";
+import { isAnimated } from "./animated.ts";
+import { Piece } from "./piece.ts";
+import { TRANSIENT, TRAVERSABLE } from "./flags.ts";
 
 export const COLUMNS = 40;
 export const ROWS = 25;
@@ -105,7 +105,7 @@ export class Board {
    */
   addAnimated(x: number, y: number, piece: Piece) {
     this.animated.push(
-      new AnimationProxy(x, y, piece, isAnimatable(piece) ? piece.randomSeed() : true),
+      new AnimationProxy(x, y, piece, isAnimated(piece) ? piece.randomSeed() : true),
     );
   }
 
@@ -250,7 +250,9 @@ export class Board {
         const cell = this.cells[x][y];
         if (!cell.hasNoEffects) {
           for (const effect of cell.effects) {
-            if (effect.not(TRANSIENT)) return true;
+            if (effect.not(TRANSIENT)) {
+              return true;
+            }
           }
         }
       }

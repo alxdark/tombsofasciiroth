@@ -2,7 +2,7 @@
  * Editor entry point.
  * Bootstraps all modules and initialises a blank board.
  */
-import { registerAllPieces } from "../game/src/pieces/registry.ts";
+import { registerAllPieces } from "../game/src/pieces/register_all_pieces.ts";
 import { Board } from "../game/src/core/board.js";
 import { editorState } from "./editor-state.js";
 import { BoardEditor } from "./board-editor.js";

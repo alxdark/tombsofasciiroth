@@ -4,7 +4,6 @@
  * Import and call `registerAllPieces()` once at startup before any
  * Registry.get() calls are made (e.g. during map deserialization).
  */
-
 import { registerBasicTerrain } from "./terrain/basic.ts";
 import { registerWaterTerrain } from "./terrain/water.ts";
 import { registerFeaturesTerrain } from "./terrain/features.ts";
@@ -24,15 +23,9 @@ export function registerAllPieces() {
   registerFeaturesTerrain();
   registerDecorators();
   registerTriggers();
-
-  // Items
   registerItems();
-
-  // Agents
   registerCreatures();
   registerTrees();
   registerNPCs();
-
-  // Effects
   registerEffects();
 }

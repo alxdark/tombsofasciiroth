@@ -91,4 +91,4 @@ export class AnimationManager {
   }
 }
 
-export const animation = new AnimationManager();
+export const animationManager = new AnimationManager();

@@ -34,7 +34,7 @@ import { GameEvent } from "../../core/event.ts";
 import { Cell } from "../../core/cell.ts";
 import { Piece } from "../../core/piece.ts";
 import { Agent } from "../../core/agent.ts";
-import { Animatable } from "../../core/animatable.ts";
+import { Animated } from "../../core/animated.ts";
 import { Item } from "../../core/item.ts";
 import { Direction } from "../../core/direction.ts";
 
@@ -85,7 +85,7 @@ export function oscillate(from: Color, to: Color, rate: number, frame: number): 
  */
 const FIRE_DAMAGE = 30;
 
-export class Fire extends Effect implements Animatable {
+export class Fire extends Effect implements Animated {
   static SYMBOLS = [
     Sym.of("ω", RED),
     Sym.of("ω", ORANGE),
@@ -147,7 +147,7 @@ export class Fire extends Effect implements Animatable {
  * A cloud of poison that applies the POISONED flag to non-resistant players.
  * Fades over 5 frames using a purple background fill.
  */
-export class PoisonCloud extends Effect implements Animatable {
+export class PoisonCloud extends Effect implements Animated {
   constructor() {
     super("Poison Cloud", [Sym.of("\u2003", NONE, PURPLE)], NONE);
   }
@@ -194,7 +194,7 @@ export class PoisonCloud extends Effect implements Animatable {
  * Oscillates from the terrain background to yellowgreen over 7 frames,
  * then removes itself. Weakens the player each tick they stand in it.
  */
-export class EnergyCloud extends Effect implements Animatable {
+export class EnergyCloud extends Effect implements Animated {
   constructor() {
     super("Energy Cloud", [Sym.of("\u2003", NONE, YELLOWGREEN)], NONE);
   }
@@ -237,7 +237,7 @@ export class EnergyCloud extends Effect implements Animatable {
 /**
  * A cloud that removes resistances from the player.
  * Rendered as a coral background fill.
- * @implements {Animatable}
+ * @implements {Animated}
  */
 export class ResistancesCloud extends Effect {
   constructor() {
@@ -296,7 +296,7 @@ export class ResistancesCloud extends Effect {
 /**
  * A single-frame hit indicator — shows an agent's glyph with a red background.
  * Created dynamically when an agent dies.
- * @implements {Animatable}
+ * @implements {Animated}
  */
 export class Hit extends Effect {
   constructor(agent: Agent) {
@@ -318,7 +318,7 @@ export class Hit extends Effect {
 /**
  * 3-frame open/unlock animation (e.g., for opening a door or chest).
  * An optional `onComplete` callback is invoked once all frames have played.
- * @implements {Animatable}
+ * @implements {Animated}
  */
 export class Open extends Effect {
   static SYMBOLS = [
@@ -356,7 +356,7 @@ export class Open extends Effect {
 
 /**
  * 5-frame smash/destroy animation (e.g., for breaking an urn or crate).
- * @implements {Animatable}
+ * @implements {Animated}
  */
 export class Smash extends Effect {
   static SYMBOLS = [
@@ -394,7 +394,7 @@ export class Smash extends Effect {
  * Generic fade effect — takes a symbol and fades it from white to black.
  * Used for death animations and teleportation.
  * An optional `onComplete` callback is invoked when the animation finishes.
- * @implements {Animatable}
+ * @implements {Animated}
  */
 export class Fade extends Effect {
   #onComplete: () => void;
@@ -431,7 +431,7 @@ export class Fade extends Effect {
  * a map file.
  *
  * Wraps an Item and a Direction; the game loop moves it one cell per tick.
- * @implements {Animatable}
+ * @implements {Animated}
  */
 export class InFlightItem extends Effect {
   item: Item;

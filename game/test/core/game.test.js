@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 // Mock animation before game.js imports it to avoid requestAnimationFrame
-vi.mock("../../src/core/animation.ts", () => ({
-  animation: {
+vi.mock("../../src/core/animation-manager.ts", () => ({
+  animationManager: {
     setContext: vi.fn(),
     start: vi.fn(),
     stop: vi.fn(),
@@ -10,7 +10,7 @@ vi.mock("../../src/core/animation.ts", () => ({
   },
 }));
 
-vi.mock("../../src/scenarios/loader.ts", () => ({
+vi.mock("../../src/persistence/loader.ts", () => ({
   loadBoard: vi.fn(),
 }));
 
@@ -53,7 +53,7 @@ import {
   VERTICAL,
   TRAVERSABLE,
 } from "../../src/core/flags.ts";
-import { loadBoard } from "../../src/scenarios/loader.ts";
+import { loadBoard } from "../../src/persistence/loader.ts";
 import {
   store,
   serializeBoard,
