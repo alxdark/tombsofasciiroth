@@ -1612,7 +1612,7 @@ export class EuclideanEngine extends Terrain implements Animatable {
       ) {
         count++;
       }
-      return false;
+      return true;
     });
     if (count >= 4) {
       event.board.visit((cell) => {
@@ -1626,7 +1626,7 @@ export class EuclideanEngine extends Terrain implements Animatable {
           );
           TerrainUtils.toggleCellState(cell, cell.terrain, cell.terrain.etState);
         }
-        return false;
+        return true;
       });
     }
   }
@@ -1686,7 +1686,7 @@ export class EuclideanTransporter extends Terrain implements Animatable {
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     const syms = EuclideanTransporter.SYMBOLS;
     // note that slowing down the animation with a mod function means that some symbols are skipped
-    if (this.etState.isOn() /*&& frame % syms.length === 0*/) {
+    if (this.etState.isOn()) {
       cell.animTerrainSymbol = syms[frame % syms.length];
       cell.board.notifyCellChange(cell);
     }
