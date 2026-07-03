@@ -17,7 +17,6 @@ import {
   PENETRABLE,
   ETHEREAL,
   HIDES_ITEMS,
-  AMMO_ENLIVENER,
   AQUATIC,
   POISONED,
   WEAK,
@@ -1051,7 +1050,7 @@ export class ForceField extends Terrain implements Animatable {
 }
 
 /**
- * Reflector — ETHEREAL|AMMO_ENLIVENER, deflects in-flight items.
+ * Reflector — ETHEREAL, deflects in-flight items.
  * Direction: north=|, northeast=/, east=—, southeast=\
  */
 export class Reflector extends Terrain {
@@ -1067,7 +1066,7 @@ export class Reflector extends Terrain {
             : "\\";
     super(
       (color !== NONE ? color.name + " " : "") + "Reflector",
-      ETHEREAL | AMMO_ENLIVENER,
+      ETHEREAL,
       color,
       Sym.of(entity, color, SILVER),
     );

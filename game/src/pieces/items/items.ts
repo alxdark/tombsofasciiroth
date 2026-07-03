@@ -6,26 +6,27 @@ import { Item } from "../../core/item.ts";
 import { Paralyzed, Pusher, Slider, Statue } from "../agents/creatures.ts";
 import { Registry } from "../../core/registry.ts";
 import {
-  MELEE_WEAPON,
-  RANGED_WEAPON,
   AMMUNITION,
-  NOT_EDITABLE,
-  REQUIRES_AMMO,
-  MEAT,
   AQUATIC,
-  LAVITIC,
-  FIRE_RESISTANT,
-  WATER_RESISTANT,
   CARNIVORE,
   DETECT_HIDDEN,
-  POISON_RESISTANT,
-  POISONED,
-  PARALYZED,
+  FIRE_RESISTANT,
+  LAVITIC,
+  MEAT,
+  MELEE_WEAPON,
+  NOT_EDITABLE,
   ORGANIC,
   PARALYSIS_RESISTANT,
+  PARALYZED,
   PLAYER,
+  POISON_RESISTANT,
+  POISONED,
+  QUEST_ITEM,
+  RANGED_WEAPON,
+  REQUIRES_AMMO,
   STONING_RESISTANT,
   TURNED_TO_STONE,
+  WATER_RESISTANT,
 } from "../../core/flags.ts";
 import {
   BLACK,
@@ -423,7 +424,7 @@ export class CopperPill extends Item {
 
 export class TerminusEst extends Item implements Animatable {
   constructor() {
-    super("Terminus Est", MELEE_WEAPON, NONE, Sym.of("†", RED, null, DARKRED, null));
+    super("Terminus Est", MELEE_WEAPON | QUEST_ITEM, NONE, Sym.of("†", RED, null, DARKRED, null));
   }
   onHit(event: GameEvent, cell: Cell, agent: Agent) {
     if (agent.changeHealth(50) === 0) {
@@ -1005,16 +1006,10 @@ export class Chalice extends Item implements Animatable {
     Sym.of("Y", WHITE),
   ];
   constructor() {
-    super("The Chalice", 0, NONE, Chalice.SYMBOLS[0]);
+    super("The Chalice", QUEST_ITEM, NONE, Chalice.SYMBOLS[0]);
   }
   randomSeed() {
     return true;
-  }
-  onDrop(event: GameEvent, cell: Cell): void {
-    event.cancelWithMessage("You need this to win the game!", cell);
-  }
-  onThrow(event: GameEvent, cell: Cell): void {
-    event.cancelWithMessage("You need this to win the game!", cell);
   }
   onFrame(_event: GameEvent, cell: Cell, frame: number) {
     cell.animItemSymbol = Chalice.SYMBOLS[frame % 5];
@@ -1036,7 +1031,7 @@ export class Chalice extends Item implements Animatable {
 export class HelmOfTheAsciiroth extends Item implements Animatable {
   #stoneray: Item;
   constructor() {
-    super("Helm of the Asciiroth", 0, NONE, Sym.of("Ω", WHITE, null, BLACK, null));
+    super("Helm of the Asciiroth", QUEST_ITEM, NONE, Sym.of("Ω", WHITE, null, BLACK, null));
     this.#stoneray = Registry.get("Stoneray") as Item;
   }
   randomSeed() {
@@ -1052,12 +1047,6 @@ export class HelmOfTheAsciiroth extends Item implements Animatable {
     }
     event.player.changeHealth(10);
     event.cancel();
-  }
-  onDrop(event: GameEvent, cell: Cell): void {
-    event.cancelWithMessage("You need this to win the game!", cell);
-  }
-  onThrow(event: GameEvent, cell: Cell): void {
-    event.cancelWithMessage("You need this to win the game!", cell);
   }
   onFrame(_event: GameEvent, cell: Cell, frame: number) {
     const outside = cell.board.outside;
