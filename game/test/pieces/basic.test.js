@@ -32,7 +32,7 @@ import {
   TRAVERSABLE,
   PENETRABLE,
   ETHEREAL,
-  AMMO_ENLIVENER,
+  QUEST_ITEM,
   AQUATIC,
   POISONED,
   WEAK,
@@ -880,9 +880,8 @@ describe("Reflector", () => {
     r = Registry.get("Reflector|east|None");
   });
 
-  it("has ETHEREAL and AMMO_ENLIVENER flags", () => {
+  it("has ETHEREAL flag", () => {
     expect(r.flags & ETHEREAL).toBeTruthy();
-    expect(r.flags & AMMO_ENLIVENER).toBeTruthy();
   });
 
   it("onEnter cancels and attempts rotation", () => {

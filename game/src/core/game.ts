@@ -601,6 +601,13 @@ export class Game {
     const item = player.bag.getSelected();
     if (!item || item.name === "Empty-handed") return;
 
+    const event = new GameEvent(player, board, this);
+    item.onThrow(event, cell);
+    if (event.isCancelled) {
+      this.showCancelMessage(event);
+      return;
+    }
+
     player.bag.remove(item);
     const projectile = new InFlightItem(item, dir, player);
     cell.addEffect(projectile);

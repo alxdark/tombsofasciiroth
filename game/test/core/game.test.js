@@ -140,6 +140,7 @@ function makeItem(overrides = {}) {
     symbol: mockSymbol,
     is: vi.fn(() => false),
     onDrop: vi.fn(),
+    onThrow: vi.fn(),
     onUse: vi.fn(),
     onFire: vi.fn(() => null),
     ...overrides,
@@ -1290,6 +1291,22 @@ describe("_throwItem", () => {
     game.throwItem(NORTH);
     expect(bag.remove).toHaveBeenCalledWith(item);
     expect(cell.addEffect).toHaveBeenCalledWith(expect.any(InFlightItem));
+  });
+
+  it("shows message and does not throw when item.onThrow cancels with message", () => {
+    const item = makeItem({
+      onThrow: vi.fn((ev) => ev.cancelWithMessage("You need that to win the game!")),
+    });
+    const bag = makeBag({ getSelected: vi.fn(() => item) });
+    game.player = makePlayer({ bag });
+    const cell = makeCell();
+    game.board = makeBoard({ getCurrentCell: vi.fn(() => cell) });
+    let msg = null;
+    events.onMessage((_c, m) => (msg = m));
+    game.throwItem(NORTH);
+    expect(bag.remove).not.toHaveBeenCalled();
+    expect(cell.addEffect).not.toHaveBeenCalled();
+    expect(msg).toBe("You need that to win the game!");
   });
 });
 
