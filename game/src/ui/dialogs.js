@@ -19,6 +19,16 @@ function wireCloseButtons(dialog) {
   });
 }
 
+/**
+ * Close any currently-open dialog(s). Only one modal dialog should ever be
+ * open at a time — call this before showing a new one so a dialog left open
+ * by a prior flow (e.g. the game ending while a scroll/help dialog was up)
+ * doesn't linger open underneath and resurface later.
+ */
+function closeAllDialogs() {
+  document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+}
+
 // ── Menu dialog ───────────────────────────────────────────────────────────────
 
 /**
@@ -28,6 +38,7 @@ function wireCloseButtons(dialog) {
  */
 export async function showMenu() {
   const hasSave = await store.hasSave();
+  closeAllDialogs();
   return new Promise((resolve) => {
     const dialog = getDialog("menu-dialog");
 
@@ -68,6 +79,7 @@ export async function showMenu() {
  * @returns {Promise<{id:string, start:string}|null>}
  */
 export function showScenarioDialog(scenarios) {
+  closeAllDialogs();
   return new Promise((resolve) => {
     const dialog = getDialog("scenario-dialog");
     const list = document.getElementById("scenario-list");
@@ -102,6 +114,7 @@ export function showScenarioDialog(scenarios) {
  */
 export async function showSaveDialog(onSave) {
   const existingSaves = await store.listSaves();
+  closeAllDialogs();
 
   const dialog = getDialog("saveload-dialog");
   const title = document.getElementById("saveload-title");
@@ -185,6 +198,7 @@ export async function showLoadDialog() {
     return null;
   }
 
+  closeAllDialogs();
   const dialog = getDialog("saveload-dialog");
   const title = document.getElementById("saveload-title");
   const confirmBtn = document.getElementById("saveload-confirm");
@@ -289,6 +303,7 @@ export async function showLoadDialog() {
  * @param {{okOnly: boolean}} [opts]
  */
 export function showConfirm(message, onConfirm, opts = {}) {
+  closeAllDialogs();
   const dialog = getDialog("confirm-dialog");
   const msgEl = document.getElementById("confirm-message");
   const yesBtn = document.getElementById("confirm-yes");
@@ -328,6 +343,7 @@ export function showConfirm(message, onConfirm, opts = {}) {
  * @param {string} title  scroll name shown in the dialog header
  */
 export function showScrollDialog(url, title) {
+  closeAllDialogs();
   const dialog = getDialog("scroll-dialog");
   const titleEl = document.getElementById("scroll-dialog-title");
   const frame = document.getElementById("scroll-frame");
@@ -350,6 +366,7 @@ export function showScrollDialog(url, title) {
  * @param {function(): void} [onClose]
  */
 export function showWinDialog(url, onClose) {
+  closeAllDialogs();
   const dialog = getDialog("win-dialog");
   const frame = document.getElementById("win-frame");
   if (frame) frame.src = url;
@@ -381,6 +398,7 @@ export function showModalMessage(message, onClose) {
 // ── Help dialog ───────────────────────────────────────────────────────────────
 
 export function showHelp() {
+  closeAllDialogs();
   const dialog = getDialog("help-dialog");
   wireCloseButtons(dialog);
   closeOnBackdrop(dialog);
