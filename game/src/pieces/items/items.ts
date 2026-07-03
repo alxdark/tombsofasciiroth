@@ -1010,6 +1010,12 @@ export class Chalice extends Item implements Animatable {
   randomSeed() {
     return true;
   }
+  onDrop(event: GameEvent, cell: Cell): void {
+    event.cancelWithMessage("You need this to win the game!", cell);
+  }
+  onThrow(event: GameEvent, cell: Cell): void {
+    event.cancelWithMessage("You need this to win the game!", cell);
+  }
   onFrame(_event: GameEvent, cell: Cell, frame: number) {
     cell.animItemSymbol = Chalice.SYMBOLS[frame % 5];
     cell.board.notifyCellChange(cell);
@@ -1048,6 +1054,9 @@ export class HelmOfTheAsciiroth extends Item implements Animatable {
     event.cancel();
   }
   onDrop(event: GameEvent, cell: Cell): void {
+    event.cancelWithMessage("You need this to win the game!", cell);
+  }
+  onThrow(event: GameEvent, cell: Cell): void {
     event.cancelWithMessage("You need this to win the game!", cell);
   }
   onFrame(_event: GameEvent, cell: Cell, frame: number) {
