@@ -39,7 +39,8 @@ function closeAllDialogs() {
  * a <dialog> after enough Escape presses regardless of preventDefault on its cancel
  * event (an anti-abuse measure so pages can't trap users behind an inescapable modal),
  * which made the menu flash closed-then-reopened under repeated Escape presses.
- * @param {{allowDismiss?: boolean}} [opts]  when false, Escape does nothing — there
+ * @param {Object} [opts]
+ * @param {boolean} [opts.allowDismiss=true]  when false, Escape does nothing — there
  *   is no game in progress to return to, so dismissing would just reopen the same menu.
  * @returns {Promise<string|null>}
  */

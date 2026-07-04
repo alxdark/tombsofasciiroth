@@ -29,12 +29,11 @@ import { TerrainUtils } from "../../src/core/terrain-utils.ts";
 import { game } from "../../src/core/game.ts";
 import { NONE, RED, BLUE, GOLD } from "../../src/core/color.ts";
 import {
-  TRAVERSABLE,
-  PENETRABLE,
-  ETHEREAL,
-  QUEST_ITEM,
   AQUATIC,
+  ETHEREAL,
+  PENETRABLE,
   POISONED,
+  TRAVERSABLE,
   WEAK,
 } from "../../src/core/flags.ts";
 import {

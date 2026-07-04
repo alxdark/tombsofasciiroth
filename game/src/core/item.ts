@@ -2,7 +2,6 @@ import { Agent } from "./agent.ts";
 import { Cell } from "./cell.ts";
 import { GameEvent } from "./event.ts";
 import { Piece } from "./piece.ts";
-import { QUEST_ITEM } from "./flags.ts";
 
 /**
  * Base class for all item types.
@@ -15,11 +14,7 @@ export class Item extends Piece {
    * The player is about to throw this item.
    * Cancel event to prevent the throw.
    */
-  onThrow(event: GameEvent, cell: Cell) {
-    if (this.is(QUEST_ITEM)) {
-      event.cancelWithMessage("You need that to win the game!", cell);
-    }
-  }
+  onThrow(event: GameEvent, cell: Cell) { }
 
   /**
    * The player is firing this item (ranged weapon).
@@ -51,11 +46,7 @@ export class Item extends Piece {
    * This item is about to be dropped.
    * Cancel event to prevent the drop.
    */
-  onDrop(event: GameEvent, cell: Cell) {
-    if (this.is(QUEST_ITEM)) {
-      event.cancelWithMessage("You need that to win the game!", cell);
-    }
-  }
+  onDrop(event: GameEvent, cell: Cell) { }
 
   /**
    * This item was selected in the player's inventory.

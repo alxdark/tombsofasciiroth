@@ -21,7 +21,6 @@ import {
   PLAYER,
   POISON_RESISTANT,
   POISONED,
-  QUEST_ITEM,
   RANGED_WEAPON,
   REQUIRES_AMMO,
   STONING_RESISTANT,
@@ -424,7 +423,7 @@ export class CopperPill extends Item {
 
 export class TerminusEst extends Item implements Animated {
   constructor() {
-    super("Terminus Est", MELEE_WEAPON | QUEST_ITEM, NONE, Sym.of("†", RED, null, DARKRED, null));
+    super("Terminus Est", MELEE_WEAPON, NONE, Sym.of("†", RED, null, DARKRED, null));
   }
   onHit(event: GameEvent, cell: Cell, agent: Agent) {
     if (agent.changeHealth(50) === 0) {
@@ -1006,7 +1005,7 @@ export class Chalice extends Item implements Animated {
     Sym.of("Y", WHITE),
   ];
   constructor() {
-    super("The Chalice", QUEST_ITEM, NONE, Chalice.SYMBOLS[0]);
+    super("The Chalice", 0, NONE, Chalice.SYMBOLS[0]);
   }
   randomSeed() {
     return true;
@@ -1031,7 +1030,7 @@ export class Chalice extends Item implements Animated {
 export class HelmOfTheAsciiroth extends Item implements Animated {
   #stoneray: Item;
   constructor() {
-    super("Helm of the Asciiroth", QUEST_ITEM, NONE, Sym.of("Ω", WHITE, null, BLACK, null));
+    super("Helm of the Asciiroth", 0, NONE, Sym.of("Ω", WHITE, null, BLACK, null));
     this.#stoneray = Registry.item("Stoneray");
   }
   randomSeed() {
