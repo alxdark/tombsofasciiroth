@@ -272,9 +272,9 @@ export class RollingBoulder extends AbstractBoulder implements Animated {
   onColorEvent(event: GameEvent, color: Color, cell: Cell) {
     if (color === this.color && this.state.isOff()) {
       cell.removeAgent(this);
-      const next = Registry.get(
+      const next = Registry.agent(
         `RollingBoulder|${this.direction.name}|${this.color.name}|on`,
-      ) as Agent;
+      );
       cell.setAgent(next);
     }
   }
@@ -337,9 +337,7 @@ export class Pusher extends AbstractAgent implements Animated {
   onColorEvent(event: GameEvent, color: Color, cell: Cell) {
     if (color === this.color && this.state.isOff()) {
       cell.removeAgent(this);
-      const next = Registry.get(
-        `Pusher|${this.direction.name}|${this.color.name}|on`,
-      ) as Pusher;
+      const next = Registry.agent(`Pusher|${this.direction.name}|${this.color.name}|on`);
       cell.setAgent(next);
     }
   }
@@ -503,12 +501,7 @@ export class Asciiroth extends AbstractAgent implements Animated {
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 4 === 0) {
-      game.agentShoot(
-        cell,
-        this,
-        Registry.get("Fireball") as Fireball,
-        this.#fireTargeting,
-      );
+      game.agentShoot(cell, this, Registry.item("Fireball"), this.#fireTargeting);
     } else if (frame % 7 === 0) {
       game.agentMove(cell, this, this.#movTargeting);
     }
@@ -540,12 +533,7 @@ export class Cephalid extends AbstractAgent implements Animated {
     if (frame % 5 === 0) game.agentMove(cell, this, this.#movTargeting);
     else if (frame % 7 === 0) {
       if (game.player?.bag.getSelected().name !== "The Mirror Shield") {
-        game.agentShoot(
-          cell,
-          this,
-          Registry.get("Stoneray") as Stoneray,
-          this.#shootTargeting,
-        );
+        game.agentShoot(cell, this, Registry.item("Stoneray"), this.#shootTargeting);
       }
     }
   }
@@ -618,7 +606,7 @@ export class Corvid extends AbstractAgent implements Animated {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([color, itemArg]: string[]) {
-      const item = typeof itemArg === "string" ? Registry.get(itemArg) as Item : itemArg;
+      const item = typeof itemArg === "string" ? Registry.item(itemArg) : itemArg;
       return new Corvid(colorByName(color) ?? NONE, item);
     }
     store(c: Corvid) {
@@ -882,12 +870,7 @@ export class Optilisk extends AbstractAgent implements Animated {
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 6 === 0) {
       if (game.player?.bag.getSelected().name !== "The Mirror Shield") {
-        game.agentShoot(
-          cell,
-          this,
-          Registry.get("Parabullet") as Parabullet,
-          this.#shootTargeting,
-        );
+        game.agentShoot(cell, this, Registry.item("Parabullet"), this.#shootTargeting);
       }
     } else if (frame % 8 === 0) {
       game.agentMove(cell, this, this.#movTargeting);
@@ -952,7 +935,7 @@ export class Sleestak extends AbstractAgent implements Animated {
     if (frame % 7 === 0) {
       game.agentMove(cell, this, this.#movTargeting);
     } else if (frame % 6 === 0) {
-      game.agentShoot(cell, this, Registry.get("Arrow") as Arrow, this.#shootTargeting);
+      game.agentShoot(cell, this, Registry.item("Arrow"), this.#shootTargeting);
     }
   }
   static SERIALIZER = colorSerializer("Sleestak", Sleestak);
@@ -1053,12 +1036,7 @@ export class Thermadon extends AbstractAgent implements Animated {
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 15 === 0) {
-      game.agentShoot(
-        cell,
-        this,
-        Registry.get("Fireball") as Fireball,
-        this.#shootTargeting,
-      );
+      game.agentShoot(cell, this, Registry.item("Fireball"), this.#shootTargeting);
     } else if (frame % 7 === 0) {
       game.agentMove(cell, this, this.#movTargeting);
     }
@@ -1084,12 +1062,7 @@ export class Triffid extends AbstractAgent implements Animated {
     if (frame % 25 === 0) {
       game.agentMove(cell, this, this.#movTargeting);
     } else if (frame % 8 === 0) {
-      game.agentShoot(
-        cell,
-        this,
-        Registry.get("PoisonDart") as PoisonDart,
-        this.#dartTargeting,
-      );
+      game.agentShoot(cell, this, Registry.item("PoisonDart"), this.#dartTargeting);
     }
   }
   static SERIALIZER = colorSerializer("Triffid", Triffid);
@@ -1229,10 +1202,9 @@ export class Statue extends AgentProxy implements Animated {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create(args: string[]) {
-      const agent =
-        typeof args[0] === "string" ? Registry.get(args[0]) : args[0];
+      const agent = Registry.agent(args[0]);
       const color = colorByName(args[1]) ?? NONE;
-      return new Statue(agent as Agent, color);
+      return new Statue(agent, color);
     }
     store(s: Statue) {
       return `Statue|${this.esc(s.agent)}|${s.color.name}`;
@@ -1290,7 +1262,7 @@ export class Paralyzed extends AgentProxy implements Animated {
   static SERIALIZER = new (class extends BaseSerializer {
     create([agentArg]: string[]) {
       const agent =
-        typeof agentArg === "string" ? Registry.get(agentArg) as Agent : agentArg;
+        typeof agentArg === "string" ? Registry.agent(agentArg) : agentArg;
       return new Paralyzed(agent);
     }
     store(p: Paralyzed) {

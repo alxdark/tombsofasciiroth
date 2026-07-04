@@ -393,9 +393,9 @@ export class Chest extends Terrain {
       if (args.length === 1)
         return new Chest(null, 1, colorByName(args[0]) ?? NONE);
       if (args.length === 2)
-        return new Chest(_ri(args[0]), 1, colorByName(args[1]) ?? NONE);
+        return new Chest(Registry.item(args[0]), 1, colorByName(args[1]) ?? NONE);
       return new Chest(
-        _ri(args[0]),
+        Registry.item(args[0]),
         parseInt(args[1]) || 1,
         colorByName(args[2]) ?? NONE,
       );
@@ -496,8 +496,8 @@ export class Crate extends Terrain {
   static SERIALIZER = new (class extends BaseSerializer {
     create(args: string[]) {
       if (args.length === 0) return new Crate(null, 1);
-      if (args.length === 1) return new Crate(_ri(args[0]), 1);
-      return new Crate(_ri(args[0]), parseInt(args[1]) || 1);
+      if (args.length === 1) return new Crate(Registry.item(args[0]), 1);
+      return new Crate(Registry.item(args[0]), parseInt(args[1]) || 1);
     }
     store(c: Crate) {
       return c.item ? `Crate|${this.esc(c.item)}|${c.count}` : "Crate";
@@ -553,11 +553,11 @@ export class Urn extends Terrain {
       cell.addItem(this.#item);
     }
     cell.addEffect(new Smash());
-    cell.setTerrain(Registry.get("Rubble|Floor") as Rubble);
+    cell.setTerrain(Registry.terrain("Rubble|Floor"));
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create(args: string[]) {
-      return new Urn(args.length > 0 ? _ri(args[0]) : null);
+      return new Urn(args.length > 0 ? Registry.item(args[0]) : null);
     }
     store(u: Urn) {
       return u.#item ? `Urn|${this.esc(u.#item)}` : "Urn";
@@ -780,7 +780,7 @@ export class Bookshelf extends Terrain {
       );
       player.bag.add(this.item);
       // Replace with empty bookshelf
-      cell.setTerrain(Registry.get("Bookshelf") as Bookshelf);
+      cell.setTerrain(Registry.terrain("Bookshelf"));
     } else {
       events.fireMessage(cell, "You find nothing on the bookshelf.");
     }
@@ -797,7 +797,7 @@ export class Bookshelf extends Terrain {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create(args: string[]) {
-      return new Bookshelf(args.length > 0 ? _ri(args[0]) as Item : null);
+      return new Bookshelf(args.length > 0 ? Registry.item(args[0]) as Item : null);
     }
     store(b: Bookshelf) {
       return b.item ? `Bookshelf|${this.esc(b.item)}` : "Bookshelf";
@@ -840,7 +840,7 @@ export class Pit extends Terrain {
     if (agent instanceof AbstractBoulder) {
       const prevCell = cell.getAdjacentCell(dir.reverse);
       prevCell?.removeAgent(agent);
-      cell.setTerrain(Registry.get("Floor") as Floor);
+      cell.setTerrain(Registry.terrain("Floor"));
       events.fireMessage(cell, "The pit is filled by the boulder");
     } else if (agent instanceof Slider || agent instanceof Pusher) {
       const prevCell = cell.getAdjacentCell(dir.reverse);
@@ -961,11 +961,6 @@ export class Pylon extends Terrain implements Animated {
       return "Room Features";
     }
   })();
-}
-
-/** Resolve an item arg: if it's a plain string key, look it up in the Registry. */
-function _ri(arg: string | Item): Item {
-  return typeof arg === "string" ? Registry.get(arg) as Item : arg;
 }
 
 export function registerFeaturesTerrain() {

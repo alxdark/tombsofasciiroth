@@ -295,7 +295,7 @@ class BubblingLava extends Terrain implements Animated {
       cell.board.notifyCellChange(cell);
     } else {
       // t === 8: flow — find a lava cell adjacent to an adjacent lava cell (two hops)
-      const lava = Registry.get("Lava") as Lava;
+      const lava = Registry.terrain("Lava");
       let dest = this.#findAdjacentLava(cell);
       if (dest) {
         dest = this.#findAdjacentLava(dest);

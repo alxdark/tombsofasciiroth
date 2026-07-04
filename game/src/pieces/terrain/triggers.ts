@@ -1,19 +1,18 @@
-import { Decorator } from "./decorators.ts";
-import { Registry } from "../../core/registry.ts";
-import { TerrainUtils } from "../../core/terrain-utils.ts";
-import { events } from "../../core/events.ts";
-import { Color, NONE, STEELBLUE, colorByName } from "../../core/color.ts";
-import { BaseSerializer } from "../../core/serializer.ts";
-import { getFlag } from "../../core/flags.ts";
-import { Terrain } from "../../core/terrain.ts";
-import { Direction } from "../../core/direction.ts";
-import { Cell } from "../../core/cell.ts";
-import { Player } from "../../core/player.ts";
-import { GameEvent } from "../../core/event.ts";
-import { Floor } from "./basic.ts";
-import { Item } from "../../core/item.ts";
 import { Agent } from "../../core/agent.ts";
-import { Piece } from "../../core/piece.ts";
+import { BaseSerializer } from "../../core/serializer.ts";
+import { Cell } from "../../core/cell.ts";
+import { Color, NONE, STEELBLUE, colorByName } from "../../core/color.ts";
+import { Decorator } from "./decorators.ts";
+import { Direction } from "../../core/direction.ts";
+import { events } from "../../core/events.ts";
+import { Floor } from "./basic.ts";
+import { GameEvent } from "../../core/event.ts";
+import { getFlag } from "../../core/flags.ts";
+import { Item } from "../../core/item.ts";
+import { Player } from "../../core/player.ts";
+import { Registry } from "../../core/registry.ts";
+import { Terrain } from "../../core/terrain.ts";
+import { TerrainUtils } from "../../core/terrain-utils.ts";
 
 /**
  * Fires a color event (and optional message) when the player steps on it.
@@ -43,7 +42,7 @@ export class Trigger extends Decorator {
   static SERIALIZER = new (class extends BaseSerializer {
     create(args: string[]) {
       return new Trigger(
-        _resolveTerrain(args[0]),
+        Registry.terrain(args[0]),
         colorByName(args[1]) ?? NONE,
         args[2] ?? null,
       );
@@ -53,7 +52,7 @@ export class Trigger extends Decorator {
       return t.message ? `${base}|${t.message}` : base;
     }
     example() {
-      return new Trigger(Registry.get("Floor") as Terrain, STEELBLUE, null);
+      return new Trigger(Registry.terrain("Floor"), STEELBLUE, null);
     }
     template() {
       return "Trigger|{terrain}|{color}|{message?}";
@@ -95,7 +94,7 @@ export class TriggerIf extends Trigger {
   static SERIALIZER = new (class extends BaseSerializer {
     create(args: string[]) {
       return new TriggerIf(
-        _resolveTerrain(args[0]),
+        Registry.terrain(args[0]),
         args[1],
         colorByName(args[2]) ?? NONE,
         args[3] ?? null,
@@ -106,7 +105,7 @@ export class TriggerIf extends Trigger {
       return t.message ? `${base}|${t.message}` : base;
     }
     example() {
-      return new TriggerIf(Registry.get("Floor") as Floor, "poisoned", STEELBLUE, null);
+      return new TriggerIf(Registry.terrain("Floor"), "poisoned", STEELBLUE, null);
     }
     template() {
       return "TriggerIf|{terrain}|{testValue}|{color}|{message?}";
@@ -155,7 +154,7 @@ export class TriggerIfNot extends Trigger {
   static SERIALIZER = new (class extends BaseSerializer {
     create(args: string[]) {
       return new TriggerIfNot(
-        _resolveTerrain(args[0]),
+        Registry.terrain(args[0]),
         args[1],
         colorByName(args[2]) ?? NONE,
         args[3] ?? null,
@@ -166,12 +165,7 @@ export class TriggerIfNot extends Trigger {
       return t.message ? `${base}|${t.message}` : base;
     }
     example() {
-      return new TriggerIfNot(
-        Registry.get("Floor") as Floor,
-        "poisoned",
-        STEELBLUE,
-        null,
-      );
+      return new TriggerIfNot(Registry.terrain("Floor"), "poisoned", STEELBLUE, null);
     }
     template() {
       return "TriggerIfNot|{terrain}|{testValue}|{color}|{message?}";
@@ -210,7 +204,7 @@ export class TriggerOnce extends Trigger {
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain, color, message]: string[]) {
       return new TriggerOnce(
-        _resolveTerrain(terrain),
+        Registry.terrain(terrain),
         colorByName(color) ?? NONE,
         message ?? null,
       );
@@ -220,7 +214,7 @@ export class TriggerOnce extends Trigger {
       return t.message ? `${base}|${t.message}` : base;
     }
     example() {
-      return new TriggerOnce(Registry.get("Floor") as Floor, STEELBLUE, null);
+      return new TriggerOnce(Registry.terrain("Floor"), STEELBLUE, null);
     }
     template() {
       return "TriggerOnce|{terrain}|{color}|{message?}";
@@ -265,7 +259,7 @@ export class TriggerOnceIf extends TriggerOnce {
   static SERIALIZER = new (class extends BaseSerializer {
     create(args: string[]) {
       return new TriggerOnceIf(
-        _resolveTerrain(args[0]),
+        Registry.terrain(args[0]),
         args[1],
         colorByName(args[2]) ?? NONE,
         args[3] ?? null,
@@ -276,12 +270,7 @@ export class TriggerOnceIf extends TriggerOnce {
       return t.message ? `${base}|${t.message}` : base;
     }
     example() {
-      return new TriggerOnceIf(
-        Registry.get("Floor") as Floor,
-        "poisoned",
-        STEELBLUE,
-        null,
-      );
+      return new TriggerOnceIf(Registry.terrain("Floor"), "poisoned", STEELBLUE, null);
     }
     template() {
       return "TriggerOnceIf|{terrain}|{testValue}|{color}|{message?}";
@@ -327,7 +316,7 @@ export class TriggerOnceIfNot extends TriggerOnce {
   static SERIALIZER = new (class extends BaseSerializer {
     create(args: string[]) {
       return new TriggerOnceIfNot(
-        _resolveTerrain(args[0]),
+        Registry.terrain(args[0]),
         args[1],
         colorByName(args[2]) ?? NONE,
         args[3] ?? null,
@@ -338,12 +327,7 @@ export class TriggerOnceIfNot extends TriggerOnce {
       return t.message ? `${base}|${t.message}` : base;
     }
     example() {
-      return new TriggerOnceIfNot(
-        Registry.get("Floor") as Floor,
-        "poisoned",
-        STEELBLUE,
-        null,
-      );
+      return new TriggerOnceIfNot(Registry.terrain("Floor"), "poisoned", STEELBLUE, null);
     }
     template() {
       return "TriggerOnceIfNot|{terrain}|{testValue}|{color}|{message?}";
@@ -392,7 +376,7 @@ export class TriggerOnceOnDrop extends Decorator {
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain, color, itemName]: string[]) {
       return new TriggerOnceOnDrop(
-        _resolveTerrain(terrain),
+        Registry.terrain(terrain),
         colorByName(color) ?? NONE,
         itemName,
       );
@@ -401,11 +385,7 @@ export class TriggerOnceOnDrop extends Decorator {
       return `TriggerOnceOnDrop|${this.esc(t.terrain)}|${t.color.name}|${t.itemName}`;
     }
     example() {
-      return new TriggerOnceOnDrop(
-        Registry.get("Floor") as Floor,
-        STEELBLUE,
-        "GoldCoin",
-      );
+      return new TriggerOnceOnDrop(Registry.terrain("Floor"), STEELBLUE, "GoldCoin");
     }
     template() {
       return "TriggerOnceOnDrop|{terrain}|{color}|{itemName}";
@@ -460,7 +440,7 @@ export class TriggerOnceOnPickup extends Decorator {
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain, color, flagStr]: string[]) {
       return new TriggerOnceOnPickup(
-        _resolveTerrain(terrain),
+        Registry.terrain(terrain),
         colorByName(color) ?? NONE,
         flagStr,
       );
@@ -470,7 +450,7 @@ export class TriggerOnceOnPickup extends Decorator {
     }
     example() {
       return new TriggerOnceOnPickup(
-        Registry.get("Floor") as Floor,
+        Registry.terrain("Floor"),
         STEELBLUE,
         "Gold Coin",
       );
@@ -493,14 +473,6 @@ export function registerTriggers() {
   Registry.register("TriggerOnceIfNot", TriggerOnceIfNot.SERIALIZER);
   Registry.register("TriggerOnceOnDrop", TriggerOnceOnDrop.SERIALIZER);
   Registry.register("TriggerOnceOnPickup", TriggerOnceOnPickup.SERIALIZER);
-}
-
-/** Resolve a terrain arg that may be either a plain string key or an already-resolved Piece. */
-function _resolveTerrain(arg: string | Terrain): Terrain {
-  if (typeof arg === "string") {
-    return Registry.get(arg) as Terrain;
-  }
-  return arg;
 }
 
 function _playerHas(player: Player, test: string) {

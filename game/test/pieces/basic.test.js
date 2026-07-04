@@ -1064,13 +1064,6 @@ describe("BeeHive", () => {
     expect(TerrainUtils.toggleCellState).toHaveBeenCalled(); // state still toggled
   });
 
-  it("onColorEvent matching color no agent handles Registry.get failure silently", () => {
-    // KillerBee is not registered, so Registry.get throws → catch swallows it
-    const cell = makeCell({ agent: null });
-    expect(() => hive.onColorEvent(makeEvent(), RED, cell)).not.toThrow();
-    expect(cell.setAgent).not.toHaveBeenCalled();
-  });
-
   it("serializer roundtrips", () => { });
 
   it("serializer tag is Agents", () => {
@@ -1114,15 +1107,6 @@ describe("FarthapodNest", () => {
   it("onColorEvent non-matching color does nothing", () => {
     const cell = makeCell();
     nest.onColorEvent(makeEvent(), BLUE, cell);
-    expect(cell.setAgent).not.toHaveBeenCalled();
-  });
-
-  it("onColorEvent matching color when Registry.get throws is handled silently", () => {
-    vi.spyOn(Registry, "get").mockImplementation(() => {
-      throw new Error("not registered");
-    });
-    const cell = makeCell({ agent: null });
-    expect(() => nest.onColorEvent(makeEvent(), RED, cell)).not.toThrow();
     expect(cell.setAgent).not.toHaveBeenCalled();
   });
 

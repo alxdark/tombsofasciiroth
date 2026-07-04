@@ -144,7 +144,7 @@ export function deserializePlayer(data: any, player: Player) {
   player.bag.entries.length = 1;
 
   for (const entry of data.bagEntries ?? []) {
-    const item = Registry.get(entry.key);
+    const item = Registry.item(entry.key);
     if (!(item instanceof Item)) continue;
     for (let i = 0; i < (entry.count ?? 1); i++) {
       player.bag.add(item);

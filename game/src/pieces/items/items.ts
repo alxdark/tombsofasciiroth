@@ -161,11 +161,11 @@ export class Chalk extends Item {
     const current = event.board.getCurrentCell();
     if (current) {
       const terrain = current.terrain;
-      if (terrain === Registry.get("Floor")) {
-        current.setTerrain(Registry.get("ChalkedFloor") as Terrain);
+      if (terrain === Registry.terrain("Floor")) {
+        current.setTerrain(Registry.terrain("ChalkedFloor"));
         events.fireMessage(current, "You mark the floor");
-      } else if (terrain === Registry.get("ChalkedFloor")) {
-        current.setTerrain(Registry.get("Floor") as Terrain);
+      } else if (terrain === Registry.terrain("ChalkedFloor")) {
+        current.setTerrain(Registry.terrain("Floor"));
         events.fireMessage(current, "You wipe the chalk off the floor");
       }
     }
@@ -539,7 +539,7 @@ export class Bow extends Item {
   #arrow: Arrow | undefined;
   constructor() {
     super("Bow", RANGED_WEAPON, NONE, Sym.of(")", SADDLEBROWN));
-    this.#arrow = Registry.get("Arrow") as Arrow;
+    this.#arrow = Registry.item("Arrow");
   }
   onFire(): Arrow {
     return this.#arrow!;
@@ -632,7 +632,7 @@ export class Sling extends Item {
   #rock: Item;
   constructor() {
     super("Sling", RANGED_WEAPON, NONE, Sym.of("ϑ", SADDLEBROWN));
-    this.#rock = Registry.get("SlingRock") as Item;
+    this.#rock = Registry.item("SlingRock");
   }
   onFire(_event: GameEvent): Item | null {
     return this.#rock;
@@ -667,7 +667,7 @@ export class AmmoBow extends Item implements HasAmmo {
   #arrow: Item;
   constructor() {
     super("Bow", RANGED_WEAPON | REQUIRES_AMMO, NONE, Sym.of(")", SADDLEBROWN));
-    this.#arrow = Registry.get("Arrow") as Item;
+    this.#arrow = Registry.item("Arrow");
   }
   onFire(event: GameEvent): Item | null {
     return assessAmmo(event, this, this.#arrow);
@@ -710,7 +710,7 @@ export class AmmoGun extends Item implements HasAmmo {
       NONE,
       Sym.of("¬", WHITE, null, BLACK, null),
     );
-    this.#bullet = Registry.get("Bullet") as Item;
+    this.#bullet = Registry.item("Bullet");
   }
   onFire(event: GameEvent): Item | null {
     return assessAmmo(event, this, this.#bullet);
@@ -748,7 +748,7 @@ export class AmmoParalyzer extends Item implements HasAmmo {
   #bullet: Item;
   constructor() {
     super("Paralyzer", RANGED_WEAPON | REQUIRES_AMMO, NONE, Sym.of("¬", DARKVIOLET));
-    this.#bullet = Registry.get("Parabullet") as Item;
+    this.#bullet = Registry.item("Parabullet");
   }
   onFire(event: GameEvent): Item | null {
     return assessAmmo(event, this, this.#bullet);
@@ -786,7 +786,7 @@ export class AmmoSling extends Item implements HasAmmo {
   #rock: Item;
   constructor() {
     super("Sling", RANGED_WEAPON | REQUIRES_AMMO, NONE, Sym.of("ϑ", SADDLEBROWN));
-    this.#rock = Registry.get("SlingRock") as Item;
+    this.#rock = Registry.item("SlingRock");
   }
   onFire(event: GameEvent): Item | null {
     return assessAmmo(event, this, this.#rock);
@@ -801,7 +801,7 @@ export class AmmoSling extends Item implements HasAmmo {
     }
   }
   getAmmoType(): Item {
-    return Registry.get("Rock") as Item;
+    return Registry.item("Rock");
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -1032,7 +1032,7 @@ export class HelmOfTheAsciiroth extends Item implements Animated {
   #stoneray: Item;
   constructor() {
     super("Helm of the Asciiroth", QUEST_ITEM, NONE, Sym.of("Ω", WHITE, null, BLACK, null));
-    this.#stoneray = Registry.get("Stoneray") as Item;
+    this.#stoneray = Registry.item("Stoneray");
   }
   randomSeed() {
     return true;
@@ -1308,7 +1308,7 @@ export class Gun extends Item {
     super("Gun", RANGED_WEAPON, NONE, Sym.of("¬", WHITE, null, BLACK, null));
   }
   onFire(_event: GameEvent): Item | null {
-    return Registry.get("Bullet") as Item;
+    return Registry.item("Bullet");
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
@@ -1364,7 +1364,7 @@ export class Paralyzer extends Item {
     super("Paralyzer", RANGED_WEAPON, NONE, Sym.of("¬", DARKVIOLET));
   }
   onFire(_event: GameEvent): Item | null {
-    return Registry.get("Parabullet") as Item;
+    return Registry.item("Parabullet");
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
@@ -1491,7 +1491,7 @@ export class Agentray extends Item {
       return `Agentray|${Registry.serialize(a.agent).replace(/\|/g, "^")}`;
     }
     example() {
-      return new Agentray(Registry.get("Sleestak") as Agent);
+      return new Agentray(Registry.agent("Sleestak"));
     }
     template(_id: string) {
       return "Agentray|{agent}";

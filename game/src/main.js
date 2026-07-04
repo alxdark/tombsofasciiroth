@@ -119,7 +119,7 @@ async function startNewGame() {
   const scenarioURL = `../public/scenarios/${chosen.id}/`;
   try {
     await game.newGame(chosen.start, scenarioURL);
-    setStatus(`Playing: ${chosen.name}`);
+    setStatus(`Scenario: ${chosen.name}`);
     return true;
   } catch (e) {
     console.error("Failed to start game:", e);

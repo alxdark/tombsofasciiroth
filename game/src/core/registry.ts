@@ -2,6 +2,9 @@ import { NOT_EDITABLE } from "./flags.ts";
 import { Effect } from "./effect.ts";
 import { Serializer } from "./serializer.ts";
 import { Piece } from "./piece.ts";
+import { Item } from "./item.ts";
+import { Agent } from "./agent.ts";
+import { Terrain } from "./terrain.ts";
 
 /**
  * Registry — singleton cache for all piece instances.
@@ -13,7 +16,7 @@ import { Piece } from "./piece.ts";
  *
  * Usage:
  *   Registry.register("Floor", Floor.SERIALIZER);
- *   const floor = Registry.get("Floor");
+ *   const floor = Registry.terrain("Floor");
  *   Registry.serialize(floor); // → "Floor"
  */
 
@@ -25,6 +28,22 @@ export const Registry = {
   /** Register a Serializer for a type ID. */
   register(typeId: string, serializer: Serializer) {
     _serializers.set(typeId, serializer);
+  },
+
+  item(key: string | Item): Item {
+    return typeof key === "string" ? this.get(key) as Item : key;
+  },
+
+  agent(key: string | Agent): Agent {
+    return typeof key === "string" ? this.get(key) as Agent : key;
+  },
+
+  terrain(key: string | Terrain): Terrain {
+    return typeof key === "string" ? this.get(key) as Terrain : key;
+  },
+
+  effect(key: string | Effect): Effect {
+    return typeof key === "string" ? this.get(key) as Effect : key;
   },
 
   /**

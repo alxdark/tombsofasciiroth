@@ -152,7 +152,7 @@ export class NPC extends AbstractAgent implements Animated {
       ) {
         let key = Registry.serialize(agent);
         key = key.replace(/\boff\b/g, "on");
-        const hostile = Registry.get(key) as Agent;
+        const hostile = Registry.agent(key);
         if (hostile) cell.setAgent(hostile);
       }
       return false;
@@ -363,12 +363,7 @@ export class Archer extends NPC {
       game.agentMove(cell, this, Archer.#ATTACK_TARGETING);
     }
     if (frame % 5 === 0) {
-      game.agentShoot(
-        cell,
-        this,
-        Registry.get("Arrow") as Arrow,
-        Archer.#FIRE_TARGETING,
-      );
+      game.agentShoot(cell, this, Registry.item("Arrow"), Archer.#FIRE_TARGETING);
     }
   }
   static SERIALIZER = makeNpcSerializer("Archer", Archer);
@@ -418,12 +413,7 @@ export class Rifleman extends NPC {
       game.agentMove(cell, this, Rifleman.#ATTACK_TARGETING);
     }
     if (frame % 5 === 0) {
-      game.agentShoot(
-        cell,
-        this,
-        Registry.get("Bullet") as Bullet,
-        Rifleman.#FIRE_TARGETING,
-      );
+      game.agentShoot(cell, this, Registry.item("Bullet"), Rifleman.#FIRE_TARGETING);
     }
   }
   static SERIALIZER = makeNpcSerializer("Rifleman", Rifleman);
@@ -470,10 +460,7 @@ export class Wizard extends NPC {
   }
   hostileTurn(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 5 === 0) {
-      const ammo =
-        Math.random() * 3 < 1
-          ? Registry.get("Parabullet") as Parabullet
-          : Registry.get("Fireball") as Fireball;
+      const ammo = Math.random() * 3 < 1 ? Registry.item("Parabullet") : Registry.item("Fireball");
       game.agentShoot(cell, this, ammo, Wizard.#FIRE_TARGETING);
     } else if (frame % 7 === 0) {
       game.agentMove(cell, this, Wizard.#ATTACK_TARGETING);

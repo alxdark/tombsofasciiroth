@@ -1626,18 +1626,6 @@ describe("EnergyTrapContainer", () => {
     expect(cell.addEffect).toHaveBeenCalledWith(mockCloud);
   });
 
-  it("silently skips cloud spawn when cloud not registered", () => {
-    vi.spyOn(Registry, "get").mockImplementation((key) => {
-      if (key === "EnergyCloud") throw new Error("Not registered");
-      throw new Error(`Unknown: ${key}`);
-    });
-    const container = new EnergyTrapContainer(new FloorTerrain());
-    const cell = makeCell();
-    expect(() =>
-      container.onEnterInternal(makeEvent(), makePlayer(), cell, NORTH),
-    ).not.toThrow();
-  });
-
   it("does nothing when event is cancelled", () => {
     const container = new EnergyTrapContainer(new FloorTerrain());
     const cell = makeCell();

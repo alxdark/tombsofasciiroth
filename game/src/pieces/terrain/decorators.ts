@@ -207,8 +207,8 @@ export class DualTerrain extends Terrain {
   static SERIALIZER = new (class extends BaseSerializer {
     create([t1, t2, state, color]: string[]) {
       return new DualTerrain(
-        _rt(t1),
-        _rt(t2),
+        Registry.terrain(t1),
+        Registry.terrain(t2),
         stateFromString(state),
         colorByName(color) ?? NONE,
       );
@@ -217,12 +217,7 @@ export class DualTerrain extends Terrain {
       return `DualTerrain|${this.esc(d.terrain1)}|${this.esc(d.terrain2)}|${d.state.name}|${d.color.name}`;
     }
     example() {
-      return new DualTerrain(
-        Registry.get("Floor") as Floor,
-        Registry.get("Wall") as Wall,
-        stateFromString("on"),
-        NONE,
-      );
+      return new DualTerrain(Registry.terrain("Floor"), Registry.terrain("Wall"), stateFromString("on"), NONE);
     }
     template() {
       return "DualTerrain|{terrain}|{terrain}|{state}|{color}";
@@ -260,13 +255,13 @@ export class Sign extends Decorator {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain, message]: string[]) {
-      return new Sign(_rt(terrain), message);
+      return new Sign(Registry.terrain(terrain), message);
     }
     store(s: Sign) {
       return `Sign|${this.esc(s.terrain)}|${s.message}`;
     }
     example() {
-      return new Sign(Registry.get("Floor") as Floor, "Hello!");
+      return new Sign(Registry.terrain("Floor"), "Hello!");
     }
     template() {
       return "Sign|{terrain}|{message}";
@@ -295,10 +290,10 @@ export class Rubble extends Decorator {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain]: string[]) {
-      return new Rubble(_rt(terrain));
+      return new Rubble(Registry.terrain(terrain));
     }
     example() {
-      return new Rubble(Registry.get("Floor") as Floor);
+      return new Rubble(Registry.terrain("Floor"));
     }
     store(s: Rubble) {
       return `Rubble|${this.esc(s.terrain)}`;
@@ -339,7 +334,7 @@ export class Flagger extends Decorator {
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain, color, flagStr]: string[]) {
       return new Flagger(
-        _rt(terrain),
+        Registry.terrain(terrain),
         colorByName(color) ?? NONE,
         getFlag(flagStr),
       );
@@ -348,7 +343,7 @@ export class Flagger extends Decorator {
       return `Flagger|${this.esc(f.terrain)}|${f.color.name}|${description(f.flag)}`;
     }
     example() {
-      return new Flagger(Registry.get("Floor") as Floor, NONE, POISONED);
+      return new Flagger(Registry.terrain("Floor"), NONE, POISONED);
     }
     template() {
       return "Flagger|{terrain}|{color}|{flag}";
@@ -391,7 +386,7 @@ export class Unflagger extends Decorator {
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain, color, flagStr]: string[]) {
       return new Unflagger(
-        _rt(terrain),
+        Registry.terrain(terrain),
         colorByName(color) ?? NONE,
         getFlag(flagStr),
       );
@@ -400,7 +395,7 @@ export class Unflagger extends Decorator {
       return `Unflagger|${this.esc(f.terrain)}|${f.color.name}|${description(f.flag)}`;
     }
     example() {
-      return new Unflagger(Registry.get("Floor") as Floor, NONE, POISONED);
+      return new Unflagger(Registry.terrain("Floor"), NONE, POISONED);
     }
     template() {
       return "Unflagger|{terrain}|{color}|{flag}";
@@ -438,13 +433,13 @@ export class Messenger extends Decorator {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain, color, message]: string[]) {
-      return new Messenger(_rt(terrain), colorByName(color) ?? NONE, message);
+      return new Messenger(Registry.terrain(terrain), colorByName(color) ?? NONE, message);
     }
     store(m: Messenger) {
       return `Messenger|${this.esc(m.terrain)}|${m.color.name}|${m.message}`;
     }
     example() {
-      return new Messenger(Registry.get("Floor") as Floor, NONE, "Hello!");
+      return new Messenger(Registry.terrain("Floor"), NONE, "Hello!");
     }
     template() {
       return "Messenger|{terrain}|{color}|{message}";
@@ -481,13 +476,13 @@ export class Equipper extends Decorator {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain, color, item]: string[]) {
-      return new Equipper(_rt(terrain), colorByName(color) ?? NONE, _ri(item));
+      return new Equipper(Registry.terrain(terrain), colorByName(color) ?? NONE, Registry.item(item));
     }
     store(e: Equipper) {
       return `Equipper|${this.esc(e.terrain)}|${e.color.name}|${this.esc(e.item)}`;
     }
     example() {
-      return new Equipper(Registry.get("Floor") as Floor, RED, Registry.get("Crowbar") as Crowbar);
+      return new Equipper(Registry.terrain("Floor"), RED, Registry.item("Crowbar"));
     }
     template() {
       return "Equipper|{terrain}|{color}|{item}";
@@ -526,16 +521,16 @@ export class Unequipper extends Decorator {
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain, color, item]: string[]) {
       return new Unequipper(
-        _rt(terrain),
+        Registry.terrain(terrain),
         colorByName(color) ?? NONE,
-        _ri(item),
+        Registry.item(item),
       );
     }
     store(e: Unequipper) {
       return `Unequipper|${this.esc(e.terrain)}|${e.color.name}|${this.esc(e.item)}`;
     }
     example() {
-      return new Unequipper(Registry.get("Floor") as Floor, RED, Registry.get("Crowbar") as Crowbar);
+      return new Unequipper(Registry.terrain("Floor"), RED, Registry.item("Crowbar"));
     }
     template() {
       return "Unequipper|{terrain}|{color}|{item}";
@@ -573,7 +568,7 @@ export class ColorRelay extends Decorator {
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain, color, relayTo]: string[]) {
       return new ColorRelay(
-        _rt(terrain),
+        Registry.terrain(terrain),
         colorByName(color) ?? NONE,
         colorByName(relayTo) ?? NONE,
       );
@@ -582,7 +577,7 @@ export class ColorRelay extends Decorator {
       return `ColorRelay|${this.esc(cr.terrain)}|${cr.color.name}|${cr.relayTo.name}`;
     }
     example() {
-      return new ColorRelay(Registry.get("Floor") as Floor, NONE, NONE);
+      return new ColorRelay(Registry.terrain("Floor"), NONE, NONE);
     }
     template() {
       return "ColorRelay|{terrain}|{fromColor}|{toColor}";
@@ -619,13 +614,13 @@ export class EndGame extends Decorator {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain, color, url]: string[]) {
-      return new EndGame(_rt(terrain), colorByName(color) ?? NONE, url);
+      return new EndGame(Registry.terrain(terrain), colorByName(color) ?? NONE, url);
     }
     store(w: EndGame) {
       return `EndGame|${this.esc(w.terrain)}|${w.color.name}|${w.url}`;
     }
     example() {
-      return new EndGame(Registry.get("Floor") as Floor, NONE, "win.html");
+      return new EndGame(Registry.terrain("Floor"), NONE, "win.html");
     }
     template() {
       return "EndGame|{terrain}|{color}|{url}";
@@ -669,9 +664,9 @@ export class PieceCreator extends Decorator {
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain, color, piece, atOrigin]: string[]) {
       return new PieceCreator(
-        _rt(terrain),
+        Registry.terrain(terrain),
         colorByName(color) ?? NONE,
-        _ri(piece),
+        Registry.item(piece),
         atOrigin === "true",
       );
     }
@@ -681,7 +676,7 @@ export class PieceCreator extends Decorator {
       return `PieceCreator|${this.esc(pc.terrain)}|${pc.color.name}|${pieceKey}|${pc.atOrigin}`;
     }
     example() {
-      return new PieceCreator(Registry.get("Floor") as Floor, NONE, Registry.get("Crowbar") as Crowbar, false);
+      return new PieceCreator(Registry.terrain("Floor"), NONE, Registry.item("Crowbar"), false);
     }
     template() {
       return "PieceCreator|{terrain}|{color}|{piece}|{atOrigin}";
@@ -732,13 +727,13 @@ export class AgentDestroyer extends Decorator {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain, color]: string[]) {
-      return new AgentDestroyer(_rt(terrain), colorByName(color) ?? NONE);
+      return new AgentDestroyer(Registry.terrain(terrain), colorByName(color) ?? NONE);
     }
     store(ad: AgentDestroyer) {
       return `AgentDestroyer|${this.esc(ad.terrain)}|${ad.color.name}`;
     }
     example() {
-      return new AgentDestroyer(Registry.get("Floor") as Floor, NONE);
+      return new AgentDestroyer(Registry.terrain("Floor"), NONE);
     }
     template() {
       return "AgentDestroyer|{terrain}|{color}";
@@ -786,7 +781,7 @@ export class PlayerGate extends Decorator {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create(args: string[]) {
-      return new PlayerGate(_rt(args[0]), args[1], args[2] ?? null);
+      return new PlayerGate(Registry.terrain(args[0]), args[1], args[2] ?? null);
     }
     store(pg: PlayerGate) {
       return pg.message
@@ -794,7 +789,7 @@ export class PlayerGate extends Decorator {
         : `PlayerGate|${this.esc(pg.terrain)}|${pg.testable}`;
     }
     example() {
-      return new PlayerGate(Registry.get("Floor") as Floor, POISONED, null);
+      return new PlayerGate(Registry.terrain("Floor"), POISONED, null);
     }
     template() {
       return "PlayerGate|{terrain}|{testable}|{message?}";
@@ -844,13 +839,13 @@ export class AgentGate extends Decorator {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain]: string[]) {
-      return new AgentGate(_rt(terrain));
+      return new AgentGate(Registry.terrain(terrain));
     }
     store(ag: AgentGate) {
       return `AgentGate|${this.esc(ag.terrain)}`;
     }
     example() {
-      return new AgentGate(Registry.get("Floor") as Floor);
+      return new AgentGate(Registry.terrain("Floor"));
     }
     template() {
       return "AgentGate|{terrain}";
@@ -910,13 +905,13 @@ export class Mimic extends Decorator {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([appearsAs, actual, color]: string[]) {
-      return new Mimic(_rt(appearsAs), _rt(actual), colorByName(color) ?? NONE);
+      return new Mimic(Registry.terrain(appearsAs), Registry.terrain(actual), colorByName(color) ?? NONE);
     }
     store(m: Mimic) {
       return `Mimic|${this.esc(m.appearsAs)}|${this.esc(m.terrain)}|${m.color.name}`;
     }
     example() {
-      return new Mimic(Registry.get("Floor") as Floor, Registry.get("Wall") as Wall, NONE);
+      return new Mimic(Registry.terrain("Floor"), Registry.terrain("Wall"), NONE);
     }
     template() {
       return "Mimic|{appearsAsTerrain}|{actualTerrain}|{color}";
@@ -930,7 +925,7 @@ export class Mimic extends Decorator {
 /** SecretPassage — looks like Wall but is traversable like Floor. */
 export class SecretPassage extends Mimic {
   constructor() {
-    super(Registry.get("Wall") as Wall, Registry.get("Floor") as Floor, NONE);
+    super(Registry.terrain("Wall"), Registry.terrain("Floor"), NONE);
   }
   canEnter(agent: Agent, cell: Cell, direction: Direction) {
     if (is(PLAYER, agent.flags)) {
@@ -974,7 +969,7 @@ export class SecretPassage extends Mimic {
  */
 export class PitTrap extends Mimic {
   constructor() {
-    super(Registry.get("Floor") as Floor, Registry.get("Pit") as Pit, NONE);
+    super(Registry.terrain("Floor"), Registry.terrain("Pit"), NONE);
   }
   // PitTrap looks and behaves like Floor for entry purposes. canEnter must
   // return true so the JS movement loop lets the player (and boulders) onto
@@ -1005,7 +1000,7 @@ export class PitTrap extends Mimic {
     if (agent instanceof AbstractBoulder) {
       const prevCell = cell.getAdjacentCell(dir.reverse);
       prevCell?.removeAgent(agent);
-      cell.setTerrain(Registry.get("Floor") as Floor);
+      cell.setTerrain(Registry.terrain("Floor"));
       events.fireMessage(cell, "The boulder fills a hidden pit!");
     } else if (agent instanceof Slider || agent instanceof Pusher) {
       const prevCell = cell.getAdjacentCell(dir.reverse);
@@ -1020,7 +1015,7 @@ export class PitTrap extends Mimic {
   }
   onAdjacentTo(event: GameEvent, cell: Cell) {
     if (event.player.is(DETECT_HIDDEN)) {
-      cell.animTerrainSymbol = (Registry.get("Pit") as Pit).symbol;
+      cell.animTerrainSymbol = (Registry.terrain("Pit")).symbol;
       cell.board.notifyCellChange(cell);
     }
   }
@@ -1064,12 +1059,8 @@ class TrapContainerBase extends Decorator {
     }
     // Spawn cloud effect
     const cloudKey = this.cloudType;
-    try {
-      const cloud = Registry.get(cloudKey) as Effect;
-      cell.addEffect(cloud);
-    } catch (_) {
-      /* cloud not yet registered */
-    }
+    const cloud = Registry.effect(cloudKey);
+    cell.addEffect(cloud);
   }
 }
 
@@ -1085,13 +1076,13 @@ export class EnergyTrapContainer extends TrapContainerBase {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain]: string[]) {
-      return new EnergyTrapContainer(_rt(terrain));
+      return new EnergyTrapContainer(Registry.terrain(terrain));
     }
     store(tc: EnergyTrapContainer) {
       return `EnergyTrapContainer|${this.esc(tc.terrain)}`;
     }
     example() {
-      return new EnergyTrapContainer(Registry.get("Floor") as Floor);
+      return new EnergyTrapContainer(Registry.terrain("Floor"));
     }
     template() {
       return "EnergyTrapContainer|{terrain}";
@@ -1113,13 +1104,13 @@ export class PoisonTrapContainer extends TrapContainerBase {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain]: string[]) {
-      return new PoisonTrapContainer(_rt(terrain));
+      return new PoisonTrapContainer(Registry.terrain(terrain));
     }
     store(tc: PoisonTrapContainer) {
       return `PoisonTrapContainer|${this.esc(tc.terrain)}`;
     }
     example() {
-      return new PoisonTrapContainer(Registry.get("Floor") as Floor);
+      return new PoisonTrapContainer(Registry.terrain("Floor"));
     }
     template() {
       return "PoisonTrapContainer|{terrain}";
@@ -1141,13 +1132,13 @@ export class ResistancesTrapContainer extends TrapContainerBase {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain]: string[]) {
-      return new ResistancesTrapContainer(_rt(terrain));
+      return new ResistancesTrapContainer(Registry.terrain(terrain));
     }
     store(tc: ResistancesTrapContainer) {
       return `ResistancesTrapContainer|${this.esc(tc.terrain)}`;
     }
     example() {
-      return new ResistancesTrapContainer(Registry.get("Floor") as Floor);
+      return new ResistancesTrapContainer(Registry.terrain("Floor"));
     }
     template() {
       return "ResistancesTrapContainer|{terrain}";
@@ -1206,13 +1197,13 @@ export class Cliff extends Decorator {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain]: string[]) {
-      return new Cliff(_rt(terrain));
+      return new Cliff(Registry.terrain(terrain));
     }
     store(c: Cliff) {
       return `Cliff|${this.esc(c.terrain)}`;
     }
     example() {
-      return new Cliff(Registry.get("Floor") as Floor);
+      return new Cliff(Registry.terrain("Floor"));
     }
     template() {
       return "Cliff|{terrain}";
@@ -1265,7 +1256,7 @@ export class Timer extends Decorator implements Animated {
   static SERIALIZER = new (class extends BaseSerializer {
     create(args: string[]) {
       return new Timer(
-        _rt(args[0]),
+        Registry.terrain(args[0]),
         colorByName(args[1]) ?? NONE,
         parseInt(args[2]) || 1,
       );
@@ -1274,7 +1265,7 @@ export class Timer extends Decorator implements Animated {
       return `Timer|${this.esc(t.terrain)}|${t.color.name}|${t.frames}`;
     }
     example() {
-      return new Timer(Registry.get("Floor") as Floor, NONE, 10);
+      return new Timer(Registry.terrain("Floor"), NONE, 10);
     }
     template() {
       return "Timer|{terrain}|{color}|{frames}";
@@ -1311,13 +1302,4 @@ export function registerDecorators() {
   );
   Registry.register("Cliff", Cliff.SERIALIZER);
   Registry.register("Timer", Timer.SERIALIZER);
-}
-
-/** Resolve a terrain arg that may be a plain string key or an already-resolved Piece. */
-function _rt(arg: string | Terrain): Terrain {
-  return typeof arg === "string" ? Registry.get(arg) as Terrain : arg;
-}
-
-function _ri(arg: string | Item): Item {
-  return typeof arg === "string" ? Registry.get(arg) as Item : arg;
 }

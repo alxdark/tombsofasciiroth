@@ -581,7 +581,7 @@ export class Bridge extends Terrain {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create(args: string[]) {
-      return new Bridge(_rt(args[0]) as Terrain);
+      return new Bridge(Registry.terrain(args[0]) as Terrain);
     }
     store(b: Bridge) {
       return `Bridge|${this.esc(b.terrain)}`;
@@ -861,7 +861,7 @@ export class WishingWell extends Terrain {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create(args: string[]) {
-      return new WishingWell(_rt(args[0]) as Terrain, stateFromString(args[1]) ?? ON);
+      return new WishingWell(Registry.terrain(args[0]), stateFromString(args[1]) ?? ON);
     }
     store(w: WishingWell) {
       return `WishingWell|${this.esc(w.terrain)}|${w.#state.name}`;
@@ -1021,14 +1021,14 @@ export class ForceField extends Terrain implements Animated {
     create(args: string[]) {
       if (args.length >= 4) {
         return new ForceField(
-          _rt(args[0]) as Terrain,
+          Registry.terrain(args[0]),
           directionByName(args[1]) ?? DIR_NONE,
           colorByName(args[2]) ?? NONE,
           stateFromString(args[3]) ?? ON,
         );
       }
       return new ForceField(
-        Registry.get("Floor") as Floor,
+        Registry.terrain("Floor"),
         directionByName(args[0]) ?? DIR_NONE,
         colorByName(args[1]) ?? NONE,
         stateFromString(args[2]) ?? ON,
@@ -1090,14 +1090,10 @@ export class Reflector extends Terrain {
     const curName = this.reflectorDir.name;
     const idx = dirNames.indexOf(curName);
     const nextName = dirNames[(idx + 1) % dirNames.length];
-    try {
-      const key = Registry.serialize(this);
-      const parts = key.split("|");
-      const colorPart = parts[2] ?? parts[1];
-      cell.setTerrain(Registry.get(`Reflector|${nextName}|${colorPart}`) as Reflector);
-    } catch (_) {
-      /* ignore if rotation fails */
-    }
+    const key = Registry.serialize(this);
+    const parts = key.split("|");
+    const colorPart = parts[2] ?? parts[1];
+    cell.setTerrain(Registry.terrain(`Reflector|${nextName}|${colorPart}`));
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([dir, color]: string[]) {
@@ -1171,11 +1167,7 @@ export class BeeHive extends Terrain {
   onColorEvent(event: GameEvent, color: Color, cell: Cell) {
     if (color !== this.hiveColor) return;
     if (cell.agent == null) {
-      try {
-        cell.setAgent(Registry.get(`KillerBee|${this.hiveColor.name}`) as KillerBee);
-      } catch (_) {
-        /* bee not available */
-      }
+      cell.setAgent(Registry.agent(`KillerBee|${this.hiveColor.name}`));
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -1205,7 +1197,7 @@ function _annoyHive(cell: Cell, color: Color, state: State) {
     return;
   }
   try {
-    const bee = Registry.get(`KillerBee|${color.name}`) as KillerBee;
+    const bee = Registry.agent(`KillerBee|${color.name}`);
     const adj = cell.getAdjacentCells(bee);
     for (const c of adj) {
       if (c.agent == null) {
@@ -1239,11 +1231,7 @@ export class FarthapodNest extends Terrain {
   onColorEvent(event: GameEvent, color: Color, cell: Cell) {
     if (color !== this.nestColor) return;
     if (cell.agent == null) {
-      try {
-        cell.setAgent(Registry.get(`Farthapod|${this.nestColor.name}`) as Farthapod);
-      } catch (_) {
-        /* ignore */
-      }
+      cell.setAgent(Registry.agent(`Farthapod|${this.nestColor.name}`));
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -1335,9 +1323,7 @@ export class Turnstile extends Terrain implements Animated {
   onColorEvent(event: GameEvent, color: Color, cell: Cell) {
     if (color === this.color) {
       const newDirName = this.direction === EAST ? "west" : "east";
-      cell.setTerrain(
-        Registry.get(`Turnstile|${newDirName}|${this.color.name}`) as Turnstile,
-      );
+      cell.setTerrain(Registry.terrain(`Turnstile|${newDirName}|${this.color.name}`));
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -1402,7 +1388,7 @@ export class Shooter extends Terrain implements Animated {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create(args: string[]) {
-      const ammo = _rt(args[0]) as Item;
+      const ammo = Registry.item(args[0]);
       if (args.length >= 4) {
         return new Shooter(
           ammo,
@@ -1422,7 +1408,7 @@ export class Shooter extends Terrain implements Animated {
       return `Shooter|${this.esc(s.shootAmmo)}|${s.shootDir.name}|${s.color.name}|${s.#shootState.name}`;
     }
     example() {
-      return new Shooter(Registry.get("Bullet") as Bullet, NORTH, NONE, ON);
+      return new Shooter(Registry.item("Bullet"), NORTH, NONE, ON);
     }
     template() {
       return "Shooter|{ammo}|{direction}|{color}|{state}";
@@ -1452,7 +1438,7 @@ export class FishPool extends Terrain implements Animated {
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     const sel = player.bag.getSelected();
     if (this.#state.isOn() && sel instanceof FishingPole) {
-      player.bag.add(Registry.get("Fish") as Fish);
+      player.bag.add(Registry.item("Fish"));
       events.fireMessage(cell, "You caught a fish!");
       this.#fishSwims(cell);
       event.cancel();
@@ -1507,7 +1493,7 @@ export class FishPool extends Terrain implements Animated {
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create(args: string[]) {
-      return new FishPool(_rt(args[0]) as Terrain, stateFromString(args[1]) ?? ON);
+      return new FishPool(Registry.terrain(args[0]), stateFromString(args[1]) ?? ON);
     }
     store(fp: FishPool) {
       return `FishPool|${this.esc(fp.#terrain)}|${fp.#state.name}`;
@@ -1817,12 +1803,6 @@ export class VendingMachine extends Terrain {
       return "Room Features";
     }
   })();
-}
-
-/** Resolve a terrain arg that may be a plain string key or an already-resolved Piece. */
-function _rt(arg: string | Terrain): Piece {
-  if (typeof arg === "string") return Registry.get(arg) as Terrain;
-  return arg;
 }
 
 export function registerBasicTerrain() {

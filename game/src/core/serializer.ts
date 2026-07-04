@@ -93,8 +93,9 @@ export class BaseSerializer extends Serializer {
    * before calling create(), so this helper is provided only for cases where
    * manual resolution is needed outside of create().
    */
+  // TODO: why this as well as unesc?
   unescTerrain(key: string): Terrain {
-    return Registry.get(key.replaceAll("^", "|")) as Terrain;
+    return Registry.terrain(key.replaceAll("^", "|"));
   }
 
   unesc(key: string): Piece {

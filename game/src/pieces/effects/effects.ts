@@ -118,12 +118,12 @@ export class Fire extends Effect implements Animated {
       // Tree → Stump conversion (mirrors Java Fire.onFrame)
       const agent = cell.agent;
       if (agent instanceof Tree) {
-        const stump = Registry.get("Stump") as Agent;
+        const stump = Registry.agent("Stump");
         cell.removeAgent(agent);
         cell.setAgent(stump);
       }
       // Bomb chain-explosion
-      const bomb = Registry.get("Bomb") as Item;
+      const bomb = Registry.item("Bomb");
       if (cell.items.includes(bomb)) {
         cell.removeItem(bomb);
         cell.explosion(event.player);
