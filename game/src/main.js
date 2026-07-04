@@ -54,7 +54,7 @@ document
   ?.addEventListener("click", () => showHelp());
 
 // Escape key opens menu when playing — but only if no dialog is currently open.
-// When a dialog IS open, the browser's native Escape-to-close handling takes over.
+// When a dialog IS open, its own Escape handling takes over instead.
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && game.state === STATE.PLAYING) {
     if (document.querySelector("dialog[open]")) return;
@@ -81,7 +81,7 @@ async function openMenu() {
   // Loop so that escaping a sub-dialog (New Game, Load Game, Help) returns
   // to the main menu rather than dropping back to the game board.
   while (true) {
-    const action = await showMenu();
+    const action = await showMenu({ allowDismiss: wasPlaying });
     if (action === "new-game") {
       const started = await startNewGame();
       if (started) break;

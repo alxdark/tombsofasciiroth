@@ -394,7 +394,8 @@
     }
 
     /* Dim game content when any dialog is open — mirrors Java's 0.6 opacity */
-    body:has(dialog[open]) #game-layout {
+    body:has(dialog[open]) #game-layout,
+    body:has(#menu-overlay:not([hidden])) #game-layout {
       opacity: 0.6;
     }
 
@@ -458,7 +459,35 @@
       padding: .5rem;
     }
 
-    /* Menu dialog */
+    /* Menu overlay — a plain div, not a native <dialog>, so it can stay open
+       through repeated Escape presses (browsers force-close a real <dialog>
+       after enough preventDefault'd cancel events, to stop pages trapping
+       users — see game/src/ui/dialogs.js). */
+    #menu-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    #menu-overlay:not([hidden]) {
+      display: flex;
+    }
+
+    #menu-dialog {
+      background: #0d0d0d;
+      border: 1px solid var(--panel-border);
+      color: var(--fg);
+      font-family: var(--font);
+      font-size: max(12px, calc(var(--board-cell-w, 23px) * 0.55));
+      padding: 0;
+      min-width: 22em;
+      max-width: 35em;
+    }
+
     #menu-dialog .menu-list {
       list-style: none;
     }
@@ -655,17 +684,19 @@
     </aside>
   </div>
 
-  <!-- Main Menu Dialog -->
-  <dialog id="menu-dialog" aria-modal="true">
-    <div class="dialog-header">Tombs of Asciiroth</div>
-    <div class="dialog-body">
-      <ul class="menu-list">
-        <li data-action="new-game">New Game</li>
-        <li data-action="load-game">Load Game</li>
-        <li data-action="help">Help</li>
-      </ul>
+  <!-- Main Menu Overlay — plain div, not a native <dialog>; see CSS comment above -->
+  <div id="menu-overlay" hidden>
+    <div id="menu-dialog" role="dialog" aria-modal="true" aria-label="Tombs of Asciiroth" tabindex="-1">
+      <div class="dialog-header">Tombs of Asciiroth</div>
+      <div class="dialog-body">
+        <ul class="menu-list">
+          <li data-action="new-game">New Game</li>
+          <li data-action="load-game">Load Game</li>
+          <li data-action="help">Help</li>
+        </ul>
+      </div>
     </div>
-  </dialog>
+  </div>
 
   <!-- Scenario Select Dialog -->
   <dialog id="scenario-dialog" aria-modal="true">

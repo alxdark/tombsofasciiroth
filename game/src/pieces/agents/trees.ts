@@ -11,8 +11,6 @@ import { Sym } from "../../core/sym.ts";
 import { TypeOnlySerializer } from "../../core/serializer.ts";
 import { Tree } from "./creatures.ts";
 
-// ── Tree variants ─────────────────────────────────────────────────────────────
-
 // exported to test the conversion of trees into stumps when exposed to fire
 export class Alder extends Tree {
   constructor() {

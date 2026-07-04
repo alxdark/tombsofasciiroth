@@ -34,40 +34,64 @@ function closeAllDialogs() {
 /**
  * Show the main menu. Returns a Promise that resolves with the chosen action.
  * Possible resolved values: "new-game" | "load-game" | "help" | null (dismissed)
+ *
+ * Rendered as a plain overlay div rather than a native <dialog>: browsers force-close
+ * a <dialog> after enough Escape presses regardless of preventDefault on its cancel
+ * event (an anti-abuse measure so pages can't trap users behind an inescapable modal),
+ * which made the menu flash closed-then-reopened under repeated Escape presses.
+ * @param {{allowDismiss?: boolean}} [opts]  when false, Escape does nothing — there
+ *   is no game in progress to return to, so dismissing would just reopen the same menu.
  * @returns {Promise<string|null>}
  */
-export async function showMenu() {
+export async function showMenu({ allowDismiss = true } = {}) {
   const hasSave = await store.hasSave();
   closeAllDialogs();
   return new Promise((resolve) => {
-    const dialog = getDialog("menu-dialog");
+    const overlay = document.getElementById("menu-overlay");
+    const panel = document.getElementById("menu-dialog");
+    const header = document.querySelector("header");
+    const gameLayout = document.getElementById("game-layout");
 
     // Dim "Load Game" when there's nothing to load
-    const loadItem = dialog.querySelector('[data-action="load-game"]');
+    const loadItem = panel.querySelector('[data-action="load-game"]');
     if (loadItem) {
       loadItem.style.opacity = hasSave ? "" : "0.4";
       loadItem.style.pointerEvents = hasSave ? "" : "none";
     }
 
+    const close = (result) => {
+      overlay.hidden = true;
+      header?.removeAttribute("inert");
+      gameLayout?.removeAttribute("inert");
+      overlay.removeEventListener("click", onAction);
+      document.removeEventListener("keydown", onKeydown, true);
+      resolve(result);
+    };
+
     const onAction = (e) => {
       const li = e.target.closest("[data-action]");
       if (!li) return;
-      dialog.close();
-      dialog.removeEventListener("click", onAction);
-      resolve(li.dataset.action);
+      close(li.dataset.action);
     };
 
-    dialog.addEventListener("click", onAction);
-    dialog.addEventListener(
-      "close",
-      () => {
-        dialog.removeEventListener("click", onAction);
-        resolve(null);
-      },
-      { once: true },
-    );
+    const onKeydown = (e) => {
+      if (e.key === "Escape" && allowDismiss) {
+        e.preventDefault();
+        // Stop this keydown from also reaching main.js's document-level
+        // Escape handler, which would otherwise see it as a fresh
+        // "open the menu" press and reopen what we just closed.
+        e.stopPropagation();
+        close(null);
+      }
+    };
 
-    dialog.showModal();
+    overlay.addEventListener("click", onAction);
+    document.addEventListener("keydown", onKeydown, true);
+
+    header?.setAttribute("inert", "");
+    gameLayout?.setAttribute("inert", "");
+    overlay.hidden = false;
+    panel.focus();
   });
 }
 
