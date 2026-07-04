@@ -44,7 +44,9 @@ import {
   WEST,
   UP,
   DOWN,
+  NONE as NONE_DIR,
 } from "../../src/core/direction.ts";
+import { Terrain } from "../../src/core/terrain.ts";
 import {
   PLAYER as PLAYER_FLAG,
   PARALYZED,
@@ -702,6 +704,20 @@ describe("newGame", () => {
     await game.newGame("tutorial/start", "");
     expect(game.state).toBe(STATE.PLAYING);
   });
+
+  it("fires onEnter for the terrain the player is placed on", async () => {
+    const board = new Board();
+    const onEnter = vi.fn();
+    board.getCellAt(0, 0).setTerrain(
+      Object.assign(Object.create(Terrain.prototype), { onEnter }),
+    );
+    loadBoard.mockResolvedValue({ board, startX: 0, startY: 0, startInv: [] });
+    await game.newGame("tutorial/start", "");
+    expect(onEnter).toHaveBeenCalledTimes(1);
+    expect(onEnter.mock.calls[0][1]).toBe(game.player);
+    expect(onEnter.mock.calls[0][2]).toBe(board.getCellAt(0, 0));
+    expect(onEnter.mock.calls[0][3]).toBe(NONE_DIR);
+  });
 });
 
 // ── loadGame ──────────────────────────────────────────────────────────────────
@@ -805,6 +821,34 @@ describe("loadGame", () => {
     await game.loadGame("slot1");
     expect(deserializeBoard).toHaveBeenCalled();
     expect(loadBoard).not.toHaveBeenCalled();
+  });
+
+  it("fires onEnter for the terrain at the restored position", async () => {
+    const board = new Board();
+    const onEnter = vi.fn();
+    board.getCellAt(2, 4).setTerrain(
+      Object.assign(Object.create(Terrain.prototype), { onEnter }),
+    );
+    loadBoard.mockResolvedValue({ board });
+    store.load.mockResolvedValue({
+      player: {
+        name: "Hero",
+        scenarioURL: "",
+        boardID: "test/board",
+        startX: 0,
+        startY: 0,
+        health: 200,
+        flags: 0,
+        bagEntries: [],
+        bagSelectedIndex: 0,
+        unsavedMaps: [],
+        playerX: 2,
+        playerY: 4,
+      },
+    });
+    await game.loadGame("slot1");
+    expect(onEnter).toHaveBeenCalledTimes(1);
+    expect(onEnter.mock.calls[0][3]).toBe(NONE_DIR);
   });
 });
 
@@ -1667,6 +1711,20 @@ describe("teleportTo", () => {
     game.boardView = { rerender, detach: vi.fn(), attach: vi.fn() };
     await game.teleportTo("boss", 0, 0);
     expect(rerender).toHaveBeenCalled();
+  });
+
+  it("fires onEnter for the terrain at the teleport destination", async () => {
+    const newBoard = new Board();
+    const onEnter = vi.fn();
+    newBoard.getCellAt(6, 2).setTerrain(
+      Object.assign(Object.create(Terrain.prototype), { onEnter }),
+    );
+    loadBoard.mockResolvedValue({ board: newBoard });
+    game.board = makeBoard({ boardID: "dungeon/floor1" });
+    game.player = makePlayer({ unsavedMaps: new Map() });
+    await game.teleportTo("boss", 6, 2);
+    expect(onEnter).toHaveBeenCalledTimes(1);
+    expect(onEnter.mock.calls[0][3]).toBe(NONE_DIR);
   });
 });
 

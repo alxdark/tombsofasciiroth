@@ -21,6 +21,7 @@ import {
   WEST,
   UP,
   DOWN,
+  NONE,
   ADJ_DIRECTIONS,
   Direction,
 } from "./direction.ts";
@@ -99,13 +100,17 @@ export class Game {
       }
     }
     this.setContext(player, board);
+    // Transition before landing: a modal message fired by #fireLandEnter
+    // snapshots game.state to restore on dismiss, so PLAYING must already
+    // be current or the state gets reset to MENU when the player dismisses it.
+    this.transitionTo(STATE.PLAYING);
 
     // Place the player
     const startCell = board.getCellAt(startX, startY);
     if (startCell) {
       startCell.setAgent(player);
+      this.#fireLandEnter(startCell);
     }
-    this.transitionTo(STATE.PLAYING);
     this.fireFull();
   }
 
@@ -160,14 +165,18 @@ export class Game {
     }
 
     this.setContext(player, board);
+    // Transition before landing — see the comment in newGame().
+    this.transitionTo(STATE.PLAYING);
 
     // Re-place player at their last position
     const px = pd.playerX ?? board.startX;
     const py = pd.playerY ?? board.startY;
     const cell = board.getCellAt(px, py);
-    if (cell) cell.setAgent(player);
+    if (cell) {
+      cell.setAgent(player);
+      this.#fireLandEnter(cell);
+    }
 
-    this.transitionTo(STATE.PLAYING);
     this.fireFull();
     return true;
   }
@@ -419,11 +428,25 @@ export class Game {
       if (entryCell.agent) {
         const fallback = newBoard.findRandomCell();
         fallback.setAgent(this.player);
+        this.#fireLandEnter(fallback);
       } else {
         entryCell.setAgent(this.player);
+        this.#fireLandEnter(entryCell);
       }
     }
     this.fireFull();
+  }
+
+  /**
+   * Fire the landing cell's onEnter, mirroring Java Game.land(): terrain that
+   * reacts on entry (e.g. a welcome TriggerOnce) must fire even when the
+   * player is placed directly — new game, loaded save, board switch — rather
+   * than walking in. There is no originating direction, so Direction.NONE
+   * stands in for Java's null.
+   */
+  #fireLandEnter(cell: Cell) {
+    const event = new GameEvent(this.player, this.board, this);
+    cell.terrain?.onEnter(event, this.player, cell, NONE);
   }
 
   async navigateBoard(dir: Direction, fromCell: Cell) {
