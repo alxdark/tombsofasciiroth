@@ -99,7 +99,6 @@ export class NPC extends AbstractAgent implements Animated {
       const playerCell = event.board.getCurrentCell();
       if (
         this.#hasColor(this.questColor) &&
-        playerCell &&
         getDistance(cell, playerCell) < 3 &&
         Math.random() * 100 < 70
       ) {

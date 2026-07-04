@@ -871,13 +871,6 @@ describe("_movePlayer", () => {
     expect(game.board.getCurrentCell).not.toHaveBeenCalled();
   });
 
-  it("returns early when fromCell is null", async () => {
-    game.player = makePlayer();
-    game.board = makeBoard({ getCurrentCell: vi.fn(() => null) });
-    await game.movePlayer(NORTH);
-    expect(game.board.getAdjacentCell).not.toHaveBeenCalled();
-  });
-
   it("stops and shows message when exit terrain cancels with message", async () => {
     const fromCell = makeCell({
       terrain: { onExit: vi.fn((ev) => ev.cancelWithMessage("Blocked!")) },
@@ -1094,13 +1087,6 @@ describe("_notifyNotAdjacent", () => {
 // ── _pickupAtIndex / _pickup ──────────────────────────────────────────────────
 
 describe("_pickupAtIndex", () => {
-  it("returns early when current cell is null", () => {
-    game.player = makePlayer();
-    game.board = makeBoard({ getCurrentCell: vi.fn(() => null) });
-    game.pickupAtIndex(0);
-    expect(game.player.bag.add).not.toHaveBeenCalled();
-  });
-
   it("returns early when cell bag is empty", () => {
     const cell = makeCell({ isBagEmpty: true });
     game.player = makePlayer();
@@ -1186,14 +1172,6 @@ describe("_pickup", () => {
 // ── _drop ─────────────────────────────────────────────────────────────────────
 
 describe("_drop", () => {
-  it("returns early when current cell is null", () => {
-    const bag = makeBag({ getSelected: vi.fn(() => makeItem()) });
-    game.player = makePlayer({ bag });
-    game.board = makeBoard({ getCurrentCell: vi.fn(() => null) });
-    game.drop(null);
-    expect(bag.remove).not.toHaveBeenCalled();
-  });
-
   it("returns early when selected item is Empty-handed", () => {
     const bag = makeBag({
       getSelected: vi.fn(() => ({ name: "Empty-handed" })),
@@ -1256,15 +1234,6 @@ describe("_drop", () => {
 // ── _useSelected ──────────────────────────────────────────────────────────────
 
 describe("_useSelected", () => {
-  it("returns early when current cell is null", () => {
-    const item = makeItem({ onUse: vi.fn() });
-    const bag = makeBag({ getSelected: vi.fn(() => item) });
-    game.player = makePlayer({ bag });
-    game.board = makeBoard({ getCurrentCell: vi.fn(() => null) });
-    game.useSelected();
-    expect(item.onUse).not.toHaveBeenCalled();
-  });
-
   it("returns early when selected item is Empty-handed", () => {
     const bag = makeBag({
       getSelected: vi.fn(() => ({ name: "Empty-handed" })),
@@ -1307,14 +1276,6 @@ describe("_useSelected", () => {
 // ── _throwItem ────────────────────────────────────────────────────────────────
 
 describe("_throwItem", () => {
-  it("returns early when current cell is null", () => {
-    const bag = makeBag({ getSelected: vi.fn(() => makeItem()) });
-    game.player = makePlayer({ bag });
-    game.board = makeBoard({ getCurrentCell: vi.fn(() => null) });
-    game.throwItem(NORTH);
-    expect(bag.remove).not.toHaveBeenCalled();
-  });
-
   it("returns early when selected item is Empty-handed", () => {
     const bag = makeBag({
       getSelected: vi.fn(() => ({ name: "Empty-handed" })),
@@ -1363,13 +1324,6 @@ describe("_fireRanged", () => {
     game.board = makeBoard({ getCurrentCell: vi.fn(() => makeCell()) });
     game.fireRanged(NORTH);
     expect(game.board.getCurrentCell).not.toHaveBeenCalled();
-  });
-
-  it("returns early when current cell is null", () => {
-    game.player = makePlayer();
-    game.board = makeBoard({ getCurrentCell: vi.fn(() => null) });
-    game.fireRanged(NORTH);
-    // no crash
   });
 
   it("fires 'need ranged weapon' message when no ranged weapon equipped", () => {

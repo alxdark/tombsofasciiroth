@@ -565,18 +565,16 @@ export class Corvid extends AbstractAgent implements Animated {
       }
       const e = game.createEvent();
       const cell = e.board.getCurrentCell();
-      if (cell) {
-        held.onDeselect(e, cell);
-        if (e.isCancelled) {
-          return;
-        }
-        player.bag.remove(held);
-        events.fireModalMessage(
-          `The corvid snatches the ${held.name} from your hands!`,
-        );
-        attackerLoc.removeAgent(this);
-        attackerLoc.setAgent(new Corvid(this.color, held));
+      held.onDeselect(e, cell);
+      if (e.isCancelled) {
+        return;
       }
+      player.bag.remove(held);
+      events.fireModalMessage(
+        `The corvid snatches the ${held.name} from your hands!`,
+      );
+      attackerLoc.removeAgent(this);
+      attackerLoc.setAgent(new Corvid(this.color, held));
     } else {
       event.player.changeHealth(DAMAGE.CORVID);
     }
@@ -714,7 +712,7 @@ export class Hooloovoo extends AbstractAgent implements Animated {
         // given bag size, there's an item
         const item = (player.bag.last() as any) as Item;
         const e = game.createEvent();
-        item.onDeselect(e, e.board.getCurrentCell() ?? agentLoc);
+        item.onDeselect(e, e.board.getCurrentCell());
         if (e.isCancelled) {
           continue;
         }

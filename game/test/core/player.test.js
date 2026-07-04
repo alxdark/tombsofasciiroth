@@ -18,6 +18,7 @@ import {
 import { events } from "../../src/core/events.ts";
 import { Cell } from "../../src/core/cell.ts";
 import { GameEvent } from "../../src/core/event.ts";
+import { game } from "../../src/core/game.ts";
 
 const dot = Sym.of(".", RED);
 
@@ -295,6 +296,7 @@ describe("Player", () => {
   let player;
   beforeEach(() => {
     player = new Player("Hero", "scenarios/toa", "start", 10, 12);
+    game.board = { getCurrentCell: () => ({ board: { notifyCellChange: vi.fn() } }) };
   });
 
   it("starts at MAX_HEALTH with PLAYER flag", () => {

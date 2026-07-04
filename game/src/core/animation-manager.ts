@@ -78,9 +78,8 @@ export class AnimationManager {
 
     // Advance player flash counters
     const playerCell = board.getCurrentCell();
-    if (playerCell) {
-      player.onFrame(playerCell);
-    }
+    player.onFrame(playerCell);
+
     // Dispatch onFrame to all animated pieces (terrain, agents, items, effects).
     // Walking backwards mirrors Java: animations can remove themselves mid-tick
     // without corrupting the forward iteration.

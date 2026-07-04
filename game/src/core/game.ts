@@ -308,7 +308,6 @@ export class Game {
     // Block movement while the player is paralyzed or turned to stone.
     if (player.is(PARALYZED) || player.is(TURNED_TO_STONE)) return;
     const fromCell = board.getCurrentCell();
-    if (!fromCell) return;
 
     const event = new GameEvent(player, board, this);
 
@@ -517,7 +516,7 @@ export class Game {
 
   async verticalMove() {
     const cell = this.board.getCurrentCell();
-    if (!cell?.terrain?.is(VERTICAL)) return;
+    if (!cell.terrain?.is(VERTICAL)) return;
 
     const { player, board } = this;
 
@@ -547,7 +546,7 @@ export class Game {
   pickupAtIndex(index: number) {
     const { player, board } = this;
     const cell = board.getCurrentCell();
-    if (!cell || cell.isBagEmpty) return;
+    if (cell.isBagEmpty) return;
 
     const item = _itemAtDisplayIndex(cell, index);
     if (!item) return;
@@ -573,7 +572,6 @@ export class Game {
   drop() {
     const { player, board } = this;
     const cell = board.getCurrentCell();
-    if (!cell) return;
 
     const item = player.bag.getSelected();
     if (!item || item.name === "Empty-handed") return;
@@ -601,7 +599,6 @@ export class Game {
   useSelected() {
     const { player, board } = this;
     const cell = board.getCurrentCell();
-    if (!cell) return;
 
     const item = player.bag.getSelected();
     if (!item || item.name === "Empty-handed") return;
@@ -619,7 +616,6 @@ export class Game {
   throwItem(dir: Direction) {
     const { player, board } = this;
     const cell = board.getCurrentCell();
-    if (!cell) return;
 
     const item = player.bag.getSelected();
     if (!item || item.name === "Empty-handed") return;
@@ -640,7 +636,6 @@ export class Game {
     const { player, board } = this;
     if (player.is(PARALYZED) || player.is(TURNED_TO_STONE)) return;
     const cell = board.getCurrentCell();
-    if (!cell) return;
 
     const weapon = player.bag.getSelected();
     if (!weapon || !weapon.is(RANGED_WEAPON)) {
@@ -746,7 +741,6 @@ export class Game {
    */
   agentShoot(cell: Cell, agent: Agent, ammo: Item, targeting: Targeting) {
     const playerCell = this.board.getCurrentCell();
-    if (!playerCell) return;
 
     const d = getDistance(cell, playerCell);
     if (d > targeting.range) return;

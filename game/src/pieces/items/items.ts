@@ -92,9 +92,7 @@ export class Key extends Item {
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
-    if (cell) {
-      event.cancelWithMessage("Try walking toward a door while holding the key.", cell);
-    }
+    event.cancelWithMessage("Try walking toward a door while holding the key.", cell);
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([color]: string[]) {
@@ -158,15 +156,13 @@ export class Chalk extends Item {
   }
   onUse(event: GameEvent) {
     const current = event.board.getCurrentCell();
-    if (current) {
-      const terrain = current.terrain;
-      if (terrain === Registry.terrain("Floor")) {
-        current.setTerrain(Registry.terrain("ChalkedFloor"));
-        events.fireMessage(current, "You mark the floor");
-      } else if (terrain === Registry.terrain("ChalkedFloor")) {
-        current.setTerrain(Registry.terrain("Floor"));
-        events.fireMessage(current, "You wipe the chalk off the floor");
-      }
+    const terrain = current.terrain;
+    if (terrain === Registry.terrain("Floor")) {
+      current.setTerrain(Registry.terrain("ChalkedFloor"));
+      events.fireMessage(current, "You mark the floor");
+    } else if (terrain === Registry.terrain("ChalkedFloor")) {
+      current.setTerrain(Registry.terrain("Floor"));
+      events.fireMessage(current, "You wipe the chalk off the floor");
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -374,12 +370,10 @@ export class PeachElixir extends Item {
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
-    if (cell) {
-      events.fireMessage(
-        cell,
-        "Delicious! (You can't be turned to stone, but the effect can wear off when used.)",
-      );
-    }
+    events.fireMessage(
+      cell,
+      "Delicious! (You can't be turned to stone, but the effect can wear off when used.)",
+    );
     event.player.add(STONING_RESISTANT);
     event.player.bag.remove(this);
   }
@@ -402,9 +396,8 @@ export class CopperPill extends Item {
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
-    if (cell) {
-      events.fireMessage(cell, "Is it healthy to swallow this much copper? (You can't be paralyzed, but the effect can wear off when used.)");
-    }
+    events.fireMessage(cell, "Is it healthy to swallow this much copper? (You can't be paralyzed, but the effect can wear off when used.)");
+
     event.player.add(PARALYSIS_RESISTANT);
     event.player.bag.remove(this);
   }
@@ -528,9 +521,7 @@ function assessAmmo(event: GameEvent, weapon: Item, ammoItem: Item): Item | null
     return ammoItem;
   }
   const cell = event.board.getCurrentCell();
-  if (cell) {
-    events.fireMessage(cell, "Out of ammo");
-  }
+  events.fireMessage(cell, "Out of ammo");
   return null;
 }
 
@@ -545,9 +536,7 @@ export class Bow extends Item {
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
-    if (cell) {
-      event.cancelWithMessage("Aim and fire with a direction key while holding the bow.", cell);
-    }
+    event.cancelWithMessage("Aim and fire with a direction key while holding the bow.", cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -638,12 +627,10 @@ export class Sling extends Item {
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
-    if (cell) {
-      event.cancelWithMessage(
-        "Aim and fire with a direction key while holding the sling.",
-        cell,
-      );
-    }
+    event.cancelWithMessage(
+      "Aim and fire with a direction key while holding the sling.",
+      cell,
+    );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -673,12 +660,10 @@ export class AmmoBow extends Item implements HasAmmo {
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
-    if (cell) {
-      event.cancelWithMessage(
-        "Use shift-direction to aim at something (requires arrow ammo).",
-        cell,
-      );
-    }
+    event.cancelWithMessage(
+      "Use shift-direction to aim at something (requires arrow ammo).",
+      cell,
+    );
   }
   getAmmoType(): Item {
     return this.#arrow;
@@ -716,12 +701,10 @@ export class AmmoGun extends Item implements HasAmmo {
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
-    if (cell) {
-      event.cancelWithMessage(
-        "Use shift-direction to fire at something (requires bullet ammo).",
-        cell,
-      );
-    }
+    event.cancelWithMessage(
+      "Use shift-direction to fire at something (requires bullet ammo).",
+      cell,
+    );
   }
   getAmmoType(): Item {
     return this.#bullet;
@@ -754,12 +737,10 @@ export class AmmoParalyzer extends Item implements HasAmmo {
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
-    if (cell) {
-      event.cancelWithMessage(
-        "Use shift-direction to fire at something (requires paralyzer bullet ammo).",
-        cell,
-      );
-    }
+    event.cancelWithMessage(
+      "Use shift-direction to fire at something (requires paralyzer bullet ammo).",
+      cell,
+    );
   }
   getAmmoType(): Item {
     return this.#bullet;
@@ -792,12 +773,10 @@ export class AmmoSling extends Item implements HasAmmo {
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
-    if (cell) {
-      event.cancelWithMessage(
-        "Use shift-direction to aim at something (requires rock ammo).",
-        cell,
-      );
-    }
+    event.cancelWithMessage(
+      "Use shift-direction to aim at something (requires rock ammo).",
+      cell,
+    );
   }
   getAmmoType(): Item {
     return Registry.item("Rock");
@@ -846,9 +825,7 @@ export class BlueRing extends Item {
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
-    if (cell) {
-      event.cancelWithMessage("You can't remove the ring while wearing it.", cell);
-    }
+    event.cancelWithMessage("You can't remove the ring while wearing it.", cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -892,9 +869,7 @@ export class RedRing extends Item {
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
-    if (cell) {
-      event.cancelWithMessage("You can't remove the ring while wearing it.", cell);
-    }
+    event.cancelWithMessage("You can't remove the ring while wearing it.", cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -928,7 +903,7 @@ export class Scroll extends Item {
       events.fireScrollPage(fullUrl, this.scrollName);
     } else {
       const cell = event.board.getCurrentCell();
-      if (cell) events.fireMessage(cell, "It says nothing unexpected.");
+      events.fireMessage(cell, "It says nothing unexpected.");
     }
     event.cancel();
   }
@@ -963,8 +938,7 @@ export class GoldenHarp extends Item {
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
-    if (cell) events.fireMessage(cell, "You play a tune on the harp. Something stirs...");
-    event.cancel();
+    event.cancelWithMessage("You play a tune on the harp. Something stirs...", cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -1038,11 +1012,9 @@ export class HelmOfTheAsciiroth extends Item implements Animated {
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
-    if (cell) {
-      for (const dir of ADJ_DIRECTIONS) {
-        const e = game.createEvent();
-        game.shoot(e, cell, event.player, this.#stoneray, dir);
-      }
+    for (const dir of ADJ_DIRECTIONS) {
+      const e = game.createEvent();
+      game.shoot(e, cell, event.player, this.#stoneray, dir);
     }
     event.player.changeHealth(10);
     event.cancel();
@@ -1252,9 +1224,7 @@ export class GlassEye extends Item {
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
-    if (cell) {
-      event.cancelWithMessage("You see everything more clearly", cell);
-    }
+    event.cancelWithMessage("You see everything more clearly", cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -1278,9 +1248,7 @@ export class Grenade extends Item {
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
-    if (cell) {
-      event.cancelWithMessage("Just throw a grenade to use it, but stand back", cell);
-    }
+    event.cancelWithMessage("Just throw a grenade to use it, but stand back", cell);
   }
   onThrowEnd(event: GameEvent, cell: Cell) {
     event.cancel();
@@ -1311,9 +1279,7 @@ export class Gun extends Item {
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
-    if (cell) {
-      event.cancelWithMessage("Use shift-direction to fire at something", cell);
-    }
+    event.cancelWithMessage("Use shift-direction to fire at something", cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -1337,7 +1303,7 @@ export class KelpSmoothie extends Item {
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
-    if (cell) events.fireMessage(cell, "Truly foul. (You can't be poisoned, but the effect can wear off when used.)");
+    events.fireMessage(cell, "Truly foul. (You can't be poisoned, but the effect can wear off when used.)");
     event.player.add(POISON_RESISTANT);
     event.player.bag.remove(this);
     event.cancel();
@@ -1367,12 +1333,10 @@ export class Paralyzer extends Item {
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
-    if (cell) {
-      event.cancelWithMessage(
-        "Use shift-direction to fire at something (requires paralyzer bullet ammo)",
-        cell,
-      );
-    }
+    event.cancelWithMessage(
+      "Use shift-direction to fire at something (requires paralyzer bullet ammo)",
+      cell,
+    );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {

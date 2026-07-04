@@ -370,15 +370,6 @@ describe("findPathToTarget", () => {
 
       expect(findPathToTarget(board, agentCell, agent, targeting)).toBeNull();
     });
-
-    it("returns null when player is null", () => {
-      const board = makeBoard({ currentCell: null });
-      const agentCell = makeCell(5, 5);
-      const agent = makeAgent();
-      const targeting = new Targeting().attackPlayer(10);
-
-      expect(findPathToTarget(board, agentCell, agent, targeting)).toBeNull();
-    });
   });
 
   describe("fleePlayer", () => {
@@ -616,7 +607,7 @@ describe("findPathToTarget", () => {
     it("returns null when no adjacent cell has a positive visited count", () => {
       const board = {
         getAdjacentCell: vi.fn((x, y, dir) => makeCell(x, y, { visited: 0 })),
-        getCurrentCell: vi.fn(() => null),
+        getCurrentCell: vi.fn(() => makeCell()),
         visitRange: vi.fn(),
       };
       const agentCell = makeCell(5, 5);
@@ -633,7 +624,7 @@ describe("findPathToTarget", () => {
           if (dir === NORTH) return northCell;
           return null;
         }),
-        getCurrentCell: vi.fn(() => null),
+        getCurrentCell: vi.fn(() => makeCell()),
         visitRange: vi.fn(),
       };
       const agentCell = makeCell(5, 5);

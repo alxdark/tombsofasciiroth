@@ -149,8 +149,8 @@ describe("Board", () => {
     expect(visited.length).toBe(3);
   });
 
-  it("getCurrentCell returns null when player not placed", () => {
-    expect(board.getCurrentCell()).toBeNull();
+  it("getCurrentCell throws when player not placed", () => {
+    expect(() => board.getCurrentCell()).toThrow();
   });
 
   it("getCurrentCell returns the cell at the player position", () => {

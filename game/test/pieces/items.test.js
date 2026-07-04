@@ -1113,14 +1113,12 @@ describe("Scroll", () => {
 // ── Artifacts ─────────────────────────────────────────────────────────────────
 
 describe("GoldenHarp", () => {
-  it("onUse fires a message and cancels", () => {
+  it("onUse cancels with a message", () => {
     const harp = new GoldenHarp();
-    const spy = vi.spyOn(events, "fireMessage");
     const player = makePlayer();
     const event = makeEvent({ player });
     harp.onUse(event);
-    expect(spy).toHaveBeenCalled();
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancelWithMessage).toHaveBeenCalled();
   });
 
   it("serializer: registry round-trip", () => {

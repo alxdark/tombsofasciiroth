@@ -243,11 +243,11 @@ export function initMouseInput(boardEl: HTMLElement) {
       // If there are items, pick up.
       // If on VERTICAL terrain (stairs/cave), use it.
       // Otherwise, if on a map edge, walk off it.
-      if (!game.board.getCurrentCell()?.isBagEmpty) {
+      if (!game.board.getCurrentCell().isBagEmpty) {
         game.handleInput("pickup", null);
         return;
       }
-      if (game.board.getCurrentCell()?.terrain?.is(VERTICAL)) {
+      if (game.board.getCurrentCell().terrain?.is(VERTICAL)) {
         game.handleInput("vertical", null);
         return;
       }
@@ -289,7 +289,7 @@ export function initMouseInput(boardEl: HTMLElement) {
       const fromCell = game.board.getCurrentCell();
       const targetCell = game.board.getCellAt(tx, ty);
       const player = game.player;
-      if (fromCell && targetCell && player) {
+      if (targetCell && player) {
         const found = findPathInDirection(
           game.board,
           fromCell,

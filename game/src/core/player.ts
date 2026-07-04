@@ -314,7 +314,6 @@ export class PlayerBag {
     }
     const event = this.#createEvent();
     const cell = event.board?.getCurrentCell()
-    if (!cell) return;
 
     const oldItem = this.#entries[this.selectedIndex].piece;
     oldItem.onDeselect(event, cell);
@@ -462,11 +461,11 @@ export class Player extends Agent {
     if (this.health < old) {
       this.#damageCountDown = 2;
       const cell = game.board?.getCurrentCell();
-      if (cell) cell.board.notifyCellChange(cell);
+      cell.board.notifyCellChange(cell);
     } else if (this.health > old) {
       this.#healCountDown = 2;
       const cell = game.board?.getCurrentCell();
-      if (cell) cell.board.notifyCellChange(cell);
+      cell.board.notifyCellChange(cell);
     }
     events.firePlayerChanged(this);
     if (this.health <= 0) {
@@ -508,7 +507,6 @@ export class Player extends Agent {
   teleport(event: GameEvent, dir: Direction, boardID: string, x: number, y: number) {
     event.cancel();
     const currentCell = event.board.getCurrentCell();
-    if (!currentCell) return;
     currentCell.removeAgent(this);
     const adjCell =
       event.board.getAdjacentCell(currentCell.x, currentCell.y, dir) ??
@@ -550,9 +548,7 @@ export class Player extends Agent {
   cureWeakness(event: GameEvent, healer: Item) {
     if (this.not(WEAK)) {
       const cell = event.board.getCurrentCell();
-      if (cell) {
-        event.cancelWithMessage("You feel pretty good right now, let's save it", cell);
-      }
+      event.cancelWithMessage("You feel pretty good right now, let's save it", cell);
     } else {
       this.remove(WEAK);
       events.fireModalMessage("Your energy is restored.");
@@ -563,9 +559,7 @@ export class Player extends Agent {
   curePoison(event: GameEvent, healer: Item) {
     if (this.not(POISONED)) {
       const cell = event.board.getCurrentCell();
-      if (cell) {
-        event.cancelWithMessage("If you were poisoned, this would have cured it", cell);
-      }
+      event.cancelWithMessage("If you were poisoned, this would have cured it", cell);
     } else {
       this.remove(POISONED);
       events.fireModalMessage("The sick feeling goes away. ");
@@ -579,20 +573,14 @@ export class Player extends Agent {
   heal(event: GameEvent, healer: Item, amount: number, board: Board) {
     const cell = board.getCurrentCell();
     if (this.is(POISONED)) {
-      if (cell) {
-        event.cancelWithMessage("You can't heal, you're poisoned.", cell);
-      }
+      event.cancelWithMessage("You can't heal, you're poisoned.", cell);
     } else if (this.health === MAX_HEALTH) {
-      if (cell) {
-        event.cancelWithMessage("You're at full health already; let's skip it.", cell);
-      }
+      event.cancelWithMessage("You're at full health already; let's skip it.", cell);
     } else {
       const old = this.health;
       this.changeHealth(-amount); // negative delta = heal
       const gained = this.health - old;
-      if (cell) {
-        events.fireMessage(cell, `Healed ${gained} points.`);
-      }
+      events.fireMessage(cell, `Healed ${gained} points.`);
       this.bag.remove(healer);
     }
   }
@@ -603,9 +591,7 @@ export class Player extends Agent {
   enforceWeakness(event: GameEvent, loc: Cell, item: Item): boolean {
     if (this.not(WEAK) || this.bag.size() <= 1) return false;
     const cell = event.board.getCurrentCell();
-    if (cell) {
-      event.cancelWithMessage("You're weak, you can only hold one thing at a time", cell);
-    }
+    event.cancelWithMessage("You're weak, you can only hold one thing at a time", cell);
     const wasEmpty = this.bag.getSelected() === EMPTY_HANDED;
     if (wasEmpty) this.bag.select(1);
     const oldItem = this.bag.exchange(item);

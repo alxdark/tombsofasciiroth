@@ -147,8 +147,12 @@ export class Board {
   }
 
   /** Return the cell currently occupied by the player. */
-  getCurrentCell(): Cell | null {
-    return this.getCellAt(this.playerX, this.playerY);
+  getCurrentCell(): Cell {
+    const cell = this.getCellAt(this.playerX, this.playerY);
+    if (!cell) {
+      throw new Error(`Player not located on board: ${this.playerX}/${this.playerY}`);
+    }
+    return cell;
   }
 
   setAdjacentBoard(directionName: string, boardPath: string) {

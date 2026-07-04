@@ -127,7 +127,6 @@ function isMoveViable(board: Board, from: Cell, agent: Agent, dir: Direction, ta
   if (targeting.bulletDodgePct > 0) {
     const playerCell = board.getCurrentCell();
     if (
-      playerCell &&
       isStraightPath(next, playerCell) &&
       Math.random() * 100 < targeting.bulletDodgePct
     ) {
@@ -207,8 +206,7 @@ export function findPathToTarget(board: Board, agentCell: Cell, agent: Agent, ta
   let playerDist = -1;
   if (
     targetCell == null &&
-    (targeting.attacksPlayer || targeting.fleesPlayer) &&
-    playerCell
+    (targeting.attacksPlayer || targeting.fleesPlayer)
   ) {
     playerDist = getDistance(agentCell, playerCell);
     if (playerDist <= targeting.range) targetCell = playerCell;
