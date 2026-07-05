@@ -95,8 +95,7 @@ function makeCell(overrides = {}) {
 
 function makeEvent(overrides = {}) {
   return {
-    cancel: vi.fn(),
-    cancelWithMessage: vi.fn(),
+    cancel2: vi.fn(),
     get isCancelled() {
       return false;
     },
@@ -899,6 +898,7 @@ describe("InFlightItem", () => {
   function makeFlightCell(x = 0, y = 0, boardOverrides = {}, cellOverrides = {}) {
     const board = {
       getAdjacentCell: vi.fn().mockReturnValue(null),
+      getCurrentCell: vi.fn().mockReturnValue(null),
       notifyCellChange: vi.fn(),
       addAnimated: vi.fn(),
       removeAnimated: vi.fn(),
@@ -917,7 +917,7 @@ describe("InFlightItem", () => {
   }
 
   function makeFlightEvent(game = { runAgentTurns: vi.fn(), showCancelMessage: vi.fn() }) {
-    return new GameEvent(makePlayer(), null, game);
+    return new GameEvent(makePlayer(), { getCurrentCell: () => null }, game);
   }
 
   it("stores item, direction, originator", () => {
@@ -980,7 +980,7 @@ describe("InFlightItem", () => {
     item.is = vi.fn((f) => (f & AMMUNITION) === f);
     const flight = new InFlightItem(item, EAST, null);
     const nextCell = makeFlightCell(1, 0, {}, {
-      terrain: { onFlyOver: vi.fn((ev) => ev.cancel()) },
+      terrain: { onFlyOver: vi.fn((ev) => ev.cancel2()) },
     });
     const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
     flight.onFrame(makeFlightEvent(), cell, 0);
@@ -1092,7 +1092,7 @@ describe("InFlightItem", () => {
   it("does NOT add non-AMMUNITION item when onThrowEnd cancels", () => {
     const item = makeFlightItem();
     item.is = vi.fn(() => false);
-    item.onThrowEnd = vi.fn((ev) => ev.cancel());
+    item.onThrowEnd = vi.fn((ev) => ev.cancel2());
     const flight = new InFlightItem(item, EAST, null);
     const cell = makeFlightCell(0, 0);
     flight.onFrame(makeFlightEvent(), cell, 0);

@@ -92,8 +92,7 @@ function makeEvent(cancelled = false) {
     getCurrentCell: vi.fn(() => new Cell()),
   };
   return {
-    cancel: vi.fn(),
-    cancelWithMessage: vi.fn(),
+    cancel2: vi.fn(),
     get isCancelled() {
       return cancelled;
     },
@@ -172,7 +171,7 @@ describe("AbstractAgent", () => {
       const agentLoc = makeCell();
       const hitter = { is: () => false };
       a.onHitBy(event, agentLoc, hitter, NORTH);
-      expect(event.cancel).toHaveBeenCalled();
+      expect(event.cancel2).toHaveBeenCalled();
     });
 
     it("cancels with weak-player message when player is WEAK and this is PUSHABLE", () => {
@@ -183,7 +182,7 @@ describe("AbstractAgent", () => {
         is: (f) => !!(f & (0x1 | 0x2000000)), // PLAYER | WEAK
       };
       a.onHitBy(event, agentLoc, weakPlayer, NORTH);
-      expect(event.cancelWithMessage).toHaveBeenCalledWith(
+      expect(event.cancel2).toHaveBeenCalledWith(
         "You're too weak to push anything",
       );
     });
@@ -525,7 +524,7 @@ describe("Slider", () => {
       const agentLoc = makeCell();
       s.onHitBy(event, agentLoc, {}, SOUTH);
       expect(game.agentMoveInDirection).toHaveBeenCalled();
-      expect(event.cancel).not.toHaveBeenCalled();
+      expect(event.cancel2).not.toHaveBeenCalled();
     });
 
     it("moves in hit direction when axis matches (E/W slider hit from east)", () => {
@@ -541,7 +540,7 @@ describe("Slider", () => {
       const event = makeEvent();
       const agentLoc = makeCell();
       s.onHitBy(event, agentLoc, {}, EAST); // E/W hit — axis mismatch
-      expect(event.cancel).toHaveBeenCalled();
+      expect(event.cancel2).toHaveBeenCalled();
       expect(game.agentMoveInDirection).not.toHaveBeenCalled();
     });
   });
@@ -782,7 +781,7 @@ describe("Corvid", () => {
     it("always cancels the event", () => {
       const event = makeEvent();
       new Corvid(NONE).onHitBy(event, {}, {}, NORTH);
-      expect(event.cancel).toHaveBeenCalled();
+      expect(event.cancel2).toHaveBeenCalled();
     });
   });
 
@@ -1118,14 +1117,14 @@ describe("Hooloovoo", () => {
       const event = makeEvent();
       new Hooloovoo().onHitByItem(event, makeCell(), ammoItem, dir);
       expect(game.shoot).toHaveBeenCalled();
-      expect(event.cancel).toHaveBeenCalled();
+      expect(event.cancel2).toHaveBeenCalled();
     });
 
     it("does not cancel for non-AMMUNITION items", () => {
       const regularItem = { is: () => false };
       const event = makeEvent();
       new Hooloovoo().onHitByItem(event, makeCell(), regularItem, NORTH);
-      expect(event.cancel).not.toHaveBeenCalled();
+      expect(event.cancel2).not.toHaveBeenCalled();
     });
   });
 
@@ -1167,7 +1166,7 @@ describe("KillerBee", () => {
   it("onHitBy cancels the event", () => {
     const event = makeEvent();
     new KillerBee(NONE).onHitBy(event, {}, {}, NORTH);
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   describe("onFrame", () => {
@@ -1642,7 +1641,7 @@ describe("Tumbleweed", () => {
       const cell = makeCell();
       const agent = { is: vi.fn() }
       tw.onHitBy(event, cell, agent, EAST);
-      expect(event.cancel).toHaveBeenCalled();
+      expect(event.cancel2).toHaveBeenCalled();
     });
   });
 
@@ -1737,7 +1736,7 @@ describe("Statue", () => {
   it("onHitBy cancels the event", () => {
     const event = makeEvent();
     new Statue(wrappedAgent, NONE).onHitBy(event, {}, {}, NORTH);
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   describe("onColorEvent", () => {

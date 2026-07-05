@@ -118,7 +118,7 @@ function isMoveViable(board: Board, from: Cell, agent: Agent, dir: Direction, ta
   if (!next) {
     return false;
   }
-  if (!from.terrain.canExit(agent, from, dir)) return false;
+  if (from.terrain && !from.terrain.canExit(agent, from, dir)) return false;
 
   const isAttackingPlayer = targeting.attacksPlayer && next.agent?.is(PLAYER);
   if (!next.canEnter(from, agent, dir, isAttackingPlayer)) {

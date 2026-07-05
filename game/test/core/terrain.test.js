@@ -28,7 +28,7 @@ function makeAgent(flags) {
 }
 
 function makeEvent() {
-  return new GameEvent(null, null);
+  return new GameEvent(null, { getCurrentCell: () => null });
 }
 
 // ── canEnter ──────────────────────────────────────────────────────────────────

@@ -66,6 +66,7 @@ import { Item } from "../../core/item.ts";
 import { Rubble } from "./decorators.ts";
 import { Floor } from "./basic.ts";
 import { Piece } from "../../core/piece.ts";
+import { Animated } from "../../core/animated.ts";
 
 /**
  * A door that is either open (ON) or locked (OFF). A matching color key
@@ -92,7 +93,7 @@ export class Door extends Terrain {
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (dir.isDiagonal() || dir.isVertical()) {
-      event.cancel();
+      event.cancel2();
       return;
     }
     const item = player.bag.getSelected();
@@ -104,9 +105,9 @@ export class Door extends Terrain {
       ) {
         TerrainUtils.toggleCellState(cell, this, this.state);
         player.bag.remove(item);
-        event.cancel();
+        event.cancel2();
       } else {
-        event.cancelWithMessage("The door is locked.", cell);
+        event.cancel2("The door is locked.", cell);
       }
     } else {
       if (
@@ -116,25 +117,25 @@ export class Door extends Terrain {
       ) {
         TerrainUtils.toggleCellState(cell, this, this.state);
         player.bag.remove(item);
-        event.cancelWithMessage("You lock the door.", cell);
+        event.cancel2("You lock the door.", cell);
       }
     }
   }
   onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    if (dir.isDiagonal() || dir.isVertical()) event.cancel();
+    if (dir.isDiagonal() || dir.isVertical()) event.cancel2();
   }
   onAgentEnter(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
     if (agent instanceof AbstractBoulder) {
-      event.cancelWithMessage("It's too big.", cell);
+      event.cancel2("It's too big.", cell);
     } else if (dir.isDiagonal() || dir.isVertical() || this.state.isOff()) {
-      event.cancel();
+      event.cancel2();
     }
   }
   onAgentExit(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
-    if (dir.isDiagonal() || dir.isVertical()) event.cancel();
+    if (dir.isDiagonal() || dir.isVertical()) event.cancel2();
   }
   onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
-    if (this.state.isOff() || flier.direction.isDiagonal()) event.cancel();
+    if (this.state.isOff() || flier.direction.isDiagonal()) event.cancel2();
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([color, state]: string[]) {
@@ -176,35 +177,35 @@ export class Gate extends Terrain {
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (dir.isDiagonal()) {
-      event.cancel();
+      event.cancel2();
       return;
     }
     if (this.state.isOff()) {
       TerrainUtils.toggleCellState(cell, this, this.state);
-      event.cancel();
+      event.cancel2();
       events.fireMessage(cell, "You open the gate");
     }
   }
   onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (dir.isDiagonal()) {
-      event.cancel();
+      event.cancel2();
       return;
     }
     TerrainUtils.toggleCellState(cell, this, this.state);
   }
   onAgentEnter(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
     if (agent instanceof AbstractBoulder) {
-      event.cancelWithMessage("It's too big.", cell);
+      event.cancel2("It's too big.", cell);
     } else if (this.state.isOff()) {
       TerrainUtils.toggleCellState(cell, this, this.state);
-      event.cancel();
+      event.cancel2();
     }
   }
   onAgentExit(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
     TerrainUtils.toggleCellState(cell, this, this.state);
   }
   onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
-    if (flier.direction.isDiagonal()) event.cancel();
+    if (flier.direction.isDiagonal()) event.cancel2();
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([state]: string[]) {
@@ -236,11 +237,11 @@ class RustyGate extends Terrain {
     );
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    event.cancelWithMessage("The gate is too rusty to open", cell);
+    event.cancel2("The gate is too rusty to open", cell);
   }
   onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
     if (flier.direction.isDiagonal()) {
-      event.cancel();
+      event.cancel2();
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -269,7 +270,7 @@ class StairsUp extends Terrain {
     events.fireMessage(cell, "Use 'z' to go up");
   }
   onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    if (dir.isVertical() && dir.name === "down") event.cancel();
+    if (dir.isVertical() && dir.name === "down") event.cancel2();
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -297,7 +298,7 @@ class StairsDown extends Terrain {
     events.fireMessage(cell, "Use 'z' to go down");
   }
   onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    if (dir.isVertical() && dir.name === "up") event.cancel();
+    if (dir.isVertical() && dir.name === "up") event.cancel2();
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -334,7 +335,7 @@ class CaveEntrance extends Terrain {
       (event.board.outside && dir.name === "up") ||
       (!event.board.outside && dir.name === "down")
     ) {
-      event.cancel();
+      event.cancel2();
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -386,7 +387,7 @@ export class Chest extends Terrain {
     } else {
       events.fireMessage(cell, "A large locked chest blocks your way");
     }
-    event.cancel();
+    event.cancel2();
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create(args: string[]) {
@@ -491,7 +492,7 @@ export class Crate extends Terrain {
     } else {
       events.fireMessage(cell, "A large crate. It can't be moved, but try prying it open");
     }
-    event.cancel();
+    event.cancel2();
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create(args: string[]) {
@@ -540,11 +541,11 @@ export class Urn extends Terrain {
     } else {
       events.fireMessage(cell, "The urn is too large");
     }
-    event.cancel();
+    event.cancel2();
   }
   onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
     if (flier.item instanceof Arrow || flier.item instanceof Bullet) {
-      event.cancel();
+      event.cancel2();
       this.#smashUrn(cell);
     }
   }
@@ -586,7 +587,7 @@ export class Switch extends Terrain {
     this.state = state;
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    event.cancel();
+    event.cancel2();
     if (dir.isDiagonal()) {
       events.fireMessage(cell, "You must use it square on");
       return;
@@ -595,7 +596,7 @@ export class Switch extends Terrain {
     event.board.fireColorEvent(event, this.color, cell);
   }
   onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
-    event.cancel();
+    event.cancel2();
     if (!flier.item.is(AMMUNITION)) {
       TerrainUtils.toggleCellState(cell, this, this.state);
       event.board.fireColorEvent(event, this.color, cell);
@@ -631,7 +632,7 @@ export class KeySwitch extends Terrain {
     this.state = state;
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    event.cancel();
+    event.cancel2();
     if (dir.isDiagonal()) {
       events.fireMessage(cell, "You must use it square on");
       return;
@@ -770,10 +771,10 @@ export class Bookshelf extends Terrain {
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (dir.isDiagonal()) {
-      event.cancelWithMessage("It's a little too far to reach.");
+      event.cancel2("It's a little too far to reach.");
       return;
     }
-    event.cancel();
+    event.cancel2();
     if (this.item != null) {
       events.fireModalMessage(
         this.item.getIndefiniteNoun("Searching the bookshelf, you find {0}"),
@@ -834,7 +835,7 @@ export class Pit extends Terrain {
     );
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    event.cancelWithMessage("You'd fall into the pit", cell);
+    event.cancel2("You'd fall into the pit", cell);
   }
   onAgentEnter(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
     if (agent instanceof AbstractBoulder) {
@@ -847,12 +848,12 @@ export class Pit extends Terrain {
       prevCell?.removeAgent(agent);
       events.fireMessage(cell, `The ${agent.name.toLowerCase()} falls through the pit`);
     } else {
-      event.cancel();
+      event.cancel2();
     }
   }
   onDrop(event: GameEvent, cell: Cell, item: Item) {
     if (!(item instanceof Grenade)) {
-      event.cancelWithMessage(
+      event.cancel2(
         item.getDefiniteNoun("{0} falls into the pit"),
         cell
       );
@@ -876,7 +877,6 @@ export class Pit extends Terrain {
  * consuming a matching Crystal. When ON, teleports the player to the
  * configured destination. Stepping off an inactive pylon auto-activates it,
  * enabling two-way travel with a single crystal.
- * @implements {Animated}
  */
 export class Pylon extends Terrain implements Animated {
   state: State;
@@ -906,15 +906,15 @@ export class Pylon extends Terrain implements Animated {
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (this.state.isOff()) {
-      event.cancel();
+      event.cancel2();
       const item = player.bag.getSelected();
       if (item instanceof Key && item.color === this.color) {
-        event.cancelWithMessage("Pylons cannot be activated with keys.", cell);
+        event.cancel2("Pylons cannot be activated with keys.", cell);
       } else if (item instanceof Crystal && item.color === this.color) {
         player.bag.remove(item);
         TerrainUtils.toggleCellState(cell, this, this.state);
       } else {
-        event.cancelWithMessage("The pylon must be activated.", cell);
+        event.cancel2("The pylon must be activated.", cell);
       }
     } else {
       player.teleport(event, dir, this.#boardID, this.#x, this.#y);
@@ -929,7 +929,7 @@ export class Pylon extends Terrain implements Animated {
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (this.state.isOn()) {
       const outside = cell.board.outside;
-      const bg = cell.terrain.symbol.getBackground(outside);
+      const bg = cell.terrain?.symbol.getBackground(outside);
       if (bg) {
         const nfg = oscillate(this.color, NONE, 15, frame);
         const nbg = oscillate(bg, this.color, 15, frame);

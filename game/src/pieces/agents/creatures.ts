@@ -171,7 +171,7 @@ export class AbstractAgent extends Agent {
   onHitBy(event: GameEvent, agentLoc: Cell, agent: Agent, dir: Direction) {
     if (agent.is(PLAYER) && this.is(PUSHABLE)) {
       if (agent.is(WEAK)) {
-        event.cancelWithMessage("You're too weak to push anything");
+        event.cancel2("You're too weak to push anything");
       } else {
         // agentLoc = attacker's cell (Java convention); our cell = agentLoc + dir
         const myCell = agentLoc.board.getAdjacentCell(agentLoc.x, agentLoc.y, dir)!;
@@ -187,7 +187,7 @@ export class AbstractAgent extends Agent {
         event.board.fireColorEvent(event, this.color, agentLoc);
       }
     } else {
-      event.cancel();
+      event.cancel2();
     }
   }
 }
@@ -395,7 +395,7 @@ export class Slider extends AbstractAgent {
       const myCell = agentLoc.board.getAdjacentCell(agentLoc.x, agentLoc.y, dir)!;
       game.agentMoveInDirection(event, myCell, this, dir);
     } else {
-      event.cancel();
+      event.cancel2();
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -580,7 +580,7 @@ export class Corvid extends AbstractAgent implements Animated {
     }
   }
   onHitBy(event: GameEvent, agentLoc: Cell, agent: Agent, dir: Direction) {
-    event.cancel();
+    event.cancel2();
   }
   randomSeed(): boolean {
     return true;
@@ -733,7 +733,7 @@ export class Hooloovoo extends AbstractAgent implements Animated {
     // Ammunition bounces off a Hooloovoo and becomes dangerous to the player
     if (item.is(AMMUNITION)) {
       game.shoot(event, itemLoc, this, item, dir.reverse);
-      event.cancel();
+      event.cancel2();
     }
   }
   randomSeed(): boolean {
@@ -776,7 +776,7 @@ export class KillerBee extends AbstractAgent implements Animated {
     agent.changeHealth(DAMAGE.KILLER_BEE);
   }
   onHitBy(event: GameEvent, agentLoc: Cell, agent: Agent, dir: Direction) {
-    event.cancel();
+    event.cancel2();
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 3 === 0) {
@@ -805,7 +805,7 @@ export class LavaWorm extends AbstractAgent implements Animated {
     return true;
   }
   canEnter(direction: Direction, from: Cell, to: Cell): boolean {
-    return to.terrain.is(LAVITIC);
+    return to.terrain !== null && to.terrain.is(LAVITIC);
   }
   onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
     agent.changeHealth(DAMAGE.LAVA_WORM);
@@ -1191,7 +1191,7 @@ export class Statue extends AgentProxy implements Animated {
     }
   }
   onHitBy(event: GameEvent, agentLoc: Cell, agent: Agent, dir: Direction) {
-    event.cancel();
+    event.cancel2();
   }
   onColorEvent(event: GameEvent, color: Color, cell: Cell) {
     if (color == this.color && this.agent) {

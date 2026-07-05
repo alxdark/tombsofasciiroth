@@ -200,7 +200,7 @@ class Crevasse extends Terrain {
     super("Crevasse", ETHEREAL | PENETRABLE, NONE, Crevasse.NOT_REVEALED);
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    event.cancelWithMessage("A deep crevasse spans before you", cell);
+    event.cancel2("A deep crevasse spans before you", cell);
   }
   onAdjacentTo(event: GameEvent, cell: Cell) {
     cell.animTerrainSymbol = Crevasse.REVEALED;
@@ -229,7 +229,7 @@ class Sky extends Terrain {
     super("Sky", ETHEREAL | PENETRABLE, NONE, Sym.of("\u2003", NONE, SKYBLUE));
   }
   onDrop(event: GameEvent, cell: Cell, item: Item) {
-    event.cancel();
+    event.cancel2();
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -255,7 +255,7 @@ class Cloud extends Terrain {
     );
   }
   onDrop(event: GameEvent, cell: Cell, item: Item) {
-    event.cancel();
+    event.cancel2();
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -422,7 +422,7 @@ class HighRocks extends Terrain {
     );
   }
   onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
-    event.cancel();
+    event.cancel2();
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -444,7 +444,7 @@ class ImpassableCliffs extends Terrain {
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     events.fireMessage(cell, "The rocks are too steep to climb");
-    event.cancel();
+    event.cancel2();
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -574,10 +574,10 @@ export class Bridge extends Terrain {
     return !direction.isDiagonal() && !direction.isVertical();
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    if (dir.isDiagonal() || dir.isVertical()) event.cancel();
+    if (dir.isDiagonal() || dir.isVertical()) event.cancel2();
   }
   onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    if (dir.isDiagonal() || dir.isVertical()) event.cancel();
+    if (dir.isDiagonal() || dir.isVertical()) event.cancel2();
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create(args: string[]) {
@@ -792,10 +792,10 @@ export class Throne extends Terrain {
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     const required = this.direction === NORTH ? SOUTH : NORTH;
-    if (dir !== required) event.cancel();
+    if (dir !== required) event.cancel2();
   }
   onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    if (dir !== this.direction) event.cancel();
+    if (dir !== this.direction) event.cancel2();
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([dir]: string[]) {
@@ -834,11 +834,11 @@ export class WishingWell extends Terrain {
   }
   onDrop(event: GameEvent, cell: Cell, item: Item) {
     if (!(item instanceof Grenade)) {
-      event.cancelWithMessage(item.getDefiniteNoun("{0} falls into the well"), cell);
+      event.cancel2(item.getDefiniteNoun("{0} falls into the well"), cell);
     }
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    event.cancel();
+    event.cancel2();
     const sel = player.bag.getSelected();
     if (sel instanceof GoldCoin) {
       player.bag.remove(sel);
@@ -1014,7 +1014,7 @@ export class ForceField extends Terrain implements Animated {
   }
   onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
     if (this.#state.isOn()) {
-      event.cancel();
+      event.cancel2();
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -1073,7 +1073,7 @@ export class Reflector extends Terrain {
     this.reflectorDir = direction;
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    event.cancel();
+    event.cancel2();
     this.#rotate(cell);
   }
   onColorEvent(event: GameEvent, color: Color, cell: Cell) {
@@ -1157,11 +1157,11 @@ export class BeeHive extends Terrain {
     return agent.name === "Killer Bee";
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    event.cancel();
+    event.cancel2();
     _annoyHive(cell, this.hiveColor, this.#hiveState);
   }
   onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
-    event.cancel();
+    event.cancel2();
     _annoyHive(cell, this.hiveColor, this.#hiveState);
   }
   onColorEvent(event: GameEvent, color: Color, cell: Cell) {
@@ -1297,27 +1297,27 @@ export class Turnstile extends Terrain implements Animated {
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (dir !== this.direction) {
-      event.cancel();
+      event.cancel2();
     }
   }
   onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (dir !== this.direction) {
-      event.cancel();
+      event.cancel2();
     }
   }
   onAgentEnter(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
     if (dir !== this.direction) {
-      event.cancel();
+      event.cancel2();
     }
   }
   onAgentExit(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
     if (dir !== this.direction) {
-      event.cancel();
+      event.cancel2();
     }
   }
   onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
     if (this.direction !== flier.direction) {
-      event.cancel();
+      event.cancel2();
     }
   }
   onColorEvent(event: GameEvent, color: Color, cell: Cell) {
@@ -1375,7 +1375,7 @@ export class Shooter extends Terrain implements Animated {
   onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
     // Allow only the shooter's own ammo to leave
     if (flier.item !== this.shootAmmo) {
-      event.cancel();
+      event.cancel2();
     }
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
@@ -1441,7 +1441,7 @@ export class FishPool extends Terrain implements Animated {
       player.bag.add(Registry.item("Fish"));
       events.fireMessage(cell, "You caught a fish!");
       this.#fishSwims(cell);
-      event.cancel();
+      event.cancel2();
     }
   }
   #fishSwims(cell: Cell) {
@@ -1545,7 +1545,7 @@ export class EuclideanEngine extends Terrain implements Animated {
     }
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    event.cancel();
+    event.cancel2();
     if (this.#engineState.isOn()) {
       return;
     }
@@ -1662,7 +1662,7 @@ export class EuclideanTransporter extends Terrain implements Animated {
   }
   onAgentEnter(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
     if (this.etState.isOn()) {
-      event.cancel();
+      event.cancel2();
     }
   }
   randomSeed() {
@@ -1713,7 +1713,7 @@ export class Exchanger extends Terrain {
     );
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    event.cancel();
+    event.cancel2();
     if (dir.isDiagonal()) {
       return;
     }
@@ -1760,7 +1760,7 @@ export class VendingMachine extends Terrain {
     this.cost = cost;
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    event.cancel();
+    event.cancel2();
     if (dir.isDiagonal()) {
       return;
     }

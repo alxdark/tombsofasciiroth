@@ -45,18 +45,16 @@ export class GameEvent {
     return this.#kills;
   }
 
-  /** Cancel this event (prevents the default action). */
-  cancel() {
-    this.#cancelled = true;
-  }
-
   /**
-   * Cancel and queue a message to display to the player.
+   * Cancel with an optional message. If a message is provided, it will be centered on
+   * the player’s cell, unless a cell argument is passed to the method.
+   * @param message
+   * @param cell 
    */
-  cancelWithMessage(message: string, cell?: Cell) {
+  cancel2(message?: string, cell?: Cell) {
     this.#cancelled = true;
-    this.cancelCell = cell ?? null;
-    this.cancelMessage = message;
+    this.cancelCell = cell ?? this.board.getCurrentCell();
+    this.cancelMessage = message ?? null;
   }
 
   /** True if the event has been cancelled. */

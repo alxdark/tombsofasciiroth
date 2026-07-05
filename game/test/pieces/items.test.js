@@ -144,8 +144,7 @@ function makeCell(overrides = {}) {
 function makeEvent(overrides = {}) {
   const board = overrides.board ?? makeBoard();
   return {
-    cancel: vi.fn(),
-    cancelWithMessage: vi.fn(),
+    cancel2: vi.fn(),
     get isCancelled() {
       return false;
     },
@@ -199,7 +198,7 @@ describe("Key", () => {
     const key = new Key(STEELBLUE);
     const event = makeEvent();
     key.onUse(event);
-    expect(event.cancelWithMessage).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("serializer: store round-trips via registry", () => {
@@ -329,7 +328,7 @@ describe("Apple", () => {
     const event = makeEvent({ player, board });
     apple.onUse(event);
     expect(player.heal).toHaveBeenCalledWith(event, apple, 5, board);
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("serializer: registry round-trip", () => {
@@ -345,7 +344,7 @@ describe("Bread", () => {
     const event = makeEvent({ player, board });
     bread.onUse(event);
     expect(player.heal).toHaveBeenCalledWith(event, bread, 10, board);
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("serializer: registry round-trip", () => {
@@ -361,7 +360,7 @@ describe("Fish", () => {
     const event = makeEvent({ player, board });
     fish.onUse(event);
     expect(player.heal).toHaveBeenCalledWith(event, fish, 25, board);
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("onSteppedOn: carnivore agent eats fish", () => {
@@ -393,7 +392,7 @@ describe("Salmon", () => {
     const event = makeEvent({ player, board });
     salmon.onUse(event);
     expect(player.heal).toHaveBeenCalledWith(event, salmon, 35, board);
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("onSteppedOn: carnivore agent eats salmon", () => {
@@ -425,7 +424,7 @@ describe("Kiwi", () => {
     const event = makeEvent({ player, board });
     kiwi.onUse(event);
     expect(player.heal).toHaveBeenCalledWith(event, kiwi, 5, board);
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("serializer: registry round-trip", () => {
@@ -441,7 +440,7 @@ describe("Mushroom", () => {
     const event = makeEvent({ player, board });
     mushroom.onUse(event);
     expect(player.heal).toHaveBeenCalledWith(event, mushroom, 2, board);
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("serializer: registry round-trip", () => {
@@ -458,7 +457,7 @@ describe("Healer", () => {
     const event = makeEvent({ player, board });
     healer.onUse(event);
     expect(player.heal).toHaveBeenCalledWith(event, healer, 50, board);
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("onUse when poisoned: heal is still delegated (player.heal blocks it)", () => {
@@ -522,7 +521,7 @@ describe("KelpSmoothie", () => {
     smoothie.onUse(event);
     expect(player.add).toHaveBeenCalledWith(POISON_RESISTANT);
     expect(bag.remove).toHaveBeenCalledWith(smoothie);
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("serializer: registry round-trip", () => {
@@ -669,7 +668,7 @@ describe("Bow", () => {
     const bow = new Bow();
     const event = makeEvent();
     bow.onUse(event);
-    expect(event.cancelWithMessage).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("has RANGED_WEAPON flag", () => {
@@ -758,7 +757,7 @@ describe("Sling", () => {
     const sling = new Sling();
     const event = makeEvent();
     sling.onUse(event);
-    expect(event.cancelWithMessage).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("serializer: registry round-trip", () => {
@@ -812,7 +811,7 @@ describe("AmmoBow", () => {
     const bow = new AmmoBow();
     const event = makeEvent();
     bow.onUse(event);
-    expect(event.cancelWithMessage).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("getAmmoType returns Arrow", () => {
@@ -958,7 +957,7 @@ describe("BlueRing", () => {
     const cell = makeCell({ terrain });
     const event = makeEvent({ player });
     ring.onDeselect(event, cell);
-    expect(event.cancelWithMessage).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
     expect(player.remove).not.toHaveBeenCalled();
   });
 
@@ -968,7 +967,7 @@ describe("BlueRing", () => {
     const cell = makeCell({ terrain });
     const event = makeEvent();
     ring.onDrop(event, cell);
-    expect(event.cancelWithMessage).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("onDrop does not cancel when not on aquatic terrain", () => {
@@ -977,7 +976,7 @@ describe("BlueRing", () => {
     const cell = makeCell({ terrain });
     const event = makeEvent();
     ring.onDrop(event, cell);
-    expect(event.cancelWithMessage).not.toHaveBeenCalled();
+    expect(event.cancel2).not.toHaveBeenCalled();
   });
 
   it("onThrow cancels with message when on aquatic terrain", () => {
@@ -986,14 +985,14 @@ describe("BlueRing", () => {
     const cell = makeCell({ terrain });
     const event = makeEvent();
     ring.onThrow(event, cell);
-    expect(event.cancelWithMessage).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("onUse cancels with message", () => {
     const ring = new BlueRing();
     const event = makeEvent();
     ring.onUse(event);
-    expect(event.cancelWithMessage).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("serializer: registry round-trip", () => {
@@ -1025,7 +1024,7 @@ describe("RedRing", () => {
     const cell = makeCell({ terrain });
     const event = makeEvent({ player });
     ring.onDeselect(event, cell);
-    expect(event.cancelWithMessage).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
     expect(player.remove).not.toHaveBeenCalled();
   });
 
@@ -1035,7 +1034,7 @@ describe("RedRing", () => {
     const cell = makeCell({ terrain });
     const event = makeEvent();
     ring.onDrop(event, cell);
-    expect(event.cancelWithMessage).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("onThrow cancels with message when on lavitic terrain", () => {
@@ -1044,14 +1043,14 @@ describe("RedRing", () => {
     const cell = makeCell({ terrain });
     const event = makeEvent();
     ring.onThrow(event, cell);
-    expect(event.cancelWithMessage).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("onUse cancels with message", () => {
     const ring = new RedRing();
     const event = makeEvent();
     ring.onUse(event);
-    expect(event.cancelWithMessage).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("serializer: registry round-trip", () => {
@@ -1076,7 +1075,7 @@ describe("Scroll", () => {
     const event = makeEvent({ player });
     scroll.onUse(event);
     expect(spy).toHaveBeenCalledWith("scenarios/toa/texts/map.html", "The Map");
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("onUse without url fires regular message", () => {
@@ -1086,7 +1085,7 @@ describe("Scroll", () => {
     const event = makeEvent({ player });
     scroll.onUse(event);
     expect(spy).toHaveBeenCalled();
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("serializer: store with url", () => {
@@ -1118,7 +1117,7 @@ describe("GoldenHarp", () => {
     const player = makePlayer();
     const event = makeEvent({ player });
     harp.onUse(event);
-    expect(event.cancelWithMessage).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("serializer: registry round-trip", () => {
@@ -1174,7 +1173,7 @@ describe("HelmOfTheAsciiroth", () => {
     helm.onUse(event);
     expect(shootSpy).toHaveBeenCalled();
     expect(player.changeHealth).toHaveBeenCalledWith(10);
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("onFrame updates cell animation symbol", () => {
@@ -1409,7 +1408,7 @@ describe("GlassEye", () => {
     const eye = new GlassEye();
     const event = makeEvent();
     eye.onUse(event);
-    expect(event.cancelWithMessage).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("serializer: registry round-trip", () => {
@@ -1424,7 +1423,7 @@ describe("Grenade", () => {
     const grenade = new Grenade();
     const event = makeEvent();
     grenade.onUse(event);
-    expect(event.cancelWithMessage).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("onThrowEnd cancels and triggers explosion", () => {
@@ -1433,7 +1432,7 @@ describe("Grenade", () => {
     const cell = makeCell();
     const event = makeEvent({ player });
     grenade.onThrowEnd(event, cell);
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
     expect(cell.explosion).toHaveBeenCalledWith(player);
   });
 
@@ -1454,7 +1453,7 @@ describe("Gun", () => {
     const gun = new Gun();
     const event = makeEvent();
     gun.onUse(event);
-    expect(event.cancelWithMessage).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("has RANGED_WEAPON flag", () => {
@@ -1478,7 +1477,7 @@ describe("Paralyzer", () => {
     const paralyzer = new Paralyzer();
     const event = makeEvent();
     paralyzer.onUse(event);
-    expect(event.cancelWithMessage).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("serializer: registry round-trip", () => {
@@ -1495,7 +1494,7 @@ describe("Agentray", () => {
     const cell = makeCell({ agent: null });
     const event = makeEvent();
     ray.onThrowEnd(event, cell);
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
     expect(cell.setAgent).toHaveBeenCalledWith(innerAgent);
   });
 
@@ -1506,7 +1505,7 @@ describe("Agentray", () => {
     const cell = makeCell({ agent: occupant });
     const event = makeEvent();
     ray.onThrowEnd(event, cell);
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
     expect(cell.setAgent).not.toHaveBeenCalled();
   });
 
@@ -1647,7 +1646,7 @@ describe("Fireball", () => {
     const cell = makeCell();
     const event = makeEvent({ player });
     fb.onThrowEnd(event, cell);
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
     expect(cell.explosion).toHaveBeenCalledWith(player);
   });
 

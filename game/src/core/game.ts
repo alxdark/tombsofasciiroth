@@ -711,7 +711,7 @@ export class Game {
     if (event.isCancelled) return;
 
     if (!next) {
-      event.cancel();
+      event.cancel2();
       return;
     }
 

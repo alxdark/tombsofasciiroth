@@ -79,7 +79,7 @@ export class Terrain extends Piece {
    */
   onAgentEnter(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
     if (!this.canEnter(agent, cell, dir)) {
-      event.cancel();
+      event.cancel2();
     }
   }
 
@@ -101,7 +101,7 @@ export class Terrain extends Piece {
    */
   onFlyOver(event: GameEvent, _cell: Cell, _flier: InFlightItem) {
     if (!this.is(PENETRABLE)) {
-      event.cancel();
+      event.cancel2();
     }
   }
 

@@ -113,7 +113,7 @@ function makeCell(overrides = {}) {
 function makeEvent(overrides = {}) {
   let cancelled = overrides._cancelled ?? false;
   const ev = {
-    cancel: vi.fn(() => {
+    cancel2: vi.fn(() => {
       cancelled = true;
     }),
     get isCancelled() {
@@ -1220,7 +1220,7 @@ describe("PlayerGate", () => {
     const player = makePlayer({ matchResult: true });
     const event = makeEvent({ player });
     gate.onEnterInternal(event, player, makeCell(), NORTH);
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
   });
 
   it("fires modal message when blocking and message is set", () => {
@@ -1250,7 +1250,7 @@ describe("PlayerGate", () => {
     const player = makePlayer({ matchResult: false });
     const event = makeEvent({ player });
     gate.onEnterInternal(event, player, makeCell(), NORTH);
-    expect(event.cancel).not.toHaveBeenCalled();
+    expect(event.cancel2).not.toHaveBeenCalled();
   });
 
   it("returns early when event is already cancelled", () => {
@@ -1258,7 +1258,7 @@ describe("PlayerGate", () => {
     const player = makePlayer({ matchResult: true });
     const event = makeEvent({ _cancelled: true, player });
     gate.onEnterInternal(event, player, makeCell(), NORTH);
-    expect(event.cancel).not.toHaveBeenCalled();
+    expect(event.cancel2).not.toHaveBeenCalled();
   });
 
   it("serializer create builds PlayerGate", () => {
@@ -1827,7 +1827,7 @@ describe("Cliff", () => {
       getAdjacentCell: vi.fn(() => behindCell),
     });
     cliff.onEnterInternal(event, null, cell, NORTH);
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
     expect(messageSpy).toHaveBeenCalledWith(
       cell,
       expect.stringContaining("steep"),
@@ -1844,7 +1844,7 @@ describe("Cliff", () => {
       getAdjacentCell: vi.fn(() => behindCell),
     });
     cliff.onEnterInternal(event, null, cell, NORTH);
-    expect(event.cancel).not.toHaveBeenCalled();
+    expect(event.cancel2).not.toHaveBeenCalled();
   });
 
   it("onExitInternal cancels when ahead terrain differs", () => {
@@ -1858,7 +1858,7 @@ describe("Cliff", () => {
       getAdjacentCell: vi.fn(() => aheadCell),
     });
     cliff.onExitInternal(event, null, cell, NORTH);
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel2).toHaveBeenCalled();
     expect(messageSpy).toHaveBeenCalledWith(
       cell,
       expect.stringContaining("steep"),
@@ -1875,7 +1875,7 @@ describe("Cliff", () => {
       getAdjacentCell: vi.fn(() => aheadCell),
     });
     cliff.onExitInternal(event, null, cell, NORTH);
-    expect(event.cancel).not.toHaveBeenCalled();
+    expect(event.cancel2).not.toHaveBeenCalled();
   });
 
   it("proxy() creates a new Cliff wrapping provided terrain", () => {
