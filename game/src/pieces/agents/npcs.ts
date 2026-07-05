@@ -29,7 +29,6 @@ import { Agent } from "../../core/agent.ts";
 import { Direction } from "../../core/direction.ts";
 import { Item } from "../../core/item.ts";
 import { Board } from "../../core/board.ts";
-import { Arrow, Bullet, Fireball, Parabullet } from "../items/items.ts";
 
 const CTBH = {
   ARCHER: 30,

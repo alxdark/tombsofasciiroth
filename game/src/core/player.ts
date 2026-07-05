@@ -106,8 +106,8 @@ type Entry = {
  */
 export class PlayerBag {
   #entries: Entry[];
-  selectedIndex: number;
   #createEvent: (() => GameEvent) | undefined;
+  selectedIndex: number;
   constructor() {
     this.#entries = [{ piece: EMPTY_HANDED, count: 1, ammo: 0 }];
     this.selectedIndex = 0;
