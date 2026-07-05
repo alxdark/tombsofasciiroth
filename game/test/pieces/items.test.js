@@ -51,6 +51,7 @@ import {
   PoisonDart,
   Stoneray,
   Fireball,
+  Weakray,
   EuclideanShard,
   registerItems,
 } from "../../src/pieces/items/items.ts";
@@ -65,6 +66,10 @@ import {
   BLUE,
   SADDLEBROWN,
   DARKVIOLET,
+  GOLD,
+  GOLDENROD,
+  WHEAT,
+  PERU,
 } from "../../src/core/color.ts";
 import {
   MELEE_WEAPON,
@@ -231,7 +236,7 @@ describe("Crowbar", () => {
     const agentLoc = makeCell();
     const agent = { changeHealth: vi.fn(() => 0) };
     crowbar.onHit(event, agentLoc, agent);
-    expect(agent.changeHealth).toHaveBeenCalledWith(25);
+    expect(agent.changeHealth).toHaveBeenCalledWith(0);
     expect(event.kill).toHaveBeenCalledWith(agentLoc, agent);
   });
 
@@ -254,6 +259,12 @@ describe("Crowbar", () => {
 describe("GoldCoin", () => {
   it("constructs without error", () => {
     expect(new GoldCoin()).toBeInstanceOf(GoldCoin);
+  });
+
+  it("uses GOLD underground and GOLDENROD outside", () => {
+    const coin = new GoldCoin();
+    expect(coin.symbol.getColor(false)).toBe(GOLD);
+    expect(coin.symbol.getColor(true)).toBe(GOLDENROD);
   });
 
   it("serializer: registry round-trip", () => {
@@ -363,12 +374,24 @@ describe("Fish", () => {
     expect(event.cancel).toHaveBeenCalled();
   });
 
-  it("onSteppedOn: carnivore agent eats fish", () => {
+  it("onSteppedOn: carnivore agent may turn fish into a bone (15% chance — mock Math.random)", () => {
     const fish = new Fish();
     const agentLoc = makeCell();
     const agent = { is: vi.fn((f) => !!(f & CARNIVORE)) };
+    vi.spyOn(Math, "random").mockReturnValue(0.01); // < 0.15
     fish.onSteppedOn(makeEvent(), agentLoc, agent);
     expect(agentLoc.removeItem).toHaveBeenCalledWith(fish);
+    expect(agentLoc.addItem).toHaveBeenCalledWith(Registry.get("Bone"));
+  });
+
+  it("onSteppedOn: carnivore agent does not eat fish when random >= 0.15", () => {
+    const fish = new Fish();
+    const agentLoc = makeCell();
+    const agent = { is: vi.fn((f) => !!(f & CARNIVORE)) };
+    vi.spyOn(Math, "random").mockReturnValue(0.99);
+    fish.onSteppedOn(makeEvent(), agentLoc, agent);
+    expect(agentLoc.removeItem).not.toHaveBeenCalled();
+    expect(agentLoc.addItem).not.toHaveBeenCalled();
   });
 
   it("onSteppedOn: non-carnivore agent does not eat fish", () => {
@@ -441,6 +464,12 @@ describe("Mushroom", () => {
     mushroom.onUse(event);
     expect(player.heal).toHaveBeenCalledWith(event, mushroom, 2, board);
     expect(event.cancel).toHaveBeenCalled();
+  });
+
+  it("uses WHEAT underground and PERU outside", () => {
+    const mushroom = new Mushroom();
+    expect(mushroom.symbol.getColor(false)).toBe(WHEAT);
+    expect(mushroom.symbol.getColor(true)).toBe(PERU);
   });
 
   it("serializer: registry round-trip", () => {
@@ -600,12 +629,13 @@ describe("TerminusEst", () => {
 });
 
 describe("Sword", () => {
-  it("onHit kills agent when health reaches 0", () => {
+  it("onHit deals 15 damage and kills agent when health reaches 0", () => {
     const sword = new Sword();
     const event = makeEvent();
     const cell = makeCell();
     const agent = { changeHealth: vi.fn(() => 0) };
     sword.onHit(event, cell, agent);
+    expect(agent.changeHealth).toHaveBeenCalledWith(15);
     expect(event.kill).toHaveBeenCalledWith(cell, agent);
   });
 
@@ -630,7 +660,7 @@ describe("Dagger", () => {
     const cell = makeCell();
     const agent = { changeHealth: vi.fn(() => 0) };
     dagger.onHit(event, cell, agent);
-    expect(agent.changeHealth).toHaveBeenCalledWith(25);
+    expect(agent.changeHealth).toHaveBeenCalledWith(10);
     expect(event.kill).toHaveBeenCalled();
   });
 
@@ -640,13 +670,13 @@ describe("Dagger", () => {
 });
 
 describe("Hammer", () => {
-  it("onHit deals 35 damage and kills on zero health", () => {
+  it("onHit deals 10 damage and kills on zero health", () => {
     const hammer = new Hammer();
     const event = makeEvent();
     const cell = makeCell();
     const agent = { changeHealth: vi.fn(() => 0) };
     hammer.onHit(event, cell, agent);
-    expect(agent.changeHealth).toHaveBeenCalledWith(35);
+    expect(agent.changeHealth).toHaveBeenCalledWith(10);
     expect(event.kill).toHaveBeenCalled();
   });
 
@@ -685,13 +715,13 @@ describe("Arrow", () => {
     expect(new Arrow().flags & AMMUNITION).toBeTruthy();
   });
 
-  it("onHit deals 20 damage and kills on zero health", () => {
+  it("onHit deals 15 damage and kills on zero health", () => {
     const arrow = new Arrow();
     const event = makeEvent();
     const cell = makeCell();
     const agent = { changeHealth: vi.fn(() => 0) };
     arrow.onHit(event, cell, agent);
-    expect(agent.changeHealth).toHaveBeenCalledWith(20);
+    expect(agent.changeHealth).toHaveBeenCalledWith(15);
     expect(event.kill).toHaveBeenCalled();
   });
 
@@ -709,13 +739,13 @@ describe("Arrow", () => {
 });
 
 describe("Rock", () => {
-  it("onHit deals 10 damage and kills on zero health", () => {
+  it("onHit deals -5 damage (heals the player, weakens hit chance) and kills on zero health", () => {
     const rock = new Rock();
     const event = makeEvent();
     const cell = makeCell();
     const agent = { changeHealth: vi.fn(() => 0) };
     rock.onHit(event, cell, agent);
-    expect(agent.changeHealth).toHaveBeenCalledWith(10);
+    expect(agent.changeHealth).toHaveBeenCalledWith(-5);
     expect(event.kill).toHaveBeenCalled();
   });
 
@@ -992,7 +1022,7 @@ describe("BlueRing", () => {
     const ring = new BlueRing();
     const event = makeEvent();
     ring.onUse(event);
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalledWith("To wear the ring, just keep it selected");
   });
 
   it("serializer: registry round-trip", () => {
@@ -1024,7 +1054,7 @@ describe("RedRing", () => {
     const cell = makeCell({ terrain });
     const event = makeEvent({ player });
     ring.onDeselect(event, cell);
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalledWith("Are you kidding? You'd fry!", cell);
     expect(player.remove).not.toHaveBeenCalled();
   });
 
@@ -1034,7 +1064,7 @@ describe("RedRing", () => {
     const cell = makeCell({ terrain });
     const event = makeEvent();
     ring.onDrop(event, cell);
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalledWith("That would be suicide", cell);
   });
 
   it("onThrow cancels with message when on lavitic terrain", () => {
@@ -1043,14 +1073,14 @@ describe("RedRing", () => {
     const cell = makeCell({ terrain });
     const event = makeEvent();
     ring.onThrow(event, cell);
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalledWith("That would be suicide", cell);
   });
 
   it("onUse cancels with message", () => {
     const ring = new RedRing();
     const event = makeEvent();
     ring.onUse(event);
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalledWith("To wear the ring, just keep it selected");
   });
 
   it("serializer: registry round-trip", () => {
@@ -1084,7 +1114,7 @@ describe("Scroll", () => {
     const player = makePlayer();
     const event = makeEvent({ player });
     scroll.onUse(event);
-    expect(spy).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalledWith(expect.anything(), "It says nothing unexpected (or interesting).");
     expect(event.cancel).toHaveBeenCalled();
   });
 
@@ -1117,7 +1147,7 @@ describe("GoldenHarp", () => {
     const player = makePlayer();
     const event = makeEvent({ player });
     harp.onUse(event);
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalledWith("Twang!");
   });
 
   it("serializer: registry round-trip", () => {
@@ -1287,13 +1317,13 @@ describe("Bullet", () => {
     expect(new Bullet().flags & AMMUNITION).toBeTruthy();
   });
 
-  it("onHit deals 30 damage and kills on zero health", () => {
+  it("onHit deals 20 damage and kills on zero health", () => {
     const bullet = new Bullet();
     const event = makeEvent();
     const cell = makeCell();
     const agent = { changeHealth: vi.fn(() => 0) };
     bullet.onHit(event, cell, agent);
-    expect(agent.changeHealth).toHaveBeenCalledWith(30);
+    expect(agent.changeHealth).toHaveBeenCalledWith(20);
     expect(event.kill).toHaveBeenCalled();
   });
 
@@ -1408,7 +1438,7 @@ describe("GlassEye", () => {
     const eye = new GlassEye();
     const event = makeEvent();
     eye.onUse(event);
-    expect(event.cancel).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalledWith("Just holding it brings power (look at your flags)");
   });
 
   it("serializer: registry round-trip", () => {
@@ -1655,6 +1685,36 @@ describe("Fireball", () => {
   });
 });
 
+// ── Weakray ───────────────────────────────────────────────────────────────────
+
+describe("Weakray", () => {
+  it("has AMMUNITION and NOT_EDITABLE flags", () => {
+    const wr = new Weakray();
+    expect(wr.flags & AMMUNITION).toBeTruthy();
+    expect(wr.flags & NOT_EDITABLE).toBeTruthy();
+  });
+
+  it("onThrowEnd cancels and spreads an EnergyCloud", () => {
+    const wr = new Weakray();
+    const cell = makeCell({ createCloud: vi.fn() });
+    const event = makeEvent();
+    wr.onThrowEnd(event, cell);
+    expect(event.cancel).toHaveBeenCalled();
+    expect(cell.createCloud).toHaveBeenCalledWith("EnergyCloud");
+  });
+
+  it("serializer: registry round-trip", () => {
+    expect(Registry.get("Weakray")).toBeInstanceOf(Weakray);
+  });
+
+  it("Weakray.SERIALIZER tag and store", () => {
+    expect(Weakray.SERIALIZER.tag()).toBe("Ammunition");
+    expect(Weakray.SERIALIZER.store(new Weakray())).toBe("Weakray");
+    expect(Weakray.SERIALIZER.example()).toBeInstanceOf(Weakray);
+    expect(Weakray.SERIALIZER.template("Weakray")).toBe("Weakray");
+  });
+});
+
 // ── EuclideanShard ────────────────────────────────────────────────────────────
 
 describe("EuclideanShard", () => {
@@ -1734,6 +1794,7 @@ describe("registerItems", () => {
       "PoisonDart",
       "Stoneray",
       "Fireball",
+      "Weakray",
       "EuclideanShard|Steel Blue",
     ];
     for (const key of keys) {
@@ -1848,7 +1909,7 @@ describe("serializer tag() and template() methods", () => {
     );
   });
   it("TerminusEst.SERIALIZER tag and store", () => {
-    expect(TerminusEst.SERIALIZER.tag()).toBe("Power-Ups");
+    expect(TerminusEst.SERIALIZER.tag()).toBe("Artifacts");
     expect(TerminusEst.SERIALIZER.store(new TerminusEst())).toBe("TerminusEst");
     expect(TerminusEst.SERIALIZER.example()).toBeInstanceOf(TerminusEst);
     expect(TerminusEst.SERIALIZER.template("TerminusEst")).toBe("TerminusEst");

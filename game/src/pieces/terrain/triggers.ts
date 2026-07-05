@@ -36,7 +36,7 @@ export class Trigger extends Decorator {
     }
     event.board.fireColorEvent(event, this.color, cell);
     if (this.message) {
-      events.fireModalMessage(this.message);
+      events.fireMessage(cell, this.message);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -188,8 +188,9 @@ export class TriggerIfNot extends Trigger {
  */
 export class TriggerOnce extends Trigger {
   /**
-   * Fires the color event (delegating to {@link Trigger#onEnterInternal}),
-   * then removes this decorator from the cell.
+   * Fires the color event and, if set, shows a modal message to the player
+   * (unlike the base {@link Trigger}, which shows an inline message), then
+   * removes this decorator from the cell.
    * Skips silently when the event is already cancelled.
    *
    * @override
@@ -198,7 +199,10 @@ export class TriggerOnce extends Trigger {
     if (event.isCancelled) {
       return;
     }
-    super.onEnterInternal(event, player, cell, dir);
+    event.board.fireColorEvent(event, this.color, cell);
+    if (this.message) {
+      events.fireModalMessage(this.message);
+    }
     TerrainUtils.removeDecorator(event, this);
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -366,9 +370,7 @@ export class TriggerOnceOnDrop extends Decorator {
     if (event.isCancelled) {
       return;
     }
-    let typeId = "";
-    try { typeId = Registry.serialize(item).split("|")[0]; } catch (_) { }
-    if (item.name === this.itemName || typeId === this.itemName) {
+    if (_matchesNameOrType(item, this.itemName)) {
       event.board.fireColorEvent(event, this.color, cell);
       TerrainUtils.removeDecorator(event, this);
     }
@@ -398,9 +400,9 @@ export class TriggerOnceOnDrop extends Decorator {
 
 /**
  * A one-shot trigger that fires when a specific item is picked up from this
- * cell. The item is matched by its exact name or by a flag string (using
- * {@link _itemMatchesFlag}). Once it fires it removes itself, so it will
- * never fire again.
+ * cell. The item is matched by its exact name or by its Registry type ID
+ * (using {@link _matchesNameOrType}). Once it fires it removes itself, so it
+ * will never fire again.
  *
  * Typical use: react to the player collecting a key item from a location
  * — e.g. the moment the player lifts the Amulet off a pedestal — then
@@ -422,7 +424,7 @@ export class TriggerOnceOnPickup extends Decorator {
   }
   /**
    * Fires the color event and removes this trigger when the picked-up item
-   * matches {@link TriggerOnceOnPickup#flagStr} by name or by flag.
+   * matches {@link TriggerOnceOnPickup#flagStr} by name or by Registry type ID.
    * Skips silently when the event is already cancelled or the item does not
    * match.
    *
@@ -432,7 +434,7 @@ export class TriggerOnceOnPickup extends Decorator {
     if (event.isCancelled) {
       return;
     }
-    if (item.name === this.flagStr || _itemMatchesFlag(item, this.flagStr)) {
+    if (_matchesNameOrType(item, this.flagStr)) {
       event.board.fireColorEvent(event, this.color, cell);
       TerrainUtils.removeDecorator(event, this);
     }
@@ -486,6 +488,19 @@ function _playerHas(player: Player, test: string) {
   return player.bag.find((i) => i.name === test) != null;
 }
 
-function _itemMatchesFlag(item: Item, flagStr: string) {
-  return item.name === flagStr;
+/**
+ * True if `item`'s display name matches `name` exactly, or if its Registry
+ * type ID (the piece's serialization key, up to the first "|") matches.
+ * Mirrors the Java `Util.getType(item)` comparison used by the "on drop" and
+ * "on pickup" triggers.
+ */
+function _matchesNameOrType(item: Item, name: string): boolean {
+  if (item.name === name) {
+    return true;
+  }
+  try {
+    return Registry.serialize(item).split("|")[0] === name;
+  } catch (_) {
+    return false;
+  }
 }

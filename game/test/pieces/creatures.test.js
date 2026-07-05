@@ -54,6 +54,9 @@ import {
   PARALYZED as PARALYZED_FLAG,
   AMMUNITION,
   PLAYER,
+  PARALYSIS_RESISTANT,
+  STONING_RESISTANT,
+  TURNED_TO_STONE,
 } from "../../src/core/flags.ts";
 import { NORTH, SOUTH, EAST, WEST } from "../../src/core/direction.ts";
 import { stateFromString } from "../../src/core/state.ts";
@@ -80,6 +83,7 @@ function makeCell(x = 5, y = 5) {
     addItem: vi.fn(),
     removeAgent: vi.fn(),
     setAgent: vi.fn(),
+    addEffect: vi.fn(),
     getAdjacentCell: vi.fn(() => null),
   };
 }
@@ -211,13 +215,35 @@ describe("AbstractAgent", () => {
       expect(game.agentMoveInDirection).toHaveBeenCalled();
     });
 
-    it("fires color event when RollingBoulder hit results in a cancelled move", () => {
-      const a = new AbstractAgent("T", 0, RED, 0, Sym.of("X", RED));
-      const event = makeEvent(true); // isCancelled = true
-      const agentLoc = makeCell();
-      const rb = new RollingBoulder(EAST, NONE, stateFromString("on"));
-      a.onHitBy(event, agentLoc, rb, NORTH);
-      expect(event.board.fireColorEvent).toHaveBeenCalled();
+    describe("crush when RollingBoulder push is cancelled (mirrors Game.damage)", () => {
+      it("kills the crushed agent: onDie fires, agent is removed, Hit effect added", () => {
+        const a = new AbstractAgent("T", 0, RED, 0, Sym.of("X", RED));
+        vi.spyOn(a, "onDie");
+        const myCell = makeCell();
+        const agentLoc = makeCell();
+        agentLoc.board.getAdjacentCell = vi.fn(() => myCell);
+        const event = makeEvent(true); // isCancelled = true (couldn't move out of the way)
+        const rb = new RollingBoulder(EAST, NONE, stateFromString("on"));
+        vi.spyOn(Math, "random").mockReturnValue(0.5); // chanceToHit(0) + 500 always kills
+        a.onHitBy(event, agentLoc, rb, NORTH);
+        expect(a.onDie).toHaveBeenCalledWith(event, myCell);
+        expect(myCell.removeAgent).toHaveBeenCalledWith(a);
+        expect(myCell.addEffect).toHaveBeenCalled();
+      });
+
+      it("does not kill an indestructible agent", () => {
+        const a = new AbstractAgent("T", 0, RED, -500, Sym.of("X", RED)); // INDESTRUCTIBLE
+        vi.spyOn(a, "onDie");
+        const myCell = makeCell();
+        const agentLoc = makeCell();
+        agentLoc.board.getAdjacentCell = vi.fn(() => myCell);
+        const event = makeEvent(true);
+        const rb = new RollingBoulder(EAST, NONE, stateFromString("on"));
+        vi.spyOn(Math, "random").mockReturnValue(0.5); // test = -500+500 = 0, survives
+        a.onHitBy(event, agentLoc, rb, NORTH);
+        expect(a.onDie).not.toHaveBeenCalled();
+        expect(myCell.removeAgent).not.toHaveBeenCalled();
+      });
     });
   });
 });
@@ -428,9 +454,9 @@ describe("Pusher", () => {
     );
   });
 
-  it("has name 'Pusher' and stores direction and state", () => {
+  it("has name 'Pushable' (mirrors Java's Pusher class, which uses this display name) and stores direction and state", () => {
     const p = new Pusher(EAST, NONE, stateFromString("on"));
-    expect(p.name).toBe("Pusher");
+    expect(p.name).toBe("Pushable");
     expect(p.direction).toBe(EAST);
     expect(p.state.isOn()).toBe(true);
   });
@@ -647,19 +673,30 @@ describe("Pillar", () => {
 // ── Asciiroth ─────────────────────────────────────────────────────────────────
 
 describe("Asciiroth", () => {
-  it("has name 'Asciiroth' and stores its color", () => {
-    const a = new Asciiroth(RED);
+  const lizard = () => new LightningLizard(NONE);
+
+  it("has name 'Asciiroth', stores its color, and resists paralysis/stoning/fire", () => {
+    const a = new Asciiroth(RED, lizard());
     expect(a.name).toBe("Asciiroth");
     expect(a.color).toBe(RED);
+    expect(a.is(PARALYSIS_RESISTANT)).toBe(true);
+    expect(a.is(STONING_RESISTANT)).toBe(true);
+    expect(a.is(FIRE_RESISTANT)).toBe(true);
   });
 
   it("has glyph aleph (\\u05D0)", () => {
-    expect(new Asciiroth(NONE).symbol.entity).toBe("\u05d0");
+    expect(new Asciiroth(NONE, lizard()).symbol.entity).toBe("\u05d0");
+  });
+
+  it("wraps the given attendant agent in an Agentray", () => {
+    const agent = lizard();
+    const a = new Asciiroth(NONE, agent);
+    expect(a.agentray.agent).toBe(agent);
   });
 
   describe("onHit", () => {
     it("deals 50 damage to the agent", () => {
-      const a = new Asciiroth(NONE);
+      const a = new Asciiroth(NONE, lizard());
       const agent = { changeHealth: vi.fn() };
       a.onHit({}, {}, {}, agent);
       expect(agent.changeHealth).toHaveBeenCalledWith(50);
@@ -667,16 +704,54 @@ describe("Asciiroth", () => {
   });
 
   describe("onFrame", () => {
-    it("shoots a fireball every 4 frames", () => {
-      const a = new Asciiroth(NONE);
+    it("moves every 4 frames", () => {
+      const a = new Asciiroth(NONE, lizard());
       a.onFrame(null, makeCell(), 4);
+      expect(game.agentMove).toHaveBeenCalled();
+    });
+
+    it("shoots a Weakray every 11 frames (when not a multiple of 4)", () => {
+      const a = new Asciiroth(NONE, lizard());
+      a.onFrame(null, makeCell(), 11);
       expect(game.agentShoot).toHaveBeenCalled();
     });
 
-    it("moves every 7 frames (when not a multiple of 4)", () => {
-      const a = new Asciiroth(NONE);
-      a.onFrame(null, makeCell(), 7);
-      expect(game.agentMove).toHaveBeenCalled();
+    it("cycles its symbol on other frames without moving or shooting", () => {
+      const a = new Asciiroth(NONE, lizard());
+      const cell = makeCell();
+      a.onFrame(null, cell, 3);
+      expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+      expect(game.agentMove).not.toHaveBeenCalled();
+      expect(game.agentShoot).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("onDie", () => {
+    it("shoots an Agentray in a viable direction, then fires its color event", () => {
+      const a = new Asciiroth(RED, lizard());
+      const cell = makeCell();
+      cell.getAdjacentCell = vi.fn(() => ({ canEnter: () => true }));
+      const event = makeEvent();
+      a.onDie(event, cell);
+      expect(game.shoot).toHaveBeenCalled();
+      expect(event.board.fireColorEvent).toHaveBeenCalled();
+    });
+  });
+
+  describe("onColorEvent", () => {
+    it("shoots an Agentray when the color matches its own", () => {
+      const a = new Asciiroth(RED, lizard());
+      const cell = makeCell();
+      cell.getAdjacentCell = vi.fn(() => ({ canEnter: () => true }));
+      a.onColorEvent(makeEvent(), RED, cell);
+      expect(game.shoot).toHaveBeenCalled();
+    });
+
+    it("does nothing when the color does not match", () => {
+      const a = new Asciiroth(RED, lizard());
+      const cell = makeCell();
+      a.onColorEvent(makeEvent(), NONE, cell);
+      expect(game.shoot).not.toHaveBeenCalled();
     });
   });
 
@@ -685,25 +760,32 @@ describe("Asciiroth", () => {
       expect(Asciiroth.SERIALIZER.tag()).toBe("Agents");
     });
 
-    it("store/create round-trip preserves color", () => {
-      const a = new Asciiroth(RED);
+    it("store escapes the wrapped agent and preserves color", () => {
+      const a = new Asciiroth(RED, lizard());
+      vi.spyOn(Registry, "serialize").mockReturnValue("LightningLizard|None");
       const key = Asciiroth.SERIALIZER.store(a);
-      expect(key).toBe("Asciiroth|Red");
-      const restored = Asciiroth.SERIALIZER.create(["Red"]);
+      expect(key).toBe("Asciiroth|Red|LightningLizard^None");
+    });
+
+    it("create() resolves a string agent arg via the Registry", () => {
+      const agentInstance = lizard();
+      vi.spyOn(Registry, "get").mockReturnValue(agentInstance);
+      const restored = Asciiroth.SERIALIZER.create(["Red", "LightningLizard|None"]);
       expect(restored).toBeInstanceOf(Asciiroth);
       expect(restored.color).toBe(RED);
+      expect(restored.agentray.agent).toBe(agentInstance);
     });
 
     it("example() returns an Asciiroth", () => {
       expect(Asciiroth.SERIALIZER.example()).toBeInstanceOf(Asciiroth);
     });
 
-    it("template() returns 'Asciiroth|{color}'", () => {
-      expect(Asciiroth.SERIALIZER.template("x")).toBe("Asciiroth|{color}");
+    it("template() returns 'Asciiroth|{color}|{agent}'", () => {
+      expect(Asciiroth.SERIALIZER.template("x")).toBe("Asciiroth|{color}|{agent}");
     });
 
     it("create() falls back to NONE for unknown color", () => {
-      const a = Asciiroth.SERIALIZER.create(["UnknownColor"]);
+      const a = Asciiroth.SERIALIZER.create(["UnknownColor", lizard()]);
       expect(a.color).toBe(NONE);
     });
   });
@@ -717,6 +799,67 @@ describe("Cephalid", () => {
     expect(c.name).toBe("Cephalid");
     expect(c.is(ORGANIC)).toBe(true);
     expect(c.symbol.entity).toBe("\u20ac");
+  });
+
+  describe("onHitBy", () => {
+    it("always cancels the event", () => {
+      const event = makeEvent();
+      new Cephalid(NONE).onHitBy(event, {}, {}, NORTH);
+      expect(event.cancel).toHaveBeenCalled();
+    });
+  });
+
+  describe("onHit", () => {
+    it("turns an organic non-player agent to stone, matching Cephalid's color", () => {
+      const cell = makeCell();
+      const agent = {
+        name: "Test Agent",
+        color: NONE,
+        symbol: Sym.of("t", NONE),
+        is: (f) => f === ORGANIC,
+      };
+      new Cephalid(RED).onHit(makeEvent(), {}, cell, agent);
+      expect(cell.setAgent).toHaveBeenCalled();
+      expect(cell.setAgent.mock.calls[0][0]).toBeInstanceOf(Statue);
+    });
+
+    it("does nothing to non-organic agents", () => {
+      const cell = makeCell();
+      const agent = { is: () => false };
+      new Cephalid(RED).onHit(makeEvent(), {}, cell, agent);
+      expect(cell.setAgent).not.toHaveBeenCalled();
+    });
+
+    it("turns the player to stone and sets TURNED_TO_STONE when not resistant", () => {
+      const cell = makeCell();
+      const player = {
+        name: "Player",
+        color: NONE,
+        symbol: Sym.of("@", NONE),
+        is: (f) => f === ORGANIC || f === PLAYER,
+        testResistance: () => false,
+        add: vi.fn(),
+      };
+      const event = makeEvent();
+      event.player = player;
+      new Cephalid(RED).onHit(event, {}, cell, player);
+      expect(player.add).toHaveBeenCalledWith(TURNED_TO_STONE);
+      expect(cell.setAgent).toHaveBeenCalled();
+    });
+
+    it("does not turn a paralysis/stoning-resistant player to stone", () => {
+      const cell = makeCell();
+      const player = {
+        is: (f) => f === ORGANIC || f === PLAYER,
+        testResistance: () => true,
+        add: vi.fn(),
+      };
+      const event = makeEvent();
+      event.player = player;
+      new Cephalid(RED).onHit(event, {}, cell, player);
+      expect(player.add).not.toHaveBeenCalled();
+      expect(cell.setAgent).not.toHaveBeenCalled();
+    });
   });
 
   describe("onFrame", () => {
@@ -956,6 +1099,14 @@ describe("Farthapod", () => {
     expect(agent.changeHealth).toHaveBeenCalledWith(5);
   });
 
+  describe("onHitBy", () => {
+    it("always cancels the event", () => {
+      const event = makeEvent();
+      new Farthapod(NONE).onHitBy(event, {}, {}, NORTH);
+      expect(event.cancel).toHaveBeenCalled();
+    });
+  });
+
   describe("onFrame", () => {
     it("moves every 5 frames", () => {
       new Farthapod(NONE).onFrame(null, makeCell(), 5);
@@ -985,16 +1136,24 @@ describe("Farthapod", () => {
 // ── GreatOldOne ───────────────────────────────────────────────────────────────
 
 describe("GreatOldOne", () => {
-  it("has name 'Great Old One' and ξ glyph", () => {
+  it("has name 'Great Old One' and Ⲝ glyph", () => {
     const g = new GreatOldOne(NONE);
     expect(g.name).toBe("Great Old One");
-    expect(g.symbol.entity).toBe("\u03be");
+    expect(g.symbol.entity).toBe("Ⲝ");
   });
 
   it("onHit deals 130 damage", () => {
     const agent = { changeHealth: vi.fn() };
     new GreatOldOne(NONE).onHit({}, {}, {}, agent);
     expect(agent.changeHealth).toHaveBeenCalledWith(130);
+  });
+
+  describe("onHitBy", () => {
+    it("always cancels the event", () => {
+      const event = makeEvent();
+      new GreatOldOne(NONE).onHitBy(event, {}, {}, NORTH);
+      expect(event.cancel).toHaveBeenCalled();
+    });
   });
 
   describe("onFrame", () => {
@@ -1023,12 +1182,13 @@ describe("GreatOldOne", () => {
 // ── Hooloovoo ─────────────────────────────────────────────────────────────────
 
 describe("Hooloovoo", () => {
-  it("has name 'Hooloovoo', ORGANIC flag, 'H' glyph, and no color", () => {
-    const h = new Hooloovoo();
+  it("has name 'Hooloovoo', ORGANIC flag, 'H' glyph, and stores its color", () => {
+    const h = new Hooloovoo(NONE);
     expect(h.name).toBe("Hooloovoo");
     expect(h.is(ORGANIC)).toBe(true);
     expect(h.symbol.entity).toBe("H");
     expect(h.color).toEqual(NONE);
+    expect(new Hooloovoo(RED).color).toBe(RED);
   });
 
   describe("onHit", () => {
@@ -1039,7 +1199,7 @@ describe("Hooloovoo", () => {
         testResistance: () => false,
       };
       const event = { player };
-      new Hooloovoo().onHit(event, {}, {}, agent);
+      new Hooloovoo(NONE).onHit(event, {}, {}, agent);
       expect(agent.changeHealth).toHaveBeenCalledWith(20);
     });
 
@@ -1063,7 +1223,7 @@ describe("Hooloovoo", () => {
       const createEventResult = makeEvent();
       vi.spyOn(game, "createEvent").mockReturnValue(createEventResult);
       const agent = { changeHealth: vi.fn() };
-      new Hooloovoo().onHit(event, {}, {}, agent);
+      new Hooloovoo(NONE).onHit(event, {}, {}, agent);
       expect(agent.changeHealth).not.toHaveBeenCalled();
     });
 
@@ -1073,7 +1233,7 @@ describe("Hooloovoo", () => {
         bag: { size: () => 3 },
         testResistance: () => true,
       };
-      new Hooloovoo().onHit({ player }, {}, {}, agent);
+      new Hooloovoo(NONE).onHit({ player }, {}, {}, agent);
       expect(agent.changeHealth).not.toHaveBeenCalled();
     });
 
@@ -1105,7 +1265,7 @@ describe("Hooloovoo", () => {
       });
       const randomCell = { addItem: vi.fn() };
       const board = { findRandomCell: vi.fn(() => randomCell) };
-      new Hooloovoo().onHit({ player, board }, {}, {}, {});
+      new Hooloovoo(NONE).onHit({ player, board }, {}, {}, {});
       expect(bag.remove).toHaveBeenCalledTimes(1);
     });
   });
@@ -1115,7 +1275,7 @@ describe("Hooloovoo", () => {
       const ammoItem = { is: (flag) => flag === AMMUNITION };
       const dir = { ...NORTH, reverse: SOUTH };
       const event = makeEvent();
-      new Hooloovoo().onHitByItem(event, makeCell(), ammoItem, dir);
+      new Hooloovoo(NONE).onHitByItem(event, makeCell(), ammoItem, dir);
       expect(game.shoot).toHaveBeenCalled();
       expect(event.cancel).toHaveBeenCalled();
     });
@@ -1123,14 +1283,14 @@ describe("Hooloovoo", () => {
     it("does not cancel for non-AMMUNITION items", () => {
       const regularItem = { is: () => false };
       const event = makeEvent();
-      new Hooloovoo().onHitByItem(event, makeCell(), regularItem, NORTH);
+      new Hooloovoo(NONE).onHitByItem(event, makeCell(), regularItem, NORTH);
       expect(event.cancel).not.toHaveBeenCalled();
     });
   });
 
   describe("onFrame", () => {
     it("moves every 6 frames", () => {
-      new Hooloovoo().onFrame(null, makeCell(), 6);
+      new Hooloovoo(NONE).onFrame(null, makeCell(), 6);
       expect(game.agentMove).toHaveBeenCalled();
     });
   });
@@ -1142,6 +1302,13 @@ describe("Hooloovoo", () => {
 
     it("create() returns a Hooloovoo", () => {
       expect(Hooloovoo.SERIALIZER.create([])).toBeInstanceOf(Hooloovoo);
+    });
+
+    it("store/create round-trip preserves color", () => {
+      expect(Hooloovoo.SERIALIZER.store(new Hooloovoo(RED))).toBe(
+        "Hooloovoo|Red",
+      );
+      expect(Hooloovoo.SERIALIZER.create(["Red"])).toBeInstanceOf(Hooloovoo);
     });
   });
 });
@@ -1157,10 +1324,14 @@ describe("KillerBee", () => {
     expect(k.symbol.entity).toBe("a");
   });
 
-  it("onHit deals 10 damage", () => {
+  it("onHit deals 10 damage and dies from the sting", () => {
     const agent = { changeHealth: vi.fn() };
-    new KillerBee(NONE).onHit({}, {}, {}, agent);
+    const attackerLoc = makeCell();
+    const event = makeEvent();
+    new KillerBee(NONE).onHit(event, attackerLoc, {}, agent);
     expect(agent.changeHealth).toHaveBeenCalledWith(10);
+    expect(attackerLoc.removeAgent).toHaveBeenCalled();
+    expect(attackerLoc.addEffect).toHaveBeenCalled();
   });
 
   it("onHitBy cancels the event", () => {
@@ -1218,6 +1389,14 @@ describe("LavaWorm", () => {
     const agent = { changeHealth: vi.fn() };
     new LavaWorm(NONE).onHit({}, {}, {}, agent);
     expect(agent.changeHealth).toHaveBeenCalledWith(20);
+  });
+
+  describe("onHitBy", () => {
+    it("always cancels the event", () => {
+      const event = makeEvent();
+      new LavaWorm(NONE).onHitBy(event, {}, {}, NORTH);
+      expect(event.cancel).toHaveBeenCalled();
+    });
   });
 
   describe("onFrame", () => {
@@ -1294,14 +1473,22 @@ describe("Optilisk", () => {
     expect(agent.changeHealth).toHaveBeenCalledWith(40);
   });
 
+  describe("onHitBy", () => {
+    it("always cancels the event", () => {
+      const event = makeEvent();
+      new Optilisk(NONE).onHitBy(event, {}, {}, NORTH);
+      expect(event.cancel).toHaveBeenCalled();
+    });
+  });
+
   describe("onFrame", () => {
     it("shoots a Parabullet every 6 frames", () => {
-      new Optilisk(NONE).onFrame(null, makeCell(), 6);
+      new Optilisk(NONE).onFrame(makeEvent(), makeCell(), 6);
       expect(game.agentShoot).toHaveBeenCalled();
     });
 
     it("moves every 8 frames (when not frame % 6)", () => {
-      new Optilisk(NONE).onFrame(null, makeCell(), 8);
+      new Optilisk(NONE).onFrame(makeEvent(), makeCell(), 8);
       expect(game.agentMove).toHaveBeenCalled();
     });
 
@@ -1309,9 +1496,17 @@ describe("Optilisk", () => {
       game.player = {
         bag: { getSelected: () => ({ name: "The Mirror Shield" }) },
       };
-      new Optilisk(NONE).onFrame(null, makeCell(), 6);
+      new Optilisk(NONE).onFrame(makeEvent(), makeCell(), 6);
       expect(game.agentShoot).not.toHaveBeenCalled();
       game.player = undefined;
+    });
+
+    it("does not shoot when the player is already Paralyzed", () => {
+      const paralyzedAgent = Object.create(Paralyzed.prototype);
+      const event = makeEvent();
+      event.board.getCurrentCell = vi.fn(() => ({ agent: paralyzedAgent }));
+      new Optilisk(NONE).onFrame(event, makeCell(), 6);
+      expect(game.agentShoot).not.toHaveBeenCalled();
     });
   });
 
@@ -1515,6 +1710,14 @@ describe("Thermadon", () => {
     expect(agent.changeHealth).toHaveBeenCalledWith(20);
   });
 
+  describe("onHitBy", () => {
+    it("always cancels the event", () => {
+      const event = makeEvent();
+      new Thermadon(NONE).onHitBy(event, {}, {}, NORTH);
+      expect(event.cancel).toHaveBeenCalled();
+    });
+  });
+
   describe("onFrame", () => {
     it("shoots a Fireball every 15 frames", () => {
       new Thermadon(NONE).onFrame(null, makeCell(), 15);
@@ -1642,6 +1845,18 @@ describe("Tumbleweed", () => {
       const agent = { is: vi.fn() }
       tw.onHitBy(event, cell, agent, EAST);
       expect(event.cancel).toHaveBeenCalled();
+    });
+
+    it("redirects a non-player, non-boulder attacker along a viable path instead of blindly cancelling", () => {
+      const tw = new Tumbleweed(EAST);
+      const event = makeEvent();
+      const enterable = { canEnter: () => true, agent: null };
+      const cell = makeCell();
+      cell.board.getAdjacentCell.mockReturnValue(enterable);
+      const nonPlayerAgent = { is: () => false };
+      tw.onHitBy(event, cell, nonPlayerAgent, EAST);
+      expect(game.agentMoveInDirection).toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
     });
   });
 

@@ -22,7 +22,6 @@ import {
   WEAK,
 } from "../../core/flags.ts";
 import {
-  BARELY_BUILDING_WALL,
   BLACK,
   BLUE,
   BUILDING_FLOOR,
@@ -86,7 +85,7 @@ import {
 } from "../../core/direction.ts";
 import { game } from "../../core/game.ts";
 import { getRandomDirection } from "../agents/targeting.ts";
-import { Player } from "../../core/player.ts";
+import { Player, MAX_HEALTH } from "../../core/player.ts";
 import { Cell } from "../../core/cell.ts";
 import { GameEvent } from "../../core/event.ts";
 import { Item } from "../../core/item.ts";
@@ -103,7 +102,7 @@ export class Floor extends Terrain {
       "Floor",
       TRAVERSABLE | PENETRABLE,
       NONE,
-      Sym.of("\u2003", VERYBLACK, null, BLACK, BUILDING_FLOOR),
+      Sym.of("\u2003", VERYBLACK, BLACK, BUILDING_FLOOR, BUILDING_FLOOR),
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -193,7 +192,7 @@ class Forest extends Terrain {
  * background. Has no outside representation (looks the same in both modes).
  */
 class Crevasse extends Terrain {
-  static REVEALED = Sym.of("\u2248", BUILDING_WALL, VERYBLACK);
+  static REVEALED = Sym.of("\u2248", BLACK, VERYBLACK);
   static NOT_REVEALED = Sym.of("\u2003", NONE, BLACK);
 
   constructor() {
@@ -201,6 +200,11 @@ class Crevasse extends Terrain {
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     event.cancel("A deep crevasse spans before you", cell);
+  }
+  onDrop(event: GameEvent, cell: Cell, item: Item) {
+    if (!(item instanceof Grenade)) {
+      event.cancel();
+    }
   }
   onAdjacentTo(event: GameEvent, cell: Cell) {
     cell.animTerrainSymbol = Crevasse.REVEALED;
@@ -229,7 +233,9 @@ class Sky extends Terrain {
     super("Sky", ETHEREAL | PENETRABLE, NONE, Sym.of("\u2003", NONE, SKYBLUE));
   }
   onDrop(event: GameEvent, cell: Cell, item: Item) {
-    event.cancel();
+    if (!(item instanceof Grenade)) {
+      event.cancel();
+    }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -255,7 +261,7 @@ class Cloud extends Terrain {
     );
   }
   onDrop(event: GameEvent, cell: Cell, item: Item) {
-    event.cancel();
+    event.cancel(`The ${item.name} falls through the clouds...`, cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -299,7 +305,7 @@ class TrashPile extends Terrain {
       "Trash Pile",
       TRAVERSABLE | PENETRABLE | HIDES_ITEMS,
       NONE,
-      Sym.of("%", SIENNA, BUILDING_FLOOR, BLACK, BUILDING_FLOOR),
+      Sym.of("%", SIENNA, BLACK, SIENNA, BUILDING_FLOOR),
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -322,7 +328,7 @@ class Haystack extends Terrain {
       "Haystack",
       TRAVERSABLE | PENETRABLE | HIDES_ITEMS,
       NONE,
-      Sym.of("λ", GOLDENROD, DARKGOLDENROD, BLACK, TAN),
+      Sym.of("λ", GOLDENROD, BLACK, DARKGOLDENROD, TAN),
     );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -443,8 +449,7 @@ class ImpassableCliffs extends Terrain {
     super("Impassable Cliffs", 0, NONE, Sym.of("ᨏ", BLACK, HIGH_ROCKS));
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    events.fireMessage(cell, "The rocks are too steep to climb");
-    event.cancel();
+    event.cancel("The rocks are too steep to climb here.", cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -524,28 +529,6 @@ export class Fence extends ImmobileAgent {
   })();
 }
 
-class Boards extends Terrain {
-  constructor() {
-    super(
-      "Boards",
-      TRAVERSABLE | PENETRABLE,
-      NONE,
-      Sym.of("≠", BARELY_BUILDING_WALL, BUILDING_FLOOR),
-    );
-  }
-  static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() {
-      super("Boards");
-    }
-    create() {
-      return new Boards();
-    }
-    tag() {
-      return "Room Features";
-    }
-  })();
-}
-
 /**
  * Bridge — only N/S/E/W movement allowed; diagonal and vertical blocked.
  * The background mirrors the terrain below it (water, lava, etc.).
@@ -558,7 +541,7 @@ export class Bridge extends Terrain {
       TRAVERSABLE | PENETRABLE,
       NONE,
       Sym.of(
-        "▬" /*"䷀"*/,
+        "䷀",
         DARK_PIER,
         terrain.symbol.getBackground(false),
         PIER,
@@ -568,10 +551,10 @@ export class Bridge extends Terrain {
     this.terrain = terrain;
   }
   canEnter(agent: Agent, cell: Cell, direction: Direction) {
-    return !direction.isDiagonal() && !direction.isVertical();
+    return !direction.isDiagonal();
   }
   canExit(agent: Agent, cell: Cell, direction: Direction) {
-    return !direction.isDiagonal() && !direction.isVertical();
+    return !direction.isDiagonal();
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (dir.isDiagonal() || dir.isVertical()) event.cancel();
@@ -776,6 +759,9 @@ class Bushes extends Terrain {
 export class Throne extends Terrain {
   direction: Direction;
   constructor(direction: Direction) {
+    if (direction !== NORTH && direction !== SOUTH) {
+      throw new Error("Throne must be north/south");
+    }
     super(
       "Throne",
       TRAVERSABLE | PENETRABLE,
@@ -842,18 +828,16 @@ export class WishingWell extends Terrain {
     const sel = player.bag.getSelected();
     if (sel instanceof GoldCoin) {
       player.bag.remove(sel);
+      events.fireMessage(cell, "You toss a coin into the well. ");
       if (this.#state.isOn()) {
         _wishingWellHeal(player, cell, this, this.#state);
       } else {
-        events.fireMessage(
-          cell,
-          "You toss a coin into the well. Nothing happens.",
-        );
+        events.fireMessage(cell, "Nothing happens.");
       }
     } else if (sel instanceof Rock) {
       events.fireMessage(
         cell,
-        "You toss a rock into the well. Calming, isn't it?",
+        "You toss a rock into the well. It's calming, isn't it?",
       );
     } else if (sel.name !== EMPTY_HANDED) {
       events.fireMessage(cell, "Try a coin...");
@@ -879,6 +863,7 @@ export class WishingWell extends Terrain {
 }
 
 function _wishingWellHeal(player: Player, cell: Cell, well: WishingWell, state: State) {
+  const currentValue = player.changeHealth(0);
   if (player.is(POISONED)) {
     player.remove(POISONED);
     events.fireMessage(cell, "You are no longer poisoned.");
@@ -887,15 +872,12 @@ function _wishingWellHeal(player: Player, cell: Cell, well: WishingWell, state: 
     player.remove(WEAK);
     events.fireMessage(cell, "You no longer feel weak.");
     TerrainUtils.toggleCellState(cell, well, state);
+  } else if (currentValue < MAX_HEALTH) {
+    const newValue = player.changeHealth(currentValue - MAX_HEALTH);
+    events.fireMessage(cell, `You're healed ${newValue - currentValue} points.`);
+    TerrainUtils.toggleCellState(cell, well, state);
   } else {
-    const hp = player.changeHealth(0);
-    if (hp < 100) {
-      player.changeHealth(hp - 100);
-      events.fireMessage(cell, "You feel fully healed.");
-      TerrainUtils.toggleCellState(cell, well, state);
-    } else {
-      events.fireMessage(cell, "Nothing happens.");
-    }
+    events.fireMessage(cell, "Nothing happens.");
   }
 }
 
@@ -1056,6 +1038,14 @@ export class ForceField extends Terrain implements Animated {
 export class Reflector extends Terrain {
   reflectorDir: Direction;
   constructor(direction: Direction, color: Color) {
+    if (
+      direction !== NORTH &&
+      direction !== NORTHEAST &&
+      direction !== EAST &&
+      direction !== SOUTHEAST
+    ) {
+      throw new Error("Reflector takes N/NE/E/SE directions only");
+    }
     const entity =
       direction === NORTH
         ? "|"
@@ -1184,7 +1174,7 @@ export class BeeHive extends Terrain {
       return new BeeHive(NONE, OFF);
     }
     template() {
-      return "BeeHive|{color}|{state}";
+      return "BeeHive|{color}";
     }
     tag() {
       return "Agents";
@@ -1202,7 +1192,6 @@ function _annoyHive(cell: Cell, color: Color, state: State) {
     for (const c of adj) {
       if (c.agent == null) {
         c.setAgent(bee);
-        break;
       }
     }
     TerrainUtils.toggleCellState(cell, cell.terrain as Terrain, state);
@@ -1261,6 +1250,9 @@ export class Turnstile extends Terrain implements Animated {
   #coloredSymbol;
   direction: Direction;
   constructor(direction: Direction, color: Color) {
+    if (direction !== WEST && direction !== EAST) {
+      throw new Error("Turnstiles must specify west/east travel");
+    }
     const entity = direction === WEST ? "«" : "»";
     super(
       "Turnstile",
@@ -1440,8 +1432,11 @@ export class FishPool extends Terrain implements Animated {
     if (this.#state.isOn() && sel instanceof FishingPole) {
       player.bag.add(Registry.item("Fish"));
       events.fireMessage(cell, "You caught a fish!");
-      this.#fishSwims(cell);
-      event.cancel();
+      if (Math.random() * 100 < 80) {
+        this.#fishSwims(cell);
+      } else {
+        cell.setTerrain(this.#terrain);
+      }
     }
   }
   #fishSwims(cell: Cell) {
@@ -1518,7 +1513,7 @@ export class EuclideanEngine extends Terrain implements Animated {
   #symbols: Sym[] = [];
   constructor(color: Color, state: State) {
     super(
-      `Euclidean Engine`,
+      `${color.name} Euclidean Engine`,
       0,
       color,
       Sym.of("◊", color, null, color, BUILDING_FLOOR),
@@ -1599,7 +1594,7 @@ export class EuclideanEngine extends Terrain implements Animated {
       }
       return true;
     });
-    if (count >= 4) {
+    if (count === 4) {
       event.board.visit((cell) => {
         if (
           cell.terrain instanceof EuclideanTransporter &&
@@ -1607,7 +1602,7 @@ export class EuclideanEngine extends Terrain implements Animated {
         ) {
           events.fireMessage(
             cell,
-            "As the last engine starts, the Euclidean Transporter powers up.",
+            "As the last engine starts, the Euclidean Transporter also powers up.",
           );
           TerrainUtils.toggleCellState(cell, cell.terrain, cell.terrain.etState);
         }
@@ -1646,12 +1641,6 @@ export class EuclideanTransporter extends Terrain implements Animated {
     this.#etX = x;
     this.#etY = y;
     this.etState = state;
-  }
-  animate(keyframes: Keyframe[] | PropertyIndexedKeyframes | null, options?: number | KeyframeAnimationOptions): Animation {
-    throw new Error("Method not implemented.");
-  }
-  getAnimations(options?: GetAnimationsOptions): Animation[] {
-    throw new Error("Method not implemented.");
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (this.etState.isOn()) {
@@ -1808,7 +1797,6 @@ export class VendingMachine extends Terrain {
 export function registerBasicTerrain() {
   Registry.register("BeachGrass", BeachGrass.SERIALIZER);
   Registry.register("BeeHive", BeeHive.SERIALIZER);
-  Registry.register("Boards", Boards.SERIALIZER);
   Registry.register("Bridge", Bridge.SERIALIZER);
   Registry.register("BunchGrass", BunchGrass.SERIALIZER);
   Registry.register("Bushes", Bushes.SERIALIZER);

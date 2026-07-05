@@ -27,7 +27,18 @@ import { Registry } from "../../src/core/registry.ts";
 import { events } from "../../src/core/events.ts";
 import { TerrainUtils } from "../../src/core/terrain-utils.ts";
 import { game } from "../../src/core/game.ts";
-import { NONE, RED, BLUE, GOLD } from "../../src/core/color.ts";
+import {
+  NONE,
+  RED,
+  BLUE,
+  GOLD,
+  BLACK,
+  VERYBLACK,
+  BUILDING_FLOOR,
+  SIENNA,
+  GOLDENROD,
+  DARKGOLDENROD,
+} from "../../src/core/color.ts";
 import {
   AQUATIC,
   ETHEREAL,
@@ -41,6 +52,7 @@ import {
   SOUTH,
   EAST,
   WEST,
+  UP,
   NORTHEAST,
   NORTHWEST,
   SOUTHEAST,
@@ -48,6 +60,7 @@ import {
   NONE as DIR_NONE,
 } from "../../src/core/direction.ts";
 import { ON, OFF } from "../../src/core/state.ts";
+import { MAX_HEALTH } from "../../src/core/player.ts";
 import {
   GoldCoin,
   Rock,
@@ -165,7 +178,6 @@ describe("registerBasicTerrain", () => {
     "LowRocks",
     "HighRocks",
     "ImpassableCliffs",
-    "Boards",
     "Grass",
     "TallGrass",
     "BunchGrass",
@@ -224,6 +236,15 @@ describe("Floor", () => {
   it("serializer tag is Terrain", () => {
     expect(Floor.SERIALIZER.tag()).toBe("Terrain");
   });
+
+  it("symbol matches Java's dot glyph and colors", () => {
+    const sym = new Floor().symbol;
+    expect(sym.entity).toBe(" ");
+    expect(sym.color).toBe(VERYBLACK);
+    expect(sym.background).toBe(BLACK);
+    expect(sym.outsideColor).toBe(BUILDING_FLOOR);
+    expect(sym.outsideBackground).toBe(BUILDING_FLOOR);
+  });
 });
 
 // ── ChalkedFloor ──────────────────────────────────────────────────────────────
@@ -261,7 +282,6 @@ describe("Simple terrain instances", () => {
     ["LowRocks", "Low Rocks"],
     ["HighRocks", "High Rocks"],
     ["ImpassableCliffs", "Impassable Cliffs"],
-    ["Boards", "Boards"],
     ["Grass", "Grass"],
     ["TallGrass", "Tall Grass"],
     ["BunchGrass", "Bunch Grass"],
@@ -278,6 +298,27 @@ describe("Simple terrain instances", () => {
 
   it.each(cases)("Registry.get('%s') serializes back to itself", (key) => {
     expect(Registry.serialize(Registry.get(key))).toBe(key);
+  });
+});
+
+// ── TrashPile / Haystack colors ────────────────────────────────────────────────
+
+describe("TrashPile symbol colors", () => {
+  it("matches Java's indoor/outdoor color scheme", () => {
+    const sym = Registry.get("TrashPile").symbol;
+    expect(sym.color).toBe(SIENNA);
+    expect(sym.background).toBe(BLACK);
+    expect(sym.outsideColor).toBe(SIENNA);
+    expect(sym.outsideBackground).toBe(BUILDING_FLOOR);
+  });
+});
+
+describe("Haystack symbol colors", () => {
+  it("matches Java's indoor/outdoor color scheme", () => {
+    const sym = Registry.get("Haystack").symbol;
+    expect(sym.color).toBe(GOLDENROD);
+    expect(sym.background).toBe(BLACK);
+    expect(sym.outsideColor).toBe(DARKGOLDENROD);
   });
 });
 
@@ -298,12 +339,31 @@ describe("Crevasse", () => {
     );
   });
 
+  it("onDrop cancels for non-Grenade items", () => {
+    const event = makeEvent();
+    crevasse.onDrop(event, makeCell(), { name: "Rock" });
+    expect(event.cancel).toHaveBeenCalled();
+  });
+
+  it("onDrop does not cancel for a Grenade", () => {
+    const event = makeEvent();
+    crevasse.onDrop(event, makeCell(), new Grenade());
+    expect(event.cancel).not.toHaveBeenCalled();
+  });
+
   it("onAdjacentTo reveals the cell", () => {
     const cell = makeCell();
     cell.animTerrainSymbol = null;
     crevasse.onAdjacentTo({}, cell);
     expect(cell.animTerrainSymbol).not.toBeNull();
     expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+  });
+
+  it("revealed symbol uses Java's black-on-veryblack colors", () => {
+    const cell = makeCell();
+    crevasse.onAdjacentTo({}, cell);
+    expect(cell.animTerrainSymbol.color).toBe(BLACK);
+    expect(cell.animTerrainSymbol.background).toBe(VERYBLACK);
   });
 
   it("onNotAdjacentTo hides the cell", () => {
@@ -333,6 +393,12 @@ describe("Sky", () => {
     sky.onDrop(event, makeCell(), {});
     expect(event.cancel).toHaveBeenCalled();
   });
+
+  it("onDrop does not cancel for a Grenade", () => {
+    const event = makeEvent();
+    sky.onDrop(event, makeCell(), new Grenade());
+    expect(event.cancel).not.toHaveBeenCalled();
+  });
 });
 
 // ── Cloud ─────────────────────────────────────────────────────────────────────
@@ -343,10 +409,14 @@ describe("Cloud", () => {
     cloud = Registry.get("Cloud");
   });
 
-  it("onDrop cancels", () => {
+  it("onDrop cancels with a falls-through message", () => {
     const event = makeEvent();
-    cloud.onDrop(event, makeCell(), {});
-    expect(event.cancel).toHaveBeenCalled();
+    const cell = makeCell();
+    cloud.onDrop(event, cell, { name: "Rock" });
+    expect(event.cancel).toHaveBeenCalledWith(
+      "The Rock falls through the clouds...",
+      cell,
+    );
   });
 
   it("is traversable", () => {
@@ -373,15 +443,13 @@ describe("ImpassableCliffs", () => {
     cliffs = Registry.get("ImpassableCliffs");
   });
 
-  it("onEnter fires a message and cancels", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+  it("onEnter cancels with message", () => {
     const event = makeEvent();
     const cell = makeCell();
     cliffs.onEnter(event, null, cell, NORTH);
-    expect(event.cancel).toHaveBeenCalled();
-    expect(messageSpy).toHaveBeenCalledWith(
-      cell,
+    expect(event.cancel).toHaveBeenCalledWith(
       expect.stringContaining("steep"),
+      cell,
     );
   });
 });
@@ -435,6 +503,11 @@ describe("Fence", () => {
     expect(() => Registry.get("Fence|none")).not.toThrow();
   });
 
+  it("NONE direction uses the X glyph", () => {
+    const f = new Fence(DIR_NONE);
+    expect(f.symbol.entity).toBe("‡");
+  });
+
   it("SOUTH direction throws", () => {
     expect(() => Registry.get("Fence|south")).toThrow(
       "Fence direction must be north, east or none",
@@ -483,12 +556,24 @@ describe("Bridge", () => {
     expect(bridge.canEnter(null, null, NORTHEAST)).toBe(false);
   });
 
+  it("canEnter allows vertical (agents only, matching Java)", () => {
+    expect(bridge.canEnter(null, null, UP)).toBe(true);
+  });
+
   it("canExit cardinal directions", () => {
     expect(bridge.canExit(null, null, NORTH)).toBe(true);
   });
 
   it("canExit rejects diagonal", () => {
     expect(bridge.canExit(null, null, NORTHEAST)).toBe(false);
+  });
+
+  it("canExit allows vertical (agents only, matching Java)", () => {
+    expect(bridge.canExit(null, null, UP)).toBe(true);
+  });
+
+  it("has the equiv (≡) glyph, matching Java", () => {
+    expect(bridge.symbol.entity).toBe("䷀");
   });
 
   it("onEnter does not cancel for cardinal", () => {
@@ -503,9 +588,21 @@ describe("Bridge", () => {
     expect(event.cancel).toHaveBeenCalled();
   });
 
+  it("onEnter cancels for vertical (player only)", () => {
+    const event = makeEvent();
+    bridge.onEnter(event, null, makeCell(), UP);
+    expect(event.cancel).toHaveBeenCalled();
+  });
+
   it("onExit cancels for diagonal", () => {
     const event = makeEvent();
     bridge.onExit(event, null, makeCell(), NORTHEAST);
+    expect(event.cancel).toHaveBeenCalled();
+  });
+
+  it("onExit cancels for vertical (player only)", () => {
+    const event = makeEvent();
+    bridge.onExit(event, null, makeCell(), UP);
     expect(event.cancel).toHaveBeenCalled();
   });
 
@@ -571,6 +668,10 @@ describe("Throne", () => {
     const event = makeEvent();
     throneS.onEnter(event, null, makeCell(), NORTH);
     expect(event.cancel).not.toHaveBeenCalled();
+  });
+
+  it("constructor rejects non-north/south directions", () => {
+    expect(() => new Throne(EAST)).toThrow(/north\/south/);
   });
 
   it("NORTH throne only exits NORTH", () => {
@@ -656,7 +757,7 @@ describe("WishingWell", () => {
     expect(TerrainUtils.toggleCellState).toHaveBeenCalled();
   });
 
-  it("GoldCoin + ON state heals HP when below 100", () => {
+  it("GoldCoin + ON state heals HP when below max", () => {
     const messageSpy = vi.spyOn(events, "fireMessage");
     const coin = new GoldCoin();
     const player = makePlayer({ bag: makeBag(coin), hp: 50 });
@@ -671,7 +772,7 @@ describe("WishingWell", () => {
   it("GoldCoin + ON state says nothing happens at full HP", () => {
     const messageSpy = vi.spyOn(events, "fireMessage");
     const coin = new GoldCoin();
-    const player = makePlayer({ bag: makeBag(coin), hp: 100 });
+    const player = makePlayer({ bag: makeBag(coin), hp: MAX_HEALTH });
     wellOn.onEnter(makeEvent(), player, makeCell(), NORTH);
     expect(messageSpy).toHaveBeenCalledWith(
       expect.anything(),
@@ -937,6 +1038,10 @@ describe("Reflector", () => {
     const rNone = new Reflector(EAST, NONE);
     expect(rNone.name).toBe("Reflector");
   });
+
+  it("constructor rejects directions other than N/NE/E/SE", () => {
+    expect(() => new Reflector(SOUTH, RED)).toThrow(/N\/NE\/E\/SE/);
+  });
 });
 
 // ── Reflector rotation covers all directions ──────────────────────────────────
@@ -1051,6 +1156,19 @@ describe("BeeHive", () => {
     expect(TerrainUtils.toggleCellState).toHaveBeenCalled();
   });
 
+  it("onEnter spawns a bee into every free adjacent cell, not just the first", () => {
+    const bee = { name: "Killer Bee" };
+    vi.spyOn(Registry, "get").mockReturnValue(bee);
+    const adjCell1 = makeCell({ agent: null });
+    const adjCell2 = makeCell({ agent: null });
+    const cell = makeCell({
+      getAdjacentCells: vi.fn(() => [adjCell1, adjCell2]),
+    });
+    hive.onEnter(makeEvent(), null, cell, NORTH);
+    expect(adjCell1.setAgent).toHaveBeenCalledWith(bee);
+    expect(adjCell2.setAgent).toHaveBeenCalledWith(bee);
+  });
+
   it("onFlyOver when Registry.get succeeds and all adj cells occupied still toggles", () => {
     const bee = { name: "Killer Bee" };
     vi.spyOn(Registry, "get").mockReturnValue(bee);
@@ -1121,6 +1239,10 @@ describe("Turnstile", () => {
   beforeEach(() => {
     turnE = Registry.get("Turnstile|east|None");
     turnW = Registry.get("Turnstile|west|None");
+  });
+
+  it("constructor rejects directions other than west/east", () => {
+    expect(() => new Turnstile(NORTH, NONE)).toThrow(/west\/east/);
   });
 
   it("canEnter matching direction", () => {
@@ -1351,10 +1473,11 @@ describe("Shooter", () => {
 // ── FishPool ──────────────────────────────────────────────────────────────────
 
 describe("FishPool", () => {
-  let fishPoolOn, fishPoolOff;
+  let fishPoolOn, fishPoolOff, poolFloor;
   beforeEach(() => {
-    fishPoolOn = new FishPool(new Floor(), ON);
-    fishPoolOff = new FishPool(new Floor(), OFF);
+    poolFloor = new Floor();
+    fishPoolOn = new FishPool(poolFloor, ON);
+    fishPoolOff = new FishPool(poolFloor, OFF);
   });
 
   it("name when ON includes fish", () => {
@@ -1377,7 +1500,8 @@ describe("FishPool", () => {
     expect(event.cancel).not.toHaveBeenCalled();
   });
 
-  it("onEnter with fishing pole + ON catches fish", () => {
+  it("onEnter with fishing pole + ON catches fish and (below replenish chance) fish swims away", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0); // 0 < 80 → swims
     const fish = { name: "Fish" };
     vi.spyOn(Registry, "get").mockImplementation((key) => {
       if (key === "Fish") return fish;
@@ -1397,7 +1521,24 @@ describe("FishPool", () => {
       expect.anything(),
       expect.stringContaining("fish"),
     );
-    expect(event.cancel).toHaveBeenCalled();
+    // Fish-catching itself never cancels the move — physical traversal is
+    // gated generically by the AQUATIC flag (see Water/Ocean).
+    expect(event.cancel).not.toHaveBeenCalled();
+  });
+
+  it("onEnter with fishing pole + ON catches fish and (above replenish chance) pool reverts to plain terrain", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.99); // 99 >= 80 → no swim
+    const fish = { name: "Fish" };
+    vi.spyOn(Registry, "get").mockImplementation((key) => {
+      if (key === "Fish") return fish;
+      throw new Error("unexpected: " + key);
+    });
+    const pole = new FishingPole();
+    const bag = makeBag(pole);
+    const player = makePlayer({ bag });
+    const cell = makeCell();
+    fishPoolOn.onEnter(makeEvent(), player, cell, NORTH);
+    expect(cell.setTerrain).toHaveBeenCalledWith(poolFloor);
   });
 
   it("onEnter with fishing pole + OFF state does nothing", () => {
@@ -1573,6 +1714,41 @@ describe("EuclideanEngine", () => {
     const event = makeEvent({ board: makeBoard({ visit }) });
     engineOff.onEnter(event, player, makeCell(), NORTH);
     expect(messageSpy).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.stringContaining("Euclidean Transporter"),
+    );
+  });
+
+  it("_checkAllEnginesOn does not re-trigger when more than 4 engines are on", () => {
+    const messageSpy = vi.spyOn(events, "fireMessage");
+    const fakeEngine = new EuclideanEngine(RED, ON);
+    const fakeTransporter = new EuclideanTransporter("b", 0, 0, OFF);
+    const fakeEngineCell = { terrain: fakeEngine };
+    const fakeTransporterCell = {
+      terrain: fakeTransporter,
+      board: makeBoard(),
+    };
+    let visitCount = 0;
+    const visit = vi.fn((fn) => {
+      visitCount++;
+      if (visitCount === 1) {
+        // Return 5 engine cells — Java only fires on an exact count of 4.
+        fn(fakeEngineCell);
+        fn(fakeEngineCell);
+        fn(fakeEngineCell);
+        fn(fakeEngineCell);
+        fn(fakeEngineCell);
+      } else {
+        fn(fakeTransporterCell);
+      }
+      return false;
+    });
+    const shard = new EuclideanShard(RED);
+    const bag = makeBag(shard);
+    const player = makePlayer({ bag });
+    const event = makeEvent({ board: makeBoard({ visit }) });
+    engineOff.onEnter(event, player, makeCell(), NORTH);
+    expect(messageSpy).not.toHaveBeenCalledWith(
       expect.anything(),
       expect.stringContaining("Euclidean Transporter"),
     );
@@ -2075,7 +2251,7 @@ describe("Serializer create() fallback branches", () => {
   });
 
   it("Turnstile.SERIALIZER.create with unknown color defaults to NONE", () => {
-    const t = Turnstile.SERIALIZER.create(["north", "XxUnknownXx"]);
+    const t = Turnstile.SERIALIZER.create(["west", "XxUnknownXx"]);
     expect(t.color).toBe(NONE);
   });
 

@@ -92,6 +92,10 @@ describe("Stump", () => {
     expect(Registry.get("Stump").flags & ORGANIC).toBeTruthy();
   });
 
+  it("has PENETRABLE flag", () => {
+    expect(Registry.get("Stump").flags & PENETRABLE).toBeTruthy();
+  });
+
   it("has correct symbol character", () => {
     expect(Registry.get("Stump").symbol.entity).toBe("╨");
   });

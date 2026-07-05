@@ -33,7 +33,7 @@ import {
   registerDecorators,
 } from "../../src/pieces/terrain/decorators.ts";
 import { registerBasicTerrain } from "../../src/pieces/terrain/basic.ts";
-import { registerFeaturesTerrain } from "../../src/pieces/terrain/features.ts";
+import { registerFeaturesTerrain, Chest, Crate } from "../../src/pieces/terrain/features.ts";
 import { Registry } from "../../src/core/registry.ts";
 import { events } from "../../src/core/events.ts";
 import { Cell } from "../../src/core/cell.ts";
@@ -256,16 +256,27 @@ describe("Decorator", () => {
     expect(d.getProxiedTerrain()).toBe(floor);
   });
 
-  it("is() delegates to terrain.flags", () => {
+  it("is() delegates to terrain.is()", () => {
     const d = new TestDecorator(floor);
     expect(d.is(TRAVERSABLE)).toBe(true);
     expect(d.is(PLAYER)).toBe(false);
   });
 
-  it("not() delegates to terrain.flags", () => {
+  it("not() delegates to terrain.not()", () => {
     const d = new TestDecorator(floor);
     expect(d.not(PLAYER)).toBe(true);
     expect(d.not(TRAVERSABLE)).toBe(false);
+  });
+
+  it("is()/not() delegate through nested decorators to the real underlying terrain", () => {
+    // TestDecorator always passes flags=0 to super(), so its own raw .flags
+    // field is 0 regardless of what it wraps. Reading .flags directly would
+    // incorrectly report "not traversable" here; calling .is()/.not() must
+    // recurse through the inner decorator down to floor's real flags.
+    const inner = new TestDecorator(floor);
+    const outer = new TestDecorator(inner);
+    expect(outer.is(TRAVERSABLE)).toBe(true);
+    expect(outer.not(TRAVERSABLE)).toBe(false);
   });
 
   it("canEnter delegates to wrapped terrain", () => {
@@ -498,16 +509,33 @@ describe("DualTerrain", () => {
     expect(dt.canExit(agent, makeCell(), NORTH)).toBe(true);
   });
 
-  it("onColorEvent with matching color calls toggleCellState", () => {
-    const dt = new DualTerrain(floor, wall, ON, RED);
+  it("onColorEvent with matching color swaps to the previously inactive terrain", () => {
+    // Uses real registered terrain (Floor/Wall) since onColorEvent now
+    // round-trips through the Registry to cache the swapped piece, matching
+    // Java's `Registry.get().cache(t)` pattern.
+    const realFloor = Registry.terrain("Floor");
+    const realWall = Registry.terrain("Wall");
+    const dt = new DualTerrain(realFloor, realWall, ON, RED);
     const event = makeEvent();
     const cell = makeCell();
     dt.onColorEvent(event, RED, cell);
-    expect(TerrainUtils.toggleCellState).toHaveBeenCalledWith(
-      cell,
-      dt,
-      dt.state,
-    );
+    expect(cell.setTerrain).toHaveBeenCalledTimes(1);
+    const newTerrain = cell.setTerrain.mock.calls[0][0];
+    expect(newTerrain.getProxiedTerrain()).toBe(realWall);
+  });
+
+  it("onColorEvent swaps even when an agent occupies the cell", () => {
+    // Matches Java: DualTerrain always flips, unlike TerrainUtils.toggleCellState
+    // which refuses to toggle while an agent is present.
+    const realFloor = Registry.terrain("Floor");
+    const realWall = Registry.terrain("Wall");
+    const dt = new DualTerrain(realFloor, realWall, ON, RED);
+    const event = makeEvent();
+    const cell = makeCell({ agent: {} });
+    dt.onColorEvent(event, RED, cell);
+    expect(cell.setTerrain).toHaveBeenCalledTimes(1);
+    const newTerrain = cell.setTerrain.mock.calls[0][0];
+    expect(newTerrain.getProxiedTerrain()).toBe(realWall);
   });
 
   it("onColorEvent with non-matching color does nothing", () => {
@@ -515,7 +543,7 @@ describe("DualTerrain", () => {
     const event = makeEvent();
     const cell = makeCell();
     dt.onColorEvent(event, BLUE, cell);
-    expect(TerrainUtils.toggleCellState).not.toHaveBeenCalled();
+    expect(cell.setTerrain).not.toHaveBeenCalled();
   });
 
   it("delegates onEnter to active terrain", () => {
@@ -724,6 +752,14 @@ describe("Flagger", () => {
     expect(flagger.color).toBe(RED);
   });
 
+  it("throws when constructed with an invalid flag", () => {
+    // Matches Java's Flagger, which throws rather than silently corrupting
+    // the player's flags with an out-of-range bitmask.
+    expect(() => new Flagger(new FloorTerrain(), RED, -1)).toThrow(
+      "Flag is not valid",
+    );
+  });
+
   it("serializer create builds Flagger from registry", () => {
     const fl = Registry.get("Flagger|Floor|Red|Poisoned");
     expect(fl).toBeInstanceOf(Flagger);
@@ -772,6 +808,14 @@ describe("Unflagger", () => {
     expect(() =>
       unflagger.onColorEventInternal(event, RED, makeCell()),
     ).not.toThrow();
+  });
+
+  it("throws when constructed with an invalid flag", () => {
+    // Matches Java's Unflagger, which throws rather than silently corrupting
+    // the player's flags with an out-of-range bitmask.
+    expect(() => new Unflagger(new FloorTerrain(), RED, -1)).toThrow(
+      "Flag is not valid",
+    );
   });
 
   it("serializer create builds Unflagger from registry", () => {
@@ -961,6 +1005,19 @@ describe("ColorRelay", () => {
     expect(board.fireColorEvent).not.toHaveBeenCalled();
   });
 
+  it("relays with the original origin cell, not the relay's own cell", () => {
+    // Matches Java's ColorRelay, which forwards `origin` (the cell where the
+    // triggering event started) rather than this relay's own cell, so
+    // chained relays don't lose track of where the event actually began.
+    const relay = new ColorRelay(new FloorTerrain(), RED, BLUE);
+    const board = makeBoard();
+    const originCell = makeCell();
+    const event = makeEvent({ board, originCell });
+    const relayCell = makeCell();
+    relay.onColorEventInternal(event, RED, relayCell);
+    expect(board.fireColorEvent).toHaveBeenCalledWith(event, BLUE, originCell);
+  });
+
   it("serializer create from registry", () => {
     const cr = Registry.get("ColorRelay|Floor|Red|Blue");
     expect(cr).toBeInstanceOf(ColorRelay);
@@ -1134,7 +1191,7 @@ describe("PieceCreator", () => {
 describe("AgentDestroyer", () => {
   it("removes agent from adjacent cell when no color (NONE)", () => {
     const destroyer = new AgentDestroyer(new FloorTerrain(), NONE);
-    const agent = { name: "Enemy" };
+    const agent = { name: "Enemy", onDie: vi.fn(), symbol: Sym.of("e", RED) };
     const prevCell = makeCell();
     const cell = makeCell({
       getAdjacentCell: vi.fn(() => prevCell),
@@ -1143,9 +1200,36 @@ describe("AgentDestroyer", () => {
     expect(prevCell.removeAgent).toHaveBeenCalledWith(agent);
   });
 
+  it("fires onDie and adds a Hit effect when destroyed on enter", () => {
+    const destroyer = new AgentDestroyer(new FloorTerrain(), NONE);
+    const agent = { name: "Enemy", onDie: vi.fn(), symbol: Sym.of("e", RED) };
+    const prevCell = makeCell();
+    const cell = makeCell({
+      getAdjacentCell: vi.fn(() => prevCell),
+    });
+    const event = makeEvent();
+    destroyer.onAgentEnterInternal(event, agent, cell, NORTH);
+    expect(agent.onDie).toHaveBeenCalledWith(event, cell);
+    expect(cell.addEffect).toHaveBeenCalled();
+  });
+
+  it("does not add a Hit effect when onDie cancels the event", () => {
+    const destroyer = new AgentDestroyer(new FloorTerrain(), NONE);
+    const agent = {
+      name: "Enemy",
+      onDie: vi.fn((event) => event.cancel()),
+    };
+    const prevCell = makeCell();
+    const cell = makeCell({
+      getAdjacentCell: vi.fn(() => prevCell),
+    });
+    destroyer.onAgentEnterInternal(makeEvent(), agent, cell, NORTH);
+    expect(cell.addEffect).not.toHaveBeenCalled();
+  });
+
   it("does not remove agent when no adjacent cell exists", () => {
     const destroyer = new AgentDestroyer(new FloorTerrain(), NONE);
-    const agent = { name: "Enemy" };
+    const agent = { name: "Enemy", onDie: vi.fn(), symbol: Sym.of("e", RED) };
     const cell = makeCell({ getAdjacentCell: vi.fn(() => null) });
     expect(() =>
       destroyer.onAgentEnterInternal(makeEvent(), agent, cell, NORTH),
@@ -1154,15 +1238,30 @@ describe("AgentDestroyer", () => {
 
   it("removes agent at cell on color event when color matches", () => {
     const destroyer = new AgentDestroyer(new FloorTerrain(), RED);
-    const agent = { name: "Enemy" };
+    const agent = { name: "Enemy", onDie: vi.fn(), symbol: Sym.of("e", RED) };
+    const cell = makeCell({ agent });
+    const event = makeEvent();
+    destroyer.onColorEventInternal(event, RED, cell);
+    expect(agent.onDie).toHaveBeenCalledWith(event, cell);
+    expect(cell.removeAgent).toHaveBeenCalledWith(agent);
+    expect(cell.addEffect).toHaveBeenCalled();
+  });
+
+  it("does not remove agent on color event when onDie cancels the event", () => {
+    const destroyer = new AgentDestroyer(new FloorTerrain(), RED);
+    const agent = {
+      name: "Enemy",
+      onDie: vi.fn((event) => event.cancel()),
+    };
     const cell = makeCell({ agent });
     destroyer.onColorEventInternal(makeEvent(), RED, cell);
-    expect(cell.removeAgent).toHaveBeenCalledWith(agent);
+    expect(cell.removeAgent).not.toHaveBeenCalled();
+    expect(cell.addEffect).not.toHaveBeenCalled();
   });
 
   it("does nothing on color event when color does not match", () => {
     const destroyer = new AgentDestroyer(new FloorTerrain(), RED);
-    const agent = { name: "Enemy" };
+    const agent = { name: "Enemy", onDie: vi.fn(), symbol: Sym.of("e", RED) };
     const cell = makeCell({ agent });
     destroyer.onColorEventInternal(makeEvent(), BLUE, cell);
     expect(cell.removeAgent).not.toHaveBeenCalled();
@@ -1178,7 +1277,7 @@ describe("AgentDestroyer", () => {
 
   it("does not remove agent on enter when color is set (RED)", () => {
     const destroyer = new AgentDestroyer(new FloorTerrain(), RED);
-    const agent = { name: "Enemy" };
+    const agent = { name: "Enemy", onDie: vi.fn(), symbol: Sym.of("e", RED) };
     const prevCell = makeCell();
     const cell = makeCell({
       getAdjacentCell: vi.fn(() => prevCell),
@@ -1215,9 +1314,9 @@ describe("AgentDestroyer", () => {
 // ── PlayerGate ────────────────────────────────────────────────────────────────
 
 describe("PlayerGate", () => {
-  it("cancels event when player matches testable condition", () => {
+  it("cancels event when player does NOT match testable condition", () => {
     const gate = new PlayerGate(new FloorTerrain(), "Poisoned", null);
-    const player = makePlayer({ matchResult: true });
+    const player = makePlayer({ matchResult: false });
     const event = makeEvent({ player });
     gate.onEnterInternal(event, player, makeCell(), NORTH);
     expect(event.cancel).toHaveBeenCalled();
@@ -1230,7 +1329,7 @@ describe("PlayerGate", () => {
       "Poisoned",
       "You can't pass!",
     );
-    const player = makePlayer({ matchResult: true });
+    const player = makePlayer({ matchResult: false });
     const event = makeEvent({ player });
     gate.onEnterInternal(event, player, makeCell(), NORTH);
     expect(modalSpy).toHaveBeenCalledWith("You can't pass!");
@@ -1239,15 +1338,15 @@ describe("PlayerGate", () => {
   it("does not fire message when message is null", () => {
     const modalSpy = vi.spyOn(events, "fireModalMessage");
     const gate = new PlayerGate(new FloorTerrain(), "Poisoned", null);
-    const player = makePlayer({ matchResult: true });
+    const player = makePlayer({ matchResult: false });
     const event = makeEvent({ player });
     gate.onEnterInternal(event, player, makeCell(), NORTH);
     expect(modalSpy).not.toHaveBeenCalled();
   });
 
-  it("does not cancel when player does not match", () => {
+  it("does not cancel when player matches", () => {
     const gate = new PlayerGate(new FloorTerrain(), "Poisoned", null);
-    const player = makePlayer({ matchResult: false });
+    const player = makePlayer({ matchResult: true });
     const event = makeEvent({ player });
     gate.onEnterInternal(event, player, makeCell(), NORTH);
     expect(event.cancel).not.toHaveBeenCalled();
@@ -1255,10 +1354,14 @@ describe("PlayerGate", () => {
 
   it("returns early when event is already cancelled", () => {
     const gate = new PlayerGate(new FloorTerrain(), "Poisoned", null);
-    const player = makePlayer({ matchResult: true });
+    const player = makePlayer({ matchResult: false });
     const event = makeEvent({ _cancelled: true, player });
     gate.onEnterInternal(event, player, makeCell(), NORTH);
     expect(event.cancel).not.toHaveBeenCalled();
+  });
+
+  it("throws when testable is null", () => {
+    expect(() => new PlayerGate(new FloorTerrain(), null, null)).toThrow();
   });
 
   it("serializer create builds PlayerGate", () => {
@@ -1309,6 +1412,20 @@ describe("AgentGate", () => {
     const gate = new AgentGate(new FloorTerrain());
     const agent = { flags: 0 };
     expect(gate.canEnter(agent, makeCell(), NORTH)).toBe(false);
+  });
+
+  it("allows a non-player agent to enter to attack a player standing on the cell", () => {
+    const gate = new AgentGate(new FloorTerrain());
+    const agent = { flags: 0 };
+    const cell = makeCell({ agent: { is: (flag) => flag === PLAYER } });
+    expect(gate.canEnter(agent, cell, NORTH)).toBe(true);
+  });
+
+  it("blocks a non-player agent from entering a cell occupied by another non-player agent", () => {
+    const gate = new AgentGate(new FloorTerrain());
+    const agent = { flags: 0 };
+    const cell = makeCell({ agent: { is: () => false } });
+    expect(gate.canEnter(agent, cell, NORTH)).toBe(false);
   });
 
   it("allows player agent to exit", () => {
@@ -1484,26 +1601,27 @@ describe("PitTrap", () => {
     expect(pitTrap.canEnter(playerAgent, makeCell(), NORTH)).toBe(true);
   });
 
-  it("onEnter fires fall message and damages player", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+  it("onEnter fires modal fall message, reveals terrain immediately, and damages player", () => {
+    const modalSpy = vi.spyOn(events, "fireModalMessage");
     const player = makePlayer();
     const cell = makeCell();
     pitTrap.onEnter(makeEvent(), player, cell, NORTH);
-    expect(messageSpy).toHaveBeenCalledWith(
-      cell,
+    expect(modalSpy).toHaveBeenCalledWith(
       expect.stringContaining("pit"),
     );
+    // Terrain reveal happens synchronously, not after the delay (matches Java).
+    expect(cell.setTerrain).toHaveBeenCalled();
     expect(player.changeHealth).toHaveBeenCalledWith(20);
   });
 
-  it("onEnter schedules terrain reveal and fall-through after delay", () => {
+  it("onEnter schedules fall-through after delay", () => {
     const fallSpy = vi.spyOn(events, "fireFallThrough");
     const player = makePlayer({ extra: { health: 100 } });
     player.health = 100;
     const cell = makeCell();
     pitTrap.onEnter(makeEvent(), player, cell, NORTH);
+    expect(fallSpy).not.toHaveBeenCalled();
     vi.runAllTimers();
-    expect(cell.setTerrain).toHaveBeenCalled();
     expect(fallSpy).toHaveBeenCalledWith(cell.x, cell.y);
   });
 
@@ -1632,6 +1750,39 @@ describe("EnergyTrapContainer", () => {
     const event = makeEvent({ _cancelled: true });
     container.onEnterInternal(event, makePlayer(), cell, NORTH);
     expect(cell.addEffect).not.toHaveBeenCalled();
+  });
+
+  it("onAdjacentToInternal reveals a red-highlighted symbol when player has DETECT_HIDDEN and terrain is a Chest", () => {
+    const container = new EnergyTrapContainer(new Chest(null, 1, RED));
+    const cell = makeCell();
+    const event = { player: { is: (flag) => flag === DETECT_HIDDEN } };
+    container.onAdjacentToInternal(event, cell);
+    expect(cell.animTerrainSymbol).not.toBeNull();
+    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+  });
+
+  it("onAdjacentToInternal reveals nothing for non-Chest/Crate terrain", () => {
+    const container = new EnergyTrapContainer(new FloorTerrain());
+    const cell = makeCell();
+    const event = { player: { is: (flag) => flag === DETECT_HIDDEN } };
+    container.onAdjacentToInternal(event, cell);
+    expect(cell.animTerrainSymbol).toBeNull();
+  });
+
+  it("onAdjacentToInternal reveals nothing when player lacks DETECT_HIDDEN", () => {
+    const container = new EnergyTrapContainer(new Crate(null, 1));
+    const cell = makeCell();
+    const event = { player: { is: () => false } };
+    container.onAdjacentToInternal(event, cell);
+    expect(cell.animTerrainSymbol).toBeNull();
+  });
+
+  it("onNotAdjacentToInternal clears anim symbol", () => {
+    const container = new EnergyTrapContainer(new Crate(null, 1));
+    const cell = makeCell({ animTerrainSymbol: {} });
+    container.onNotAdjacentToInternal(makeEvent(), cell);
+    expect(cell.animTerrainSymbol).toBeNull();
+    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
   });
 
   it("serializer create from registry", () => {
@@ -1767,6 +1918,31 @@ describe("Cliff", () => {
     expect(cliff.canEnter(agent, cell, NORTH)).toBe(false);
   });
 
+  it("canEnter (non-player agent) returns false when behind cell has same terrain name", () => {
+    const cliff = new Cliff(grassTerrain);
+    const agent = { flags: 0, is: () => false };
+    const behindCell = makeCell({
+      getApparentTerrain: vi.fn(() => ({ name: "Grass" })),
+    });
+    const cell = makeCell({
+      getAdjacentCell: vi.fn(() => behindCell),
+    });
+    // Non-player agents get Java's mismatched-terrain rule (opposite of the player).
+    expect(cliff.canEnter(agent, cell, NORTH)).toBe(false);
+  });
+
+  it("canEnter (non-player agent) returns true when behind cell has different terrain name", () => {
+    const cliff = new Cliff(grassTerrain);
+    const agent = { flags: 0, is: () => false };
+    const behindCell = makeCell({
+      getApparentTerrain: vi.fn(() => ({ name: "Floor" })),
+    });
+    const cell = makeCell({
+      getAdjacentCell: vi.fn(() => behindCell),
+    });
+    expect(cliff.canEnter(agent, cell, NORTH)).toBe(true);
+  });
+
   it("canEnter returns true when no behind cell exists", () => {
     const cliff = new Cliff(grassTerrain);
     const agent = { flags: PLAYER, is: () => true };
@@ -1817,7 +1993,6 @@ describe("Cliff", () => {
   });
 
   it("onEnterInternal cancels when behind terrain differs", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
     const cliff = new Cliff(grassTerrain);
     const event = makeEvent();
     const behindCell = makeCell({
@@ -1827,10 +2002,9 @@ describe("Cliff", () => {
       getAdjacentCell: vi.fn(() => behindCell),
     });
     cliff.onEnterInternal(event, null, cell, NORTH);
-    expect(event.cancel).toHaveBeenCalled();
-    expect(messageSpy).toHaveBeenCalledWith(
-      cell,
+    expect(event.cancel).toHaveBeenCalledWith(
       expect.stringContaining("steep"),
+      cell,
     );
   });
 
@@ -1848,7 +2022,6 @@ describe("Cliff", () => {
   });
 
   it("onExitInternal cancels when ahead terrain differs", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
     const cliff = new Cliff(grassTerrain);
     const event = makeEvent();
     const aheadCell = makeCell({
@@ -1858,10 +2031,9 @@ describe("Cliff", () => {
       getAdjacentCell: vi.fn(() => aheadCell),
     });
     cliff.onExitInternal(event, null, cell, NORTH);
-    expect(event.cancel).toHaveBeenCalled();
-    expect(messageSpy).toHaveBeenCalledWith(
-      cell,
+    expect(event.cancel).toHaveBeenCalledWith(
       expect.stringContaining("steep"),
+      cell,
     );
   });
 

@@ -12,6 +12,7 @@ import {
   TRAVERSABLE,
   MEAT,
   HIDES_ITEMS,
+  PENETRABLE,
 } from "../../src/core/flags.ts";
 import { NORTH, SOUTH, EAST, WEST } from "../../src/core/direction.ts";
 import { Registry } from "../../src/core/registry.ts";
@@ -392,6 +393,70 @@ describe("Cell", () => {
     });
   });
 
+  // ── createCloud ──────────────────────────────────────────────────────────────
+
+  describe("createCloud", () => {
+    beforeEach(() => {
+      Registry.reset();
+      Registry.register(
+        "TestCloud",
+        new (class extends Serializer {
+          create(_args) {
+            return new Effect("TestCloud", [star], NONE);
+          }
+          store(_piece) {
+            return "TestCloud";
+          }
+          example() {
+            return this.create([]);
+          }
+          template(id) {
+            return id;
+          }
+          tag() {
+            return "";
+          }
+        })(),
+      );
+    });
+
+    afterEach(() => {
+      Registry.reset();
+    });
+
+    it("adds the cloud effect to nearby penetrable cells within range", () => {
+      board
+        .getCellAt(5, 5)
+        .setTerrain(new Floor("Floor", TRAVERSABLE | PENETRABLE, NONE, dot));
+      board
+        .getCellAt(5, 4)
+        .setTerrain(new Floor("Floor", TRAVERSABLE | PENETRABLE, NONE, dot));
+      board.getCellAt(5, 5).createCloud("TestCloud");
+      expect(board.getCellAt(5, 5).effects.length).toBe(1);
+      expect(board.getCellAt(5, 4).effects.length).toBe(1);
+    });
+
+    it("does not add the cloud to non-penetrable cells", () => {
+      board
+        .getCellAt(5, 5)
+        .setTerrain(new Floor("Floor", TRAVERSABLE | PENETRABLE, NONE, dot));
+      board.getCellAt(5, 4).setTerrain(new Wall("Wall", 0, NONE, dot));
+      board.getCellAt(5, 5).createCloud("TestCloud");
+      expect(board.getCellAt(5, 4).effects.length).toBe(0);
+    });
+
+    it("does not add the cloud beyond a radius of 2.5", () => {
+      board
+        .getCellAt(5, 5)
+        .setTerrain(new Floor("Floor", TRAVERSABLE | PENETRABLE, NONE, dot));
+      board
+        .getCellAt(5, 8)
+        .setTerrain(new Floor("Floor", TRAVERSABLE | PENETRABLE, NONE, dot));
+      board.getCellAt(5, 5).createCloud("TestCloud");
+      expect(board.getCellAt(5, 8).effects.length).toBe(0);
+    });
+  });
+
   // ── canEnter (additional cases) ─────────────────────────────────────────────
 
   describe("canEnter (additional cases)", () => {
@@ -575,13 +640,14 @@ describe("Cell", () => {
       const item = new TestItem("Key", 0, NONE, dot);
       cell.openContainer("chest", item, 2, "EmptyChest", new PlayerAgent());
 
-      // Open has 3 frames (0,1,2); callback fires when frame >= frames.length (frame 3).
+      // Open holds each of its 3 symbols for 5 frames (Java: i = frame/5);
+      // the callback fires once frame >= 15.
       const effect = cell.effects[0];
       const fakeEvent = {};
-      effect.onFrame(fakeEvent, cell, 0);
-      effect.onFrame(fakeEvent, cell, 1);
-      effect.onFrame(fakeEvent, cell, 2);
-      effect.onFrame(fakeEvent, cell, 3); // callback fires, effect removes itself
+      for (let f = 0; f < 15; f++) {
+        effect.onFrame(fakeEvent, cell, f);
+      }
+      effect.onFrame(fakeEvent, cell, 15); // callback fires, effect removes itself
 
       expect(cell.items.length).toBe(2);
       expect(cell.items[0]).toBe(item);

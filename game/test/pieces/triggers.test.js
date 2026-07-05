@@ -118,22 +118,22 @@ describe("Trigger", () => {
     );
   });
 
-  it("fires modal message when message is set", () => {
+  it("fires an inline message when message is set", () => {
     const floor = Registry.get("Floor");
     const t = new Trigger(floor, STEELBLUE, "Hello!");
     const cell = makeCell();
     const event = makeEvent({ board: cell.board });
-    const spy = vi.spyOn(events, "fireModalMessage").mockReturnValue(undefined);
+    const spy = vi.spyOn(events, "fireMessage").mockReturnValue(undefined);
     t.onEnterInternal(event, makePlayer(), cell, null);
-    expect(spy).toHaveBeenCalledWith("Hello!");
+    expect(spy).toHaveBeenCalledWith(cell, "Hello!");
   });
 
-  it("does not fire modal message when message is null", () => {
+  it("does not fire a message when message is null", () => {
     const floor = Registry.get("Floor");
     const t = new Trigger(floor, STEELBLUE, null);
     const cell = makeCell();
     const event = makeEvent({ board: cell.board });
-    const spy = vi.spyOn(events, "fireModalMessage").mockReturnValue(undefined);
+    const spy = vi.spyOn(events, "fireMessage").mockReturnValue(undefined);
     t.onEnterInternal(event, makePlayer(), cell, null);
     expect(spy).not.toHaveBeenCalled();
   });
@@ -314,15 +314,15 @@ describe("TriggerIfNot", () => {
     expect(cell.board.fireColorEvent).not.toHaveBeenCalled();
   });
 
-  it("fires with a message when player lacks flag", () => {
+  it("fires with an inline message when player lacks flag", () => {
     const floor = Registry.get("Floor");
     const t = new TriggerIfNot(floor, "Poisoned", STEELBLUE, "Welcome!");
     const cell = makeCell();
     const board = cell.board;
     const event = makeEvent({ board });
-    const spy = vi.spyOn(events, "fireModalMessage").mockReturnValue(undefined);
+    const spy = vi.spyOn(events, "fireMessage").mockReturnValue(undefined);
     t.onEnterInternal(event, makePlayer(), cell, null);
-    expect(spy).toHaveBeenCalledWith("Welcome!");
+    expect(spy).toHaveBeenCalledWith(cell, "Welcome!");
   });
 
   // SERIALIZER
@@ -801,6 +801,25 @@ describe("TriggerOnceOnPickup", () => {
     t.onPickupInternal(event, cell, null, item);
     expect(board.fireColorEvent).not.toHaveBeenCalled();
     expect(TerrainUtils.removeDecorator).not.toHaveBeenCalled();
+  });
+
+  it("fires when Registry type ID matches even if display name differs", () => {
+    // Register "Chalice" with display name "The Chalice" — mirrors the real Chalice item.
+    Registry.register("Chalice", new (class extends Serializer {
+      create(_args) { return { name: "The Chalice" }; }
+      store(_p) { return "Chalice"; }
+      example() { return { name: "The Chalice" }; }
+      template(id) { return id; }
+      tag() { return ""; }
+    })());
+    const item = Registry.get("Chalice");
+    const floor = Registry.get("Floor");
+    const t = new TriggerOnceOnPickup(floor, STEELBLUE, "Chalice");
+    const cell = makeCell();
+    const event = makeEvent({ board: cell.board });
+    t.onPickupInternal(event, cell, null, item);
+    expect(cell.board.fireColorEvent).toHaveBeenCalledWith(event, STEELBLUE, cell);
+    expect(TerrainUtils.removeDecorator).toHaveBeenCalledWith(event, t);
   });
 
   it("does nothing when event is cancelled", () => {

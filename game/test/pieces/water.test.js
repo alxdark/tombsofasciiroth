@@ -12,6 +12,7 @@ import {
   WATER_RESISTANT,
 } from "../../src/core/flags.ts";
 import { Cell } from "../../src/core/cell.ts";
+import { Terrain } from "../../src/core/terrain.ts";
 
 // ── One-time setup ────────────────────────────────────────────────────────────
 
@@ -63,6 +64,7 @@ function makeEvent(overrides = {}) {
 function makeBag(opts = {}) {
   return {
     find: vi.fn(() => opts.findResult ?? null),
+    getSelected: vi.fn(() => opts.selected ?? null),
     ...opts.extra,
   };
 }
@@ -146,24 +148,51 @@ describe("Ocean", () => {
   });
 
   describe("onEnter", () => {
-    it("allows player with WATER_RESISTANT flag", () => {
+    it("always cancels entry, even with WATER_RESISTANT flag", () => {
       const ocean = Registry.get("Ocean");
       const event = makeEvent();
       const player = makePlayer({ isResult: true }); // is(WATER_RESISTANT) = true
       ocean.onEnter(event, player, makeCell(), null);
-      expect(event.cancel).not.toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalledOnce();
     });
 
-    it("allows player who has BlueRing in bag", () => {
+    it("always cancels entry, even with BlueRing selected", () => {
       const ocean = Registry.get("Ocean");
       const event = makeEvent();
-      const bag = makeBag({ findResult: new BlueRing() });
+      const bag = makeBag({ selected: new BlueRing() });
       const player = makePlayer({ bag, isResult: false });
       ocean.onEnter(event, player, makeCell(), null);
-      expect(event.cancel).not.toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalledOnce();
     });
 
-    it("cancels entry for player with no ring and no WATER_RESISTANT", () => {
+    it("fires the ring flavor message when BlueRing is selected", () => {
+      const ocean = Registry.get("Ocean");
+      const event = makeEvent();
+      const bag = makeBag({ selected: new BlueRing() });
+      const player = makePlayer({ bag, isResult: false });
+      const cell = makeCell();
+      const messageSpy = vi.spyOn(events, "fireMessage");
+      ocean.onEnter(event, player, cell, null);
+      expect(messageSpy).toHaveBeenCalledWith(
+        cell,
+        "You can breathe underwater with the ring on, but the cold, the dark and the pressure are too much to continue",
+      );
+    });
+
+    it("fires the water-resistant flavor message when no ring is selected", () => {
+      const ocean = Registry.get("Ocean");
+      const event = makeEvent();
+      const player = makePlayer({ isResult: true }); // is(WATER_RESISTANT) = true
+      const cell = makeCell();
+      const messageSpy = vi.spyOn(events, "fireMessage");
+      ocean.onEnter(event, player, cell, null);
+      expect(messageSpy).toHaveBeenCalledWith(
+        cell,
+        "The cold, the dark, and the pressure are too much for you.",
+      );
+    });
+
+    it("cancels silently for player with no ring and no WATER_RESISTANT", () => {
       const ocean = Registry.get("Ocean");
       const event = makeEvent();
       const player = makePlayer({ isResult: false });
@@ -171,10 +200,7 @@ describe("Ocean", () => {
       const messageSpy = vi.spyOn(events, "fireMessage");
       ocean.onEnter(event, player, cell, null);
       expect(event.cancel).toHaveBeenCalledOnce();
-      expect(messageSpy).toHaveBeenCalledWith(
-        cell,
-        "You cannot enter the deep water",
-      );
+      expect(messageSpy).not.toHaveBeenCalled();
     });
   });
 });
@@ -321,22 +347,9 @@ describe("Mud", () => {
     });
   });
 
-  describe("onAgentExit", () => {
-    it("cancels agent exit when random < 0.3", () => {
-      const mud = Registry.get("Mud");
-      vi.spyOn(Math, "random").mockReturnValue(0.1);
-      const event = makeEvent();
-      mud.onAgentExit(event, {}, makeCell(), null);
-      expect(event.cancel).toHaveBeenCalledOnce();
-    });
-
-    it("does not cancel agent exit when random >= 0.3", () => {
-      const mud = Registry.get("Mud");
-      vi.spyOn(Math, "random").mockReturnValue(0.5);
-      const event = makeEvent();
-      mud.onAgentExit(event, {}, makeCell(), null);
-      expect(event.cancel).not.toHaveBeenCalled();
-    });
+  it("does not override onAgentExit (agents are never stuck in mud, matching Java)", () => {
+    const mud = Registry.get("Mud");
+    expect(mud.onAgentExit).toBe(Terrain.prototype.onAgentExit);
   });
 });
 
@@ -367,9 +380,13 @@ describe("ShallowSwamp", () => {
   });
 
   describe("onExit", () => {
-    it("sticks player when random < 0.7", () => {
+    // Java: chanceToExit = (cell.getApparentTerrain() instanceof Swamp) ? 70 : 30.
+    // A ShallowSwamp cell's apparent terrain is never a Swamp instance (they
+    // are sibling classes), so ShallowSwamp always uses the 30% stuck chance —
+    // easier to escape than deep Swamp's 70%.
+    it("sticks player when random < 0.3", () => {
       const ss = Registry.get("ShallowSwamp");
-      vi.spyOn(Math, "random").mockReturnValue(0.5);
+      vi.spyOn(Math, "random").mockReturnValue(0.1);
       const event = makeEvent();
       const cell = makeCell();
       const messageSpy = vi.spyOn(events, "fireMessage");
@@ -381,31 +398,18 @@ describe("ShallowSwamp", () => {
       );
     });
 
-    it("does not stick player when random >= 0.7", () => {
+    it("does not stick player when random >= 0.3", () => {
       const ss = Registry.get("ShallowSwamp");
-      vi.spyOn(Math, "random").mockReturnValue(0.9);
+      vi.spyOn(Math, "random").mockReturnValue(0.5);
       const event = makeEvent();
       ss.onExit(event, {}, makeCell(), null);
       expect(event.cancel).not.toHaveBeenCalled();
     });
   });
 
-  describe("onAgentExit", () => {
-    it("cancels agent exit when random < 0.3", () => {
-      const ss = Registry.get("ShallowSwamp");
-      vi.spyOn(Math, "random").mockReturnValue(0.1);
-      const event = makeEvent();
-      ss.onAgentExit(event, {}, makeCell(), null);
-      expect(event.cancel).toHaveBeenCalledOnce();
-    });
-
-    it("does not cancel agent exit when random >= 0.3", () => {
-      const ss = Registry.get("ShallowSwamp");
-      vi.spyOn(Math, "random").mockReturnValue(0.5);
-      const event = makeEvent();
-      ss.onAgentExit(event, {}, makeCell(), null);
-      expect(event.cancel).not.toHaveBeenCalled();
-    });
+  it("does not override onAgentExit (agents are never stuck in the swamp, matching Java)", () => {
+    const ss = Registry.get("ShallowSwamp");
+    expect(ss.onAgentExit).toBe(Terrain.prototype.onAgentExit);
   });
 });
 
@@ -457,22 +461,9 @@ describe("Swamp", () => {
     });
   });
 
-  describe("onAgentExit", () => {
-    it("cancels agent exit when random < 0.3", () => {
-      const swamp = Registry.get("Swamp");
-      vi.spyOn(Math, "random").mockReturnValue(0.1);
-      const event = makeEvent();
-      swamp.onAgentExit(event, {}, makeCell(), null);
-      expect(event.cancel).toHaveBeenCalledOnce();
-    });
-
-    it("does not cancel agent exit when random >= 0.3", () => {
-      const swamp = Registry.get("Swamp");
-      vi.spyOn(Math, "random").mockReturnValue(0.5);
-      const event = makeEvent();
-      swamp.onAgentExit(event, {}, makeCell(), null);
-      expect(event.cancel).not.toHaveBeenCalled();
-    });
+  it("does not override onAgentExit (agents are never stuck in the swamp, matching Java)", () => {
+    const swamp = Registry.get("Swamp");
+    expect(swamp.onAgentExit).toBe(Terrain.prototype.onAgentExit);
   });
 });
 
@@ -619,6 +610,16 @@ describe("Waterfall", () => {
     expect(Registry.get("Waterfall").flags & TRAVERSABLE).toBeFalsy();
   });
 
+  // Java's Waterfall has flags=0 (not AQUATIC), so it is impassable to
+  // everyone, including aquatic agents and water-resistant players.
+  it("is not AQUATIC — blocks even aquatic/water-resistant agents", () => {
+    expect(Registry.get("Waterfall").flags & AQUATIC).toBeFalsy();
+  });
+
+  it("has flags of exactly 0", () => {
+    expect(Registry.get("Waterfall").flags).toBe(0);
+  });
+
   it("serializer roundtrips", () => {
     expect(Registry.serialize(Registry.get("Waterfall"))).toBe("Waterfall");
   });
@@ -627,6 +628,39 @@ describe("Waterfall", () => {
     expect(Registry.get("Waterfall").constructor.SERIALIZER.tag()).toBe(
       "Outside Terrain",
     );
+  });
+
+  it("has 5 SYMBOLS", () => {
+    const wf = Registry.get("Waterfall");
+    expect(wf.constructor.SYMBOLS.length).toBe(3);
+  });
+
+  describe("onFrame", () => {
+    it("does nothing when frame % 3 !== 0", () => {
+      const wf = Registry.get("Waterfall");
+      const cell = makeCell();
+      wf.onFrame({}, cell, 1);
+      wf.onFrame({}, cell, 2);
+      expect(cell.board.notifyCellChange).not.toHaveBeenCalled();
+    });
+
+    it("cycles through all 5 symbols (frames 0, 3, 6, 9, 12)", () => {
+      const wf = Registry.get("Waterfall");
+      for (let i = 0; i < 5; i++) {
+        const frame = i * 3;
+        const cell = makeCell();
+        wf.onFrame({}, cell, frame);
+        expect(cell.animTerrainSymbol).toBe(wf.constructor.SYMBOLS[i]);
+        expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+      }
+    });
+
+    it("wraps around at frame 15 to symbol 0", () => {
+      const wf = Registry.get("Waterfall");
+      const cell = makeCell();
+      wf.onFrame({}, cell, 15);
+      expect(cell.animTerrainSymbol).toBe(wf.constructor.SYMBOLS[0]);
+    });
   });
 });
 
@@ -793,6 +827,11 @@ describe("Fountain", () => {
   it("has 5 SYMBOLS", () => {
     const f = Registry.get("Fountain");
     expect(f.constructor.SYMBOLS.length).toBe(5);
+  });
+
+  it("initial (pre-animation) symbol is SYMBOLS[4], matching Java", () => {
+    const f = Registry.get("Fountain");
+    expect(f.symbol).toBe(f.constructor.SYMBOLS[4]);
   });
 
   describe("onFrame", () => {

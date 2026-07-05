@@ -11,7 +11,7 @@ import { isAnimated } from "./animated.ts";
 import { Item } from "./item.ts";
 import { Open, Fire } from "../pieces/effects/effects.ts";
 import { Player } from "./player.ts";
-import { PLAYER, HIDES_ITEMS, MEAT } from "./flags.ts";
+import { PLAYER, HIDES_ITEMS, MEAT, PENETRABLE } from "./flags.ts";
 import { Registry } from "./registry.ts";
 import { Sym } from "./sym.ts";
 import { Terrain } from "./terrain.ts";
@@ -305,6 +305,23 @@ export class Cell {
       }
     }
     this.addEffect(new Fire());
+  }
+
+  /**
+   * Spread an effect cloud from this cell to nearby penetrable cells within
+   * a radius of 2.5. Mirrors Java Cell.createCloud().
+   */
+  createCloud(effectKey: string) {
+    const cloud = Registry.effect(effectKey);
+    const origin = this;
+    this.board.visitRange(this, 4, true, (cell) => {
+      const dx = cell.x - origin.x;
+      const dy = cell.y - origin.y;
+      if (cell.terrain?.is(PENETRABLE) && Math.sqrt(dx * dx + dy * dy) <= 2.5) {
+        cell.addEffect(cloud);
+      }
+      return true;
+    });
   }
 
   /**

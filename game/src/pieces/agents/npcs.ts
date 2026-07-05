@@ -114,6 +114,11 @@ export class NPC extends AbstractAgent implements Animated {
   protected hostileTurn(event: GameEvent, cell: Cell, frame: number) { }
   protected friendlyTurn(event: GameEvent, cell: Cell, frame: number) { }
 
+  changeHealth(delta: number): number {
+    // Quest providers are indestructible
+    return this.#isQuestProvider() ? 1 : super.changeHealth(delta);
+  }
+
   onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
     if (this.state.isOn()) {
       agent.changeHealth(this.damage);
@@ -121,6 +126,7 @@ export class NPC extends AbstractAgent implements Animated {
   }
 
   onHitBy(event: GameEvent, agentLoc: Cell, agent: Agent, dir: Direction) {
+    super.onHitBy(event, agentLoc, agent, dir);
     if (this.state.isOff()) {
       const selected = event.player.bag.getSelected();
       if (selected.is(MELEE_WEAPON) && !this.#isQuestProvider()) {
@@ -171,14 +177,28 @@ export class NPC extends AbstractAgent implements Animated {
     const player = event.player;
     if (this.#hasColor(this.questColor)) {
       board.fireColorEvent(event, this.questColor, cell);
+      this.#turnOffColor(cell, 4);
     } else if (
       this.#hasColor(this.doneColor) &&
       player.matchesFlagOrItem(this.flag)
     ) {
       board.fireColorEvent(event, this.doneColor, cell);
+      this.#turnOffColor(cell, 5);
+    } else if (this.#hasColor(this.doneColor)) {
+      events.fireModalMessage(this.inQuestMsg);
     } else if (this.message) {
       events.fireModalMessage(this.message);
     }
+  }
+
+  #turnOffColor(cell: Cell, index: number) {
+    const agent = cell.agent;
+    if (!agent) return;
+    const key = Registry.serialize(agent);
+    const parts = key.split("|");
+    parts[index] = "None";
+    const next = Registry.agent(parts.join("|"));
+    if (next) cell.setAgent(next);
   }
 }
 
@@ -335,7 +355,7 @@ export class Archer extends NPC {
     inQuestMsg: string,
     flag: number,
     name = "Archer",
-    glyph = "Å",
+    glyph = "Á",
   ) {
     super(
       name,

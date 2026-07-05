@@ -7,12 +7,10 @@ import { Agent } from "../../core/agent.ts";
 import { Item } from "../../core/item.ts";
 import { Terrain } from "../../core/terrain.ts";
 import { Registry } from "../../core/registry.ts";
-import { TerrainUtils } from "../../core/terrain-utils.ts";
 import { events } from "../../core/events.ts";
 import { Animated } from "../../core/animated.ts";
 import {
   is,
-  not,
   getFlag,
   description,
   DETECT_HIDDEN,
@@ -39,10 +37,10 @@ import { Cell } from "../../core/cell.ts";
 import { Direction } from "../../core/direction.ts";
 import { Player } from "../../core/player.ts";
 import { GameEvent } from "../../core/event.ts";
-import { InFlightItem } from "../effects/effects.ts";
+import { InFlightItem, Hit } from "../effects/effects.ts";
 import { Floor, Wall } from "./basic.ts";
 import { Crowbar } from "../items/items.ts";
-import { Pit } from "./features.ts";
+import { Pit, Chest, Crate } from "./features.ts";
 import { Effect } from "../../core/effect.ts";
 import { Piece } from "../../core/piece.ts";
 
@@ -63,12 +61,14 @@ export class Decorator extends Terrain {
     this.terrain = terrain;
   }
 
-  // Delegate flag checks to underlying terrain
+  // Delegate flag checks to underlying terrain. Must call is()/not() (not
+  // read .flags directly) so nested decorators delegate all the way down
+  // to the real underlying terrain, matching Java's Decorator.is/not.
   is(flag: number) {
-    return is(flag, this.terrain.flags);
+    return this.terrain.is(flag);
   }
   not(flag: number) {
-    return not(flag, this.terrain.flags);
+    return this.terrain.not(flag);
   }
 
   /** Return the terrain being wrapped (TerrainProxy interface). */
@@ -158,17 +158,23 @@ export class DualTerrain extends Terrain {
   }
 
   is(flag: number) {
-    return is(flag, this.#activeTerrain.flags);
+    return this.#activeTerrain.is(flag);
   }
   not(flag: number) {
-    return not(flag, this.#activeTerrain.flags);
+    return this.#activeTerrain.not(flag);
   }
   getProxiedTerrain() {
     return this.#activeTerrain;
   }
+  // Matches Java's DualTerrain.onColorEvent: swap terrain1/terrain2 (keeping
+  // state unchanged) so the previously-inactive terrain becomes active, then
+  // cache/set the new piece. Unlike TerrainUtils.toggleCellState, this does
+  // NOT skip the swap when an agent occupies the cell — Java's DualTerrain
+  // always flips regardless of what's standing on it.
   onColorEvent(event: GameEvent, color: Color, cell: Cell) {
     if (color === this.color) {
-      TerrainUtils.toggleCellState(cell, this, this.state);
+      const swapped = new DualTerrain(this.terrain2, this.terrain1, this.state, this.color);
+      cell.setTerrain(Registry.get(DualTerrain.SERIALIZER.store(swapped)) as Terrain);
     }
   }
   canEnter(agent: Agent, cell: Cell, dir: Direction) {
@@ -320,6 +326,9 @@ export class Flagger extends Decorator {
   flag: number;
   constructor(terrain: Terrain, color: Color, flag: number) {
     super(terrain, terrain.name, 0, color, terrain.symbol);
+    if (flag === -1) {
+      throw new Error("Flag is not valid");
+    }
     this.flag = flag;
   }
   /**
@@ -367,6 +376,9 @@ export class Unflagger extends Decorator {
   flag: number;
   constructor(terrain: Terrain, color: Color, flag: number) {
     super(terrain, terrain.name, 0, color, terrain.symbol);
+    if (flag === -1) {
+      throw new Error("Flag is not valid");
+    }
     this.flag = flag;
   }
   /**
@@ -559,11 +571,15 @@ export class ColorRelay extends Decorator {
   }
   /**
    * Fires {@link ColorRelay#relayTo} on the board when the received color
-   * matches {@link ColorRelay#color}.
+   * matches {@link ColorRelay#color}. Preserves the original origin cell of
+   * the triggering event (matching Java, which relays with `origin` rather
+   * than this cell) so chained relays don't lose track of where the event
+   * actually started.
    */
   onColorEventInternal(event: GameEvent, color: Color, cell: Cell) {
-    if (color === this.color)
-      event.board.fireColorEvent(event, this.relayTo, cell);
+    if (color === this.color) {
+      event.board.fireColorEvent(event, this.relayTo, event.originCell ?? cell);
+    }
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain, color, relayTo]: string[]) {
@@ -708,21 +724,33 @@ export class AgentDestroyer extends Decorator {
   }
   /**
    * In passive mode (color is {@link NONE}), removes the agent from the cell
-   * it entered from as soon as it steps onto this cell.
+   * it entered from as soon as it steps onto this cell, then runs the same
+   * death sequence as Java's Game.die(): fire onDie and, unless that cancels
+   * the event, drop a Hit effect on the cell.
    */
   onAgentEnterInternal(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
     if (this.color === NONE) {
       cell.getAdjacentCell(dir.reverse)?.removeAgent(agent);
+      agent.onDie(event, cell);
+      if (!event.isCancelled) {
+        cell.addEffect(new Hit(agent));
+      }
     }
   }
   /**
    * In active mode, removes the agent on this cell when the received color
-   * matches {@link AgentDestroyer#color}. Skips silently when the cell has
-   * no agent.
+   * matches {@link AgentDestroyer#color}, mirroring Java's Game.die(): fire
+   * onDie and, unless that cancels the event, remove the agent and drop a
+   * Hit effect. Skips silently when the cell has no agent.
    */
   onColorEventInternal(event: GameEvent, color: Color, cell: Cell) {
     if (color === this.color && cell.agent) {
-      cell.removeAgent(cell.agent);
+      const agent = cell.agent;
+      agent.onDie(event, cell);
+      if (!event.isCancelled) {
+        cell.removeAgent(agent);
+        cell.addEffect(new Hit(agent));
+      }
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -760,11 +788,14 @@ export class PlayerGate extends Decorator {
   message: string | null;
   constructor(terrain: Terrain, testable: number | string, message: string | null) {
     super(terrain, terrain.name, 0, NONE, terrain.symbol);
+    if (testable == null) {
+      throw new Error("Flag cannot be null");
+    }
     this.testable = testable;
     this.message = message ?? null;
   }
   /**
-   * Cancels the movement event if the player does not satisfy
+   * Cancels the movement event if the player does NOT satisfy
    * {@link PlayerGate#testable}, optionally showing a modal message first.
    * Skips silently when the event is already cancelled.
    */
@@ -772,11 +803,11 @@ export class PlayerGate extends Decorator {
     if (event.isCancelled) {
       return;
     }
-    if (player.matchesFlagOrItem(this.testable)) {
+    if (!player.matchesFlagOrItem(this.testable)) {
+      event.cancel();
       if (this.message) {
         events.fireModalMessage(this.message);
       }
-      event.cancel();
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -819,13 +850,15 @@ export class AgentGate extends Decorator {
   }
   /**
    * Allows entry only for the player; delegates to the wrapped terrain for
-   * the player, and returns false for all other agents.
+   * the player. Non-player agents are only allowed in to attack a player
+   * already standing on the cell (matching Java's AgentGate.canEnter, which
+   * checks whether the target cell already holds the player).
    */
   canEnter(agent: Agent, cell: Cell, direction: Direction) {
     if (is(PLAYER, agent.flags)) {
       return this.terrain.canEnter(agent, cell, direction);
     }
-    return false;
+    return cell.agent != null && cell.agent.is(PLAYER);
   }
   /**
    * Allows exit only for the player; delegates to the wrapped terrain for
@@ -981,12 +1014,13 @@ export class PitTrap extends Mimic {
   // never runs — otherwise the Decorator base would call Pit.onEnter first,
   // which cancels the event with "You'd fall into the pit".
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    events.fireMessage(cell, "You fall into a pit!");
+    // Matches Java's PitTrap.onEnter: modal message, terrain revealed
+    // immediately (not after the delay), then damage, then a 200ms timer
+    // that only fires the fall-through teleport if the player is still alive.
+    events.fireModalMessage("You fall through a pit!");
+    cell.setTerrain(this.terrain); // reveal the pit
     player.changeHealth(20);
-    // Schedule terrain reveal and fall-through teleport after a brief delay,
-    // matching Java's Timer.schedule(200) pattern.
     setTimeout(() => {
-      cell.setTerrain(this.terrain); // reveal the pit
       if (player.health > 0) {
         events.fireFallThrough(cell.x, cell.y);
       }
@@ -1049,9 +1083,12 @@ export class PitTrap extends Mimic {
 /** Base for containers that release a cloud when opened. */
 class TrapContainerBase extends Decorator {
   cloudType: string;
+  #detected: Sym;
   constructor(terrain: Terrain, cloudType: string) {
     super(terrain, terrain.name, 0, NONE, terrain.symbol);
     this.cloudType = cloudType;
+    const s = terrain.symbol;
+    this.#detected = Sym.of(s.entity, s.getColor(false) ?? NONE, RED, s.getColor(true) ?? NONE, RED);
   }
   onEnterInternal(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (event.isCancelled) {
@@ -1061,6 +1098,22 @@ class TrapContainerBase extends Decorator {
     const cloudKey = this.cloudType;
     const cloud = Registry.effect(cloudKey);
     cell.addEffect(cloud);
+  }
+  /**
+   * When the player is adjacent and has {@link DETECT_HIDDEN}, reveals the
+   * trap by swapping in a red-highlighted version of the container's own
+   * symbol — but only for Chest/Crate containers, matching Java's
+   * TrapContainerBase.onAdjacentToInternal.
+   */
+  onAdjacentToInternal(event: GameEvent, cell: Cell) {
+    if (event.player.is(DETECT_HIDDEN) && (this.terrain instanceof Chest || this.terrain instanceof Crate)) {
+      cell.animTerrainSymbol = this.#detected;
+      cell.board.notifyCellChange(cell);
+    }
+  }
+  onNotAdjacentToInternal(event: GameEvent, cell: Cell) {
+    cell.animTerrainSymbol = null;
+    cell.board.notifyCellChange(cell);
   }
 }
 
@@ -1151,8 +1204,20 @@ export class ResistancesTrapContainer extends TrapContainerBase {
 
 /**
  * Cliff — decorator that enforces directional cliff traversal.
- * Agents can only enter a Cliff cell from a non-cliff side, and only exit
- * to a non-cliff side. The player gets a "too steep" message otherwise.
+ *
+ * The player can only enter a Cliff cell from a matching-terrain side, and
+ * only exit to a matching-terrain side (enforced by onEnterInternal /
+ * onExitInternal, which cancel with a "too steep" message otherwise —
+ * mirrors Java's Cliff.onEnterInternal/onExitInternal exactly).
+ *
+ * Non-player agents are the mirror image: Java's canEnter/canExit (which in
+ * the original engine are only ever consulted for agent AI movement, never
+ * for the player) allow a monster in/out only via a MISMATCHED neighbor.
+ * Since this port's canEnter is also consulted for the player's own physical
+ * traversability check, canEnter/canExit branch on PLAYER (same pattern as
+ * AgentGate/SecretPassage in this file) so player behavior stays governed by
+ * the matching-terrain rule above, while non-player agents get Java's
+ * mismatched-terrain rule.
  */
 export class Cliff extends Decorator {
   constructor(terrain: Terrain) {
@@ -1169,7 +1234,8 @@ export class Cliff extends Decorator {
     if (!behind) {
       return true;
     }
-    return behind?.getApparentTerrain()?.name === this.terrain.name;
+    const matches = behind.getApparentTerrain()?.name === this.terrain.name;
+    return is(PLAYER, agent.flags) ? matches : !matches;
   }
   canExit(agent: Agent, cell: Cell, dir: Direction) {
     if (!super.canExit(agent, cell, dir)) {
@@ -1179,20 +1245,19 @@ export class Cliff extends Decorator {
     if (!ahead) {
       return true;
     }
-    return ahead?.getApparentTerrain()?.name === this.terrain.name;
+    const matches = ahead.getApparentTerrain()?.name === this.terrain.name;
+    return is(PLAYER, agent.flags) ? matches : !matches;
   }
   onEnterInternal(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     const behind = cell.getAdjacentCell(dir.reverse);
     if (behind?.getApparentTerrain()?.name !== this.terrain.name) {
-      events.fireMessage(cell, "It's too steep to climb up here.");
-      event.cancel();
+      event.cancel("It's too steep to climb up here.", cell);
     }
   }
   onExitInternal(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     const ahead = cell.getAdjacentCell(dir);
     if (ahead?.getApparentTerrain()?.name !== this.terrain.name) {
-      events.fireMessage(cell, "It's too steep to climb down here.");
-      event.cancel();
+      event.cancel("It's too steep to climb down here.", cell);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {

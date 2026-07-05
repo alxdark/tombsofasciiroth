@@ -117,7 +117,7 @@ export class Crowbar extends Item {
     super("Crowbar", MELEE_WEAPON, NONE, Sym.of("∫", WHITE, null, BLACK, null));
   }
   onHit(event: GameEvent, agentLoc: Cell, agent: Agent) {
-    if (agent.changeHealth(25) === 0) event.kill(agentLoc, agent);
+    if (agent.changeHealth(0) === 0) event.kill(agentLoc, agent);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -134,7 +134,7 @@ export class Crowbar extends Item {
 
 export class GoldCoin extends Item {
   constructor() {
-    super("Gold Coin", 0, NONE, Sym.of("•", GOLD));
+    super("Gold Coin", 0, NONE, Sym.of("•", GOLD, null, GOLDENROD, null));
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -252,9 +252,10 @@ export class Fish extends Item {
     event.cancel();
   }
   onSteppedOn(event: GameEvent, agentLoc: Cell, agent: Agent) {
-    // Carnivore agents eat fish on the ground (just removes it, no damage)
-    if (agent.is(CARNIVORE)) {
+    // Carnivore agents occasionally eat fish on the ground, leaving a bone behind.
+    if (agent.is(CARNIVORE) && Math.random() * 100 < 15) {
       agentLoc.removeItem(this);
+      agentLoc.addItem(Registry.item("Bone"));
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -323,7 +324,7 @@ export class Kiwi extends Item {
 
 export class Mushroom extends Item {
   constructor() {
-    super("Mushroom", 0, NONE, Sym.of("♠", WHEAT));
+    super("Mushroom", 0, NONE, Sym.of("♠", WHEAT, null, PERU, null));
   }
   onUse(event: GameEvent) {
     event.player.heal(event, this, 2, event.board);
@@ -440,7 +441,7 @@ export class TerminusEst extends Item implements Animated {
       return new TerminusEst();
     }
     tag() {
-      return "Power-Ups";
+      return "Artifacts";
     }
   })();
 }
@@ -450,7 +451,7 @@ export class Sword extends Item {
     super("Sword", MELEE_WEAPON, NONE, Sym.of("†", WHITE, null, BLACK));
   }
   onHit(event: GameEvent, agentLoc: Cell, agent: Agent) {
-    if (agent.changeHealth(50) === 0) {
+    if (agent.changeHealth(15) === 0) {
       event.kill(agentLoc, agent);
     }
   }
@@ -472,7 +473,7 @@ export class Dagger extends Item {
     super("Dagger", MELEE_WEAPON, NONE, Sym.of("+", SILVER));
   }
   onHit(event: GameEvent, agentLoc: Cell, agent: Agent) {
-    if (agent.changeHealth(25) === 0) event.kill(agentLoc, agent);
+    if (agent.changeHealth(10) === 0) event.kill(agentLoc, agent);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -492,7 +493,7 @@ export class Hammer extends Item {
     super("Hammer", MELEE_WEAPON, NONE, Sym.of("τ", SILVER));
   }
   onHit(event: GameEvent, agentLoc: Cell, agent: Agent) {
-    if (agent.changeHealth(35) === 0) event.kill(agentLoc, agent);
+    if (agent.changeHealth(10) === 0) event.kill(agentLoc, agent);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -534,7 +535,7 @@ export class Bow extends Item {
     return this.#arrow!;
   }
   onUse(event: GameEvent) {
-    event.cancel("Aim and fire with a direction key while holding the bow.");
+    event.cancel("Use shift-direction to aim at something");
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -554,7 +555,7 @@ export class Arrow extends Item {
     super("Arrow", AMMUNITION, NONE, Sym.of("'", SADDLEBROWN));
   }
   onHit(event: GameEvent, agentLoc: Cell, agent: Agent) {
-    if (agent.changeHealth(20) === 0) event.kill(agentLoc, agent);
+    if (agent.changeHealth(15) === 0) event.kill(agentLoc, agent);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -574,7 +575,7 @@ export class Rock extends Item {
     super("Rock", 0, NONE, Sym.of("•", WHITE, null, BLACK, null));
   }
   onHit(event: GameEvent, agentLoc: Cell, agent: Agent) {
-    if (agent.changeHealth(10) === 0) event.kill(agentLoc, agent);
+    if (agent.changeHealth(-5) === 0) event.kill(agentLoc, agent);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -624,7 +625,7 @@ export class Sling extends Item {
     return this.#rock;
   }
   onUse(event: GameEvent) {
-    event.cancel("Aim and fire with a direction key while holding the sling.");
+    event.cancel("Use shift-direction to aim at something");
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -653,7 +654,7 @@ export class AmmoBow extends Item implements HasAmmo {
     return assessAmmo(event, this, this.#arrow);
   }
   onUse(event: GameEvent) {
-    event.cancel("Use shift-direction to aim at something (requires arrow ammo).");
+    event.cancel("Use shift-direction to aim at something (requires arrow ammo)");
   }
   getAmmoType(): Item {
     return this.#arrow;
@@ -690,7 +691,7 @@ export class AmmoGun extends Item implements HasAmmo {
     return assessAmmo(event, this, this.#bullet);
   }
   onUse(event: GameEvent) {
-    event.cancel("Use shift-direction to fire at something (requires bullet ammo).");
+    event.cancel("Use shift-direction to fire at something (requires bullet ammo)");
   }
   getAmmoType(): Item {
     return this.#bullet;
@@ -722,7 +723,7 @@ export class AmmoParalyzer extends Item implements HasAmmo {
     return assessAmmo(event, this, this.#bullet);
   }
   onUse(event: GameEvent) {
-    event.cancel("Use shift-direction to fire at something (requires paralyzer bullet ammo).");
+    event.cancel("Use shift-direction to fire at something");
   }
   getAmmoType(): Item {
     return this.#bullet;
@@ -754,7 +755,7 @@ export class AmmoSling extends Item implements HasAmmo {
     return assessAmmo(event, this, this.#rock);
   }
   onUse(event: GameEvent) {
-    event.cancel("Use shift-direction to aim at something (requires rock ammo).");
+    event.cancel("Use shift-direction to aim at something (requires rock ammo)");
   }
   getAmmoType(): Item {
     return Registry.item("Rock");
@@ -802,7 +803,7 @@ export class BlueRing extends Item {
     }
   }
   onUse(event: GameEvent) {
-    event.cancel("You can't remove the ring while wearing it.");
+    event.cancel("To wear the ring, just keep it selected");
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -826,26 +827,23 @@ export class RedRing extends Item {
   }
   onDeselect(event: GameEvent, cell: Cell) {
     if (cell.terrain?.is(LAVITIC)) {
-      event.cancel(
-        "You're standing in lava. You can't remove the ring.",
-        cell,
-      );
+      event.cancel("Are you kidding? You'd fry!", cell);
     } else {
       event.player.remove(FIRE_RESISTANT);
     }
   }
   onDrop(event: GameEvent, cell: Cell) {
     if (cell.terrain?.is(LAVITIC)) {
-      event.cancel("You would melt instantly.", cell);
+      event.cancel("That would be suicide", cell);
     }
   }
   onThrow(event: GameEvent, cell: Cell) {
     if (cell.terrain?.is(LAVITIC)) {
-      event.cancel("That would destroy it.", cell);
+      event.cancel("That would be suicide", cell);
     }
   }
   onUse(event: GameEvent) {
-    event.cancel("You can't remove the ring while wearing it.");
+    event.cancel("To wear the ring, just keep it selected");
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -879,7 +877,7 @@ export class Scroll extends Item {
       events.fireScrollPage(fullUrl, this.scrollName);
     } else {
       const cell = event.board.getCurrentCell();
-      events.fireMessage(cell, "It says nothing unexpected.");
+      events.fireMessage(cell, "It says nothing unexpected (or interesting).");
     }
     event.cancel();
   }
@@ -913,7 +911,7 @@ export class GoldenHarp extends Item {
     super("Golden Harp", 0, NONE, Sym.of("ש", GOLD, null, DARKGOLDENROD, null));
   }
   onUse(event: GameEvent) {
-    event.cancel("You play a tune on the harp. Something stirs...");
+    event.cancel("Twang!");
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -1052,7 +1050,6 @@ export class Bomb extends Item {
     }
     agentLoc.removeItem(this);
     agentLoc.explosion(event.player);
-    events.fireMessage(agentLoc, "The bomb explodes!");
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -1105,7 +1102,7 @@ export class Bullet extends Item {
     );
   }
   onHit(event: GameEvent, agentLoc: Cell, agent: Agent) {
-    if (agent.changeHealth(30) === 0) event.kill(agentLoc, agent);
+    if (agent.changeHealth(20) === 0) event.kill(agentLoc, agent);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -1125,7 +1122,7 @@ export class Bullet extends Item {
  */
 export class Parabullet extends Item {
   constructor() {
-    super("Paralyzer Bullet", AMMUNITION, NONE, Sym.of("•", DARKVIOLET));
+    super("Paralysis Bullet", AMMUNITION, NONE, Sym.of("*", DARKVIOLET));
   }
   onHit(event: GameEvent, agentLoc: Cell, agent: Agent) {
     // Do not double-wrap an already-proxied agent.
@@ -1198,7 +1195,7 @@ export class GlassEye extends Item {
     event.player.remove(DETECT_HIDDEN);
   }
   onUse(event: GameEvent) {
-    event.cancel("You see everything more clearly");
+    event.cancel("Just holding it brings power (look at your flags)");
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -1535,6 +1532,28 @@ export class Fireball extends Item {
   })();
 }
 
+/** Weakray — fired by Asciiroth. Spreads a weakening energy cloud on landing. */
+export class Weakray extends Item {
+  constructor() {
+    super("Weakray", AMMUNITION | NOT_EDITABLE, NONE, Sym.of("∴", WHITE, null, BLACK, null));
+  }
+  onThrowEnd(event: GameEvent, cell: Cell) {
+    event.cancel();
+    cell.createCloud("EnergyCloud");
+  }
+  static SERIALIZER = new (class extends TypeOnlySerializer {
+    constructor() {
+      super("Weakray");
+    }
+    create() {
+      return new Weakray();
+    }
+    tag() {
+      return "Ammunition";
+    }
+  })();
+}
+
 export function registerItems() {
   Registry.register("Key", Key.SERIALIZER);
   Registry.register("Crowbar", Crowbar.SERIALIZER);
@@ -1587,5 +1606,6 @@ export function registerItems() {
   Registry.register("PoisonDart", PoisonDart.SERIALIZER);
   Registry.register("Stoneray", Stoneray.SERIALIZER);
   Registry.register("Fireball", Fireball.SERIALIZER);
+  Registry.register("Weakray", Weakray.SERIALIZER);
   Registry.register("EuclideanShard", EuclideanShard.SERIALIZER);
 }

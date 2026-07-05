@@ -720,42 +720,48 @@ describe("Open", () => {
     expect(new Open().randomSeed()).toBe(false);
   });
 
-  it("advances frameIndex on each frame", () => {
+  it("holds each symbol for 5 frames (Java: i = frame/5)", () => {
     const open = new Open();
     const cell = makeCell();
 
-    open.onFrame(null, cell, 0);
-    expect(open.frameIndex).toBe(0);
-    open.onFrame(null, cell, 1);
-    expect(open.frameIndex).toBe(1);
-    open.onFrame(null, cell, 2);
-    expect(open.frameIndex).toBe(2);
+    for (let f = 0; f < 5; f++) {
+      open.onFrame(null, cell, f);
+      expect(open.frameIndex).toBe(0);
+    }
+    for (let f = 5; f < 10; f++) {
+      open.onFrame(null, cell, f);
+      expect(open.frameIndex).toBe(1);
+    }
+    for (let f = 10; f < 15; f++) {
+      open.onFrame(null, cell, f);
+      expect(open.frameIndex).toBe(2);
+    }
   });
 
-  it("removes itself when frame >= frames.length", () => {
+  it("removes itself when frame >= 15 (Java's 15-frame duration)", () => {
     const open = new Open(() => { });
     const cell = makeCell();
 
-    open.onFrame(null, cell, 3);
+    open.onFrame(null, cell, 15);
     expect(cell.removeEffect).toHaveBeenCalledWith(open);
   });
 
-  it("calls onComplete callback when frame >= frames.length", () => {
+  it("calls onComplete callback when frame >= 15", () => {
     const onComplete = vi.fn();
     const open = new Open(onComplete);
     const cell = makeCell();
 
-    open.onFrame(null, cell, 3);
+    open.onFrame(null, cell, 15);
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
-  it("does not remove before frame >= frames.length", () => {
+  it("does not remove before frame >= 15", () => {
     const open = new Open();
     const cell = makeCell();
 
-    open.onFrame(null, cell, 0);
-    open.onFrame(null, cell, 1);
-    open.onFrame(null, cell, 2);
+    for (let f = 0; f < 15; f++) {
+      open.onFrame(null, cell, f);
+    }
     expect(cell.removeEffect).not.toHaveBeenCalled();
   });
 
@@ -823,8 +829,8 @@ describe("Fade", () => {
     expect(new Fade(Sym.of("@", WHITE)).isAboveAgent()).toBe(true);
   });
 
-  it("has 3 frames", () => {
-    expect(new Fade(Sym.of("@", WHITE)).frames.length).toBe(3);
+  it("has a single frame slot whose color is recomputed each tick", () => {
+    expect(new Fade(Sym.of("@", WHITE)).frames.length).toBe(1);
   });
 
   it("uses symbol entity for frames", () => {
@@ -836,33 +842,50 @@ describe("Fade", () => {
     expect(new Fade(Sym.of("@", WHITE)).randomSeed()).toBe(false);
   });
 
-  it("advances frameIndex on each frame", () => {
+  it("oscillates the color toward the terrain background over 10 frames (Java: rate=10)", () => {
     const fade = new Fade(Sym.of("@", WHITE));
     const cell = makeCell();
 
     fade.onFrame(null, cell, 0);
-    expect(fade.frameIndex).toBe(0);
-    fade.onFrame(null, cell, 1);
-    expect(fade.frameIndex).toBe(1);
-    fade.onFrame(null, cell, 2);
-    expect(fade.frameIndex).toBe(2);
+    const colorAtFrame0 = fade.frames[0].color;
+    fade.onFrame(null, cell, 5);
+    const colorAtFrame5 = fade.frames[0].color;
+    expect(colorAtFrame0).not.toBe(colorAtFrame5);
+    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
   });
 
-  it("removes itself when frame >= frames.length", () => {
+  it("falls back to BLACK when terrain is null", () => {
+    const fade = new Fade(Sym.of("@", WHITE));
+    const cell = makeCell({ terrain: null });
+
+    expect(() => fade.onFrame(null, cell, 0)).not.toThrow();
+  });
+
+  it("does not remove before frame >= 10 (Java's 10-frame duration)", () => {
+    const fade = new Fade(Sym.of("@", WHITE));
+    const cell = makeCell();
+
+    for (let f = 0; f < 10; f++) {
+      fade.onFrame(null, cell, f);
+    }
+    expect(cell.removeEffect).not.toHaveBeenCalled();
+  });
+
+  it("removes itself when frame >= 10", () => {
     const fade = new Fade(Sym.of("@", WHITE), () => { });
     const cell = makeCell();
 
-    fade.onFrame(null, cell, 3);
+    fade.onFrame(null, cell, 10);
     expect(cell.removeEffect).toHaveBeenCalledWith(fade);
   });
 
-  it("calls onComplete via setTimeout when frame >= frames.length", () => {
+  it("calls onComplete via setTimeout when frame >= 10", () => {
     vi.useFakeTimers();
     const onComplete = vi.fn();
     const fade = new Fade(Sym.of("@", WHITE), onComplete);
     const cell = makeCell();
 
-    fade.onFrame(null, cell, 3);
+    fade.onFrame(null, cell, 10);
 
     expect(onComplete).not.toHaveBeenCalled(); // deferred
     vi.runAllTimers();

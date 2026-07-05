@@ -166,6 +166,26 @@ describe("NPC.onHit", () => {
   });
 });
 
+// ── changeHealth ────────────────────────────────────────────────────────────────
+
+describe("NPC.changeHealth", () => {
+  it("is indestructible (returns 1) when it has a questColor", () => {
+    const npc = new Commoner(stateFromString("off"), NONE, "Hi", RED, null, null, null);
+    expect(npc.changeHealth(1000)).toBe(1);
+  });
+
+  it("is indestructible (returns 1) when it has a doneColor", () => {
+    const npc = new Commoner(stateFromString("off"), NONE, "Hi", null, BLUE, "msg", "flag");
+    expect(npc.changeHealth(1000)).toBe(1);
+  });
+
+  it("falls back to the normal hit-chance roll for non-quest NPCs", () => {
+    const npc = new Commoner(stateFromString("off"), NONE, "Hi");
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    expect(npc.changeHealth(1000)).toBe(0);
+  });
+});
+
 // ── onHitBy ────────────────────────────────────────────────────────────────────
 
 describe("NPC.onHitBy", () => {
@@ -176,7 +196,7 @@ describe("NPC.onHitBy", () => {
       .mockReturnValue(undefined);
     const agentLoc = makeCell();
     const event = makeEvent();
-    npc.onHitBy(event, agentLoc, {}, NORTH);
+    npc.onHitBy(event, agentLoc, { is: vi.fn(() => false) }, NORTH);
     expect(modalSpy).toHaveBeenCalledWith("Greetings");
   });
 
@@ -188,7 +208,7 @@ describe("NPC.onHitBy", () => {
       .spyOn(events, "fireModalMessage")
       .mockReturnValue(undefined);
     const event = makeEvent();
-    npc.onHitBy(event, agentLoc, {}, NORTH);
+    npc.onHitBy(event, agentLoc, { is: vi.fn(() => false) }, NORTH);
     expect(agentLoc.getAdjacentCell).toHaveBeenCalledWith(NORTH);
     expect(modalSpy).toHaveBeenCalled();
   });
@@ -200,8 +220,20 @@ describe("NPC.onHitBy", () => {
       .mockReturnValue(undefined);
     const agentLoc = makeCell();
     const event = makeEvent();
-    npc.onHitBy(event, agentLoc, {}, NORTH);
+    npc.onHitBy(event, agentLoc, { is: vi.fn(() => false) }, NORTH);
     expect(modalSpy).not.toHaveBeenCalled();
+  });
+
+  it("calls the inherited AbstractAgent.onHitBy (cancels the event) for a plain attacker", () => {
+    // Mirrors Java NPC#onHitBy calling super.onHitBy() first: a non-pushable,
+    // non-RollingBoulder attacker gets its move cancelled even though the NPC
+    // also talks/alerts.
+    const npc = new Commoner(stateFromString("off"), NONE, "Greetings");
+    vi.spyOn(events, "fireModalMessage").mockReturnValue(undefined);
+    const agentLoc = makeCell();
+    const event = makeEvent();
+    npc.onHitBy(event, agentLoc, { is: vi.fn(() => false) }, NORTH);
+    expect(event.cancel).toHaveBeenCalled();
   });
 });
 
@@ -265,14 +297,14 @@ describe("NPC._talk", () => {
     expect(event.player.matchesFlagOrItem).toHaveBeenCalledWith("someFlag");
   });
 
-  it("fires modal message when doneColor is set but player does NOT match flag", () => {
+  it("fires inQuestMsg (not message) when doneColor is set but player does NOT match flag", () => {
     const npc = new Commoner(
       stateFromString("off"),
       NONE,
       "Quest message",
       NONE,
       GREEN,
-      "msg",
+      "In progress msg",
       "someFlag",
     );
     const event = makeEvent({
@@ -284,7 +316,7 @@ describe("NPC._talk", () => {
     const cell = makeCell();
     npc.talk(event, cell);
     expect(event.board.fireColorEvent).not.toHaveBeenCalled();
-    expect(modalSpy).toHaveBeenCalledWith("Quest message");
+    expect(modalSpy).toHaveBeenCalledWith("In progress msg");
   });
 
   it("fires modal message when no questColor and no doneColor", () => {
@@ -307,6 +339,33 @@ describe("NPC._talk", () => {
     const event = makeEvent();
     npc.talk(event, makeCell());
     expect(modalSpy).not.toHaveBeenCalled();
+  });
+
+  it("resets questColor to None on the board after assigning a quest", () => {
+    const npc = Registry.get(
+      "Commoner|off|White|Hi|Red|Blue|InQuest|turnOffFlag1",
+    );
+    const cell = { agent: npc, setAgent: vi.fn() };
+    const event = makeEvent();
+    npc.talk(event, cell);
+    expect(cell.setAgent).toHaveBeenCalledTimes(1);
+    const replaced = cell.setAgent.mock.calls[0][0];
+    expect(replaced.questColor).toBe(NONE);
+    expect(replaced.doneColor).toBe(BLUE);
+  });
+
+  it("resets doneColor to None on the board after completing a quest", () => {
+    const npc = Registry.get(
+      "Commoner|off|White|Hi|None|Blue|InQuest|turnOffFlag2",
+    );
+    const cell = { agent: npc, setAgent: vi.fn() };
+    const event = makeEvent({
+      player: { matchesFlagOrItem: vi.fn(() => true) },
+    });
+    npc.talk(event, cell);
+    expect(cell.setAgent).toHaveBeenCalledTimes(1);
+    const replaced = cell.setAgent.mock.calls[0][0];
+    expect(replaced.doneColor).toBe(NONE);
   });
 });
 
@@ -448,8 +507,8 @@ describe("Archer", () => {
     expect(Registry.get("Archer|off|White|Hello").damage).toBe(20);
   });
 
-  it("has glyph 'Å'", () => {
-    expect(Registry.get("Archer|off|White|Hello").symbol.entity).toBe("Å");
+  it("has glyph 'Á'", () => {
+    expect(Registry.get("Archer|off|White|Hello").symbol.entity).toBe("Á");
   });
 
   it("serializer tag is 'People'", () => {

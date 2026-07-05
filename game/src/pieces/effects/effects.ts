@@ -158,22 +158,22 @@ export class PoisonCloud extends Effect implements Animated {
     return this.frames[0];
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
-    const outside = cell.board.outside;
-    const terrainBg = cell.terrain?.symbol.getBackground(outside) ?? NONE;
-    const cloudBg = this.frames[0].getBackground(outside) as Color;
-    const newBg = oscillate(terrainBg, cloudBg, 5, frame);
-    cell.animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
-    const agent = cell.agent;
-    if (agent?.is(PLAYER)) {
-      if (!event.player.testResistance(POISON_RESISTANT)) {
-        event.player.add(POISONED);
+    if (frame < 5) {
+      const outside = cell.board.outside;
+      const terrainBg = cell.terrain?.symbol.getBackground(outside) ?? NONE;
+      const cloudBg = this.frames[0].getBackground(outside) as Color;
+      const newBg = oscillate(terrainBg, cloudBg, 5, frame);
+      cell.animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
+      cell.board.notifyCellChange(cell);
+      const agent = cell.agent;
+      if (agent?.is(PLAYER)) {
+        if (!event.player.testResistance(POISON_RESISTANT)) {
+          event.player.add(POISONED);
+        }
       }
-    }
-    if (frame >= 5) {
+    } else {
       cell.animTerrainSymbol = null;
       cell.removeEffect(this);
-    } else {
-      cell.board.notifyCellChange(cell);
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -205,20 +205,20 @@ export class EnergyCloud extends Effect implements Animated {
     return this.frames[0];
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
-    const outside = cell.board.outside;
-    const terrainBg = cell.terrain?.symbol.getBackground(outside) ?? NONE;
-    const cloudBg = this.frames[0].getBackground(outside) as Color;
-    const newBg = oscillate(terrainBg, cloudBg, 7, frame);
-    cell.animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
-    const agent = cell.agent;
-    if (agent?.is(PLAYER)) {
-      event.player.weaken(cell);
-    }
-    if (frame >= 7) {
+    if (frame < 7) {
+      const outside = cell.board.outside;
+      const terrainBg = cell.terrain?.symbol.getBackground(outside) ?? NONE;
+      const cloudBg = this.frames[0].getBackground(outside) as Color;
+      const newBg = oscillate(terrainBg, cloudBg, 7, frame);
+      cell.animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
+      cell.board.notifyCellChange(cell);
+      const agent = cell.agent;
+      if (agent?.is(PLAYER)) {
+        event.player.weaken(cell);
+      }
+    } else {
       cell.animTerrainSymbol = null;
       cell.removeEffect(this);
-    } else {
-      cell.board.notifyCellChange(cell);
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -248,36 +248,36 @@ export class ResistancesCloud extends Effect {
     return this.frames[0];
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
-    const outside = cell.board.outside;
-    const terrainBg = cell.terrain?.symbol.getBackground(outside) ?? NONE;
-    const cloudBg = this.frames[0].getBackground(outside) as Color;
-    const newBg = oscillate(terrainBg, cloudBg, 7, frame);
-    cell.animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
-    const agent = cell.agent;
-    if (agent?.is(PLAYER)) {
-      const player = event.player;
-      if (player.is(THEFT_RESISTANT)) {
-        player.remove(THEFT_RESISTANT);
-        events.fireMessage(cell, "Theft resistance is gone.");
+    if (frame < 7) {
+      const outside = cell.board.outside;
+      const terrainBg = cell.terrain?.symbol.getBackground(outside) ?? NONE;
+      const cloudBg = this.frames[0].getBackground(outside) as Color;
+      const newBg = oscillate(terrainBg, cloudBg, 7, frame);
+      cell.animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
+      cell.board.notifyCellChange(cell);
+      const agent = cell.agent;
+      if (agent?.is(PLAYER)) {
+        const player = event.player;
+        if (player.is(THEFT_RESISTANT)) {
+          player.remove(THEFT_RESISTANT);
+          events.fireMessage(cell, "Theft resistance is gone.");
+        }
+        if (player.is(POISON_RESISTANT)) {
+          player.remove(POISON_RESISTANT);
+          events.fireMessage(cell, "Poison resistance is gone.");
+        }
+        if (player.is(PARALYSIS_RESISTANT)) {
+          player.remove(PARALYSIS_RESISTANT);
+          events.fireMessage(cell, "Paralysis resistance is gone.");
+        }
+        if (player.is(STONING_RESISTANT)) {
+          player.remove(STONING_RESISTANT);
+          events.fireMessage(cell, "Resistance to stoning gone.");
+        }
       }
-      if (player.is(POISON_RESISTANT)) {
-        player.remove(POISON_RESISTANT);
-        events.fireMessage(cell, "Poison resistance is gone.");
-      }
-      if (player.is(PARALYSIS_RESISTANT)) {
-        player.remove(PARALYSIS_RESISTANT);
-        events.fireMessage(cell, "Paralysis resistance is gone.");
-      }
-      if (player.is(STONING_RESISTANT)) {
-        player.remove(STONING_RESISTANT);
-        events.fireMessage(cell, "Resistance to stoning gone.");
-      }
-    }
-    if (frame >= 7) {
+    } else {
       cell.animTerrainSymbol = null;
       cell.removeEffect(this);
-    } else {
-      cell.board.notifyCellChange(cell);
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -316,7 +316,9 @@ export class Hit extends Effect {
 }
 
 /**
- * 3-frame open/unlock animation (e.g., for opening a door or chest).
+ * Open/unlock animation (e.g., for opening a door or chest). Each of the 3
+ * symbols is held for 5 frames (15 frames total), mirroring Java's
+ * `i = frame/5` indexing.
  * An optional `onComplete` callback is invoked once all frames have played.
  * @implements {Animated}
  */
@@ -326,18 +328,19 @@ export class Open extends Effect {
     Sym.of("∠", WHITE, null, BUILDING_WALL, null),
     Sym.of("∟", WHITE, null, BUILDING_WALL, null),
   ];
+  static DURATION = 15;
   #onComplete: () => void;
   constructor(onComplete: () => void) {
     super("Open", Open.SYMBOLS, NONE);
     this.#onComplete = onComplete;
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
-    if (frame >= this.frames.length) {
+    if (frame >= Open.DURATION) {
       this.#onComplete();
       cell.removeEffect(this);
       return;
     }
-    this.frameIndex = frame;
+    this.frameIndex = Math.floor(frame / 5);
     cell.board.notifyCellChange(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -391,37 +394,42 @@ export class Smash extends Effect {
 }
 
 /**
- * Generic fade effect — takes a symbol and fades it from white to black.
+ * Generic fade effect — takes a symbol and oscillates its foreground color
+ * from its original color toward the terrain background (or BLACK if there
+ * is none) over 10 frames, then completes. Mirrors Java's Fade, which
+ * recomputes `Util.oscillate(bg, symbol.getColor(outside), 10, frame)` each
+ * tick rather than stepping through a fixed set of frames.
  * Used for death animations and teleportation.
  * An optional `onComplete` callback is invoked when the animation finishes.
  * @implements {Animated}
  */
 export class Fade extends Effect {
+  static DURATION = 10;
+  #symbol: Sym;
   #onComplete: () => void;
   constructor(symbol: Sym, onComplete: () => void) {
-    const entity = symbol.entity;
-    const symbols = [
-      Sym.of(entity, WHITE),
-      Sym.of(entity, LESSNEARBLACK),
-      Sym.of(entity, BLACK),
-    ];
-    super("Fade", symbols, NONE);
+    super("Fade", [Sym.of(symbol.entity, symbol.getColor(false) ?? BLACK)], NONE);
+    this.#symbol = symbol;
     this.#onComplete = onComplete;
   }
   isAboveAgent() {
     return true;
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
-    if (frame >= this.frames.length) {
+    if (frame < Fade.DURATION) {
+      const outside = cell.board.outside;
+      const terrainBg = cell.terrain?.symbol.getBackground(outside) ?? BLACK;
+      const target = this.#symbol.getColor(outside) ?? BLACK;
+      const fg = oscillate(terrainBg, target, Fade.DURATION, frame);
+      this.frames[0] = Sym.of(this.#symbol.entity, fg);
+      cell.board.notifyCellChange(cell);
+    } else {
       cell.removeEffect(this);
       // Defer so the callback runs after the current animation tick completes.
       // This mirrors Java's loadingTimer pattern: the board swap never happens
       // mid-tick, so the old board's animation loop finishes cleanly first.
       setTimeout(this.#onComplete, 0);
-      return;
     }
-    this.frameIndex = frame;
-    cell.board.notifyCellChange(cell);
   }
 }
 
@@ -464,31 +472,34 @@ export class InFlightItem extends Effect {
       return;
     }
 
+    // Mirrors Java: an agent occupying the next cell always takes precedence
+    // over the terrain there — terrain.onFlyOver is only consulted when the
+    // cell is unoccupied.
     const flyEvent = new GameEvent(event.player, board, event.game);
-    nextCell.terrain?.onFlyOver(flyEvent, nextCell, this);
-
-    if (flyEvent.isCancelled) {
-      this.#land(projEvent, cell);
-      return;
-    }
-
-    if (nextCell.agent) {
-      const agent = nextCell.agent;
-      agent.onHitByItem(projEvent, nextCell, this.item, this.direction);
+    const agent = nextCell.agent;
+    if (agent) {
+      agent.onHitByItem(flyEvent, nextCell, this.item, this.direction);
       const isPlayerOriginator = this.originator.is(PLAYER);
       const isPlayerTarget = agent.is(PLAYER);
       if (agent !== this.originator && (isPlayerOriginator || isPlayerTarget)) {
-        this.item.onHit(projEvent, nextCell, agent);
+        this.item.onHit(flyEvent, nextCell, agent);
       }
-      if (projEvent.kills) {
-        for (const { cell: killCell, agent: killed } of projEvent.kills) {
-          killed.onDie(projEvent, killCell);
+      if (flyEvent.kills) {
+        for (const { cell: killCell, agent: killed } of flyEvent.kills) {
+          killed.onDie(flyEvent, killCell);
           killCell.removeAgent(killed);
           killCell.addEffect(new Hit(killed));
         }
       }
       if (!agent.is(PENETRABLE)) {
-        this.#land(projEvent, cell);
+        this.#land(flyEvent, cell);
+        return;
+      }
+    } else {
+      nextCell.terrain?.onFlyOver(flyEvent, nextCell, this);
+      if (flyEvent.isCancelled) {
+        projEvent.game.showCancelMessage(flyEvent);
+        this.#land(flyEvent, cell);
         return;
       }
     }
@@ -498,16 +509,17 @@ export class InFlightItem extends Effect {
     if (this.item.is(AMMUNITION)) {
       this.item.onThrowEnd(event, cell);
     } else {
+      // Mirrors Java's Game.drop(): terrain gets first refusal, then the
+      // item's own onThrowEnd, before it's added to the cell's item bag.
       const landEvent = new GameEvent(event.player, cell.board, event.game);
-      this.item.onThrowEnd(landEvent, cell);
+      cell.terrain?.onDrop(landEvent, cell, this.item);
       if (!landEvent.isCancelled) {
-        cell.terrain?.onDrop(landEvent, cell, this.item);
-        if (landEvent.isCancelled) {
-          event.game.showCancelMessage(landEvent);
-        }
+        this.item.onThrowEnd(landEvent, cell);
         if (!landEvent.isCancelled) {
           cell.addItem(this.item);
         }
+      } else {
+        event.game.showCancelMessage(landEvent);
       }
     }
     event.game.runAgentTurns(event);

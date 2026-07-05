@@ -18,7 +18,7 @@ import {
   SOUTHWEST,
   ADJ_DIRECTIONS,
 } from "../../src/core/direction.ts";
-import { PLAYER, CARNIVORE } from "../../src/core/flags.ts";
+import { PLAYER, CARNIVORE, RANGED_WEAPON, AMMUNITION } from "../../src/core/flags.ts";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -32,6 +32,8 @@ function makeCell(x = 5, y = 5, overrides = {}) {
     isBagEmpty: true,
     containsMeat: vi.fn(() => false),
     canEnter: vi.fn(() => true),
+    hasNoEffects: true,
+    effects: [],
     ...overrides,
   };
 }
@@ -45,7 +47,64 @@ function makeBoard({ adjacentCell = null, currentCell = null } = {}) {
 }
 
 function makeAgent(flags = 0) {
-  return { is: vi.fn((f) => !!(flags & f)) };
+  return { is: vi.fn((f) => !!(flags & f)), not: vi.fn((f) => !(flags & f)) };
+}
+
+function makePlayerAgent(selected) {
+  return {
+    is: vi.fn((f) => !!(f & PLAYER)),
+    bag: { getSelected: vi.fn(() => selected) },
+  };
+}
+
+function makeItem(name, flags = 0) {
+  return { name, is: vi.fn((f) => !!(flags & f)) };
+}
+
+/**
+ * A board double whose visitRange faithfully mirrors Board.visitRange's ring
+ * traversal (see game/src/core/board.ts) over a sparse set of registered
+ * cells. Cells not registered at a given (x, y) are treated as off-board
+ * (null) and skipped, same as the real board. This lets tests exercise the
+ * real ring ordering/priority semantics of findPathToTarget instead of
+ * hand-waving a single visitor callback invocation.
+ */
+function makeGridBoard({ cells = [], currentCell = null } = {}) {
+  const byXY = new Map();
+  for (const c of cells) {
+    byXY.set(`${c.x},${c.y}`, c);
+  }
+  function cellAt(x, y) {
+    return byXY.get(`${x},${y}`) ?? null;
+  }
+  function getAdjacentCell(x, y, dir) {
+    return cellAt(x + dir.xDelta, y + dir.yDelta);
+  }
+  function visitRange(center, range, includeCenter, visitor) {
+    const sx = center.x;
+    const sy = center.y;
+    if (includeCenter && !visitor(center, 0)) return;
+    for (let dist = 1; dist < range; dist++) {
+      for (let dy = -dist; dy <= dist; dy++) {
+        if (dy === -dist || dy === dist) {
+          for (let dx = -dist; dx <= dist; dx++) {
+            const cell = cellAt(sx + dx, sy + dy);
+            if (cell && !visitor(cell, dist)) return;
+          }
+        } else {
+          let cell = cellAt(sx + dist, sy + dy);
+          if (cell && !visitor(cell, dist)) return;
+          cell = cellAt(sx - dist, sy + dy);
+          if (cell && !visitor(cell, dist)) return;
+        }
+      }
+    }
+  }
+  return {
+    getAdjacentCell: vi.fn(getAdjacentCell),
+    getCurrentCell: vi.fn(() => currentCell),
+    visitRange: vi.fn(visitRange),
+  };
 }
 
 beforeEach(() => {
@@ -190,6 +249,12 @@ describe("getDirectionToCell", () => {
   it("returns SOUTHWEST when target is down-left", () => {
     expect(getDirectionToCell(makeCell(5, 5), makeCell(3, 7))).toBe(SOUTHWEST);
   });
+
+  it("resolves direction from sign of dx/dy alone, independent of magnitude", () => {
+    // A far diagonal and a near diagonal in the same octant give the same direction.
+    expect(getDirectionToCell(makeCell(0, 0), makeCell(1, 1))).toBe(SOUTHEAST);
+    expect(getDirectionToCell(makeCell(0, 0), makeCell(20, 20))).toBe(SOUTHEAST);
+  });
 });
 
 // ── getRandomDirection ────────────────────────────────────────────────────────
@@ -265,6 +330,19 @@ describe("findPathInDirection", () => {
     ).toBeNull();
   });
 
+  it("returns null when the next cell has an in-flight ammunition effect", () => {
+    const bullet = { is: vi.fn((f) => !!(f & AMMUNITION)) };
+    const next = makeCell(5, 4, { hasNoEffects: false, effects: [bullet] });
+    const board = makeBoard({ adjacentCell: next });
+    const from = makeCell(5, 5);
+    const agent = makeAgent();
+    const targeting = new Targeting();
+
+    expect(
+      findPathInDirection(board, from, agent, null, NORTH, targeting),
+    ).toBeNull();
+  });
+
   it("tries adjacent directions when direct path is blocked", () => {
     const from = makeCell(5, 5);
     const agent = makeAgent();
@@ -327,6 +405,93 @@ describe("findPathInDirection", () => {
     findPathInDirection(board, from, agent, null, NORTH, targeting);
     expect(next.canEnter).toHaveBeenCalledWith(from, agent, NORTH, false);
   });
+
+  describe("dodging the player's line of fire", () => {
+    it("avoids a straight path to the target when the player wields a ranged weapon", () => {
+      const playerCell = makeCell(5, 0, {
+        agent: makePlayerAgent(makeItem("Bow", RANGED_WEAPON)),
+      });
+      const next = makeCell(5, 4, { canEnter: vi.fn(() => true) });
+      const board = makeBoard({ adjacentCell: next });
+      const from = makeCell(5, 5);
+      const agent = makeAgent();
+      const targeting = new Targeting().attackPlayer(10).dodgeBullets(100);
+
+      vi.spyOn(Math, "random").mockReturnValue(0); // dodge chance always fires
+
+      expect(
+        findPathInDirection(board, from, agent, playerCell, NORTH, targeting),
+      ).toBeNull();
+    });
+
+    it("avoids a straight path to the target when the player is holding a grenade", () => {
+      const playerCell = makeCell(5, 0, {
+        agent: makePlayerAgent(makeItem("Grenade")),
+      });
+      const next = makeCell(5, 4, { canEnter: vi.fn(() => true) });
+      const board = makeBoard({ adjacentCell: next });
+      const from = makeCell(5, 5);
+      const agent = makeAgent();
+      const targeting = new Targeting().attackPlayer(10).dodgeBullets(100);
+
+      vi.spyOn(Math, "random").mockReturnValue(0);
+
+      expect(
+        findPathInDirection(board, from, agent, playerCell, NORTH, targeting),
+      ).toBeNull();
+    });
+
+    it("does NOT dodge when the player is wielding a melee (non-ranged, non-grenade) weapon", () => {
+      const playerCell = makeCell(5, 0, {
+        agent: makePlayerAgent(makeItem("Sword")),
+      });
+      const next = makeCell(5, 4, { canEnter: vi.fn(() => true) });
+      const board = makeBoard({ adjacentCell: next });
+      const from = makeCell(5, 5);
+      const agent = makeAgent();
+      const targeting = new Targeting().attackPlayer(10).dodgeBullets(100);
+
+      vi.spyOn(Math, "random").mockReturnValue(0);
+
+      expect(
+        findPathInDirection(board, from, agent, playerCell, NORTH, targeting),
+      ).toBe(NORTH);
+    });
+
+    it("does NOT dodge when the move's target is not the player (e.g. meat)", () => {
+      // targetCell has no agent at all — mirrors Java requiring
+      // targetCell.getAgent() instanceof Player before considering dodge.
+      const meatCell = makeCell(5, 0);
+      const next = makeCell(5, 4, { canEnter: vi.fn(() => true) });
+      const board = makeBoard({ adjacentCell: next });
+      const from = makeCell(5, 5);
+      const agent = makeAgent();
+      const targeting = new Targeting().attackPlayer(10).dodgeBullets(100);
+
+      vi.spyOn(Math, "random").mockReturnValue(0);
+
+      expect(
+        findPathInDirection(board, from, agent, meatCell, NORTH, targeting),
+      ).toBe(NORTH);
+    });
+
+    it("does not dodge when the random chance does not fire", () => {
+      const playerCell = makeCell(5, 0, {
+        agent: makePlayerAgent(makeItem("Bow", RANGED_WEAPON)),
+      });
+      const next = makeCell(5, 4, { canEnter: vi.fn(() => true) });
+      const board = makeBoard({ adjacentCell: next });
+      const from = makeCell(5, 5);
+      const agent = makeAgent();
+      const targeting = new Targeting().attackPlayer(10).dodgeBullets(50);
+
+      vi.spyOn(Math, "random").mockReturnValue(0.99); // 99 >= 50 → no dodge
+
+      expect(
+        findPathInDirection(board, from, agent, playerCell, NORTH, targeting),
+      ).toBe(NORTH);
+    });
+  });
 });
 
 // ── findPathToTarget ──────────────────────────────────────────────────────────
@@ -370,21 +535,51 @@ describe("findPathToTarget", () => {
 
       expect(findPathToTarget(board, agentCell, agent, targeting)).toBeNull();
     });
+
+    it("moves toward the player when distance exactly equals range (inclusive boundary)", () => {
+      // Mirrors Java's `d <= distance` check in getDirectionToCellRangeLimited.
+      const playerCell = makeCell(5, 1); // distance exactly 4 from (5,5)
+      const northCell = makeCell(5, 4, { canEnter: vi.fn(() => true) });
+      const board = {
+        getAdjacentCell: vi.fn((x, y, dir) => (dir === NORTH ? northCell : null)),
+        getCurrentCell: vi.fn(() => playerCell),
+        visitRange: vi.fn(),
+      };
+      const agentCell = makeCell(5, 5);
+      const agent = makeAgent();
+      const targeting = new Targeting().attackPlayer(4);
+
+      expect(findPathToTarget(board, agentCell, agent, targeting)).toBe(NORTH);
+    });
+
+    it("moves toward the player along a diagonal", () => {
+      const playerCell = makeCell(8, 8); // southeast diagonal, distance ~4.24
+      const seCell = makeCell(6, 6, { canEnter: vi.fn(() => true) });
+      const board = {
+        getAdjacentCell: vi.fn((x, y, dir) => (dir === SOUTHEAST ? seCell : null)),
+        getCurrentCell: vi.fn(() => playerCell),
+        visitRange: vi.fn(),
+      };
+      const agentCell = makeCell(5, 5);
+      const agent = makeAgent();
+      const targeting = new Targeting().attackPlayer(5);
+
+      expect(findPathToTarget(board, agentCell, agent, targeting)).toBe(SOUTHEAST);
+    });
   });
 
   describe("fleePlayer", () => {
     it("moves away from player (reverses direction) when in range", () => {
-      const playerCell = makeCell(5, 4); // player is north of agent
-      // agent should flee SOUTH (opposite of NORTH = SOUTH)
+      // fleePlayer-only targeting has attacksPlayer=false, so per Java
+      // (Targeting.targetsPlayerDirectly requires attackPlayer), this always
+      // takes the ring-scan path — exercised here with a realistic grid board.
+      const playerAgent = makePlayerAgent(makeItem("Fists"));
+      const playerCell = makeCell(5, 4, { agent: playerAgent }); // north of agent
       const southCell = makeCell(5, 6, { canEnter: vi.fn(() => true) });
-      const board = {
-        getAdjacentCell: vi.fn((x, y, dir) => {
-          if (dir === SOUTH) return southCell;
-          return null;
-        }),
-        getCurrentCell: vi.fn(() => playerCell),
-        visitRange: vi.fn(),
-      };
+      const board = makeGridBoard({
+        cells: [playerCell, southCell],
+        currentCell: playerCell,
+      });
       const agentCell = makeCell(5, 5);
       const agent = makeAgent();
       const targeting = new Targeting().fleePlayer(5);
@@ -466,27 +661,45 @@ describe("findPathToTarget", () => {
 
       expect(findPathToTarget(board, agentCell, agent, targeting)).toBeNull();
     });
+
+    it("makes only a single random attempt (mirrors Java's one-shot getRandomDirection, no retry loop)", () => {
+      // NORTH (the first random pick) is blocked but every other direction is
+      // viable. The old buggy implementation retried up to 6 times and would
+      // find one of those open directions; Java (and the fixed code) gives up
+      // after a single attempt.
+      const board = {
+        getAdjacentCell: vi.fn((x, y, dir) => {
+          if (dir === NORTH) return null; // blocked / off-board
+          return makeCell(x + dir.xDelta, y + dir.yDelta, {
+            canEnter: vi.fn(() => true),
+          });
+        }),
+        getCurrentCell: vi.fn(() => null),
+        visitRange: vi.fn(),
+      };
+      const agentCell = makeCell(5, 5);
+      const agent = makeAgent();
+      const targeting = new Targeting().moveRandomly();
+
+      vi.spyOn(Math, "random").mockReturnValue(0); // picks NORTH, which is blocked
+
+      expect(findPathToTarget(board, agentCell, agent, targeting)).toBeNull();
+    });
   });
 
   describe("carnivore meat priority", () => {
-    it("prefers meat over player when carnivore and meat is in range", () => {
-      const meatCell = makeCell(6, 5); // east of agent
-      meatCell.isBagEmpty = false;
-      meatCell.containsMeat = vi.fn(() => true);
-
-      const playerCell = makeCell(5, 4); // north of agent
-      const eastCell = makeCell(6, 5, { canEnter: vi.fn(() => true) });
-
-      const board = {
-        getAdjacentCell: vi.fn((x, y, dir) => {
-          if (dir === EAST) return eastCell;
-          return null;
-        }),
-        getCurrentCell: vi.fn(() => playerCell),
-        visitRange: vi.fn((agentCell, range, inc, visitor) => {
-          visitor(meatCell, 1);
-        }),
-      };
+    it("targets meat when it is closer than the player", () => {
+      const meatCell = makeCell(6, 5, {
+        isBagEmpty: false,
+        containsMeat: vi.fn(() => true),
+        canEnter: vi.fn(() => true),
+      }); // east of agent, distance 1
+      const playerAgent = makePlayerAgent(makeItem("Fists"));
+      const playerCell = makeCell(5, 3, { agent: playerAgent }); // north, distance 2
+      const board = makeGridBoard({
+        cells: [meatCell, playerCell],
+        currentCell: playerCell,
+      });
       const agentCell = makeCell(5, 5);
       const agent = makeAgent(CARNIVORE);
       const targeting = new Targeting().attackPlayer(5);
@@ -495,20 +708,23 @@ describe("findPathToTarget", () => {
       expect(result).toBe(EAST);
     });
 
-    it("falls back to player when no meat is in range", () => {
-      const playerCell = makeCell(5, 4);
-      const northCell = makeCell(5, 4, { canEnter: vi.fn(() => true) });
-
-      const board = {
-        getAdjacentCell: vi.fn((x, y, dir) => {
-          if (dir === NORTH) return northCell;
-          return null;
-        }),
-        getCurrentCell: vi.fn(() => playerCell),
-        visitRange: vi.fn((agentCell, range, inc, visitor) => {
-          // no meat found — visitor returns true to continue, but no early exit
-        }),
-      };
+    it("targets the player over farther-away meat (ring priority — closest match wins)", () => {
+      // Regression test: previously, the code scanned the *entire* range for
+      // meat before ever considering the player, so a carnivore would ignore
+      // an adjacent player in favor of meat several cells away. Java's
+      // TargetingVisitor instead scans ring by ring and stops at the first
+      // match, so a closer player must win over farther meat.
+      const playerAgent = makePlayerAgent(makeItem("Fists"));
+      const playerCell = makeCell(5, 4, { agent: playerAgent }); // north, distance 1
+      const meatCell = makeCell(8, 5, {
+        isBagEmpty: false,
+        containsMeat: vi.fn(() => true),
+        canEnter: vi.fn(() => true),
+      }); // east, distance 3
+      const board = makeGridBoard({
+        cells: [playerCell, meatCell],
+        currentCell: playerCell,
+      });
       const agentCell = makeCell(5, 5);
       const agent = makeAgent(CARNIVORE);
       const targeting = new Targeting().attackPlayer(5);
@@ -516,14 +732,50 @@ describe("findPathToTarget", () => {
       const result = findPathToTarget(board, agentCell, agent, targeting);
       expect(result).toBe(NORTH);
     });
+
+    it("falls back to player when no meat is in range", () => {
+      const playerAgent = makePlayerAgent(makeItem("Fists"));
+      const playerCell = makeCell(5, 4, { agent: playerAgent });
+      const board = makeGridBoard({
+        cells: [playerCell],
+        currentCell: playerCell,
+      });
+      const agentCell = makeCell(5, 5);
+      const agent = makeAgent(CARNIVORE);
+      const targeting = new Targeting().attackPlayer(5);
+
+      const result = findPathToTarget(board, agentCell, agent, targeting);
+      expect(result).toBe(NORTH);
+    });
+
+    it("seeks meat purely from the CARNIVORE flag, independent of attacksPlayer", () => {
+      // Mirrors Java's TargetingVisitor: the meat check is gated only on
+      // targeter.is(CARNIVORE), never on attackPlayer/fleePlayer. Range can
+      // only be set via attackPlayer()/fleePlayer() on the builder, so we
+      // borrow attackPlayer() for its range and then flip attacksPlayer off
+      // to isolate the CARNIVORE-only gate.
+      const meatCell = makeCell(6, 5, {
+        isBagEmpty: false,
+        containsMeat: vi.fn(() => true),
+        canEnter: vi.fn(() => true),
+      });
+      const board = makeGridBoard({ cells: [meatCell], currentCell: null });
+      const agentCell = makeCell(5, 5);
+      const agent = makeAgent(CARNIVORE);
+      const targeting = new Targeting().attackPlayer(5);
+      targeting.attacksPlayer = false;
+
+      const result = findPathToTarget(board, agentCell, agent, targeting);
+      expect(result).toBe(EAST);
+    });
   });
 
   describe("dodgeBullets", () => {
-    it("avoids cells on straight path to player when chance fires", () => {
-      const playerCell = makeCell(5, 0); // NORTH along x=5
+    it("avoids cells on straight path to player when chance fires and player has a ranged weapon", () => {
+      const playerAgent = makePlayerAgent(makeItem("Bow", RANGED_WEAPON));
+      const playerCell = makeCell(5, 0, { agent: playerAgent }); // NORTH along x=5
 
       // northCell at (5, 4) is on a straight vertical path with playerCell (5, 0)
-      // isStraightPath: cell1.x === cell2.x AND distance > 1 → true
       const northCell = makeCell(5, 4, { canEnter: vi.fn(() => true) });
       // southCell at (5, 6) is not on straight path
       const southCell = makeCell(5, 6, { canEnter: vi.fn(() => true) });
@@ -539,25 +791,18 @@ describe("findPathToTarget", () => {
       };
       const agentCell = makeCell(5, 5);
       const agent = makeAgent();
-      // 100% dodge chance, agent has _fleePlayer so it tries SOUTH (opposite of NORTH)
-      // Actually let's use attackPlayer so it tries NORTH first, then the dodge kicks in
       const targeting = new Targeting().attackPlayer(10).dodgeBullets(100);
 
-      // First Math.random call (0) for getRandomDirection will use 0 but we set it below
-      // findPathInDirection for NORTH will check dodgeBullets: 0 * 100 = 0 < 100 → dodge
       vi.spyOn(Math, "random").mockReturnValue(0);
 
-      // With dodgeBullets=100, northCell is on straight path to player → avoided
-      // All adjustments also produce null (board returns null for other dirs except SOUTH)
-      // so findPathInDirection(NORTH) returns null
-      // then _moveRandom is false → returns null
       const result = findPathToTarget(board, agentCell, agent, targeting);
       // northCell is blocked by dodge; no other viable path found → null
       expect(result).toBeNull();
     });
 
     it("allows move when dodge chance does not fire", () => {
-      const playerCell = makeCell(5, 0);
+      const playerAgent = makePlayerAgent(makeItem("Bow", RANGED_WEAPON));
+      const playerCell = makeCell(5, 0, { agent: playerAgent });
       const northCell = makeCell(5, 4, { canEnter: vi.fn(() => true) });
 
       const board = {
@@ -578,25 +823,66 @@ describe("findPathToTarget", () => {
       const result = findPathToTarget(board, agentCell, agent, targeting);
       expect(result).toBe(NORTH);
     });
+
+    it("does not dodge when the player is not wielding a ranged weapon or grenade", () => {
+      const playerAgent = makePlayerAgent(makeItem("Sword"));
+      const playerCell = makeCell(5, 0, { agent: playerAgent });
+      const northCell = makeCell(5, 4, { canEnter: vi.fn(() => true) });
+
+      const board = {
+        getAdjacentCell: vi.fn((x, y, dir) => (dir === NORTH ? northCell : null)),
+        getCurrentCell: vi.fn(() => playerCell),
+        visitRange: vi.fn(),
+      };
+      const agentCell = makeCell(5, 5);
+      const agent = makeAgent();
+      const targeting = new Targeting().attackPlayer(10).dodgeBullets(100);
+
+      vi.spyOn(Math, "random").mockReturnValue(0); // would dodge, if applicable
+
+      const result = findPathToTarget(board, agentCell, agent, targeting);
+      expect(result).toBe(NORTH);
+    });
+
+    it("does not dodge when the carnivore's actual target is meat, not the player", () => {
+      // Regression test: dodge must be evaluated against the agent's actual
+      // target cell (Java's targetCell), not simply "the player's current
+      // cell" — even if the player happens to be straight-line reachable.
+      const meatCell = makeCell(5, 4, {
+        isBagEmpty: false,
+        containsMeat: vi.fn(() => true),
+        canEnter: vi.fn(() => true),
+      }); // north, distance 1
+      const playerAgent = makePlayerAgent(makeItem("Bow", RANGED_WEAPON));
+      const playerCell = makeCell(5, 0, { agent: playerAgent }); // far north, straight line
+      const board = makeGridBoard({
+        cells: [meatCell, playerCell],
+        currentCell: playerCell,
+      });
+      const agentCell = makeCell(5, 5);
+      const agent = makeAgent(CARNIVORE);
+      const targeting = new Targeting().attackPlayer(6).dodgeBullets(100);
+
+      vi.spyOn(Math, "random").mockReturnValue(0); // would dodge if (mis)applied to the player
+
+      const result = findPathToTarget(board, agentCell, agent, targeting);
+      expect(result).toBe(NORTH);
+    });
   });
 
   describe("trackPlayer", () => {
     it("follows the cell with the highest visited count when player is out of range", () => {
-      // Player at (5,0) — distance 5, outside range 3
+      // Player at (5,0) — chebyshev distance 5, outside range 3 (ring scan
+      // only reaches distance 2, since Board.visitRange's loop is dist<range).
       const playerCell = makeCell(5, 0);
       // Two adjacent cells with breadcrumbs; NORTH has the fresher trail
-      const northCell = makeCell(5, 4, { visited: 5 });
-      const eastCell = makeCell(6, 5, { visited: 3 });
+      const northCell = makeCell(5, 4, { visited: 5, canEnter: vi.fn(() => true) });
+      const eastCell = makeCell(6, 5, { visited: 3, canEnter: vi.fn(() => true) });
 
-      const board = {
-        getAdjacentCell: vi.fn((x, y, dir) => {
-          if (dir === NORTH) return northCell;
-          if (dir === EAST) return eastCell;
-          return null;
-        }),
-        getCurrentCell: vi.fn(() => playerCell),
-        visitRange: vi.fn(),
-      };
+      const board = makeGridBoard({
+        cells: [northCell, eastCell],
+        currentCell: playerCell,
+      });
       const agentCell = makeCell(5, 5);
       const agent = makeAgent();
       const targeting = new Targeting().attackPlayer(3).trackPlayer();
@@ -605,11 +891,7 @@ describe("findPathToTarget", () => {
     });
 
     it("returns null when no adjacent cell has a positive visited count", () => {
-      const board = {
-        getAdjacentCell: vi.fn((x, y, dir) => makeCell(x, y, { visited: 0 })),
-        getCurrentCell: vi.fn(() => makeCell()),
-        visitRange: vi.fn(),
-      };
+      const board = makeGridBoard({ cells: [], currentCell: null });
       const agentCell = makeCell(5, 5);
       const agent = makeAgent();
       const targeting = new Targeting().attackPlayer(3).trackPlayer();
@@ -619,14 +901,7 @@ describe("findPathToTarget", () => {
 
     it("skips the best-visited cell when entry is blocked", () => {
       const northCell = makeCell(5, 4, { visited: 5, canEnter: vi.fn(() => false) });
-      const board = {
-        getAdjacentCell: vi.fn((x, y, dir) => {
-          if (dir === NORTH) return northCell;
-          return null;
-        }),
-        getCurrentCell: vi.fn(() => makeCell()),
-        visitRange: vi.fn(),
-      };
+      const board = makeGridBoard({ cells: [northCell], currentCell: null });
       const agentCell = makeCell(5, 5);
       const agent = makeAgent();
       const targeting = new Targeting().attackPlayer(3).trackPlayer();
@@ -635,23 +910,36 @@ describe("findPathToTarget", () => {
     });
 
     it("does not activate when player is in range and a direct path exists", () => {
-      // Player in range — normal attack path fires before tracking is reached
-      const playerCell = makeCell(5, 4);
-      const northCell = makeCell(5, 4, { visited: 0 });
-
-      const board = {
-        getAdjacentCell: vi.fn((x, y, dir) => {
-          if (dir === NORTH) return northCell;
-          return null;
-        }),
-        getCurrentCell: vi.fn(() => playerCell),
-        visitRange: vi.fn(),
-      };
+      // Player in range — the ring scan finds the player before tracking is
+      // reached, even though attackPlayer+trackPlayer forces the slow path.
+      const playerAgent = makePlayerAgent(makeItem("Fists"));
+      const playerCell = makeCell(5, 4, { agent: playerAgent, canEnter: vi.fn(() => true) });
+      const board = makeGridBoard({
+        cells: [playerCell],
+        currentCell: playerCell,
+      });
       const agentCell = makeCell(5, 5);
       const agent = makeAgent();
       const targeting = new Targeting().attackPlayer(5).trackPlayer();
 
       expect(findPathToTarget(board, agentCell, agent, targeting)).toBe(NORTH);
+    });
+
+    it("does not find a target exactly at the range boundary (ring scan's range is exclusive)", () => {
+      // Mirrors Java Board.visitRange's `for (dist = 1; dist < range; dist++)`
+      // — a cell exactly `range` cells away is never visited, unlike the
+      // direct/fast path's inclusive `d <= range` check.
+      const playerAgent = makePlayerAgent(makeItem("Fists"));
+      const playerCell = makeCell(5, 2, { agent: playerAgent }); // distance 3
+      const board = makeGridBoard({
+        cells: [playerCell],
+        currentCell: playerCell,
+      });
+      const agentCell = makeCell(5, 5);
+      const agent = makeAgent();
+      const targeting = new Targeting().attackPlayer(3).trackPlayer(); // range=3 scans dist 1..2 only
+
+      expect(findPathToTarget(board, agentCell, agent, targeting)).toBeNull();
     });
   });
 });

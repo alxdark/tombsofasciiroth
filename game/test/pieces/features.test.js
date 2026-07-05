@@ -247,7 +247,7 @@ describe("Door", () => {
         OFF,
       );
       expect(bag.remove).toHaveBeenCalledWith(key);
-      expect(event.cancel).toHaveBeenCalledWith();
+      expect(event.cancel).toHaveBeenCalledWith("Door unlocks.", cell);
     });
 
     it("OFF + correct key + agent in cell → cancel (door locked)", () => {
@@ -732,6 +732,10 @@ describe("CaveEntrance", () => {
     expect(cave.flags & VERTICAL).toBeTruthy();
   });
 
+  it("symbol uses Silver foreground (matches Java CaveEntrance)", () => {
+    expect(cave.symbol.color.name).toBe("Silver");
+  });
+
   it("onEnter outside board → message about entering cave", () => {
     const messageSpy = vi.spyOn(events, "fireMessage");
     const cell = makeCell({ board: makeBoard({ outside: true }) });
@@ -810,6 +814,10 @@ describe("Chest", () => {
       const chest = new Chest(item, 3, RED);
       expect(chest.item).toBe(item);
       expect(chest.count).toBe(3);
+    });
+
+    it("throws if color is NONE", () => {
+      expect(() => new Chest(null, 1, NONE)).toThrow();
     });
 
 
@@ -1306,7 +1314,7 @@ describe("KeySwitch", () => {
       ks.onEnter(event, player, makeCell(), NORTH);
       expect(messageSpy).toHaveBeenCalledWith(
         expect.anything(),
-        expect.stringContaining("key"),
+        "That key is the wrong color",
       );
       expect(TerrainUtils.toggleCellState).not.toHaveBeenCalled();
     });
@@ -1319,7 +1327,7 @@ describe("KeySwitch", () => {
       ks.onEnter(event, player, makeCell(), NORTH);
       expect(messageSpy).toHaveBeenCalledWith(
         expect.anything(),
-        expect.stringContaining("key"),
+        "This switch requires a key to operate",
       );
       expect(TerrainUtils.toggleCellState).not.toHaveBeenCalled();
     });
@@ -1369,6 +1377,23 @@ describe("PressurePlate", () => {
       pp.onEnter(event, null, cell, NORTH);
       expect(event.board.fireColorEvent).toHaveBeenCalledWith(event, RED, cell);
     });
+
+    it("cancelled → does NOT fire color event", () => {
+      const pp = new PressurePlate(RED);
+      let cancelled = false;
+      const event = {
+        cancel: vi.fn(() => {
+          cancelled = true;
+        }),
+        get isCancelled() {
+          return cancelled;
+        },
+        board: makeBoard(),
+      };
+      event.cancel();
+      pp.onEnter(event, null, makeCell(), NORTH);
+      expect(event.board.fireColorEvent).not.toHaveBeenCalled();
+    });
   });
 
   describe("onExit", () => {
@@ -1378,6 +1403,23 @@ describe("PressurePlate", () => {
       const cell = makeCell();
       pp.onExit(event, null, cell, NORTH);
       expect(event.board.fireColorEvent).toHaveBeenCalledWith(event, RED, cell);
+    });
+
+    it("cancelled → does NOT fire color event", () => {
+      const pp = new PressurePlate(RED);
+      let cancelled = false;
+      const event = {
+        cancel: vi.fn(() => {
+          cancelled = true;
+        }),
+        get isCancelled() {
+          return cancelled;
+        },
+        board: makeBoard(),
+      };
+      event.cancel();
+      pp.onExit(event, null, makeCell(), NORTH);
+      expect(event.board.fireColorEvent).not.toHaveBeenCalled();
     });
   });
 
@@ -1649,12 +1691,16 @@ describe("Pit", () => {
       expect(pit.canEnter(new Boulder(), null, null)).toBe(true);
     });
 
-    it("Slider → true", () => {
-      expect(pit.canEnter(new Slider(NORTH), null, null)).toBe(true);
+    // Only Boulder canEnter a Pit generically (matches Java Pit.canEnter).
+    // Slider and Pusher still fall through a Pit in practice because their
+    // forced movement (agentMoveInDirection) calls onAgentEnter directly,
+    // bypassing canEnter entirely — see onAgentEnter tests below.
+    it("Slider → false", () => {
+      expect(pit.canEnter(new Slider(NORTH), null, null)).toBe(false);
     });
 
-    it("Pusher → true", () => {
-      expect(pit.canEnter(new Pusher(NORTH, NONE, OFF), null, null)).toBe(true);
+    it("Pusher → false", () => {
+      expect(pit.canEnter(new Pusher(NORTH, NONE, OFF), null, null)).toBe(false);
     });
 
     it("generic agent → false", () => {
@@ -1715,7 +1761,7 @@ describe("Pit", () => {
       expect(prevCell.removeAgent).toHaveBeenCalledWith(pusher);
       expect(messageSpy).toHaveBeenCalledWith(
         cell,
-        expect.stringContaining("pusher"),
+        "The pushable falls through the pit",
       );
     });
 
@@ -1836,6 +1882,17 @@ describe("Pylon", () => {
         3,
         7,
       );
+    });
+
+    it("ON + landing (dir NONE) → does NOT re-teleport", () => {
+      // Direction.NONE stands in for Java's null dir, which Pylon.java
+      // checks explicitly to avoid re-triggering teleport when the player
+      // is placed on the pylon as the destination of a teleport.
+      const player = makePlayer();
+      const pylon = new Pylon(RED, ON, "board1", 3, 7);
+      const event = makeEvent();
+      pylon.onEnter(event, player, makeCell(), DIR_NONE);
+      expect(player.teleport).not.toHaveBeenCalled();
     });
 
   });

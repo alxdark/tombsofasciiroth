@@ -39,10 +39,11 @@ import {
   LIGHTSLATEGRAY,
   LIMEGREEN,
   LOW_ROCKS,
+  RED,
   SADDLEBROWN,
   SANDYBROWN,
+  SILVER,
   STEELBLUE,
-  VIOLET,
   colorByName,
   NONE,
   Color,
@@ -105,7 +106,7 @@ export class Door extends Terrain {
       ) {
         TerrainUtils.toggleCellState(cell, this, this.state);
         player.bag.remove(item);
-        event.cancel();
+        event.cancel("Door unlocks.", cell);
       } else {
         event.cancel("The door is locked.", cell);
       }
@@ -145,7 +146,7 @@ export class Door extends Terrain {
       return `Door|${d.color.name}|${d.state.name}`;
     }
     example() {
-      return new Door(NONE, OFF);
+      return new Door(STEELBLUE, OFF);
     }
     template() {
       return "Door|{color}|{state}";
@@ -215,7 +216,7 @@ export class Gate extends Terrain {
       return `Gate|${g.state.name}`;
     }
     example() {
-      return new Gate(OFF);
+      return new Gate(ON);
     }
     template() {
       return "Gate|{state}";
@@ -319,7 +320,7 @@ class CaveEntrance extends Terrain {
       "Cave Entrance",
       TRAVERSABLE | PENETRABLE | VERTICAL,
       NONE,
-      Sym.of("∩", WHITE, NONE, NEARBLACK, LOW_ROCKS),
+      Sym.of("∩", SILVER, NONE, NEARBLACK, LOW_ROCKS),
     );
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
@@ -359,6 +360,9 @@ export class Chest extends Terrain {
   item: Item | null;
   count: number;
   constructor(item: Item | null, count: number, color: Color) {
+    if (color === NONE) {
+      throw new Error("Chest must have a color");
+    }
     super(
       `${color.name} Chest`,
       PENETRABLE,
@@ -407,7 +411,7 @@ export class Chest extends Terrain {
         : `Chest|${c.color.name}`;
     }
     example() {
-      return new Chest(null, 1, WHITE);
+      return new Chest(null, 1, STEELBLUE);
     }
     template() {
       return "Chest|{item?}|{count?}|{color}";
@@ -610,7 +614,7 @@ export class Switch extends Terrain {
       return `Switch|${s.color.name}|${s.state.name}`;
     }
     example() {
-      return new Switch(VIOLET, OFF);
+      return new Switch(STEELBLUE, ON);
     }
     template() {
       return "Switch|{color}|{state}";
@@ -638,12 +642,16 @@ export class KeySwitch extends Terrain {
       return;
     }
     const sel = player.bag.getSelected();
-    if (sel instanceof Key && sel.color === this.color) {
-      TerrainUtils.toggleCellState(cell, this, this.state);
-      event.board.fireColorEvent(event, this.color, cell);
-      player.bag.remove(sel);
+    if (sel instanceof Key) {
+      if (sel.color === this.color) {
+        TerrainUtils.toggleCellState(cell, this, this.state);
+        event.board.fireColorEvent(event, this.color, cell);
+        player.bag.remove(sel);
+      } else {
+        events.fireMessage(cell, "That key is the wrong color");
+      }
     } else {
-      events.fireMessage(cell, "You need the right key");
+      events.fireMessage(cell, "This switch requires a key to operate");
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -654,7 +662,7 @@ export class KeySwitch extends Terrain {
       return `KeySwitch|${ks.color.name}|${ks.state.name}`;
     }
     example() {
-      return new KeySwitch(NONE, OFF);
+      return new KeySwitch(STEELBLUE, ON);
     }
     template() {
       return "KeySwitch|{color}|{state}";
@@ -678,10 +686,12 @@ export class PressurePlate extends Terrain {
     );
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    event.board.fireColorEvent(event, this.color, cell);
+    if (!event.isCancelled)
+      event.board.fireColorEvent(event, this.color, cell);
   }
   onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    event.board.fireColorEvent(event, this.color, cell);
+    if (!event.isCancelled)
+      event.board.fireColorEvent(event, this.color, cell);
   }
   onAgentEnter(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
     if (!event.isCancelled)
@@ -699,7 +709,7 @@ export class PressurePlate extends Terrain {
       return `PressurePlate|${pp.color.name}`;
     }
     example() {
-      return new PressurePlate(NONE);
+      return new PressurePlate(RED);
     }
     template() {
       return "PressurePlate|{color}";
@@ -739,7 +749,7 @@ export class Altar extends Terrain {
       return `Altar|${a.#direction.name}`;
     }
     example() {
-      return new Altar(DIR_NONE);
+      return new Altar(WEST);
     }
     template() {
       return "Altar|{direction}";
@@ -828,11 +838,7 @@ export class Pit extends Terrain {
     );
   }
   canEnter(agent: Agent, cell: Cell, direction: Direction) {
-    return (
-      agent instanceof AbstractBoulder ||
-      agent instanceof Slider ||
-      agent instanceof Pusher
-    );
+    return agent instanceof AbstractBoulder;
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     event.cancel("You'd fall into the pit", cell);
@@ -916,7 +922,9 @@ export class Pylon extends Terrain implements Animated {
       } else {
         event.cancel("The pylon must be activated.", cell);
       }
-    } else {
+    } else if (dir !== DIR_NONE) {
+      // dir is Direction.NONE when landing on the pylon (e.g. arriving via
+      // teleport), which is when we don't want to teleport again.
       player.teleport(event, dir, this.#boardID, this.#x, this.#y);
     }
   }

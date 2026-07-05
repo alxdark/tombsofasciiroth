@@ -7,9 +7,10 @@ import {
   GRASS,
   SADDLEBROWN,
 } from "../../core/color.ts";
+import { ORGANIC, PENETRABLE } from "../../core/flags.ts";
 import { Sym } from "../../core/sym.ts";
 import { TypeOnlySerializer } from "../../core/serializer.ts";
-import { Tree } from "./creatures.ts";
+import { ImmobileAgent, Tree } from "./creatures.ts";
 
 // exported to test the conversion of trees into stumps when exposed to fire
 export class Alder extends Tree {
@@ -182,10 +183,18 @@ class Willow extends Tree {
   })();
 }
 
-/** Stump — organic + penetrable (items can land on it) */
-class Stump extends Tree {
+/**
+ * When trees get set on fire they turn into stumps. Stumps still block
+ * movement but are no longer considered to be trees (mirrors Java: Stump
+ * extends ImmobileAgent directly, not Tree, and is ORGANIC | PENETRABLE).
+ */
+class Stump extends ImmobileAgent {
   constructor() {
-    super("Stump", Sym.of("╨", SADDLEBROWN, null, BURNTWOOD, null));
+    super(
+      "Stump",
+      ORGANIC | PENETRABLE,
+      Sym.of("╨", SADDLEBROWN, null, BURNTWOOD, null),
+    );
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {

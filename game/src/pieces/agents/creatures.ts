@@ -5,7 +5,7 @@ import { Registry } from "../../core/registry.ts";
 import { game } from "../../core/game.ts";
 import { events } from "../../core/events.ts";
 import { EMPTY_HANDED, Player } from "../../core/player.ts";
-import { Targeting, findPathInDirection } from "./targeting.ts";
+import { Targeting, findPathInDirection, getRandomDirection } from "./targeting.ts";
 import { TerrainUtils } from "../../core/terrain-utils.ts";
 import { Animated, isAnimated } from "../../core/animated.ts";
 import {
@@ -24,6 +24,9 @@ import {
   PARALYZED,
   THEFT_RESISTANT,
   AMMUNITION,
+  PARALYSIS_RESISTANT,
+  STONING_RESISTANT,
+  TURNED_TO_STONE,
 } from "../../core/flags.ts";
 import {
   BLACK,
@@ -44,6 +47,7 @@ import {
   DARKVIOLET,
   FIREBRICK,
   GOLD,
+  GREENYELLOW,
   LESSNEARBLACK,
   LIGHTSTEELBLUE,
   MAROON,
@@ -80,8 +84,9 @@ import {
 } from "../../core/direction.ts";
 import { Cell } from "../../core/cell.ts";
 import { GameEvent } from "../../core/event.ts";
-import { Arrow, Fireball, Parabullet, PoisonDart, Stoneray } from "../items/items.ts";
+import { Agentray, Arrow, Fireball, Parabullet, PoisonDart, Stoneray, Weakray } from "../items/items.ts";
 import { Item } from "../../core/item.ts";
+import { Hit } from "../effects/effects.ts";
 
 function colorSerializer(typeId: string, Cls: new (color: Color) => Piece): Serializer {
   return new (class extends BaseSerializer {
@@ -184,7 +189,14 @@ export class AbstractAgent extends Agent {
       const myCell = agentLoc.board.getAdjacentCell(agentLoc.x, agentLoc.y, dir)!;
       game.agentMoveInDirection(event, myCell, this, dir);
       if (event.isCancelled) {
-        event.board.fireColorEvent(event, this.color, agentLoc);
+        // Trapped between the rolling boulder and an obstacle: crushed.
+        // Mirrors Game.damage(cell, this, 500), which is changeHealth(500)
+        // followed by die() (onDie + removeAgent + Hit effect) on death.
+        if (this.changeHealth(500) === 0) {
+          this.onDie(event, myCell);
+          myCell.removeAgent(this);
+          myCell.addEffect(new Hit(this));
+        }
       }
     } else {
       event.cancel();
@@ -316,7 +328,7 @@ export class Pusher extends AbstractAgent implements Animated {
   constructor(direction: Direction, color: Color, state: State) {
     const glyph = Pusher.SYMBOLS[direction.name];
     super(
-      "Pusher",
+      "Pushable",
       0,
       color,
       INDESTRUCTIBLE,
@@ -482,16 +494,42 @@ export class Pillar extends ImmobileAgent {
   })();
 }
 
+/**
+ * A boss piece. It can only be killed with Terminus Est, and although this
+ * alone is not too difficult, it is accompanied by attendants who can be
+ * deadly, and is sure to weaken the character via Weakray clouds. Asciiroth
+ * runs away and keeps its distance.
+ *
+ * Asciiroth should be placed on the board with "attendant" agents of the
+ * same color. When Asciiroth dies (or a color event of its own color
+ * fires), it shoots an Agentray that replaces whatever it hits with a
+ * fresh copy of its attendant agent.
+ */
 export class Asciiroth extends AbstractAgent implements Animated {
+  static SYMBOLS = [
+    Sym.of("א", CYAN),
+    Sym.of("א", DARKSEAGREEN),
+    Sym.of("א", GREENYELLOW),
+  ];
   #movTargeting: Targeting;
   #fireTargeting: Targeting;
-  constructor(color: Color) {
-    super("Asciiroth", 0, color, CTBH.ASCIIROTH, Sym.of("א", CYAN));
+  #weakray: Weakray;
+  agentray: Agentray;
+  constructor(color: Color, agent: Agent) {
+    super(
+      "Asciiroth",
+      PARALYSIS_RESISTANT | STONING_RESISTANT | FIRE_RESISTANT,
+      color,
+      CTBH.ASCIIROTH,
+      Asciiroth.SYMBOLS[0],
+    );
     this.#movTargeting = new Targeting()
       .attackPlayer(25)
       .keepDistance(6)
       .moveRandomly();
     this.#fireTargeting = new Targeting().attackPlayer(20);
+    this.#weakray = Registry.item("Weakray") as Weakray;
+    this.agentray = new Agentray(agent);
   }
   randomSeed(): boolean {
     return true;
@@ -499,14 +537,56 @@ export class Asciiroth extends AbstractAgent implements Animated {
   onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
     agent.changeHealth(DAMAGE.ASCIIROTH);
   }
-  onFrame(event: GameEvent, cell: Cell, frame: number) {
-    if (frame % 4 === 0) {
-      game.agentShoot(cell, this, Registry.item("Fireball"), this.#fireTargeting);
-    } else if (frame % 7 === 0) {
-      game.agentMove(cell, this, this.#movTargeting);
+  onDie(event: GameEvent, cell: Cell) {
+    this.#shootAgentRay(event, cell);
+    super.onDie(event, cell);
+  }
+  onColorEvent(event: GameEvent, color: Color, cell: Cell) {
+    if (color === this.color) {
+      this.#shootAgentRay(event, cell);
     }
   }
-  static SERIALIZER = colorSerializer("Asciiroth", Asciiroth);
+  #shootAgentRay(event: GameEvent, cell: Cell) {
+    // If an agentray bullet is stopped by a wall adjoining Asciiroth, no
+    // creature is created. To prevent this, keep picking random directions
+    // until one is viable.
+    let dir: Direction | null = null;
+    let next: Cell | null = null;
+    while (dir == null || next == null || !next.canEnter(cell, this, dir, false)) {
+      dir = getRandomDirection();
+      next = cell.getAdjacentCell(dir);
+    }
+    const e = game.createEvent();
+    game.shoot(e, cell, this, this.agentray, dir);
+  }
+  onFrame(event: GameEvent, cell: Cell, frame: number) {
+    if (frame % 4 === 0) {
+      game.agentMove(cell, this, this.#movTargeting);
+    } else if (frame % 11 === 0) {
+      game.agentShoot(cell, this, this.#weakray, this.#fireTargeting);
+    } else {
+      cell.animAgentSymbol = Asciiroth.SYMBOLS[frame % 3];
+      cell.board.notifyCellChange(cell);
+    }
+  }
+  static SERIALIZER = new (class extends BaseSerializer {
+    create([color, agentArg]: string[]) {
+      const agent = Registry.agent(agentArg);
+      return new Asciiroth(colorByName(color as string) ?? NONE, agent);
+    }
+    store(a: Asciiroth) {
+      return `Asciiroth|${a.color.name}|${this.esc(a.agentray.agent)}`;
+    }
+    example() {
+      return new Asciiroth(NONE, new LightningLizard(NONE));
+    }
+    template() {
+      return "Asciiroth|{color}|{agent}";
+    }
+    tag() {
+      return "Agents";
+    }
+  })();
 }
 
 export class Cephalid extends AbstractAgent implements Animated {
@@ -528,6 +608,24 @@ export class Cephalid extends AbstractAgent implements Animated {
   }
   randomSeed(): boolean {
     return true;
+  }
+  onHitBy(event: GameEvent, agentLoc: Cell, agent: Agent, dir: Direction) {
+    event.cancel();
+  }
+  onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
+    if (agent.is(ORGANIC) && !(agent instanceof AgentProxy)) {
+      if (agent.is(PLAYER)) {
+        const player = event.player;
+        if (
+          player.testResistance(PARALYSIS_RESISTANT) ||
+          player.testResistance(STONING_RESISTANT)
+        ) {
+          return;
+        }
+        player.add(TURNED_TO_STONE);
+      }
+      agentLoc.setAgent(new Statue(agent, this.color));
+    }
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 5 === 0) game.agentMove(cell, this, this.#movTargeting);
@@ -643,6 +741,9 @@ export class Farthapod extends AbstractAgent implements Animated {
   randomSeed(): boolean {
     return true;
   }
+  onHitBy(event: GameEvent, agentLoc: Cell, agent: Agent, dir: Direction) {
+    event.cancel();
+  }
   onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
     agent.changeHealth(DAMAGE.FARTHAPOD);
   }
@@ -667,7 +768,7 @@ export class GreatOldOne extends AbstractAgent implements Animated {
       0,
       color,
       INDESTRUCTIBLE,
-      Sym.of("ξ", WHITE, null, BLACK, null),
+      GreatOldOne.SYMBOLS[0],
     );
     this.#targeting = new Targeting()
       .attackPlayer(12)
@@ -676,6 +777,9 @@ export class GreatOldOne extends AbstractAgent implements Animated {
   }
   randomSeed(): boolean {
     return true;
+  }
+  onHitBy(event: GameEvent, agentLoc: Cell, agent: Agent, dir: Direction) {
+    event.cancel();
   }
   onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
     agent.changeHealth(DAMAGE.GREAT_OLD_ONE);
@@ -692,11 +796,11 @@ export class GreatOldOne extends AbstractAgent implements Animated {
 
 export class Hooloovoo extends AbstractAgent implements Animated {
   #targeting: Targeting;
-  constructor() {
+  constructor(color: Color) {
     super(
       "Hooloovoo",
       ORGANIC,
-      NONE,
+      color,
       CTBH.HOOLOOVOO,
       Sym.of("H", SLATEBLUE, DARKSLATEBLUE),
     );
@@ -744,17 +848,7 @@ export class Hooloovoo extends AbstractAgent implements Animated {
       game.agentMove(cell, this, this.#targeting);
     }
   }
-  static SERIALIZER = new (class extends TypeOnlySerializer {
-    constructor() {
-      super("Hooloovoo");
-    }
-    create() {
-      return new Hooloovoo();
-    }
-    tag() {
-      return "Agents";
-    }
-  })();
+  static SERIALIZER = colorSerializer("Hooloovoo", Hooloovoo);
 }
 
 export class KillerBee extends AbstractAgent implements Animated {
@@ -774,6 +868,10 @@ export class KillerBee extends AbstractAgent implements Animated {
   }
   onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
     agent.changeHealth(DAMAGE.KILLER_BEE);
+    // "a small sting, and they die afterward" — mirrors Game.die(attackerLoc, this)
+    this.onDie(event, attackerLoc);
+    attackerLoc.removeAgent(this);
+    attackerLoc.addEffect(new Hit(this));
   }
   onHitBy(event: GameEvent, agentLoc: Cell, agent: Agent, dir: Direction) {
     event.cancel();
@@ -806,6 +904,9 @@ export class LavaWorm extends AbstractAgent implements Animated {
   }
   canEnter(direction: Direction, from: Cell, to: Cell): boolean {
     return to.terrain !== null && to.terrain.is(LAVITIC);
+  }
+  onHitBy(event: GameEvent, agentLoc: Cell, agent: Agent, dir: Direction) {
+    event.cancel();
   }
   onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
     agent.changeHealth(DAMAGE.LAVA_WORM);
@@ -862,12 +963,18 @@ export class Optilisk extends AbstractAgent implements Animated {
   randomSeed(): boolean {
     return true;
   }
+  onHitBy(event: GameEvent, agentLoc: Cell, agent: Agent, dir: Direction) {
+    event.cancel();
+  }
   onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
     agent.changeHealth(DAMAGE.OPTILISK);
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 6 === 0) {
-      if (game.player?.bag.getSelected().name !== "The Mirror Shield") {
+      // Smart enough to stop shooting when the player is already paralyzed,
+      // or is holding the Mirror Shield.
+      const disabled = event.board.getCurrentCell().agent instanceof Paralyzed;
+      if (!disabled && game.player?.bag.getSelected().name !== "The Mirror Shield") {
         game.agentShoot(cell, this, Registry.item("Parabullet"), this.#shootTargeting);
       }
     } else if (frame % 8 === 0) {
@@ -965,22 +1072,24 @@ export class Tetrite extends AbstractAgent implements Animated {
   }
   onDie(event: GameEvent, cell: Cell) {
     if (this.generation < 2) {
-      this.#createTwoMore(cell, new Tetrite(this.generation + 1));
+      this.#createTwoMore(cell, this.generation + 1);
     }
   }
-  #createTwoMore(center: Cell, child: Tetrite) {
+  #createTwoMore(center: Cell, generation: number) {
     const adj = [];
     for (const dir of ADJ_DIRECTIONS) {
       const c = center.getAdjacentCell(dir);
-      if (c != null && c.canEnter(center, child, dir, false)) {
+      if (c != null && c.canEnter(center, this, dir, false)) {
         adj.push(c);
       }
     }
+    // Reuse a single cached Tetrite singleton for both spawned cells.
+    const child = Registry.agent(`Tetrite|${generation}`);
     let count = Math.min(2, adj.length);
     while (count > 0) {
       const idx = Math.floor(Math.random() * adj.length);
       const c = adj.splice(idx, 1)[0];
-      c.setAgent(new Tetrite(child.generation));
+      c.setAgent(child);
       count--;
     }
   }
@@ -1028,6 +1137,9 @@ export class Thermadon extends AbstractAgent implements Animated {
   }
   randomSeed(): boolean {
     return true;
+  }
+  onHitBy(event: GameEvent, agentLoc: Cell, agent: Agent, dir: Direction) {
+    event.cancel();
   }
   onHit(event: GameEvent, attackerLoc: Cell, agentLoc: Cell, agent: Agent) {
     agent.changeHealth(DAMAGE.THERMADON);
@@ -1085,6 +1197,24 @@ export class Tumbleweed extends AbstractAgent implements Animated {
   }
   changeHealth() {
     return 100;
+  }
+  onHitBy(event: GameEvent, agentLoc: Cell, agent: Agent, dir: Direction) {
+    // Rather than a blind push, deflect along the best available direction
+    // near the point of contact (mirrors Java's Tumbleweed.onHitBy exactly).
+    const newDir = findPathInDirection(
+      agentLoc.board,
+      agentLoc,
+      agent,
+      null,
+      dir,
+      this.#targeting,
+    );
+    if (newDir != null) {
+      const next = agentLoc.board.getAdjacentCell(agentLoc.x, agentLoc.y, dir);
+      game.agentMoveInDirection(event, next!, this, newDir);
+    } else {
+      event.cancel();
+    }
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 20 === 0) {
@@ -1267,7 +1397,7 @@ export class Paralyzed extends AgentProxy implements Animated {
       return `Paralyzed|${this.esc(p.agent)}`;
     }
     example() {
-      return new Paralyzed(new Boulder());
+      return new Paralyzed(new Triffid(NONE));
     }
     template() {
       return "Paralyzed|{agent}";

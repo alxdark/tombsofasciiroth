@@ -11,6 +11,15 @@ const POPUP_DURATION_MS = 2000;
  * When a non-modal message fires, a small label appears above the relevant
  * cell on the board and fades out after 4 seconds.
  */
+/**
+ * Look up the `.cell` span at (x, y). Cannot index `boardEl.children`
+ * directly — `#board` also contains non-cell children (e.g.
+ * `#loading-overlay`), which would throw off a positional index.
+ */
+function _cellEl(boardEl, x, y) {
+  return boardEl.querySelectorAll(".cell")[y * COLUMNS + x];
+}
+
 function _syncBoardScale(boardEl) {
   const w = boardEl.getBoundingClientRect().width;
   if (w > 0) {
@@ -67,7 +76,7 @@ export function initPopupMessages() {
  * then clamps to viewport bounds.
  */
 function _showModalPopup(boardEl, popupLayer, text, cellX, cellY) {
-  const cellEl = boardEl.children[cellY * COLUMNS + cellX];
+  const cellEl = _cellEl(boardEl, cellX, cellY);
   if (!cellEl) return;
 
   const popup = document.createElement("div");
@@ -150,7 +159,7 @@ function _showFadePopup(
   cellY,
   { isItemList = false } = {},
 ) {
-  const cellEl = boardEl.children[cellY * COLUMNS + cellX];
+  const cellEl = _cellEl(boardEl, cellX, cellY);
   if (!cellEl) return null;
 
   const popup = document.createElement("div");
@@ -286,7 +295,7 @@ function _getPlayerAdjacentRects(boardEl, px, py) {
       const ax = px + dx;
       const ay = py + dy;
       if (ax < 0 || ay < 0) continue;
-      const el = boardEl.children[ay * COLUMNS + ax];
+      const el = _cellEl(boardEl, ax, ay);
       if (el) rects.push(el.getBoundingClientRect());
     }
   }

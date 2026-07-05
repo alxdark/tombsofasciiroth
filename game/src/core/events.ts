@@ -50,9 +50,6 @@ class Events {
     this.#fallThrough = [];
     this.#scrollPage = [];
   }
-
-  // ── Registration ──────────────────────────────────────────────────────────
-
   onGamePaused(fn: () => void) {
     this.#gamePaused.push(fn);
   }

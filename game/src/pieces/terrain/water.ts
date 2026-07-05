@@ -20,6 +20,7 @@ import {
   BUSHES,
   LAVA,
   LIGHTPINK,
+  WAVES,
   NONE,
 } from "../../core/color.ts";
 import { Sym } from "../../core/sym.ts";
@@ -29,7 +30,6 @@ import { GameEvent } from "../../core/event.ts";
 import { Direction } from "../../core/direction.ts";
 import { Player } from "../../core/player.ts";
 import { Agent } from "../../core/agent.ts";
-import { InFlightItem } from "../effects/effects.ts";
 import { Animated } from "../../core/animated.ts";
 
 /**
@@ -56,25 +56,27 @@ class Water extends Terrain {
 }
 
 /**
- * Ocean — same as Water but cancels player entry unless they have
- * the blue ring or WATER_RESISTANT flag. (For some reason I thought
- * it was important that it be the blue ring, not just WATER_RESISTANT,
- * although the blue ring gives you the WATER_RESISTANT flag).
+ * Ocean — deep water. Unlike Water, entry is always blocked for the
+ * player, even with the blue ring or WATER_RESISTANT: the cold, dark,
+ * and pressure of the deep ocean are too much regardless.
  */
 class Ocean extends Terrain {
   constructor() {
     super("Ocean", AQUATIC, NONE, Sym.of("\u2003", NONE, OCEAN));
   }
-  onDrop(event: GameEvent, cell: Cell, item: Item) {
-    event.cancel("It falls into the water.", cell);
-  }
-  onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    if (
-      !player.is(WATER_RESISTANT) &&
-      !player.bag.find((i) => i instanceof BlueRing)
-    ) {
-      events.fireMessage(cell, "You cannot enter the deep water");
-      event.cancel();
+  onEnter(event: GameEvent, player: Player, cell: Cell, _dir: Direction) {
+    event.cancel();
+    const item = player.bag.getSelected();
+    if (item instanceof BlueRing) {
+      events.fireMessage(
+        cell,
+        "You can breathe underwater with the ring on, but the cold, the dark and the pressure are too much to continue",
+      );
+    } else if (player.is(WATER_RESISTANT)) {
+      events.fireMessage(
+        cell,
+        "The cold, the dark, and the pressure are too much for you.",
+      );
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -152,11 +154,6 @@ class Mud extends Terrain {
       }
     }
   }
-  onAgentExit(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
-    if (Math.random() < 0.3) {
-      event.cancel();
-    }
-  }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
       super("Mud");
@@ -171,8 +168,8 @@ class Mud extends Terrain {
 }
 
 /**
- * ShallowSwamp — ETHEREAL, traversable, sticky (same as Mud).
- * 70% stuck on exit (player), 30% stuck (agent).
+ * ShallowSwamp — ETHEREAL, traversable, sticky, but easier to escape than
+ * deep Swamp: only 30% stuck on exit (vs. Swamp's 70%).
  */
 class ShallowSwamp extends Terrain {
   constructor() {
@@ -184,13 +181,8 @@ class ShallowSwamp extends Terrain {
     );
   }
   onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    if (Math.random() < 0.7) {
-      events.fireMessage(cell, "You are stuck in the swamp!");
-      event.cancel();
-    }
-  }
-  onAgentExit(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
     if (Math.random() < 0.3) {
+      events.fireMessage(cell, "You are stuck in the swamp!");
       event.cancel();
     }
   }
@@ -223,11 +215,6 @@ class Swamp extends Terrain {
   onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (Math.random() < 0.7) {
       events.fireMessage(cell, "You are stuck in the swamp!");
-      event.cancel();
-    }
-  }
-  onAgentExit(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
-    if (Math.random() < 0.3) {
       event.cancel();
     }
   }
@@ -338,18 +325,30 @@ class BubblingLava extends Terrain implements Animated {
 }
 
 /**
- * Waterfall — impassable animated waterfall (no TRAVERSABLE).
- * Renders as static for now.
+ * Waterfall — impassable animated waterfall. Unlike Water/Ocean this is not
+ * AQUATIC: flags are 0, so it blocks everyone, even aquatic agents and
+ * water-resistant players (a waterfall is too turbulent for anyone to cross).
+ *
+ * Java: 5 symbols, cycles every 3 ticks, full period = 15 (same cadence as
+ * Fountain). Uses randomSeed so multiple waterfalls animate independently.
  */
-class Waterfall extends Terrain {
+class Waterfall extends Terrain implements Animated {
+  static SYMBOLS = [
+    Sym.of("¨", SURF, OCEAN),
+    Sym.of("≈", SURF, OCEAN),
+    Sym.of("…", SURF, OCEAN)
+  ];
   constructor() {
-    super("Waterfall", AQUATIC, NONE, Sym.of("≈", SURF, OCEAN));
+    super("Waterfall", 0, NONE, Waterfall.SYMBOLS[0]);
   }
-  onDrop(event: GameEvent, cell: Cell, item: Item) {
-    event.cancel("It falls into the water.", cell);
+  randomSeed(): boolean {
+    return true;
   }
-  onFlyOut(event: GameEvent, cell: Cell, flier: InFlightItem) {
-    event.cancel("It falls into the water.", cell);
+  onFrame(event: GameEvent, cell: Cell, frame: number) {
+    if (frame % 3 === 0) {
+      cell.animTerrainSymbol = Waterfall.SYMBOLS[(frame % 15) / 3];
+      cell.board.notifyCellChange(cell);
+    }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -425,7 +424,7 @@ class Fountain extends Terrain implements Animated {
     Sym.of("©", SURF, OCEAN),
   ];
   constructor() {
-    super("Fountain", 0, NONE, Fountain.SYMBOLS[0]);
+    super("Fountain", 0, NONE, Fountain.SYMBOLS[4]);
   }
   randomSeed(): boolean {
     return true;

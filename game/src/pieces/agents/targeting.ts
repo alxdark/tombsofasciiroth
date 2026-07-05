@@ -1,6 +1,7 @@
 import { Agent } from "../../core/agent.ts";
 import { Board } from "../../core/board.ts";
 import { Cell } from "../../core/cell.ts";
+import type { Player } from "../../core/player.ts";
 import {
   ADJ_DIRECTIONS,
   Direction,
@@ -13,7 +14,7 @@ import {
   SOUTHWEST,
   WEST,
 } from "../../core/direction.ts";
-import { CARNIVORE, PLAYER } from "../../core/flags.ts";
+import { AMMUNITION, CARNIVORE, PLAYER, RANGED_WEAPON } from "../../core/flags.ts";
 
 const LEFT_FIRST = [-1, 1, -2, 2, -3, 3];
 const RIGHT_FIRST = [1, -1, 2, -2, 3, -3];
@@ -113,47 +114,59 @@ function getDirectionAtOffset(dir: Direction, offset: number): Direction | null 
   return ADJ_DIRECTIONS[(((idx + offset) % n) + n) % n];
 }
 
-function isMoveViable(board: Board, from: Cell, agent: Agent, dir: Direction, targeting: Targeting): boolean {
+/**
+ * Can the agent move from `from` in direction `dir`? Mirrors Java
+ * AgentUtils.isMoveViable exactly, including the "don't move into the
+ * player's line of fire" and "don't wander into a bullet" checks.
+ *
+ * `targetCell` is the cell the agent is ultimately trying to reach (may be
+ * null, e.g. when falling back to breadcrumb tracking or random movement —
+ * in which case, as in Java, the LOF-dodge check is skipped since it isn't
+ * about the player).
+ */
+function isMoveViable(
+  board: Board,
+  from: Cell,
+  agent: Agent,
+  targetCell: Cell | null,
+  dir: Direction,
+  targeting: Targeting,
+): boolean {
   const next = board.getAdjacentCell(from.x, from.y, dir);
   if (!next) {
     return false;
   }
   if (from.terrain && !from.terrain.canExit(agent, from, dir)) return false;
 
-  const isAttackingPlayer = targeting.attacksPlayer && next.agent?.is(PLAYER);
+  const isAttackingPlayer = targeting.attacksPlayer && !!next.agent?.is(PLAYER);
   if (!next.canEnter(from, agent, dir, isAttackingPlayer)) {
     return false;
   }
-  if (targeting.bulletDodgePct > 0) {
-    const playerCell = board.getCurrentCell();
+  // Avoid moving into the player's line of fire — but only if the agent's
+  // actual target is the player, and only if the player is wielding a
+  // ranged weapon or a grenade. Mirrors Java's isMoveViable exactly.
+  if (
+    targetCell &&
+    targetCell.agent?.is(PLAYER) &&
+    Math.random() * 100 < targeting.bulletDodgePct
+  ) {
+    const player = targetCell.agent as unknown as Player;
+    const selected = player.bag.getSelected();
     if (
-      isStraightPath(next, playerCell) &&
-      Math.random() * 100 < targeting.bulletDodgePct
+      (selected.is(RANGED_WEAPON) || selected.name === "Grenade") &&
+      isStraightPath(next, targetCell)
     ) {
+      return false;
+    }
+  }
+  // Don't wander into a bullet (or other in-flight ammunition effect).
+  for (const effect of next.effects ?? []) {
+    if (effect.is(AMMUNITION)) {
       return false;
     }
   }
 
   return true;
-}
-
-function findBreadcrumbDirection(board: Board, agentCell: Cell, agent: Agent, targeting: Targeting): Direction | null {
-  let best = null;
-  for (const dir of ADJ_DIRECTIONS) {
-    const cell = board.getAdjacentCell(agentCell.x, agentCell.y, dir);
-    if (
-      cell &&
-      cell.visited > 0 &&
-      (best === null || cell.visited > best.visited)
-    ) {
-      best = cell;
-    }
-  }
-  if (!best) return null;
-  const dir = getDirectionToCell(agentCell, best);
-  return dir && isMoveViable(board, agentCell, agent, dir, targeting)
-    ? dir
-    : null;
 }
 
 export function findPathInDirection(
@@ -164,7 +177,7 @@ export function findPathInDirection(
   direction: Direction,
   targeting: Targeting,
 ): Direction | null {
-  if (isMoveViable(board, cell, agent, direction, targeting)) {
+  if (isMoveViable(board, cell, agent, targetCell, direction, targeting)) {
     return direction;
   }
   const adjustments = Math.random() < 0.5 ? LEFT_FIRST : RIGHT_FIRST;
@@ -172,7 +185,7 @@ export function findPathInDirection(
     const sideways = getDirectionAtOffset(direction, adj);
     if (
       sideways &&
-      isMoveViable(board, cell, agent, sideways, targeting)
+      isMoveViable(board, cell, agent, targetCell, sideways, targeting)
     ) {
       return sideways;
     }
@@ -187,67 +200,80 @@ export function getRandomDirection() {
 /**
  * Determine the direction an agent should move given its targeting spec.
  * Returns a Direction or null if no move is possible.
+ *
+ * Mirrors Java AgentUtils.findPathToTarget. There are two ways a target can
+ * be found:
+ *  - the "direct" fast path, used only when the agent is attacking the
+ *    player, isn't a CARNIVORE (which might prefer nearby meat) and isn't
+ *    tracking breadcrumbs — this compares straight-line (Euclidean)
+ *    distance to the player against the range.
+ *  - the "visitor" path (everything else), which scans outward ring by
+ *    ring — closest first — via board.visitRange, mirroring
+ *    TargetingVisitor's per-cell priority: carnivore meat first, then the
+ *    player (attack or flee), then (only in the ring immediately adjacent
+ *    to the agent) a breadcrumb trail. The first match wins, so distance
+ *    to the found cell is the ring index, not the true Euclidean distance.
  */
 export function findPathToTarget(board: Board, agentCell: Cell, agent: Agent, targeting: Targeting) {
   const playerCell = board.getCurrentCell();
-  let targetCell = null;
+  let targetCell: Cell | null = null;
+  let dir: Direction | null;
+  let actualDistance: number;
+  let mostRecentlyVisited: Cell | null = null;
 
-  // Carnivores prefer meat over the player — mirrors Java's TargetingVisitor priority.
-  if (targeting.attacksPlayer && agent.is(CARNIVORE)) {
-    board.visitRange(agentCell, targeting.range, false, (cell, _dist) => {
-      if (!cell.isBagEmpty && cell.containsMeat()) {
+  const targetsPlayerDirectly =
+    targeting.attacksPlayer && agent.not(CARNIVORE) && !targeting.tracksPlayer;
+
+  if (targetsPlayerDirectly) {
+    targetCell = playerCell;
+    actualDistance = getDistance(agentCell, playerCell);
+    dir = actualDistance <= targeting.range ? getDirectionToCell(agentCell, playerCell) : null;
+  } else {
+    let foundDistance = 0;
+    board.visitRange(agentCell, targeting.range, false, (cell, dist) => {
+      if (agent.is(CARNIVORE) && !cell.isBagEmpty && cell.containsMeat()) {
         targetCell = cell;
+        foundDistance = dist;
         return false;
+      }
+      if ((targeting.fleesPlayer || targeting.attacksPlayer) && cell.agent?.is(PLAYER)) {
+        targetCell = cell;
+        foundDistance = dist;
+        return false;
+      }
+      if (targeting.tracksPlayer && dist === 1 && cell.visited !== 0) {
+        if (mostRecentlyVisited === null || cell.visited > mostRecentlyVisited.visited) {
+          mostRecentlyVisited = cell;
+        }
       }
       return true;
     });
+    dir = targetCell ? getDirectionToCell(agentCell, targetCell) : null;
+    actualDistance = foundDistance;
   }
 
-  let playerDist = -1;
-  if (
-    targetCell == null &&
-    (targeting.attacksPlayer || targeting.fleesPlayer)
-  ) {
-    playerDist = getDistance(agentCell, playerCell);
-    if (playerDist <= targeting.range) targetCell = playerCell;
-  }
-
-  if (targetCell != null) {
-    let dir = getDirectionToCell(agentCell, targetCell);
-    const distToTarget =
-      targetCell === playerCell
-        ? playerDist
-        : getDistance(agentCell, targetCell);
-    // Flee: reverse direction; keepDistance: also reverse when too close
-    if (
-      dir &&
-      (targeting.fleesPlayer ||
-        (targeting.distance >= 0 && distToTarget <= targeting.distance))
-    ) {
-      dir = getDirectionAtOffset(dir, 4); // +4 = opposite direction in 8-compass
+  if (dir) {
+    // Flee: always reverse direction; keepDistance: reverse only when too close.
+    if (targeting.fleesPlayer || actualDistance <= targeting.distance) {
+      dir = dir.reverse;
     }
-    if (dir) {
-      const found = findPathInDirection(
-        board,
-        agentCell,
-        agent,
-        targetCell,
-        dir,
-        targeting,
-      );
-      if (found) return found;
-    }
+    const found = findPathInDirection(board, agentCell, agent, targetCell, dir, targeting);
+    if (found) return found;
   }
 
   if (targeting.tracksPlayer) {
-    const dir = findBreadcrumbDirection(board, agentCell, agent, targeting);
-    if (dir) return dir;
+    const trackDir = mostRecentlyVisited
+      ? getDirectionToCell(agentCell, mostRecentlyVisited)
+      : null;
+    if (trackDir && isMoveViable(board, agentCell, agent, targetCell, trackDir, targeting)) {
+      return trackDir;
+    }
   }
 
   if (targeting.movesRandom) {
-    for (let i = 0; i < 6; i++) {
-      const d = getRandomDirection();
-      if (isMoveViable(board, agentCell, agent, d, targeting)) return d;
+    const randDir = getRandomDirection();
+    if (isMoveViable(board, agentCell, agent, targetCell, randDir, targeting)) {
+      return randDir;
     }
   }
   return null;
