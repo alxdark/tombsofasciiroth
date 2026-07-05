@@ -100,7 +100,7 @@ export class Terrain extends Piece {
    * Cancel event to make the item land here instead of continuing.
    */
   onFlyOver(event: GameEvent, _cell: Cell, _flier: InFlightItem) {
-    if (!this.is(PENETRABLE) && !this.is(ETHEREAL)) {
+    if (!this.is(PENETRABLE)) {
       event.cancel();
     }
   }
