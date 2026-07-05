@@ -937,7 +937,7 @@ export class Pylon extends Terrain implements Animated {
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (this.state.isOn()) {
       const outside = cell.board.outside;
-      const bg = cell.terrain?.symbol.getBackground(outside);
+      const bg = cell.terrain.symbol.getBackground(outside);
       if (bg) {
         const nfg = oscillate(this.color, NONE, 15, frame);
         const nbg = oscillate(bg, this.color, 15, frame);

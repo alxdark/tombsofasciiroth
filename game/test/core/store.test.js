@@ -341,7 +341,7 @@ describe("deserializeBoard", () => {
 
     // Should not throw — sets nothing since it's not a Terrain instance
     expect(() => deserializeBoard(data, board)).not.toThrow();
-    expect(board.cells[0][0].terrain).toBeNull();
+    expect(board.cells[0][0].terrain).toBeUndefined();
   });
 
   it("skips unknown agent type without throwing", () => {

@@ -203,7 +203,10 @@ describe("Board", () => {
 
   it("findRandomCell returns a traversable unoccupied cell", () => {
     const floor = new Floor("Floor", TRAVERSABLE, NONE, dot);
-    board.visit((cell) => cell.setTerrain(floor));
+    board.visit((cell) => {
+      cell.setTerrain(floor);
+      return true;
+    });
     const found = board.findRandomCell();
     expect(found).not.toBeNull();
     expect(found.agent).toBeNull();
@@ -235,6 +238,11 @@ describe("Board", () => {
         agentCalls.push({ color, cell });
       }
     }
+    // fireColorEvent visits every cell on the board, so every cell needs terrain
+    board.visit((cell) => {
+      cell.setTerrain(new Floor("Floor", TRAVERSABLE, NONE, dot));
+      return true;
+    });
     const cell = board.getCellAt(2, 2);
     cell.setTerrain(new ColorTerrain("CT", TRAVERSABLE, RED, dot));
     cell.setAgent(new ColorAgent("CA", 0, RED, dot));
@@ -256,7 +264,7 @@ describe("Cell", () => {
 
   it("starts with no terrain, agent, items, or effects", () => {
     const cell = board.getCellAt(0, 0);
-    expect(cell.terrain).toBeNull();
+    expect(cell.terrain).toBeUndefined();
     expect(cell.agent).toBeNull();
     expect(cell.isBagEmpty).toBe(true);
     expect(cell.hasNoEffects).toBe(true);

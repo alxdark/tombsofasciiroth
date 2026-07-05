@@ -99,17 +99,17 @@ describe("TerrainUtils.removeDecorator", () => {
     expect(cell3.terrain).toBe(proxied);
   });
 
-  it("leaves cells with null terrain untouched", () => {
+  it("leaves cells with unset terrain untouched", () => {
     const board = new Board();
     const proxied = new TestTerrain("Floor", TRAVERSABLE, NONE, sym);
     const decorator = makeDecorator(proxied);
 
     const cell = board.getCellAt(1, 1);
-    // terrain is null by default
+    // terrain is unset by default
 
     TerrainUtils.removeDecorator({ board }, decorator);
 
-    expect(cell.terrain).toBeNull();
+    expect(cell.terrain).toBeUndefined();
   });
 });
 

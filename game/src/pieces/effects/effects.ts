@@ -161,7 +161,7 @@ export class PoisonCloud extends Effect implements Animated {
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame < 5) {
       const outside = cell.board.outside;
-      const terrainBg = cell.terrain?.symbol.getBackground(outside) ?? NONE;
+      const terrainBg = cell.terrain.symbol.getBackground(outside) ?? NONE;
       const cloudBg = this.frames[0].getBackground(outside) as Color;
       const newBg = oscillate(terrainBg, cloudBg, 5, frame);
       cell.animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
@@ -208,7 +208,7 @@ export class EnergyCloud extends Effect implements Animated {
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame < 7) {
       const outside = cell.board.outside;
-      const terrainBg = cell.terrain?.symbol.getBackground(outside) ?? NONE;
+      const terrainBg = cell.terrain.symbol.getBackground(outside) ?? NONE;
       const cloudBg = this.frames[0].getBackground(outside) as Color;
       const newBg = oscillate(terrainBg, cloudBg, 7, frame);
       cell.animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
@@ -251,7 +251,7 @@ export class ResistancesCloud extends Effect {
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame < 7) {
       const outside = cell.board.outside;
-      const terrainBg = cell.terrain?.symbol.getBackground(outside) ?? NONE;
+      const terrainBg = cell.terrain.symbol.getBackground(outside) ?? NONE;
       const cloudBg = this.frames[0].getBackground(outside) as Color;
       const newBg = oscillate(terrainBg, cloudBg, 7, frame);
       cell.animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
@@ -428,7 +428,7 @@ export class Fade extends Effect {
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame < Fade.DURATION) {
       const outside = cell.board.outside;
-      const terrainBg = cell.terrain?.symbol.getBackground(outside) ?? BLACK;
+      const terrainBg = cell.terrain.symbol.getBackground(outside) ?? BLACK;
       const target = this.#symbol.getColor(outside) ?? BLACK;
       const fg = oscillate(terrainBg, target, Fade.DURATION, frame);
       this.frames[0] = Sym.of(this.#symbol.entity, fg);
@@ -470,7 +470,7 @@ export class InFlightItem extends Effect {
     const projEvent = new GameEvent(event.player, board, event.game);
     const nextCell = board.getAdjacentCell(cell.x, cell.y, this.direction);
 
-    cell.terrain?.onFlyOut(projEvent, cell, this);
+    cell.terrain.onFlyOut(projEvent, cell, this);
     cell.removeEffect(this);
     if (projEvent.isCancelled) {
       projEvent.game.showCancelMessage(projEvent);
@@ -512,7 +512,7 @@ export class InFlightItem extends Effect {
         return;
       }
     } else {
-      nextCell.terrain?.onFlyOver(flyEvent, nextCell, this);
+      nextCell.terrain.onFlyOver(flyEvent, nextCell, this);
       if (flyEvent.isCancelled) {
         projEvent.game.showCancelMessage(flyEvent);
         this.#land(flyEvent, cell);
@@ -528,7 +528,7 @@ export class InFlightItem extends Effect {
       // Mirrors Java's Game.drop(): terrain gets first refusal, then the
       // item's own onThrowEnd, before it's added to the cell's item bag.
       const landEvent = new GameEvent(event.player, cell.board, event.game);
-      cell.terrain?.onDrop(landEvent, cell, this.item);
+      cell.terrain.onDrop(landEvent, cell, this.item);
       if (!landEvent.isCancelled) {
         this.item.onThrowEnd(landEvent, cell);
         if (!landEvent.isCancelled) {

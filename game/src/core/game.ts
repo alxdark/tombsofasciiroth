@@ -312,7 +312,7 @@ export class Game {
     const event = new GameEvent(player, board, this);
 
     // Ask current terrain if we may leave
-    fromCell.terrain?.onExit(event, player, fromCell, dir);
+    fromCell.terrain.onExit(event, player, fromCell, dir);
     if (event.isCancelled) {
       this.showCancelMessage(event);
       return;
@@ -332,7 +332,7 @@ export class Game {
       // This ensures terrain like ForceField can strip the player's inventory
       // even when they are pushing a boulder into it.
       const enterEvent = new GameEvent(player, board, this);
-      toCell.terrain?.onEnter(enterEvent, player, toCell, dir);
+      toCell.terrain.onEnter(enterEvent, player, toCell, dir);
       if (enterEvent.isCancelled) {
         this.showCancelMessage(enterEvent);
         return;
@@ -354,7 +354,7 @@ export class Game {
 
     // Let target terrain respond (open door, bounce message, etc.)
     const enterEvent = new GameEvent(player, board, this);
-    toCell.terrain?.onEnter(enterEvent, player, toCell, dir);
+    toCell.terrain.onEnter(enterEvent, player, toCell, dir);
     if (enterEvent.isCancelled) {
       this.showCancelMessage(enterEvent);
       return;
@@ -445,7 +445,7 @@ export class Game {
    */
   #fireLandEnter(cell: Cell) {
     const event = new GameEvent(this.player, this.board, this);
-    cell.terrain?.onEnter(event, this.player, cell, NONE);
+    cell.terrain.onEnter(event, this.player, cell, NONE);
   }
 
   async navigateBoard(dir: Direction, fromCell: Cell) {
@@ -516,7 +516,7 @@ export class Game {
 
   async verticalMove() {
     const cell = this.board.getCurrentCell();
-    if (!cell.terrain?.is(VERTICAL)) return;
+    if (!cell.terrain.is(VERTICAL)) return;
 
     const { player, board } = this;
 
@@ -554,7 +554,7 @@ export class Game {
     const event = new GameEvent(player, board, this);
 
     // Let terrain react (e.g., deny pickup on lava)
-    cell.terrain?.onPickup(event, cell, player, item);
+    cell.terrain.onPickup(event, cell, player, item);
     if (event.isCancelled) {
       this.showCancelMessage(event);
       return;
@@ -583,7 +583,7 @@ export class Game {
       return;
     }
 
-    cell.terrain?.onDrop(event, cell, item);
+    cell.terrain.onDrop(event, cell, item);
     if (event.isCancelled) {
       // Item vanishes into lava etc. — still remove from bag
       player.bag.remove(item);
@@ -707,7 +707,7 @@ export class Game {
   agentMoveInDirection(event: GameEvent, cell: Cell, agent: Agent, dir: Direction) {
     const next = this.board.getAdjacentCell(cell.x, cell.y, dir);
 
-    cell.terrain?.onAgentExit(event, agent, cell, dir);
+    cell.terrain.onAgentExit(event, agent, cell, dir);
     if (event.isCancelled) return;
 
     if (!next) {
@@ -715,7 +715,7 @@ export class Game {
       return;
     }
 
-    next.terrain?.onAgentEnter(event, agent, next, dir);
+    next.terrain.onAgentEnter(event, agent, next, dir);
     if (event.isCancelled) return;
 
     const nextAgent = next.agent;
@@ -758,7 +758,7 @@ export class Game {
    */
   shoot(event: GameEvent, cell: Cell, originator: Piece, ammo: Item, dir: Direction) {
     const projectile = new InFlightItem(ammo, dir, originator);
-    cell.terrain?.onFlyOver(event, cell, projectile);
+    cell.terrain.onFlyOver(event, cell, projectile);
     if (!event.isCancelled) {
       cell.addEffect(projectile);
     }

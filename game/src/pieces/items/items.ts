@@ -783,7 +783,7 @@ export class BlueRing extends Item {
     event.player.add(WATER_RESISTANT);
   }
   onDeselect(event: GameEvent, cell: Cell) {
-    if (cell.terrain?.is(AQUATIC)) {
+    if (cell.terrain.is(AQUATIC)) {
       event.cancel(
         "You can't swim. You've got to keep the ring on.",
         cell,
@@ -793,12 +793,12 @@ export class BlueRing extends Item {
     }
   }
   onDrop(event: GameEvent, cell: Cell) {
-    if (cell.terrain?.is(AQUATIC)) {
+    if (cell.terrain.is(AQUATIC)) {
       event.cancel("You'd drown. Really.", cell);
     }
   }
   onThrow(event: GameEvent, cell: Cell) {
-    if (cell.terrain?.is(AQUATIC)) {
+    if (cell.terrain.is(AQUATIC)) {
       event.cancel("That would be suicide", cell);
     }
   }
@@ -826,19 +826,19 @@ export class RedRing extends Item {
     event.player.add(FIRE_RESISTANT);
   }
   onDeselect(event: GameEvent, cell: Cell) {
-    if (cell.terrain?.is(LAVITIC)) {
+    if (cell.terrain.is(LAVITIC)) {
       event.cancel("Are you kidding? You'd fry!", cell);
     } else {
       event.player.remove(FIRE_RESISTANT);
     }
   }
   onDrop(event: GameEvent, cell: Cell) {
-    if (cell.terrain?.is(LAVITIC)) {
+    if (cell.terrain.is(LAVITIC)) {
       event.cancel("That would be suicide", cell);
     }
   }
   onThrow(event: GameEvent, cell: Cell) {
-    if (cell.terrain?.is(LAVITIC)) {
+    if (cell.terrain.is(LAVITIC)) {
       event.cancel("That would be suicide", cell);
     }
   }
@@ -994,7 +994,7 @@ export class HelmOfTheAsciiroth extends Item implements Animated {
   }
   onFrame(_event: GameEvent, cell: Cell, frame: number) {
     const outside = cell.board.outside;
-    const bg = cell.terrain?.symbol.getBackground(outside) ?? NONE;
+    const bg = cell.terrain.symbol.getBackground(outside) ?? NONE;
     const nbg = oscillate(bg, GREEN, 10, frame);
     cell.animItemSymbol = Sym.of("Ω", WHITE, nbg, BLACK, nbg);
     cell.board.notifyCellChange(cell);

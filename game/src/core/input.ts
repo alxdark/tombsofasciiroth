@@ -247,7 +247,7 @@ export function initMouseInput(boardEl: HTMLElement) {
         game.handleInput("pickup", null);
         return;
       }
-      if (game.board.getCurrentCell().terrain?.is(VERTICAL)) {
+      if (game.board.getCurrentCell().terrain.is(VERTICAL)) {
         game.handleInput("vertical", null);
         return;
       }

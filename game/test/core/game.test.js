@@ -87,7 +87,19 @@ function makeCell(overrides = {}) {
   return {
     x: 1,
     y: 1,
-    terrain: null,
+    terrain: {
+      onEnter: vi.fn(),
+      onExit: vi.fn(),
+      onAgentEnter: vi.fn(),
+      onAgentExit: vi.fn(),
+      onPickup: vi.fn(),
+      onDrop: vi.fn(),
+      onFlyOver: vi.fn(),
+      onFlyOut: vi.fn(),
+      onAdjacentTo: vi.fn(),
+      onNotAdjacentTo: vi.fn(),
+      is: vi.fn(() => false),
+    },
     agent: null,
     isBagEmpty: true,
     items: [],
@@ -467,7 +479,7 @@ describe("shoot", () => {
   const ammo = { name: "Arrow", symbol: mockSymbol };
 
   it("adds an InFlightItem effect to the cell", () => {
-    const cell = makeCell({ terrain: null });
+    const cell = makeCell();
     const event = new GameEvent(null, null);
 
     game.shoot(event, cell, null, ammo, NORTH);
@@ -665,6 +677,7 @@ describe("handleInput action routes", () => {
 describe("newGame", () => {
   beforeEach(() => {
     const board = new Board();
+    board.getCellAt(0, 0).terrain = { onEnter: vi.fn() };
     loadBoard.mockResolvedValue({ board, startX: 0, startY: 0, startInv: [] });
   });
 
@@ -688,6 +701,7 @@ describe("newGame", () => {
     const board = new Board();
     board.startX = 3;
     board.startY = 5;
+    board.getCellAt(3, 5).terrain = { onEnter: vi.fn() };
     loadBoard.mockResolvedValue({ board, startX: 3, startY: 5, startInv: [] });
     await game.newGame("tutorial/start", "");
     const cell = game.board.getCellAt(3, 5);
@@ -695,8 +709,10 @@ describe("newGame", () => {
   });
 
   it("handles empty startInv without error", async () => {
+    const board = new Board();
+    board.getCellAt(0, 0).terrain = { onEnter: vi.fn() };
     loadBoard.mockResolvedValue({
-      board: new Board(),
+      board,
       startX: 0,
       startY: 0,
       startInv: [],
@@ -732,6 +748,7 @@ describe("loadGame", () => {
 
   it("returns true and sets state to PLAYING on success", async () => {
     const board = new Board();
+    board.getCellAt(0, 0).terrain = { onEnter: vi.fn() };
     loadBoard.mockResolvedValue({ board });
     store.load.mockResolvedValue({
       player: {
@@ -756,6 +773,7 @@ describe("loadGame", () => {
 
   it("restores player health from saved data", async () => {
     const board = new Board();
+    board.getCellAt(0, 0).terrain = { onEnter: vi.fn() };
     loadBoard.mockResolvedValue({ board });
     store.load.mockResolvedValue({
       player: {
@@ -779,6 +797,7 @@ describe("loadGame", () => {
 
   it("loads board via loadBoard when not in unsavedMaps", async () => {
     const board = new Board();
+    board.getCellAt(0, 0).terrain = { onEnter: vi.fn() };
     loadBoard.mockResolvedValue({ board });
     store.load.mockResolvedValue({
       player: {
@@ -802,6 +821,11 @@ describe("loadGame", () => {
 
   it("deserializes board from unsavedMaps when entry is present", async () => {
     const savedBoardJSON = JSON.stringify({});
+    deserializeBoard.mockImplementationOnce((_data, board) => {
+      board.cells.forEach((col) => col.forEach((cell) => {
+        cell.terrain = { onEnter: vi.fn() };
+      }));
+    });
     store.load.mockResolvedValue({
       player: {
         name: "Hero",
@@ -1462,8 +1486,8 @@ describe("_meleeAttack", () => {
 describe("_navigateBoard", () => {
   function makeNewBoard() {
     return {
-      getCellAt: vi.fn(() => ({ agent: null, setAgent: vi.fn() })),
-      findRandomCell: vi.fn(() => ({ setAgent: vi.fn() })),
+      getCellAt: vi.fn(() => ({ agent: null, setAgent: vi.fn(), terrain: { onEnter: vi.fn() } })),
+      findRandomCell: vi.fn(() => ({ setAgent: vi.fn(), terrain: { onEnter: vi.fn() } })),
       boardID: "dungeon/room2",
       startX: 0,
       startY: 0,
@@ -1508,6 +1532,11 @@ describe("_navigateBoard", () => {
   it("uses cached board from unsavedMaps when available", async () => {
     const savedJSON = JSON.stringify({});
     const fromCell = makeCell({ removeAgent: vi.fn() });
+    deserializeBoard.mockImplementationOnce((_data, board) => {
+      board.cells.forEach((col) => col.forEach((cell) => {
+        cell.terrain = { onEnter: vi.fn() };
+      }));
+    });
     game.board = makeBoard({
       getAdjacentBoard: vi.fn(() => "dungeon/room2"),
       boardID: "dungeon/room1",
@@ -1521,7 +1550,7 @@ describe("_navigateBoard", () => {
   });
 
   it("places player at SOUTH entry row when coming from NORTH", async () => {
-    const entryCell = { agent: null, setAgent: vi.fn() };
+    const entryCell = { agent: null, setAgent: vi.fn(), terrain: { onEnter: vi.fn() } };
     const newBoard = {
       getCellAt: vi.fn(() => entryCell),
       findRandomCell: vi.fn(),
@@ -1542,7 +1571,7 @@ describe("_navigateBoard", () => {
   });
 
   it("places player at NORTH entry row when coming from SOUTH", async () => {
-    const entryCell = { agent: null, setAgent: vi.fn() };
+    const entryCell = { agent: null, setAgent: vi.fn(), terrain: { onEnter: vi.fn() } };
     const newBoard = {
       getCellAt: vi.fn(() => entryCell),
       findRandomCell: vi.fn(),
@@ -1563,7 +1592,7 @@ describe("_navigateBoard", () => {
 
   it("uses fallback cell when entry cell is already occupied", async () => {
     const occupant = { is: vi.fn(() => false) };
-    const fallbackCell = { setAgent: vi.fn() };
+    const fallbackCell = { setAgent: vi.fn(), terrain: { onEnter: vi.fn() } };
     const newBoard = {
       getCellAt: vi.fn(() => ({ agent: occupant })),
       findRandomCell: vi.fn(() => fallbackCell),
@@ -1588,8 +1617,8 @@ describe("_navigateBoard", () => {
 describe("teleportTo", () => {
   function makeNewBoard() {
     return {
-      getCellAt: vi.fn(() => ({ agent: null, setAgent: vi.fn() })),
-      findRandomCell: vi.fn(() => ({ setAgent: vi.fn() })),
+      getCellAt: vi.fn(() => ({ agent: null, setAgent: vi.fn(), terrain: { onEnter: vi.fn() } })),
+      findRandomCell: vi.fn(() => ({ setAgent: vi.fn(), terrain: { onEnter: vi.fn() } })),
     };
   }
 
@@ -1633,6 +1662,11 @@ describe("teleportTo", () => {
 
   it("uses cached board from unsavedMaps when available", async () => {
     const savedJSON = JSON.stringify({});
+    deserializeBoard.mockImplementationOnce((_data, board) => {
+      board.cells.forEach((col) => col.forEach((cell) => {
+        cell.terrain = { onEnter: vi.fn() };
+      }));
+    });
     game.board = makeBoard({ boardID: "dungeon/floor1" });
     game.player = makePlayer({
       unsavedMaps: new Map([["dungeon/boss", savedJSON]]),
@@ -1643,7 +1677,7 @@ describe("teleportTo", () => {
   });
 
   it("uses fallback cell when entry cell is already occupied", async () => {
-    const fallbackCell = { setAgent: vi.fn() };
+    const fallbackCell = { setAgent: vi.fn(), terrain: { onEnter: vi.fn() } };
     const newBoard = {
       getCellAt: vi.fn(() => ({ agent: {}, setAgent: vi.fn() })),
       findRandomCell: vi.fn(() => fallbackCell),
@@ -1687,15 +1721,6 @@ describe("teleportTo", () => {
 describe("_verticalMove", () => {
   it("returns early when current cell has no VERTICAL terrain", async () => {
     const cell = makeCell({ terrain: { is: vi.fn(() => false) } });
-    game.board = makeBoard({ getCurrentCell: vi.fn(() => cell) });
-    game.player = makePlayer();
-    vi.spyOn(game, "navigateBoard").mockResolvedValue(undefined);
-    await game.verticalMove();
-    expect(game.navigateBoard).not.toHaveBeenCalled();
-  });
-
-  it("returns early when terrain is null on current cell", async () => {
-    const cell = makeCell({ terrain: null });
     game.board = makeBoard({ getCurrentCell: vi.fn(() => cell) });
     game.player = makePlayer();
     vi.spyOn(game, "navigateBoard").mockResolvedValue(undefined);

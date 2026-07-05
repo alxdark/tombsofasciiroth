@@ -426,9 +426,10 @@ describe("PoisonCloud", () => {
     expect(terrainSymbol.getBackground).toHaveBeenCalledWith(true);
   });
 
-  it("falls back to NONE when terrain is null", () => {
+  it("falls back to NONE when terrain has no background", () => {
     const pc = new PoisonCloud();
-    const cell = makeCell({ agent: null, terrain: null });
+    const terrainSymbol = { getBackground: vi.fn(() => undefined) };
+    const cell = makeCell({ agent: null, terrain: { symbol: terrainSymbol } });
     const event = makeEvent();
 
     expect(() => pc.onFrame(event, cell, 0)).not.toThrow();
@@ -496,9 +497,10 @@ describe("EnergyCloud", () => {
     expect(cell.removeEffect).not.toHaveBeenCalled();
   });
 
-  it("falls back to NONE when terrain is null", () => {
+  it("falls back to NONE when terrain has no background", () => {
     const ec = new EnergyCloud();
-    const cell = makeCell({ agent: null, terrain: null });
+    const terrainSymbol = { getBackground: vi.fn(() => undefined) };
+    const cell = makeCell({ agent: null, terrain: { symbol: terrainSymbol } });
     const event = makeEvent();
 
     expect(() => ec.onFrame(event, cell, 0)).not.toThrow();
@@ -657,9 +659,10 @@ describe("ResistancesCloud", () => {
     expect(cell.removeEffect).not.toHaveBeenCalled();
   });
 
-  it("falls back to NONE when terrain is null", () => {
+  it("falls back to NONE when terrain has no background", () => {
     const rc = new ResistancesCloud();
-    const cell = makeCell({ agent: null, terrain: null });
+    const terrainSymbol = { getBackground: vi.fn(() => undefined) };
+    const cell = makeCell({ agent: null, terrain: { symbol: terrainSymbol } });
     const event = makeEvent();
 
     expect(() => rc.onFrame(event, cell, 0)).not.toThrow();
@@ -879,9 +882,10 @@ describe("Fade", () => {
     expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
   });
 
-  it("falls back to BLACK when terrain is null", () => {
+  it("falls back to BLACK when terrain has no background", () => {
     const fade = new Fade(Sym.of("@", WHITE));
-    const cell = makeCell({ terrain: null });
+    const terrainSymbol = { getBackground: vi.fn(() => undefined) };
+    const cell = makeCell({ terrain: { symbol: terrainSymbol } });
 
     expect(() => fade.onFrame(null, cell, 0)).not.toThrow();
   });
@@ -955,7 +959,11 @@ describe("InFlightItem", () => {
     return {
       x, y, board,
       agent: null,
-      terrain: null,
+      terrain: {
+        onFlyOver: vi.fn(),
+        onFlyOut: vi.fn(),
+        onDrop: vi.fn(),
+      },
       addEffect: vi.fn(),
       removeEffect: vi.fn(),
       addItem: vi.fn(),
@@ -1037,7 +1045,7 @@ describe("InFlightItem", () => {
 
   it("keeps flying when nextCell has no terrain and no agent", () => {
     const flight = new InFlightItem(makeFlightItem(), EAST, null);
-    const nextCell = makeFlightCell(1, 0, {}, { terrain: null, agent: null });
+    const nextCell = makeFlightCell(1, 0, {}, { agent: null });
     const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
     flight.onFrame(makeFlightEvent(), cell, 0);
     expect(nextCell.addEffect).toHaveBeenCalledWith(flight);
@@ -1048,7 +1056,7 @@ describe("InFlightItem", () => {
     item.is = vi.fn((f) => (f & AMMUNITION) === f);
     const flight = new InFlightItem(item, EAST, makeFlightAgent(0));
     const agent = makeFlightAgent(0);
-    const nextCell = makeFlightCell(1, 0, {}, { terrain: null, agent });
+    const nextCell = makeFlightCell(1, 0, {}, { agent });
     const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
     flight.onFrame(makeFlightEvent(), cell, 0);
     expect(agent.onHitByItem).toHaveBeenCalled();
@@ -1059,7 +1067,7 @@ describe("InFlightItem", () => {
     const item = makeFlightItem();
     const originator = makeFlightAgent(PLAYER);
     const flight = new InFlightItem(item, EAST, originator);
-    const nextCell = makeFlightCell(1, 0, {}, { terrain: null, agent: makeFlightAgent(0) });
+    const nextCell = makeFlightCell(1, 0, {}, { agent: makeFlightAgent(0) });
     const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
     flight.onFrame(makeFlightEvent(), cell, 0);
     expect(item.onHit).toHaveBeenCalled();
@@ -1068,7 +1076,7 @@ describe("InFlightItem", () => {
   it("calls item.onHit when the hit agent is the player", () => {
     const item = makeFlightItem();
     const flight = new InFlightItem(item, EAST, makeFlightAgent(0));
-    const nextCell = makeFlightCell(1, 0, {}, { terrain: null, agent: makeFlightAgent(PLAYER) });
+    const nextCell = makeFlightCell(1, 0, {}, { agent: makeFlightAgent(PLAYER) });
     const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
     flight.onFrame(makeFlightEvent(), cell, 0);
     expect(item.onHit).toHaveBeenCalled();
@@ -1078,7 +1086,7 @@ describe("InFlightItem", () => {
     const item = makeFlightItem();
     const originator = makeFlightAgent(0);
     const flight = new InFlightItem(item, EAST, originator);
-    const nextCell = makeFlightCell(1, 0, {}, { terrain: null, agent: makeFlightAgent(0) });
+    const nextCell = makeFlightCell(1, 0, {}, { agent: makeFlightAgent(0) });
     const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
     flight.onFrame(makeFlightEvent(), cell, 0);
     expect(item.onHit).not.toHaveBeenCalled();
@@ -1089,7 +1097,7 @@ describe("InFlightItem", () => {
     const originator = makeFlightAgent(AMMO_ENLIVENER);
     const flight = new InFlightItem(item, EAST, originator);
     const agent = makeFlightAgent(0); // neither side is the player
-    const nextCell = makeFlightCell(1, 0, {}, { terrain: null, agent });
+    const nextCell = makeFlightCell(1, 0, {}, { agent });
     const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
     flight.onFrame(makeFlightEvent(), cell, 0);
     expect(item.onHit).toHaveBeenCalled();
@@ -1099,7 +1107,7 @@ describe("InFlightItem", () => {
     const item = makeFlightItem();
     const agent = makeFlightAgent(PLAYER);
     const flight = new InFlightItem(item, EAST, agent); // agent IS originator
-    const nextCell = makeFlightCell(1, 0, {}, { terrain: null, agent });
+    const nextCell = makeFlightCell(1, 0, {}, { agent });
     const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
     flight.onFrame(makeFlightEvent(), cell, 0);
     expect(item.onHit).not.toHaveBeenCalled();
@@ -1111,7 +1119,7 @@ describe("InFlightItem", () => {
     const deadCell = makeFlightCell(2, 2);
     const interceptor = makeFlightAgent(0);
     interceptor.onHitByItem = vi.fn((ev) => ev.kill(deadCell, deadAgent));
-    const nextCell = makeFlightCell(1, 0, {}, { terrain: null, agent: interceptor });
+    const nextCell = makeFlightCell(1, 0, {}, { agent: interceptor });
     const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
     flight.onFrame(makeFlightEvent(), cell, 0);
     expect(deadAgent.onDie).toHaveBeenCalled();
@@ -1121,7 +1129,7 @@ describe("InFlightItem", () => {
   it("keeps flying through a PENETRABLE agent", () => {
     const flight = new InFlightItem(makeFlightItem(), EAST, makeFlightAgent(0));
     const agent = makeFlightAgent(PENETRABLE);
-    const nextCell = makeFlightCell(1, 0, {}, { terrain: null, agent });
+    const nextCell = makeFlightCell(1, 0, {}, { agent });
     const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
     flight.onFrame(makeFlightEvent(), cell, 0);
     expect(nextCell.addEffect).toHaveBeenCalledWith(flight);
@@ -1132,7 +1140,7 @@ describe("InFlightItem", () => {
     const originator = makeFlightAgent(PLAYER);
     const flight = new InFlightItem(item, EAST, originator);
     const agent = makeFlightAgent(PENETRABLE);
-    const nextCell = makeFlightCell(1, 0, {}, { terrain: null, agent });
+    const nextCell = makeFlightCell(1, 0, {}, { agent });
     const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
     flight.onFrame(makeFlightEvent(), cell, 0);
     expect(agent.onHitByItem).toHaveBeenCalled();

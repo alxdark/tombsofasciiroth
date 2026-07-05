@@ -137,7 +137,7 @@ describe("buildBoard", () => {
     Registry.get.mockReturnValue(testTerrain);
     const diagram = ["#" + " ".repeat(COLUMNS - 1)];
     const { board } = buildBoard(
-      makeData({ diagram, terrain: { "#": "Wall" } }),
+      makeData({ diagram, terrain: { "#": "Wall", " ": "Floor" } }),
       "path",
     );
     expect(Registry.get).toHaveBeenCalledWith("Wall");
@@ -154,35 +154,35 @@ describe("buildBoard", () => {
       " ".repeat(3) + "#" + " ".repeat(COLUMNS - 4),
     ];
     const { board } = buildBoard(
-      makeData({ diagram, terrain: { "#": "Wall" } }),
+      makeData({ diagram, terrain: { "#": "Wall", " ": "Floor" } }),
       "path",
     );
     expect(board.cells[3][2].terrain).toBe(testTerrain);
   });
 
-  it("skips diagram char not present in terrainMap", () => {
+  it("throws when a diagram char is not present in terrainMap", () => {
     const diagram = ["X" + " ".repeat(COLUMNS - 1)];
-    const { board } = buildBoard(makeData({ diagram, terrain: {} }), "path");
+    expect(() =>
+      buildBoard(makeData({ diagram, terrain: {} }), "path"),
+    ).toThrow('Token "X" not mapped to a piece');
     expect(Registry.get).not.toHaveBeenCalled();
-    expect(board.cells[0][0].terrain).toBeNull();
   });
 
-  it("skips terrain key when Registry returns a non-Terrain piece", () => {
+  it("throws when Registry returns a non-Terrain piece for a terrain key", () => {
     Registry.get.mockReturnValue(testAgent);
     const diagram = ["#" + " ".repeat(COLUMNS - 1)];
-    const { board } = buildBoard(
-      makeData({ diagram, terrain: { "#": "SomeAgent" } }),
-      "path",
-    );
-    expect(board.cells[0][0].terrain).toBeNull();
+    expect(() =>
+      buildBoard(
+        makeData({ diagram, terrain: { "#": "SomeAgent" } }),
+        "path",
+      ),
+    ).toThrow("The key SomeAgent is not a valid terrain.");
   });
 
   it("handles missing diagram gracefully (no diagram key)", () => {
     const data = makeData({ diagram: undefined });
     expect(() => buildBoard(data, "path")).not.toThrow();
   });
-
-  // ── piece placement from pieces array ──────────────────────────────────────
 
   it("places an agent from the pieces array", () => {
     Registry.get.mockReturnValue(testAgent);

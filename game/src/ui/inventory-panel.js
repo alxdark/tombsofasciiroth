@@ -26,7 +26,10 @@ export function initInventoryPanel() {
         const ammoName = entry.piece.getAmmoType().name.toLowerCase() + "s";
         label += ` (${entry.ammo} ${ammoName})`;
       }
-      li.textContent = label;
+      const sym = entry.piece.symbol;
+      const fg = sym?.getColor(false)?.hex ?? "inherit";
+      const bg = sym?.getBackground(false)?.hex ?? "transparent";
+      li.innerHTML = `<span class="item-label"><span class="s" style="color:${fg};background-color:${bg}">${sym?.entity ?? "?"}</span> ${label}</span>`;
       if (bag.isSelected(entry)) {
         li.classList.add("selected");
       }

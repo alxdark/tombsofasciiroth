@@ -277,7 +277,7 @@ export class Board {
     for (let x = 0; x < COLUMNS; x++) {
       for (let y = 0; y < ROWS; y++) {
         const cell = this.cells[x][y];
-        cell.terrain?.onColorEvent(event, color, cell);
+        cell.terrain.onColorEvent(event, color, cell);
         cell.agent?.onColorEvent(event, color, cell);
       }
     }

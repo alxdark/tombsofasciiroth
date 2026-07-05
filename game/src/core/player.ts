@@ -1,30 +1,26 @@
 import { Agent } from "./agent.ts";
-import { Item } from "./item.ts";
-import { GameEvent } from "./event.ts";
-import { events } from "./events.ts";
 import { Color, GREEN, RED, NONE } from "./color.ts";
+import { events } from "./events.ts";
+import { GameEvent } from "./event.ts";
+import { hasAmmo, MirrorShield, Parabullet, Stoneray } from "../pieces/items/items.ts";
+import { Item } from "./item.ts";
 import { Sym } from "./sym.ts";
-import { hasAmmo, HasAmmo, MirrorShield, Parabullet, Stoneray } from "../pieces/items/items.ts";
 import {
-  PLAYER,
+  getFlag,
   NOT_EDITABLE,
   ORGANIC,
-  WEAK,
+  PLAYER,
   POISONED,
+  WEAK,
   WEAPON,
-  getFlag,
 } from "./flags.ts";
-// game is imported lazily to avoid circular dep issues at module init time
-import { game } from "./game.ts";
-import { Fade } from "../pieces/effects/effects.ts";
+import { Board } from "./board.ts";
 import { Cell } from "./cell.ts";
 import { Direction } from "./direction.ts";
-import { Board } from "./board.ts";
-import { Piece } from "./piece.ts";
+import { Fade } from "../pieces/effects/effects.ts";
+import { game } from "./game.ts";
 
 export const MAX_HEALTH = 255;
-
-// ── EmptyHanded (the "no item" sentinel) ─────────────────────────────────────
 
 class EmptyHanded extends Item {
   constructor() {

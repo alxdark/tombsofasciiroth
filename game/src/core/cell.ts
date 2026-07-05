@@ -27,7 +27,7 @@ export class Cell {
   board: Board;
   x: number;
   y: number;
-  terrain: Terrain | null;
+  terrain!: Terrain;
   agent: Agent | null;
   items: Item[];
   effects: Effect[];
@@ -41,7 +41,6 @@ export class Cell {
     this.board = board;
     this.x = x;
     this.y = y;
-    this.terrain = null;
     this.agent = null;
     this.items = [];
     this.effects = [];
@@ -317,7 +316,7 @@ export class Cell {
     this.board.visitRange(this, 4, true, (cell) => {
       const dx = cell.x - origin.x;
       const dy = cell.y - origin.y;
-      if (cell.terrain?.is(PENETRABLE) && Math.sqrt(dx * dx + dy * dy) <= 2.5) {
+      if (cell.terrain.is(PENETRABLE) && Math.sqrt(dx * dx + dy * dy) <= 2.5) {
         cell.addEffect(cloud);
       }
       return true;

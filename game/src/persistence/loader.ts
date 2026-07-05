@@ -55,19 +55,26 @@ export function buildBoard(data: any, boardPath: string): SaveFile {
   board.folder = data.folder ?? null;
   board.boardID = boardPath;
 
-  // Parse diagram: diagram[y][x] gives the char for cell (x, y)
+  // Parse diagram: diagram[y][x] gives the char for cell (x, y). Rows/columns
+  // with no data are left untouched (used by tests that don't care about
+  // terrain), but a character that IS present must resolve to real terrain —
+  // an unmapped or mistyped token means the scenario file is malformed.
   const terrainMap = data.terrain ?? {};
   for (let y = 0; y < ROWS; y++) {
-    const row = data.diagram?.[y] ?? "";
+    const row = data.diagram?.[y];
+    if (row == null) continue;
     for (let x = 0; x < COLUMNS; x++) {
-      const ch = row[x] ?? " ";
+      const ch = row[x];
+      if (ch == null) continue;
       const terrainKey = terrainMap[ch];
-      if (terrainKey) {
-        const piece = Registry.get(terrainKey);
-        if (piece instanceof Terrain) {
-          board.cells[x][y].setTerrain(piece);
-        }
+      if (!terrainKey) {
+        throw new Error(`Token "${ch}" not mapped to a piece`);
       }
+      const piece = Registry.get(terrainKey);
+      if (!(piece instanceof Terrain)) {
+        throw new Error(`The key ${terrainKey} is not a valid terrain.`);
+      }
+      board.cells[x][y].setTerrain(piece);
     }
   }
 

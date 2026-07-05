@@ -91,8 +91,8 @@ describe("Cell", () => {
       expect(cell.getApparentTerrain()).toBe(floor);
     });
 
-    it("returns null when no terrain is set", () => {
-      expect(board.getCellAt(0, 0).getApparentTerrain()).toBeNull();
+    it("returns undefined when no terrain is set", () => {
+      expect(board.getCellAt(0, 0).getApparentTerrain()).toBeUndefined();
     });
   });
 
@@ -424,7 +424,19 @@ describe("Cell", () => {
       Registry.reset();
     });
 
+    // createCloud visits a 7x7 box around the origin; every visited cell
+    // must have terrain per the Cell invariant, so give the whole box a
+    // non-penetrable default before tests set up their specific cells.
+    function fillSurroundingTerrain() {
+      for (let x = 2; x <= 8; x++) {
+        for (let y = 2; y <= 8; y++) {
+          board.getCellAt(x, y).setTerrain(new Floor("Floor", 0, NONE, dot));
+        }
+      }
+    }
+
     it("adds the cloud effect to nearby penetrable cells within range", () => {
+      fillSurroundingTerrain();
       board
         .getCellAt(5, 5)
         .setTerrain(new Floor("Floor", TRAVERSABLE | PENETRABLE, NONE, dot));
@@ -437,6 +449,7 @@ describe("Cell", () => {
     });
 
     it("does not add the cloud to non-penetrable cells", () => {
+      fillSurroundingTerrain();
       board
         .getCellAt(5, 5)
         .setTerrain(new Floor("Floor", TRAVERSABLE | PENETRABLE, NONE, dot));
@@ -446,6 +459,7 @@ describe("Cell", () => {
     });
 
     it("does not add the cloud beyond a radius of 2.5", () => {
+      fillSurroundingTerrain();
       board
         .getCellAt(5, 5)
         .setTerrain(new Floor("Floor", TRAVERSABLE | PENETRABLE, NONE, dot));
