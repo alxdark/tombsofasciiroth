@@ -124,6 +124,7 @@ function makeEvent(overrides = {}) {
     },
     board: makeBoard(),
     player: null,
+    game: { teleport: vi.fn() },
     ...overrides,
   };
 }
@@ -147,7 +148,6 @@ function makePlayer(opts = {}) {
     add: vi.fn(),
     remove: vi.fn(),
     changeHealth: vi.fn(() => 1),
-    teleport: vi.fn(),
     getCurrentCell: vi.fn(() => null),
     ...(opts.extra ?? {}),
   };
@@ -1875,7 +1875,7 @@ describe("Pylon", () => {
       const pylon = new Pylon(RED, ON, "board1", 3, 7);
       const event = makeEvent();
       pylon.onEnter(event, player, makeCell(), NORTH);
-      expect(player.teleport).toHaveBeenCalledWith(
+      expect(event.game.teleport).toHaveBeenCalledWith(
         event,
         NORTH,
         "board1",
@@ -1892,7 +1892,7 @@ describe("Pylon", () => {
       const pylon = new Pylon(RED, ON, "board1", 3, 7);
       const event = makeEvent();
       pylon.onEnter(event, player, makeCell(), DIR_NONE);
-      expect(player.teleport).not.toHaveBeenCalled();
+      expect(event.game.teleport).not.toHaveBeenCalled();
     });
 
   });

@@ -25,7 +25,7 @@ import {
   ADJ_DIRECTIONS,
   Direction,
 } from "./direction.ts";
-import { InFlightItem, Hit } from "../pieces/effects/effects.ts";
+import { InFlightItem, Hit, Fade } from "../pieces/effects/effects.ts";
 import {
   findPathToTarget,
   getDirectionToCell,
@@ -489,7 +489,7 @@ export class Game {
 
   /**
    * Teleport the player to a specific board and position.
-   * Called by Player.teleport() after the fade animation completes.
+   * Called by Game.teleport() after the fade animation completes.
    * Mirrors Java Game.teleport(): saves current board, loads target, places player.
    */
   async teleportTo(boardID: string, x: number, y: number) {
@@ -782,6 +782,25 @@ export class Game {
       const agentEvent = new GameEvent(this.player, board, this);
       agent.onTurn(agentEvent, board, cell);
     }
+  }
+
+  /**
+   * Called by Teleporter (and similar terrain) when the player steps on it.
+   * Mirrors Java Player.teleport(): cancels the enter event, removes the player
+   * from the current cell, plays a Fade animation on the adjacent cell in the
+   * movement direction, then calls Game.teleportTo() when the fade completes.
+   */
+  teleport(event: GameEvent, dir: Direction, boardID: string, x: number, y: number) {
+    event.cancel();
+    const currentCell = event.board.getCurrentCell();
+    currentCell.removeAgent(event.player);
+    const adjCell =
+      event.board.getAdjacentCell(currentCell.x, currentCell.y, dir) ??
+      currentCell;
+    const fade = new Fade(event.player.symbol, () => game.teleportTo(boardID, x, y));
+    adjCell.addEffect(fade);
+    event.board.notifyCellChange(currentCell);
+    event.board.notifyCellChange(adjCell);
   }
 
   async save(slotName: string) {

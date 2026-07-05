@@ -925,7 +925,7 @@ export class Pylon extends Terrain implements Animated {
     } else if (dir !== DIR_NONE) {
       // dir is Direction.NONE when landing on the pylon (e.g. arriving via
       // teleport), which is when we don't want to teleport again.
-      player.teleport(event, dir, this.#boardID, this.#x, this.#y);
+      event.game.teleport(event, dir, this.#boardID, this.#x, this.#y);
     }
   }
   onExit(_event: GameEvent, player: Player, cell: Cell, dir: Direction) {

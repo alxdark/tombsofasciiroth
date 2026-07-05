@@ -1612,6 +1612,31 @@ describe("_navigateBoard", () => {
   });
 });
 
+// ── teleport ──────────────────────────────────────────────────────────────────
+
+describe("teleport", () => {
+  it("removes agent from cell and queues fade when board is present", () => {
+    const removeAgent = vi.fn();
+    const addEffect = vi.fn();
+    const notifyCellChange = vi.fn();
+    const currentCell = { x: 2, y: 3, removeAgent };
+    const adjCell = { addEffect };
+    const mockBoard = makeBoard({
+      getCurrentCell: () => currentCell,
+      getAdjacentCell: () => adjCell,
+      notifyCellChange,
+    });
+    const player = makePlayer({ symbol: Sym.of("@", NONE) });
+    const event = new GameEvent(player, mockBoard, game);
+    game.teleport(event, NORTH, "board2", 5, 5);
+    expect(event.isCancelled).toBe(true);
+    expect(removeAgent).toHaveBeenCalledWith(player);
+    expect(addEffect).toHaveBeenCalled();
+    expect(notifyCellChange).toHaveBeenCalledWith(currentCell);
+    expect(notifyCellChange).toHaveBeenCalledWith(adjCell);
+  });
+});
+
 // ── teleportTo ────────────────────────────────────────────────────────────────
 
 describe("teleportTo", () => {

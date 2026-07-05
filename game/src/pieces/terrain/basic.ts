@@ -906,7 +906,7 @@ export class Teleporter extends Terrain implements Animated {
     return true;
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    player.teleport(event, dir, this.boardID, this.x, this.y);
+    event.game.teleport(event, dir, this.boardID, this.x, this.y);
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     cell.animTerrainSymbol = Teleporter.SYMBOLS[frame % 4];
@@ -1646,7 +1646,7 @@ export class EuclideanTransporter extends Terrain implements Animated {
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (this.etState.isOn()) {
-      player.teleport(event, dir, this.#etBoardID, this.#etX, this.#etY);
+      event.game.teleport(event, dir, this.#etBoardID, this.#etX, this.#etY);
     } else {
       events.fireMessage(cell, "You're standing on a complex device");
     }

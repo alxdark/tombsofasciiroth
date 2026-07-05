@@ -127,6 +127,7 @@ function makeEvent(overrides = {}) {
     isCancelled: () => false,
     board: makeBoard(),
     player: null,
+    game: { teleport: vi.fn() },
     ...overrides,
   };
 }
@@ -152,7 +153,6 @@ function makePlayer(opts = {}) {
     add: vi.fn(),
     remove: vi.fn(),
     changeHealth: vi.fn((delta) => (delta === 0 ? (opts.hp ?? 100) : 0)),
-    teleport: vi.fn(),
     getCurrentCell: vi.fn(() => null),
     ...opts.extra,
   };
@@ -840,11 +840,11 @@ describe("Teleporter", () => {
     tel = Registry.get("Teleporter|myboard|3|7");
   });
 
-  it("onEnter calls player.teleport", () => {
+  it("onEnter calls game.teleport", () => {
     const player = makePlayer();
     const event = makeEvent();
     tel.onEnter(event, player, makeCell(), NORTH);
-    expect(player.teleport).toHaveBeenCalledWith(event, NORTH, "myboard", 3, 7);
+    expect(event.game.teleport).toHaveBeenCalledWith(event, NORTH, "myboard", 3, 7);
   });
 
   it("onFrame cycles through 4 symbols", () => {
@@ -1813,7 +1813,7 @@ describe("EuclideanTransporter", () => {
     const player = makePlayer();
     const event = makeEvent();
     etOn.onEnter(event, player, makeCell(), NORTH);
-    expect(player.teleport).toHaveBeenCalledWith(
+    expect(event.game.teleport).toHaveBeenCalledWith(
       event,
       NORTH,
       "myboard",
@@ -1826,12 +1826,13 @@ describe("EuclideanTransporter", () => {
     const messageSpy = vi.spyOn(events, "fireMessage");
     const player = makePlayer();
     const cell = makeCell();
-    etOff.onEnter(makeEvent(), player, cell, NORTH);
+    const event = makeEvent();
+    etOff.onEnter(event, player, cell, NORTH);
     expect(messageSpy).toHaveBeenCalledWith(
       cell,
       expect.stringContaining("complex device"),
     );
-    expect(player.teleport).not.toHaveBeenCalled();
+    expect(event.game.teleport).not.toHaveBeenCalled();
   });
 
   it("onAgentEnter ON cancels", () => {

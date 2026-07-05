@@ -495,25 +495,6 @@ export class Player extends Agent {
   }
 
   /**
-   * Called by Teleporter (and similar terrain) when the player steps on it.
-   * Mirrors Java Player.teleport(): cancels the enter event, removes the player
-   * from the current cell, plays a Fade animation on the adjacent cell in the
-   * movement direction, then calls Game.teleportTo() when the fade completes.
-   */
-  teleport(event: GameEvent, dir: Direction, boardID: string, x: number, y: number) {
-    event.cancel();
-    const currentCell = event.board.getCurrentCell();
-    currentCell.removeAgent(this);
-    const adjCell =
-      event.board.getAdjacentCell(currentCell.x, currentCell.y, dir) ??
-      currentCell;
-    const fade = new Fade(this.symbol, () => game.teleportTo(boardID, x, y));
-    adjCell.addEffect(fade);
-    event.board.notifyCellChange(currentCell);
-    event.board.notifyCellChange(adjCell);
-  }
-
-  /**
    * Called each animation tick. Counts down the damage/heal flash and
    * triggers a re-render when they expire.
    */
@@ -528,8 +509,6 @@ export class Player extends Agent {
 
   /**
    * Test a resistance flag with a 15% chance of losing it permanently.
-   * @param {number} resistance  flag constant (e.g. FIRE_RESISTANT)
-   * @returns {boolean}
    */
   testResistance(resistance: number) {
     if (this.is(resistance)) {
