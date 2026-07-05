@@ -261,19 +261,19 @@ export class ResistancesCloud extends Effect {
         const player = event.player;
         if (player.is(THEFT_RESISTANT)) {
           player.remove(THEFT_RESISTANT);
-          events.fireMessage(cell, "Theft resistance is gone.");
+          events.fireMessage("Theft resistance is gone.", cell);
         }
         if (player.is(POISON_RESISTANT)) {
           player.remove(POISON_RESISTANT);
-          events.fireMessage(cell, "Poison resistance is gone.");
+          events.fireMessage("Poison resistance is gone.", cell);
         }
         if (player.is(PARALYSIS_RESISTANT)) {
           player.remove(PARALYSIS_RESISTANT);
-          events.fireMessage(cell, "Paralysis resistance is gone.");
+          events.fireMessage("Paralysis resistance is gone.", cell);
         }
         if (player.is(STONING_RESISTANT)) {
           player.remove(STONING_RESISTANT);
-          events.fireMessage(cell, "Resistance to stoning gone.");
+          events.fireMessage("Resistance to stoning gone.", cell);
         }
       }
     } else {

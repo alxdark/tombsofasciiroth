@@ -553,7 +553,7 @@ export class Player extends Agent {
       const old = this.health;
       this.changeHealth(-amount); // negative delta = heal
       const gained = this.health - old;
-      events.fireMessage(cell, `Healed ${gained} points.`);
+      events.fireMessage(`Healed ${gained} points.`, cell);
       this.bag.remove(healer);
     }
   }
@@ -588,11 +588,7 @@ export class Player extends Agent {
           cell.addItem(entry.piece);
         }
       }
-      // TODO: inconsistent signature with cancelWithMessage
-      events.fireMessage(
-        cell,
-        "You are weak; you can only hold one item at a time",
-      );
+      events.fireMessage("You are weak; you can only hold one item at a time", cell);
     }
   }
 

@@ -340,7 +340,7 @@ export class Cell {
           cell.addItem(item);
         }
       } else {
-        events.fireMessage(cell, `The ${containerName} is empty`);
+        events.fireMessage(`The ${containerName} is empty`, cell);
       }
     });
     this.addEffect(openEffect);

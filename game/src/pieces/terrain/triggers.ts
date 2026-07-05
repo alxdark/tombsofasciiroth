@@ -36,7 +36,7 @@ export class Trigger extends Decorator {
     }
     event.board.fireColorEvent(event, this.color, cell);
     if (this.message) {
-      events.fireMessage(cell, this.message);
+      events.fireMessage(this.message, cell);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {

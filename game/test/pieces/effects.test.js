@@ -538,8 +538,7 @@ describe("ResistancesCloud", () => {
 
     expect(player.remove).toHaveBeenCalledWith(THEFT_RESISTANT);
     expect(events.fireMessage).toHaveBeenCalledWith(
-      cell,
-      "Theft resistance is gone.",
+      "Theft resistance is gone.", cell
     );
   });
 
@@ -555,8 +554,7 @@ describe("ResistancesCloud", () => {
 
     expect(player.remove).toHaveBeenCalledWith(POISON_RESISTANT);
     expect(events.fireMessage).toHaveBeenCalledWith(
-      cell,
-      "Poison resistance is gone.",
+      "Poison resistance is gone.", cell
     );
   });
 
@@ -572,8 +570,7 @@ describe("ResistancesCloud", () => {
 
     expect(player.remove).toHaveBeenCalledWith(PARALYSIS_RESISTANT);
     expect(events.fireMessage).toHaveBeenCalledWith(
-      cell,
-      "Paralysis resistance is gone.",
+      "Paralysis resistance is gone.", cell
     );
   });
 
@@ -589,8 +586,7 @@ describe("ResistancesCloud", () => {
 
     expect(player.remove).toHaveBeenCalledWith(STONING_RESISTANT);
     expect(events.fireMessage).toHaveBeenCalledWith(
-      cell,
-      "Resistance to stoning gone.",
+      "Resistance to stoning gone.", cell
     );
   });
 

@@ -174,8 +174,8 @@ describe("Ocean", () => {
       const messageSpy = vi.spyOn(events, "fireMessage");
       ocean.onEnter(event, player, cell, null);
       expect(messageSpy).toHaveBeenCalledWith(
-        cell,
         "You can breathe underwater with the ring on, but the cold, the dark and the pressure are too much to continue",
+        cell,
       );
     });
 
@@ -187,8 +187,8 @@ describe("Ocean", () => {
       const messageSpy = vi.spyOn(events, "fireMessage");
       ocean.onEnter(event, player, cell, null);
       expect(messageSpy).toHaveBeenCalledWith(
-        cell,
         "The cold, the dark, and the pressure are too much for you.",
+        cell,
       );
     });
 
@@ -291,8 +291,8 @@ describe("Mud", () => {
       mud.onExit(event, player, cell, null);
       expect(event.cancel).toHaveBeenCalledOnce();
       expect(messageSpy).toHaveBeenCalledWith(
-        cell,
         "You are stuck in the mud!",
+        cell,
       );
     });
 
@@ -318,8 +318,8 @@ describe("Mud", () => {
       mud.onExit(event, player, cell, null);
       expect(event.cancel).toHaveBeenCalledOnce();
       expect(messageSpy).toHaveBeenCalledWith(
-        cell,
         "You are stuck in the mud!",
+        cell,
       );
     });
   });
@@ -393,8 +393,8 @@ describe("ShallowSwamp", () => {
       ss.onExit(event, {}, cell, null);
       expect(event.cancel).toHaveBeenCalledOnce();
       expect(messageSpy).toHaveBeenCalledWith(
-        cell,
         "You are stuck in the swamp!",
+        cell,
       );
     });
 
@@ -447,8 +447,8 @@ describe("Swamp", () => {
       swamp.onExit(event, {}, cell, null);
       expect(event.cancel).toHaveBeenCalledOnce();
       expect(messageSpy).toHaveBeenCalledWith(
-        cell,
         "You are stuck in the swamp!",
+        cell,
       );
     });
 

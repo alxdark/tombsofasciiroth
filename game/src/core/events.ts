@@ -110,7 +110,7 @@ class Events {
   fireFlagsChanged(agent: Agent) {
     for (const fn of this.#flagsChanged) fn(agent);
   }
-  fireMessage(cell: Cell, message: string) {
+  fireMessage(message: string, cell: Cell) {
     for (const fn of this.#message) fn(cell, message);
   }
   fireModalMessage(message: string) {

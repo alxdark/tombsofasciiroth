@@ -53,7 +53,7 @@ describe("events bus", () => {
       receivedCell = c;
       receivedMsg = m;
     });
-    events.fireMessage(cell, "Hello");
+    events.fireMessage("Hello", cell);
     expect(receivedCell).toBe(cell);
     expect(receivedMsg).toBe("Hello");
   });
@@ -91,6 +91,6 @@ describe("events bus", () => {
   it("no listeners registered does not throw", () => {
     expect(() => events.fireGamePaused()).not.toThrow();
     expect(() => events.firePlayerChanged(null)).not.toThrow();
-    expect(() => events.fireMessage(null, "test")).not.toThrow();
+    expect(() => events.fireMessage("test", null)).not.toThrow();
   });
 });

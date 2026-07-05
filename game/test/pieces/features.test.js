@@ -475,7 +475,7 @@ describe("Gate", () => {
         OFF,
       );
       expect(event.cancel).toHaveBeenCalled();
-      expect(messageSpy).toHaveBeenCalledWith(cell, "You open the gate");
+      expect(messageSpy).toHaveBeenCalledWith("You open the gate", cell);
     });
 
     it("ON + cardinal → no cancel, no toggle", () => {
@@ -643,8 +643,8 @@ describe("StairsUp", () => {
     const cell = makeCell();
     stairs.onEnter(makeEvent(), null, cell, NORTH);
     expect(messageSpy).toHaveBeenCalledWith(
-      cell,
       expect.stringContaining("up"),
+      cell,
     );
   });
 
@@ -690,8 +690,8 @@ describe("StairsDown", () => {
     const cell = makeCell();
     stairs.onEnter(makeEvent(), null, cell, NORTH);
     expect(messageSpy).toHaveBeenCalledWith(
-      cell,
       expect.stringContaining("down"),
+      cell,
     );
   });
 
@@ -746,8 +746,8 @@ describe("CaveEntrance", () => {
       NORTH,
     );
     expect(messageSpy).toHaveBeenCalledWith(
-      cell,
       expect.stringContaining("enter"),
+      cell,
     );
   });
 
@@ -761,8 +761,8 @@ describe("CaveEntrance", () => {
       NORTH,
     );
     expect(messageSpy).toHaveBeenCalledWith(
-      cell,
       expect.stringContaining("exit"),
+      cell,
     );
   });
 
@@ -861,8 +861,8 @@ describe("Chest", () => {
       const event = makeEvent();
       chest.onEnter(event, player, cell, NORTH);
       expect(messageSpy).toHaveBeenCalledWith(
-        cell,
         expect.stringContaining("color"),
+        cell,
       );
       expect(event.cancel).toHaveBeenCalled();
     });
@@ -875,8 +875,8 @@ describe("Chest", () => {
       const event = makeEvent();
       chest.onEnter(event, player, cell, NORTH);
       expect(messageSpy).toHaveBeenCalledWith(
-        cell,
         expect.stringContaining("chest"),
+        cell,
       );
       expect(event.cancel).toHaveBeenCalled();
     });
@@ -1002,8 +1002,8 @@ describe("Crate", () => {
       const event = makeEvent();
       crate.onEnter(event, player, cell, NORTH);
       expect(messageSpy).toHaveBeenCalledWith(
-        cell,
         expect.stringContaining("crate"),
+        cell,
       );
       expect(event.cancel).toHaveBeenCalled();
     });
@@ -1067,8 +1067,7 @@ describe("Urn", () => {
       vi.spyOn(events, "fireMessage");
       urn.onEnter(event, makePlayer(), cell, NORTH);
       expect(events.fireMessage).toHaveBeenCalledWith(
-        cell,
-        "The urn is too large",
+        "The urn is too large", cell
       );
       expect(cell.addEffect).not.toHaveBeenCalled();
       expect(event.cancel).toHaveBeenCalled();
@@ -1083,8 +1082,7 @@ describe("Urn", () => {
       vi.spyOn(events, "fireMessage");
       urn.onEnter(event, player, cell, NORTH);
       expect(events.fireMessage).toHaveBeenCalledWith(
-        cell,
-        "You smash open the urn",
+        "You smash open the urn", cell
       );
       expect(cell.addEffect).toHaveBeenCalledWith(expect.any(Smash));
       expect(cell.setTerrain).toHaveBeenCalled();
@@ -1194,8 +1192,8 @@ describe("Switch", () => {
       sw.onEnter(event, null, cell, NORTHEAST);
       expect(event.cancel).toHaveBeenCalled();
       expect(messageSpy).toHaveBeenCalledWith(
-        cell,
         expect.stringContaining("square on"),
+        cell,
       );
       expect(TerrainUtils.toggleCellState).not.toHaveBeenCalled();
     });
@@ -1286,8 +1284,8 @@ describe("KeySwitch", () => {
       const cell = makeCell();
       ks.onEnter(event, makePlayer(), cell, NORTHEAST);
       expect(messageSpy).toHaveBeenCalledWith(
-        cell,
         expect.stringContaining("square on"),
+        cell,
       );
       expect(TerrainUtils.toggleCellState).not.toHaveBeenCalled();
     });
@@ -1313,8 +1311,8 @@ describe("KeySwitch", () => {
       const event = makeEvent();
       ks.onEnter(event, player, makeCell(), NORTH);
       expect(messageSpy).toHaveBeenCalledWith(
-        expect.anything(),
         "That key is the wrong color",
+        expect.anything(),
       );
       expect(TerrainUtils.toggleCellState).not.toHaveBeenCalled();
     });
@@ -1326,8 +1324,8 @@ describe("KeySwitch", () => {
       const event = makeEvent();
       ks.onEnter(event, player, makeCell(), NORTH);
       expect(messageSpy).toHaveBeenCalledWith(
-        expect.anything(),
         "This switch requires a key to operate",
+        expect.anything(),
       );
       expect(TerrainUtils.toggleCellState).not.toHaveBeenCalled();
     });
@@ -1601,8 +1599,8 @@ describe("Bookshelf", () => {
       const event = makeEvent();
       shelf.onEnter(event, makePlayer(), cell, NORTH);
       expect(messageSpy).toHaveBeenCalledWith(
-        cell,
         expect.stringContaining("nothing"),
+        cell,
       );
       expect(event.cancel).toHaveBeenCalled();
     });
@@ -1732,8 +1730,8 @@ describe("Pit", () => {
       expect(prevCell.removeAgent).toHaveBeenCalledWith(boulder);
       expect(cell.setTerrain).toHaveBeenCalled();
       expect(messageSpy).toHaveBeenCalledWith(
-        cell,
         expect.stringContaining("boulder"),
+        cell,
       );
     });
 
@@ -1746,8 +1744,8 @@ describe("Pit", () => {
       pit.onAgentEnter(event, slider, cell, NORTH);
       expect(prevCell.removeAgent).toHaveBeenCalledWith(slider);
       expect(messageSpy).toHaveBeenCalledWith(
-        cell,
         expect.stringContaining("slider"),
+        cell,
       );
     });
 
@@ -1760,8 +1758,8 @@ describe("Pit", () => {
       pit.onAgentEnter(event, pusher, cell, NORTH);
       expect(prevCell.removeAgent).toHaveBeenCalledWith(pusher);
       expect(messageSpy).toHaveBeenCalledWith(
-        cell,
         "The pushable falls through the pit",
+        cell,
       );
     });
 

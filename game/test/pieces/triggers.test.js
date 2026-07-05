@@ -125,7 +125,7 @@ describe("Trigger", () => {
     const event = makeEvent({ board: cell.board });
     const spy = vi.spyOn(events, "fireMessage").mockReturnValue(undefined);
     t.onEnterInternal(event, makePlayer(), cell, null);
-    expect(spy).toHaveBeenCalledWith(cell, "Hello!");
+    expect(spy).toHaveBeenCalledWith("Hello!", cell);
   });
 
   it("does not fire a message when message is null", () => {
@@ -322,7 +322,7 @@ describe("TriggerIfNot", () => {
     const event = makeEvent({ board });
     const spy = vi.spyOn(events, "fireMessage").mockReturnValue(undefined);
     t.onEnterInternal(event, makePlayer(), cell, null);
-    expect(spy).toHaveBeenCalledWith(cell, "Welcome!");
+    expect(spy).toHaveBeenCalledWith("Welcome!", cell);
   });
 
   // SERIALIZER

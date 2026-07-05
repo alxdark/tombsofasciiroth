@@ -657,7 +657,7 @@ describe("Sign", () => {
     const sign = new Sign(new FloorTerrain(), "Hello World");
     const cell = makeCell();
     sign.onEnterInternal(makeEvent(), makePlayer(), cell, NORTH);
-    expect(messageSpy).toHaveBeenCalledWith(cell, "Hello World");
+    expect(messageSpy).toHaveBeenCalledWith("Hello World", cell);
   });
 
   it("has name Sign", () => {
@@ -1656,8 +1656,8 @@ describe("PitTrap", () => {
     expect(prevCell.removeAgent).toHaveBeenCalledWith(boulder);
     expect(cell.setTerrain).toHaveBeenCalled();
     expect(messageSpy).toHaveBeenCalledWith(
-      cell,
       expect.stringContaining("boulder"),
+      cell,
     );
   });
 

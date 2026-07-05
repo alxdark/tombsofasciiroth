@@ -257,7 +257,7 @@ export class Sign extends Decorator {
     this.message = message;
   }
   onEnterInternal(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    events.fireMessage(cell, this.message);
+    events.fireMessage(this.message, cell);
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain, message]: string[]) {
@@ -1035,14 +1035,13 @@ export class PitTrap extends Mimic {
       const prevCell = cell.getAdjacentCell(dir.reverse);
       prevCell?.removeAgent(agent);
       cell.setTerrain(Registry.terrain("Floor"));
-      events.fireMessage(cell, "The boulder fills a hidden pit!");
+      events.fireMessage("The boulder fills a hidden pit!", cell);
     } else if (agent instanceof Slider || agent instanceof Pusher) {
       const prevCell = cell.getAdjacentCell(dir.reverse);
       prevCell?.removeAgent(agent);
       cell.setTerrain(this.terrain); // reveal the pit
       events.fireMessage(
-        cell,
-        `The ${agent.name.toLowerCase()} falls through a hidden pit`,
+        `The ${agent.name.toLowerCase()} falls through a hidden pit`, cell
       );
     }
     // Regular agents walk right over hidden pits (no cancel, no action).

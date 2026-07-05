@@ -737,8 +737,8 @@ describe("WishingWell", () => {
     player.is = vi.fn((flag) => flag === POISONED);
     wellOn.onEnter(makeEvent(), player, makeCell(), NORTH);
     expect(messageSpy).toHaveBeenCalledWith(
-      expect.anything(),
       expect.stringContaining("poisoned"),
+      expect.anything(),
     );
     expect(player.remove).toHaveBeenCalledWith(POISONED);
     expect(TerrainUtils.toggleCellState).toHaveBeenCalled();
@@ -751,8 +751,8 @@ describe("WishingWell", () => {
     player.is = vi.fn((flag) => flag === WEAK);
     wellOn.onEnter(makeEvent(), player, makeCell(), NORTH);
     expect(messageSpy).toHaveBeenCalledWith(
-      expect.anything(),
       expect.stringContaining("weak"),
+      expect.anything(),
     );
     expect(player.remove).toHaveBeenCalledWith(WEAK);
     expect(TerrainUtils.toggleCellState).toHaveBeenCalled();
@@ -764,8 +764,8 @@ describe("WishingWell", () => {
     const player = makePlayer({ bag: makeBag(coin), hp: 50 });
     wellOn.onEnter(makeEvent(), player, makeCell(), NORTH);
     expect(messageSpy).toHaveBeenCalledWith(
-      expect.anything(),
       expect.stringContaining("healed"),
+      expect.anything(),
     );
     expect(TerrainUtils.toggleCellState).toHaveBeenCalled();
   });
@@ -776,8 +776,8 @@ describe("WishingWell", () => {
     const player = makePlayer({ bag: makeBag(coin), hp: MAX_HEALTH });
     wellOn.onEnter(makeEvent(), player, makeCell(), NORTH);
     expect(messageSpy).toHaveBeenCalledWith(
-      expect.anything(),
       expect.stringContaining("Nothing happens"),
+      expect.anything(),
     );
   });
 
@@ -787,8 +787,8 @@ describe("WishingWell", () => {
     const player = makePlayer({ bag: makeBag(coin) });
     wellOff.onEnter(makeEvent(), player, makeCell(), NORTH);
     expect(messageSpy).toHaveBeenCalledWith(
-      expect.anything(),
       expect.stringContaining("Nothing happens"),
+      expect.anything(),
     );
   });
 
@@ -798,8 +798,8 @@ describe("WishingWell", () => {
     const player = makePlayer({ bag: makeBag(rock) });
     wellOn.onEnter(makeEvent(), player, makeCell(), NORTH);
     expect(messageSpy).toHaveBeenCalledWith(
-      expect.anything(),
       expect.stringContaining("rock"),
+      expect.anything(),
     );
   });
 
@@ -809,8 +809,8 @@ describe("WishingWell", () => {
     const player = makePlayer({ bag: makeBag(item) });
     wellOn.onEnter(makeEvent(), player, makeCell(), NORTH);
     expect(messageSpy).toHaveBeenCalledWith(
-      expect.anything(),
       expect.stringContaining("coin"),
+      expect.anything(),
     );
   });
 
@@ -1529,8 +1529,8 @@ describe("FishPool", () => {
     fishPoolOn.onEnter(event, player, cell, NORTH);
     expect(bag.add).toHaveBeenCalledWith(fish);
     expect(messageSpy).toHaveBeenCalledWith(
-      expect.anything(),
       expect.stringContaining("fish"),
+      expect.anything(),
     );
     // Fish-catching itself never cancels the move — physical traversal is
     // gated generically by the AQUATIC flag (see Water/Ocean).
@@ -1669,8 +1669,8 @@ describe("EuclideanEngine", () => {
     const event = makeEvent({ board: makeBoard({ visit: vi.fn() }) });
     engineOff.onEnter(event, player, makeCell(), NORTH);
     expect(messageSpy).toHaveBeenCalledWith(
-      expect.anything(),
       expect.stringContaining("not the right color"),
+      expect.anything(),
     );
   });
 
@@ -1725,8 +1725,8 @@ describe("EuclideanEngine", () => {
     const event = makeEvent({ board: makeBoard({ visit }) });
     engineOff.onEnter(event, player, makeCell(), NORTH);
     expect(messageSpy).toHaveBeenCalledWith(
-      expect.anything(),
       expect.stringContaining("Euclidean Transporter"),
+      expect.anything(),
     );
   });
 
@@ -1829,8 +1829,8 @@ describe("EuclideanTransporter", () => {
     const event = makeEvent();
     etOff.onEnter(event, player, cell, NORTH);
     expect(messageSpy).toHaveBeenCalledWith(
-      cell,
       expect.stringContaining("complex device"),
+      cell,
     );
     expect(event.game.teleport).not.toHaveBeenCalled();
   });
@@ -1892,8 +1892,8 @@ describe("Exchanger", () => {
     const cell = makeCell({ getAdjacentCell: vi.fn(() => otherCell) });
     exchanger.onEnter(makeEvent(), player, cell, NORTH);
     expect(messageSpy).toHaveBeenCalledWith(
-      cell,
       expect.stringContaining("rocks"),
+      cell,
     );
   });
 
@@ -1986,8 +1986,8 @@ describe("VendingMachine", () => {
     const player = makePlayer({ bag: makeBag() });
     vm.onEnter(makeEvent(), player, cell, NORTH);
     expect(messageSpy).toHaveBeenCalledWith(
-      cell,
       expect.stringContaining("empty"),
+      cell,
     );
   });
 
@@ -2000,8 +2000,8 @@ describe("VendingMachine", () => {
     const player = makePlayer({ bag: makeBag() });
     vm.onEnter(makeEvent(), player, cell, NORTH);
     expect(messageSpy).toHaveBeenCalledWith(
-      cell,
       expect.stringContaining("3 gold coins"),
+      cell,
     );
   });
 
@@ -2020,8 +2020,8 @@ describe("VendingMachine", () => {
     expect(otherCell.removeItem).toHaveBeenCalledWith(item);
     expect(bag.add).toHaveBeenCalledWith(item);
     expect(messageSpy).toHaveBeenCalledWith(
-      cell,
       expect.stringContaining("purchase"),
+      cell,
     );
   });
 

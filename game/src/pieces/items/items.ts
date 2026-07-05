@@ -158,10 +158,10 @@ export class Chalk extends Item {
     const terrain = current.terrain;
     if (terrain === Registry.terrain("Floor")) {
       current.setTerrain(Registry.terrain("ChalkedFloor"));
-      events.fireMessage(current, "You mark the floor");
+      events.fireMessage("You mark the floor", current);
     } else if (terrain === Registry.terrain("ChalkedFloor")) {
       current.setTerrain(Registry.terrain("Floor"));
-      events.fireMessage(current, "You wipe the chalk off the floor");
+      events.fireMessage("You wipe the chalk off the floor", current);
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -371,8 +371,7 @@ export class PeachElixir extends Item {
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
     events.fireMessage(
-      cell,
-      "Delicious! (You can't be turned to stone, but the effect can wear off when used.)",
+      "Delicious! (You can't be turned to stone, but the effect can wear off when used.)", cell
     );
     event.player.add(STONING_RESISTANT);
     event.player.bag.remove(this);
@@ -396,8 +395,7 @@ export class CopperPill extends Item {
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
-    events.fireMessage(cell, "Is it healthy to swallow this much copper? (You can't be paralyzed, but the effect can wear off when used.)");
-
+    events.fireMessage("Is it healthy to swallow this much copper? (You can't be paralyzed, but the effect can wear off when used.)", cell);
     event.player.add(PARALYSIS_RESISTANT);
     event.player.bag.remove(this);
   }
@@ -521,7 +519,7 @@ function assessAmmo(event: GameEvent, weapon: Item, ammoItem: Item): Item | null
     return ammoItem;
   }
   const cell = event.board.getCurrentCell();
-  events.fireMessage(cell, "Out of ammo");
+  events.fireMessage("Out of ammo", cell);
   return null;
 }
 
@@ -877,7 +875,7 @@ export class Scroll extends Item {
       events.fireScrollPage(fullUrl, this.scrollName);
     } else {
       const cell = event.board.getCurrentCell();
-      events.fireMessage(cell, "It says nothing unexpected (or interesting).");
+      events.fireMessage("It says nothing unexpected (or interesting).", cell);
     }
     event.cancel();
   }
@@ -1272,7 +1270,7 @@ export class KelpSmoothie extends Item {
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
-    events.fireMessage(cell, "Truly foul. (You can't be poisoned, but the effect can wear off when used.)");
+    events.fireMessage("Truly foul. (You can't be poisoned, but the effect can wear off when used.)", cell);
     event.player.add(POISON_RESISTANT);
     event.player.bag.remove(this);
     event.cancel();

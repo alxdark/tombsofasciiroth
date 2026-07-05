@@ -822,7 +822,7 @@ describe("AmmoBow", () => {
     const spy = vi.spyOn(events, "fireMessage");
     const result = bow.onFire(event);
     expect(result).toBeNull();
-    expect(spy).toHaveBeenCalledWith(cell, "Out of ammo");
+    expect(spy).toHaveBeenCalledWith("Out of ammo", cell);
   });
 
   it("onFire returns null when ammo count is 0", () => {
@@ -1114,7 +1114,7 @@ describe("Scroll", () => {
     const player = makePlayer();
     const event = makeEvent({ player });
     scroll.onUse(event);
-    expect(spy).toHaveBeenCalledWith(expect.anything(), "It says nothing unexpected (or interesting).");
+    expect(spy).toHaveBeenCalledWith("It says nothing unexpected (or interesting).", expect.anything());
     expect(event.cancel).toHaveBeenCalled();
   });
 

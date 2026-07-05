@@ -639,7 +639,7 @@ export class Game {
 
     const weapon = player.bag.getSelected();
     if (!weapon || !weapon.is(RANGED_WEAPON)) {
-      events.fireMessage(cell, "You need a ranged weapon equipped.");
+      events.fireMessage("You need a ranged weapon equipped.", cell);
       return;
     }
 
@@ -650,7 +650,7 @@ export class Game {
       return;
     }
     if (!ammoItem) {
-      events.fireMessage(cell, "You have no ammunition.");
+      events.fireMessage("You have no ammunition.", cell);
       return;
     }
 
@@ -812,7 +812,7 @@ export class Game {
   showCancelMessage(event: GameEvent) {
     const msg = event.cancelMessage;
     const cell = event.cancelCell ?? this.board.getCurrentCell();
-    if (msg && cell) events.fireMessage(cell, msg);
+    if (msg && cell) events.fireMessage(msg, cell);
   }
 
   fireFull() {

@@ -69,13 +69,11 @@ class Ocean extends Terrain {
     const item = player.bag.getSelected();
     if (item instanceof BlueRing) {
       events.fireMessage(
-        cell,
-        "You can breathe underwater with the ring on, but the cold, the dark and the pressure are too much to continue",
+        "You can breathe underwater with the ring on, but the cold, the dark and the pressure are too much to continue", cell
       );
     } else if (player.is(WATER_RESISTANT)) {
       events.fireMessage(
-        cell,
-        "The cold, the dark, and the pressure are too much for you.",
+        "The cold, the dark, and the pressure are too much for you.", cell
       );
     }
   }
@@ -149,7 +147,7 @@ class Mud extends Terrain {
   onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (event.board.getCurrentCell() === cell || cell.containsPlayer()) {
       if (Math.random() < 0.7) {
-        events.fireMessage(cell, "You are stuck in the mud!");
+        events.fireMessage("You are stuck in the mud!", cell);
         event.cancel();
       }
     }
@@ -182,7 +180,7 @@ class ShallowSwamp extends Terrain {
   }
   onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (Math.random() < 0.3) {
-      events.fireMessage(cell, "You are stuck in the swamp!");
+      events.fireMessage("You are stuck in the swamp!", cell);
       event.cancel();
     }
   }
@@ -214,7 +212,7 @@ class Swamp extends Terrain {
   }
   onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (Math.random() < 0.7) {
-      events.fireMessage(cell, "You are stuck in the swamp!");
+      events.fireMessage("You are stuck in the swamp!", cell);
       event.cancel();
     }
   }
