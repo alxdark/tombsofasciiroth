@@ -758,8 +758,7 @@ export class Farthapod extends AbstractAgent implements Animated {
 export class GreatOldOne extends AbstractAgent implements Animated {
   static SYMBOLS = [
     Sym.of("Ⲝ", WHITE, null, BLACK, null),
-    Sym.of("ξ", WHITE, null, BLACK, null),
-    Sym.of("Ⲍ", WHITE, null, BLACK, null),
+    Sym.of("ξ", WHITE, null, BLACK, null)
   ];
   #targeting: Targeting;
   constructor(color: Color) {
@@ -785,8 +784,10 @@ export class GreatOldOne extends AbstractAgent implements Animated {
     agent.changeHealth(DAMAGE.GREAT_OLD_ONE);
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
-    cell.animAgentSymbol = GreatOldOne.SYMBOLS[frame % 3];
-    cell.board.notifyCellChange(cell);
+    if (frame % 3 === 0) {
+      cell.animAgentSymbol = GreatOldOne.SYMBOLS[frame % 2];
+      cell.board.notifyCellChange(cell);
+    }
     if (frame % 5 === 0) {
       game.agentMove(cell, this, this.#targeting);
     }

@@ -28,6 +28,7 @@ import {
   THEFT_RESISTANT,
   AMMUNITION,
   PENETRABLE,
+  AMMO_ENLIVENER,
 } from "../../core/flags.ts";
 import { events } from "../../core/events.ts";
 import { GameEvent } from "../../core/event.ts";
@@ -329,10 +330,19 @@ export class Open extends Effect {
     Sym.of("∟", WHITE, null, BUILDING_WALL, null),
   ];
   static DURATION = 15;
+  /** True once a decorator (e.g. TrapContainerBase) has wrapped `onComplete`. */
+  trapped = false;
   #onComplete: () => void;
   constructor(onComplete: () => void) {
     super("Open", Open.SYMBOLS, NONE);
     this.#onComplete = onComplete;
+  }
+  /** The behavior to run once the open animation finishes. */
+  get onComplete(): () => void {
+    return this.#onComplete;
+  }
+  set onComplete(fn: () => void) {
+    this.#onComplete = fn;
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame >= Open.DURATION) {
@@ -479,9 +489,15 @@ export class InFlightItem extends Effect {
     const agent = nextCell.agent;
     if (agent) {
       agent.onHitByItem(flyEvent, nextCell, this.item, this.direction);
+      // Ammo that bounces off a reflector becomes deadly to everyone. An
+      // agent cannot hit itself, and two non-player agents normally can't
+      // hit one another.
       const isPlayerOriginator = this.originator.is(PLAYER);
       const isPlayerTarget = agent.is(PLAYER);
-      if (agent !== this.originator && (isPlayerOriginator || isPlayerTarget)) {
+      if (
+        this.originator.is(AMMO_ENLIVENER) ||
+        (agent !== this.originator && (isPlayerOriginator || isPlayerTarget))
+      ) {
         this.item.onHit(flyEvent, nextCell, agent);
       }
       if (flyEvent.kills) {

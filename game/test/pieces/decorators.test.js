@@ -34,6 +34,7 @@ import {
 } from "../../src/pieces/terrain/decorators.ts";
 import { registerBasicTerrain } from "../../src/pieces/terrain/basic.ts";
 import { registerFeaturesTerrain, Chest, Crate } from "../../src/pieces/terrain/features.ts";
+import { Open } from "../../src/pieces/effects/effects.ts";
 import { Registry } from "../../src/core/registry.ts";
 import { events } from "../../src/core/events.ts";
 import { Cell } from "../../src/core/cell.ts";
@@ -105,6 +106,8 @@ function makeCell(overrides = {}) {
     getAdjacentCell: vi.fn(() => null),
     getApparentTerrain: vi.fn(() => ({ name: "Floor" })),
     animTerrainSymbol: null,
+    effects: [],
+    createCloud: vi.fn(),
     ...overrides,
     board,
   };
@@ -1731,25 +1734,48 @@ describe("PitTrap", () => {
 // ── Trap Containers ───────────────────────────────────────────────────────────
 
 describe("EnergyTrapContainer", () => {
-  it("adds cloud effect to cell on enter (when cloud registered)", () => {
-    const mockCloud = { name: "EnergyCloud" };
-    const origGet = Registry.get.bind(Registry);
-    vi.spyOn(Registry, "get").mockImplementation((key) => {
-      if (key === "EnergyCloud") return mockCloud;
-      return origGet(key);
-    });
+  it("wraps the container's Open effect instead of firing immediately", () => {
     const container = new EnergyTrapContainer(new FloorTerrain());
-    const cell = makeCell();
+    const originalOnComplete = vi.fn();
+    const openEffect = new Open(originalOnComplete);
+    const cell = makeCell({ effects: [openEffect] });
     container.onEnterInternal(makeEvent(), makePlayer(), cell, NORTH);
-    expect(cell.addEffect).toHaveBeenCalledWith(mockCloud);
+    // Not fired yet -- only wrapped, waiting for the open animation to finish.
+    expect(cell.createCloud).not.toHaveBeenCalled();
+    expect(originalOnComplete).not.toHaveBeenCalled();
+    expect(openEffect.trapped).toBe(true);
   });
 
-  it("does nothing when event is cancelled", () => {
+  it("fires the trap message, spawns the cloud, then runs the original completion once the Open effect completes", () => {
     const container = new EnergyTrapContainer(new FloorTerrain());
-    const cell = makeCell();
-    const event = makeEvent({ _cancelled: true });
-    container.onEnterInternal(event, makePlayer(), cell, NORTH);
-    expect(cell.addEffect).not.toHaveBeenCalled();
+    const originalOnComplete = vi.fn();
+    const openEffect = new Open(originalOnComplete);
+    const cell = makeCell({ effects: [openEffect] });
+    const messageSpy = vi.spyOn(events, "fireMessage");
+    container.onEnterInternal(makeEvent(), makePlayer(), cell, NORTH);
+
+    openEffect.onComplete();
+
+    expect(messageSpy).toHaveBeenCalledWith(cell, "An energy trap!");
+    expect(cell.createCloud).toHaveBeenCalledWith("EnergyCloud");
+    expect(originalOnComplete).toHaveBeenCalledOnce();
+  });
+
+  it("does nothing when there is no Open effect on the cell", () => {
+    const container = new EnergyTrapContainer(new FloorTerrain());
+    const cell = makeCell({ effects: [] });
+    container.onEnterInternal(makeEvent(), makePlayer(), cell, NORTH);
+    expect(cell.createCloud).not.toHaveBeenCalled();
+  });
+
+  it("does not re-wrap an Open effect that is already trapped", () => {
+    const container = new EnergyTrapContainer(new FloorTerrain());
+    const openEffect = new Open(() => { });
+    openEffect.trapped = true;
+    const wrapped = openEffect.onComplete;
+    const cell = makeCell({ effects: [openEffect] });
+    container.onEnterInternal(makeEvent(), makePlayer(), cell, NORTH);
+    expect(openEffect.onComplete).toBe(wrapped);
   });
 
   it("onAdjacentToInternal reveals a red-highlighted symbol when player has DETECT_HIDDEN and terrain is a Chest", () => {

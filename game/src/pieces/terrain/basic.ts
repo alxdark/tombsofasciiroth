@@ -20,6 +20,7 @@ import {
   AQUATIC,
   POISONED,
   WEAK,
+  AMMO_ENLIVENER,
 } from "../../core/flags.ts";
 import {
   BLACK,
@@ -193,7 +194,7 @@ class Forest extends Terrain {
  */
 class Crevasse extends Terrain {
   static REVEALED = Sym.of("\u2248", BLACK, VERYBLACK);
-  static NOT_REVEALED = Sym.of("\u2003", NONE, BLACK);
+  static NOT_REVEALED = Sym.of("\u2003", BLACK, BLACK);
 
   constructor() {
     super("Crevasse", ETHEREAL | PENETRABLE, NONE, Crevasse.NOT_REVEALED);
@@ -1056,7 +1057,7 @@ export class Reflector extends Terrain {
             : "\\";
     super(
       (color !== NONE ? color.name + " " : "") + "Reflector",
-      ETHEREAL,
+      ETHEREAL | AMMO_ENLIVENER,
       color,
       Sym.of(entity, color, SILVER),
     );
@@ -1074,6 +1075,7 @@ export class Reflector extends Terrain {
   onFlyOver(event: GameEvent, cell: Cell, flier: InFlightItem) {
     const reflected = _reflectedDir(this.reflectorDir, flier.direction);
     flier.direction = reflected;
+    flier.originator = this;
   }
   #rotate(cell: Cell) {
     const dirNames = ["north", "northeast", "east", "southeast"];

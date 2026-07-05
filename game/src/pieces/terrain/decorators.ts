@@ -37,7 +37,7 @@ import { Cell } from "../../core/cell.ts";
 import { Direction } from "../../core/direction.ts";
 import { Player } from "../../core/player.ts";
 import { GameEvent } from "../../core/event.ts";
-import { InFlightItem, Hit } from "../effects/effects.ts";
+import { InFlightItem, Hit, Open } from "../effects/effects.ts";
 import { Floor, Wall } from "./basic.ts";
 import { Crowbar } from "../items/items.ts";
 import { Pit, Chest, Crate } from "./features.ts";
@@ -1090,14 +1090,30 @@ class TrapContainerBase extends Decorator {
     const s = terrain.symbol;
     this.#detected = Sym.of(s.entity, s.getColor(false) ?? NONE, RED, s.getColor(true) ?? NONE, RED);
   }
+  static #MESSAGES: Record<string, string> = {
+    PoisonCloud: "A poison trap!",
+    EnergyCloud: "An energy trap!",
+    ResistancesCloud: "A resistance trap!",
+  };
+  /**
+   * Rather than triggering immediately on entry, the trap wraps the
+   * container's just-created Open effect so it fires when the open
+   * animation completes — mirrors Java's TrappedOpenCommand, which
+   * decorates the Open effect's Command.
+   */
   onEnterInternal(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    if (event.isCancelled) {
-      return;
+    for (const effect of cell.effects) {
+      if (effect instanceof Open && !effect.trapped) {
+        const original = effect.onComplete;
+        effect.trapped = true;
+        effect.onComplete = () => {
+          events.fireMessage(cell, TrapContainerBase.#MESSAGES[this.cloudType]);
+          cell.createCloud(this.cloudType);
+          original();
+        };
+        return;
+      }
     }
-    // Spawn cloud effect
-    const cloudKey = this.cloudType;
-    const cloud = Registry.effect(cloudKey);
-    cell.addEffect(cloud);
   }
   /**
    * When the player is adjacent and has {@link DETECT_HIDDEN}, reveals the

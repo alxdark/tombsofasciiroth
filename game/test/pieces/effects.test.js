@@ -39,6 +39,7 @@ import {
   THEFT_RESISTANT,
   AMMUNITION,
   PENETRABLE,
+  AMMO_ENLIVENER,
 } from "../../src/core/flags.ts";
 import { NORTH, EAST } from "../../src/core/direction.ts";
 import { GameEvent } from "../../src/core/event.ts";
@@ -765,6 +766,30 @@ describe("Open", () => {
     expect(cell.removeEffect).not.toHaveBeenCalled();
   });
 
+  it("starts untrapped, with onComplete exposed for wrapping", () => {
+    const onComplete = vi.fn();
+    const open = new Open(onComplete);
+    expect(open.trapped).toBe(false);
+    expect(open.onComplete).toBe(onComplete);
+  });
+
+  it("onComplete setter lets a decorator wrap the completion behavior", () => {
+    const original = vi.fn();
+    const open = new Open(original);
+    const before = vi.fn();
+    open.onComplete = () => {
+      before();
+      original();
+    };
+    open.trapped = true;
+
+    open.onFrame(null, makeCell(), 15);
+
+    expect(before).toHaveBeenCalledOnce();
+    expect(original).toHaveBeenCalledOnce();
+    expect(open.trapped).toBe(true);
+  });
+
   it("SERIALIZER creates a new Open", () => {
     expect(Open.SERIALIZER.create({})).toBeInstanceOf(Open);
   });
@@ -1057,6 +1082,17 @@ describe("InFlightItem", () => {
     const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
     flight.onFrame(makeFlightEvent(), cell, 0);
     expect(item.onHit).not.toHaveBeenCalled();
+  });
+
+  it("calls item.onHit on any agent when the originator has AMMO_ENLIVENER (e.g. bounced off a Reflector)", () => {
+    const item = makeFlightItem();
+    const originator = makeFlightAgent(AMMO_ENLIVENER);
+    const flight = new InFlightItem(item, EAST, originator);
+    const agent = makeFlightAgent(0); // neither side is the player
+    const nextCell = makeFlightCell(1, 0, {}, { terrain: null, agent });
+    const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
+    flight.onFrame(makeFlightEvent(), cell, 0);
+    expect(item.onHit).toHaveBeenCalled();
   });
 
   it("does NOT call item.onHit when the hit agent is the originator", () => {

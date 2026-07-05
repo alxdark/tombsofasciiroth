@@ -46,6 +46,7 @@ import {
   POISONED,
   TRAVERSABLE,
   WEAK,
+  AMMO_ENLIVENER,
 } from "../../src/core/flags.ts";
 import {
   NORTH,
@@ -982,6 +983,10 @@ describe("Reflector", () => {
     expect(r.flags & ETHEREAL).toBeTruthy();
   });
 
+  it("has AMMO_ENLIVENER flag", () => {
+    expect(r.flags & AMMO_ENLIVENER).toBeTruthy();
+  });
+
   it("onEnter cancels and attempts rotation", () => {
     const event = makeEvent();
     const cell = makeCell({ setTerrain: vi.fn() });
@@ -1007,6 +1012,12 @@ describe("Reflector", () => {
     r.onFlyOver(makeEvent(), makeCell(), flier);
     expect(flier.direction).not.toBe(NORTHWEST);
     expect(flier.direction).toBe(SOUTHWEST);
+  });
+
+  it("onFlyOver sets itself as the flier's originator, enlivening the ammo", () => {
+    const flier = { direction: NORTHWEST, originator: "someone else" };
+    r.onFlyOver(makeEvent(), makeCell(), flier);
+    expect(flier.originator).toBe(r);
   });
 
   it("onFlyOver uses reverse for unmapped direction", () => {
