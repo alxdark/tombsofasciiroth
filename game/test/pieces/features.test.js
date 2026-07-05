@@ -118,7 +118,7 @@ function makeCell(overrides = {}) {
 
 function makeEvent(overrides = {}) {
   return {
-    cancel2: vi.fn(),
+    cancel: vi.fn(),
     get isCancelled() {
       return false;
     },
@@ -223,14 +223,14 @@ describe("Door", () => {
       const event = makeEvent();
       const cell = makeCell();
       door.onEnter(event, makePlayer(), cell, NORTHEAST);
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
     it("vertical → cancel", () => {
       const door = new Door(RED, ON);
       const event = makeEvent();
       door.onEnter(event, makePlayer(), makeCell(), UP);
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
     it("OFF + correct key + no agent → toggle + remove key + cancel", () => {
@@ -247,10 +247,10 @@ describe("Door", () => {
         OFF,
       );
       expect(bag.remove).toHaveBeenCalledWith(key);
-      expect(event.cancel2).toHaveBeenCalledWith();
+      expect(event.cancel).toHaveBeenCalledWith();
     });
 
-    it("OFF + correct key + agent in cell → cancel2 (door locked)", () => {
+    it("OFF + correct key + agent in cell → cancel (door locked)", () => {
       const key = new Key(RED);
       const bag = makeBag(key);
       const player = makePlayer({ bag });
@@ -258,35 +258,35 @@ describe("Door", () => {
       const cell = makeCell({ agent: { name: "Something" } });
       const event = makeEvent();
       door.onEnter(event, player, cell, NORTH);
-      expect(event.cancel2).toHaveBeenCalledWith(
+      expect(event.cancel).toHaveBeenCalledWith(
         "The door is locked.", cell
       );
     });
 
-    it("OFF + wrong color key → cancel2", () => {
+    it("OFF + wrong color key → cancel", () => {
       const key = new Key(BLUE);
       const player = makePlayer({ bag: makeBag(key) });
       const door = new Door(RED, OFF);
       const event = makeEvent();
       door.onEnter(event, player, makeCell(), NORTH);
-      expect(event.cancel2).toHaveBeenCalledWith(
+      expect(event.cancel).toHaveBeenCalledWith(
         "The door is locked.",
         expect.anything()
       );
     });
 
-    it("OFF + no key → cancel2", () => {
+    it("OFF + no key → cancel", () => {
       const player = makePlayer({ bag: makeBag(null) });
       const door = new Door(RED, OFF);
       const event = makeEvent();
       door.onEnter(event, player, makeCell(), NORTH);
-      expect(event.cancel2).toHaveBeenCalledWith(
+      expect(event.cancel).toHaveBeenCalledWith(
         "The door is locked.",
         expect.anything()
       );
     });
 
-    it("ON + correct key + no agent → lock door + remove key + cancel2", () => {
+    it("ON + correct key + no agent → lock door + remove key + cancel", () => {
       const key = new Key(RED);
       const bag = makeBag(key);
       const player = makePlayer({ bag });
@@ -296,7 +296,7 @@ describe("Door", () => {
       door.onEnter(event, player, cell, NORTH);
       expect(TerrainUtils.toggleCellState).toHaveBeenCalledWith(cell, door, ON);
       expect(bag.remove).toHaveBeenCalledWith(key);
-      expect(event.cancel2).toHaveBeenCalledWith(
+      expect(event.cancel).toHaveBeenCalledWith(
         "You lock the door.", cell
       );
     });
@@ -306,7 +306,7 @@ describe("Door", () => {
       const door = new Door(RED, ON);
       const event = makeEvent();
       door.onEnter(event, player, makeCell(), NORTH);
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
     });
   });
 
@@ -314,29 +314,29 @@ describe("Door", () => {
     it("diagonal → cancel", () => {
       const event = makeEvent();
       new Door(RED, ON).onExit(event, null, makeCell(), NORTHEAST);
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
     it("vertical → cancel", () => {
       const event = makeEvent();
       new Door(RED, ON).onExit(event, null, makeCell(), UP);
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
     it("cardinal → no cancel", () => {
       const event = makeEvent();
       new Door(RED, ON).onExit(event, null, makeCell(), NORTH);
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
     });
   });
 
   describe("onAgentEnter", () => {
-    it("boulder → cancel2", () => {
+    it("boulder → cancel", () => {
       const door = new Door(RED, ON);
       const event = makeEvent();
       const cell = makeCell();
       door.onAgentEnter(event, new Boulder(), cell, NORTH);
-      expect(event.cancel2).toHaveBeenCalledWith(
+      expect(event.cancel).toHaveBeenCalledWith(
         "It's too big.", cell
       );
     });
@@ -346,21 +346,21 @@ describe("Door", () => {
       const event = makeEvent();
       const cell = makeCell();
       door.onAgentEnter(event, { name: "Agent" }, cell, NORTHEAST);
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
     it("non-boulder + cardinal + OFF → cancel", () => {
       const door = new Door(RED, OFF);
       const event = makeEvent();
       door.onAgentEnter(event, { name: "Agent" }, makeCell(), NORTH);
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
     it("non-boulder + cardinal + ON → no cancel", () => {
       const door = new Door(RED, ON);
       const event = makeEvent();
       door.onAgentEnter(event, { name: "Agent" }, makeCell(), NORTH);
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
     });
   });
 
@@ -368,13 +368,13 @@ describe("Door", () => {
     it("diagonal → cancel", () => {
       const event = makeEvent();
       new Door(RED, ON).onAgentExit(event, null, makeCell(), NORTHEAST);
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
     it("cardinal → no cancel", () => {
       const event = makeEvent();
       new Door(RED, ON).onAgentExit(event, null, makeCell(), NORTH);
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
     });
   });
 
@@ -383,21 +383,21 @@ describe("Door", () => {
       const door = new Door(RED, OFF);
       const event = makeEvent();
       door.onFlyOver(event, makeCell(), { direction: NORTH });
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
     it("ON + diagonal flier → cancel", () => {
       const door = new Door(RED, ON);
       const event = makeEvent();
       door.onFlyOver(event, makeCell(), { direction: NORTHEAST });
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
     it("ON + cardinal flier → no cancel", () => {
       const door = new Door(RED, ON);
       const event = makeEvent();
       door.onFlyOver(event, makeCell(), { direction: NORTH });
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
     });
   });
 
@@ -460,7 +460,7 @@ describe("Gate", () => {
     it("diagonal → cancel", () => {
       const event = makeEvent();
       new Gate(OFF).onEnter(event, null, makeCell(), NORTHEAST);
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
     it("OFF + cardinal → toggle + cancel + fireMessage", () => {
@@ -474,7 +474,7 @@ describe("Gate", () => {
         gate,
         OFF,
       );
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
       expect(messageSpy).toHaveBeenCalledWith(cell, "You open the gate");
     });
 
@@ -482,7 +482,7 @@ describe("Gate", () => {
       const gate = new Gate(ON);
       const event = makeEvent();
       gate.onEnter(event, null, makeCell(), NORTH);
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
       expect(TerrainUtils.toggleCellState).not.toHaveBeenCalled();
     });
   });
@@ -491,7 +491,7 @@ describe("Gate", () => {
     it("diagonal → cancel", () => {
       const event = makeEvent();
       new Gate(ON).onExit(event, null, makeCell(), NORTHEAST);
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
     it("cardinal → toggle (no cancel)", () => {
@@ -500,17 +500,17 @@ describe("Gate", () => {
       const cell = makeCell();
       gate.onExit(event, null, cell, NORTH);
       expect(TerrainUtils.toggleCellState).toHaveBeenCalledWith(cell, gate, ON);
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
     });
   });
 
   describe("onAgentEnter", () => {
-    it("boulder → cancel2", () => {
+    it("boulder → cancel", () => {
       const gate = new Gate(OFF);
       const event = makeEvent();
       const cell = makeCell();
       gate.onAgentEnter(event, new Boulder(), cell, NORTH);
-      expect(event.cancel2).toHaveBeenCalledWith(
+      expect(event.cancel).toHaveBeenCalledWith(
         "It's too big.", cell
       );
     });
@@ -525,14 +525,14 @@ describe("Gate", () => {
         gate,
         OFF,
       );
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
     it("non-boulder + ON → no cancel", () => {
       const gate = new Gate(ON);
       const event = makeEvent();
       gate.onAgentEnter(event, { name: "Agent" }, makeCell(), NORTH);
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
     });
   });
 
@@ -549,13 +549,13 @@ describe("Gate", () => {
     it("diagonal flier → cancel", () => {
       const event = makeEvent();
       new Gate(ON).onFlyOver(event, makeCell(), { direction: NORTHEAST });
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
     it("cardinal flier → no cancel", () => {
       const event = makeEvent();
       new Gate(ON).onFlyOver(event, makeCell(), { direction: NORTH });
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
     });
 
   });
@@ -598,11 +598,11 @@ describe("RustyGate", () => {
     expect(rustyGate.flags & PENETRABLE).toBeTruthy();
   });
 
-  it("onEnter → cancel2", () => {
+  it("onEnter → cancel", () => {
     const event = makeEvent();
     const cell = makeCell();
     rustyGate.onEnter(event, null, cell, NORTH);
-    expect(event.cancel2).toHaveBeenCalledWith(
+    expect(event.cancel).toHaveBeenCalledWith(
       expect.stringContaining("rusty"), cell
     );
   });
@@ -610,13 +610,13 @@ describe("RustyGate", () => {
   it("onFlyOver diagonal → cancel", () => {
     const event = makeEvent();
     rustyGate.onFlyOver(event, makeCell(), { direction: NORTHEAST });
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("onFlyOver cardinal → no cancel", () => {
     const event = makeEvent();
     rustyGate.onFlyOver(event, makeCell(), { direction: NORTH });
-    expect(event.cancel2).not.toHaveBeenCalled();
+    expect(event.cancel).not.toHaveBeenCalled();
   });
 
   it("serializes back to RustyGate", () => {
@@ -651,19 +651,19 @@ describe("StairsUp", () => {
   it("onExit vertical down → cancel", () => {
     const event = makeEvent();
     stairs.onExit(event, null, makeCell(), DOWN);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("onExit vertical up → no cancel", () => {
     const event = makeEvent();
     stairs.onExit(event, null, makeCell(), UP);
-    expect(event.cancel2).not.toHaveBeenCalled();
+    expect(event.cancel).not.toHaveBeenCalled();
   });
 
   it("onExit cardinal → no cancel", () => {
     const event = makeEvent();
     stairs.onExit(event, null, makeCell(), NORTH);
-    expect(event.cancel2).not.toHaveBeenCalled();
+    expect(event.cancel).not.toHaveBeenCalled();
   });
 
   it("serializes back to StairsUp", () => {
@@ -698,19 +698,19 @@ describe("StairsDown", () => {
   it("onExit vertical up → cancel", () => {
     const event = makeEvent();
     stairs.onExit(event, null, makeCell(), UP);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("onExit vertical down → no cancel", () => {
     const event = makeEvent();
     stairs.onExit(event, null, makeCell(), DOWN);
-    expect(event.cancel2).not.toHaveBeenCalled();
+    expect(event.cancel).not.toHaveBeenCalled();
   });
 
   it("onExit cardinal → no cancel", () => {
     const event = makeEvent();
     stairs.onExit(event, null, makeCell(), SOUTH);
-    expect(event.cancel2).not.toHaveBeenCalled();
+    expect(event.cancel).not.toHaveBeenCalled();
   });
 
   it("serializes back to StairsDown", () => {
@@ -765,31 +765,31 @@ describe("CaveEntrance", () => {
   it("onExit outside + UP direction → cancel (wrong vertical dir outside)", () => {
     const event = makeEvent({ board: makeBoard({ outside: true }) });
     cave.onExit(event, null, makeCell(), UP);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("onExit outside + DOWN direction → no cancel (go into cave)", () => {
     const event = makeEvent({ board: makeBoard({ outside: true }) });
     cave.onExit(event, null, makeCell(), DOWN);
-    expect(event.cancel2).not.toHaveBeenCalled();
+    expect(event.cancel).not.toHaveBeenCalled();
   });
 
   it("onExit inside + DOWN direction → cancel (wrong vertical dir inside)", () => {
     const event = makeEvent({ board: makeBoard({ outside: false }) });
     cave.onExit(event, null, makeCell(), DOWN);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("onExit inside + UP direction → no cancel (exit cave upward)", () => {
     const event = makeEvent({ board: makeBoard({ outside: false }) });
     cave.onExit(event, null, makeCell(), UP);
-    expect(event.cancel2).not.toHaveBeenCalled();
+    expect(event.cancel).not.toHaveBeenCalled();
   });
 
   it("onExit cardinal → no cancel", () => {
     const event = makeEvent({ board: makeBoard({ outside: true }) });
     cave.onExit(event, null, makeCell(), NORTH);
-    expect(event.cancel2).not.toHaveBeenCalled();
+    expect(event.cancel).not.toHaveBeenCalled();
   });
 
   it("serializes back to CaveEntrance", () => {
@@ -821,7 +821,7 @@ describe("Chest", () => {
       const event = makeEvent();
       const cell = makeCell({ isBagEmpty: false });
       chest.onEnter(event, makePlayer(), cell, NORTH);
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
       expect(cell.openContainer).not.toHaveBeenCalled();
     });
 
@@ -841,7 +841,7 @@ describe("Chest", () => {
         player,
       );
       expect(bag.remove).toHaveBeenCalledWith(key);
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
     it("wrong color key → fireMessage + cancel", () => {
@@ -856,7 +856,7 @@ describe("Chest", () => {
         cell,
         expect.stringContaining("color"),
       );
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
     it("no key → fireMessage + cancel", () => {
@@ -870,7 +870,7 @@ describe("Chest", () => {
         cell,
         expect.stringContaining("chest"),
       );
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
   });
 
@@ -965,7 +965,7 @@ describe("Crate", () => {
       const event = makeEvent();
       const cell = makeCell({ isBagEmpty: false });
       crate.onEnter(event, makePlayer(), cell, NORTH);
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
       expect(cell.openContainer).not.toHaveBeenCalled();
     });
 
@@ -983,7 +983,7 @@ describe("Crate", () => {
         "Boards",
         player,
       );
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
     it("no crowbar → fireMessage + cancel", () => {
@@ -997,7 +997,7 @@ describe("Crate", () => {
         cell,
         expect.stringContaining("crate"),
       );
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
     it("wrong item → fireMessage + cancel", () => {
@@ -1007,7 +1007,7 @@ describe("Crate", () => {
       const cell = makeCell({ isBagEmpty: true });
       const event = makeEvent();
       crate.onEnter(event, player, cell, NORTH);
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
   });
 
@@ -1063,7 +1063,7 @@ describe("Urn", () => {
         "The urn is too large",
       );
       expect(cell.addEffect).not.toHaveBeenCalled();
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
     it("smashes urn with melee weapon and cancels", () => {
@@ -1080,7 +1080,7 @@ describe("Urn", () => {
       );
       expect(cell.addEffect).toHaveBeenCalledWith(expect.any(Smash));
       expect(cell.setTerrain).toHaveBeenCalled();
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
     it("drops item into cell when smashing an urn with item", () => {
@@ -1102,7 +1102,7 @@ describe("Urn", () => {
       const event = makeEvent();
       urn.onFlyOver(event, cell, { item: new Arrow() });
       expect(cell.addEffect).toHaveBeenCalledWith(expect.any(Smash));
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
     it("smashes and cancels when hit by a Bullet", () => {
@@ -1111,7 +1111,7 @@ describe("Urn", () => {
       const event = makeEvent();
       urn.onFlyOver(event, cell, { item: new Bullet() });
       expect(cell.addEffect).toHaveBeenCalledWith(expect.any(Smash));
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
     it("does not smash when hit by other projectiles (acts as PENETRABLE)", () => {
@@ -1120,7 +1120,7 @@ describe("Urn", () => {
       const event = makeEvent();
       urn.onFlyOver(event, cell, { item: new Rock() });
       expect(cell.addEffect).not.toHaveBeenCalled();
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
     });
   });
 
@@ -1175,7 +1175,7 @@ describe("Switch", () => {
       const sw = new Switch(RED, OFF);
       const event = makeEvent();
       sw.onEnter(event, null, makeCell(), NORTH);
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
     it("diagonal → cancel + fireMessage", () => {
@@ -1184,7 +1184,7 @@ describe("Switch", () => {
       const event = makeEvent();
       const cell = makeCell();
       sw.onEnter(event, null, cell, NORTHEAST);
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
       expect(messageSpy).toHaveBeenCalledWith(
         cell,
         expect.stringContaining("square on"),
@@ -1208,7 +1208,7 @@ describe("Switch", () => {
       const event = makeEvent();
       const ammoItem = { is: (f) => !!(f & AMMUNITION) };
       sw.onFlyOver(event, makeCell(), { item: ammoItem });
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
       expect(TerrainUtils.toggleCellState).not.toHaveBeenCalled();
     });
 
@@ -1218,7 +1218,7 @@ describe("Switch", () => {
       const cell = makeCell();
       const nonAmmoItem = { is: (_f) => false };
       sw.onFlyOver(event, cell, { item: nonAmmoItem });
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
       expect(TerrainUtils.toggleCellState).toHaveBeenCalledWith(cell, sw, OFF);
       expect(event.board.fireColorEvent).toHaveBeenCalledWith(event, RED, cell);
     });
@@ -1268,7 +1268,7 @@ describe("KeySwitch", () => {
       const ks = new KeySwitch(RED, OFF);
       const event = makeEvent();
       ks.onEnter(event, makePlayer(), makeCell(), NORTH);
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
     it("diagonal → cancel + fireMessage", () => {
@@ -1394,7 +1394,7 @@ describe("PressurePlate", () => {
       const pp = new PressurePlate(RED);
       let cancelled = false;
       const event = {
-        cancel2: vi.fn(() => {
+        cancel: vi.fn(() => {
           cancelled = true;
         }),
         get isCancelled() {
@@ -1402,7 +1402,7 @@ describe("PressurePlate", () => {
         },
         board: makeBoard(),
       };
-      event.cancel2();
+      event.cancel();
       pp.onAgentEnter(event, null, makeCell(), NORTH);
       expect(event.board.fireColorEvent).not.toHaveBeenCalled();
     });
@@ -1421,7 +1421,7 @@ describe("PressurePlate", () => {
       const pp = new PressurePlate(RED);
       let cancelled = false;
       const event = {
-        cancel2: vi.fn(() => {
+        cancel: vi.fn(() => {
           cancelled = true;
         }),
         get isCancelled() {
@@ -1429,7 +1429,7 @@ describe("PressurePlate", () => {
         },
         board: makeBoard(),
       };
-      event.cancel2();
+      event.cancel();
       pp.onAgentExit(event, null, makeCell(), NORTH);
       expect(event.board.fireColorEvent).not.toHaveBeenCalled();
     });
@@ -1524,11 +1524,11 @@ describe("Bookshelf", () => {
   });
 
   describe("onEnter", () => {
-    it("diagonal → cancel2 with a message", () => {
+    it("diagonal → cancel with a message", () => {
       const shelf = new Bookshelf(null);
       const event = makeEvent();
       shelf.onEnter(event, makePlayer(), makeCell(), NORTHEAST);
-      expect(event.cancel2).toHaveBeenCalledWith(
+      expect(event.cancel).toHaveBeenCalledWith(
         expect.stringContaining("reach"),
       );
     });
@@ -1549,7 +1549,7 @@ describe("Bookshelf", () => {
       );
       expect(bag.add).toHaveBeenCalledWith(key);
       expect(cell.setTerrain).toHaveBeenCalled();
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
     it("no item → fireMessage + cancel", () => {
@@ -1562,7 +1562,7 @@ describe("Bookshelf", () => {
         cell,
         expect.stringContaining("nothing"),
       );
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
   });
 
@@ -1663,11 +1663,11 @@ describe("Pit", () => {
   });
 
   describe("onEnter", () => {
-    it("player → cancel2 about pit", () => {
+    it("player → cancel about pit", () => {
       const event = makeEvent();
       const cell = makeCell();
       pit.onEnter(event, null, cell, NORTH);
-      expect(event.cancel2).toHaveBeenCalledWith(
+      expect(event.cancel).toHaveBeenCalledWith(
         expect.stringContaining("pit"), cell
       );
     });
@@ -1722,7 +1722,7 @@ describe("Pit", () => {
     it("generic agent → cancel", () => {
       const event = makeEvent();
       pit.onAgentEnter(event, { name: "Agent" }, makeCell(), NORTH);
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
     it("boulder with no prev cell → still sets terrain (no crash)", () => {
@@ -1738,15 +1738,15 @@ describe("Pit", () => {
     it("Grenade → no cancel", () => {
       const event = makeEvent();
       pit.onDrop(event, makeCell(), new Grenade());
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
     });
 
-    it("non-Grenade item → cancel2", () => {
+    it("non-Grenade item → cancel", () => {
       const key = new Key(RED);
       const event = makeEvent();
       const cell = makeCell();
       pit.onDrop(event, cell, key);
-      expect(event.cancel2).toHaveBeenCalledWith(
+      expect(event.cancel).toHaveBeenCalledWith(
         expect.stringContaining("falls into the pit"), cell
       );
     });
@@ -1771,15 +1771,15 @@ describe("Pylon", () => {
   });
 
   describe("onEnter", () => {
-    it("OFF + Key same color → cancel2 about keys", () => {
+    it("OFF + Key same color → cancel about keys", () => {
       const key = new Key(RED);
       const player = makePlayer({ bag: makeBag(key) });
       const pylon = new Pylon(RED, OFF, "board1", 3, 7);
       const event = makeEvent();
       const cell = makeCell();
       pylon.onEnter(event, player, cell, NORTH);
-      expect(event.cancel2).toHaveBeenCalled();
-      expect(event.cancel2).toHaveBeenCalledWith(
+      expect(event.cancel).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalledWith(
         expect.stringContaining("keys"), cell
       );
     });
@@ -1798,28 +1798,28 @@ describe("Pylon", () => {
         pylon,
         OFF,
       );
-      expect(event.cancel2).toHaveBeenCalled();
+      expect(event.cancel).toHaveBeenCalled();
     });
 
-    it("OFF + Crystal wrong color → cancel2 about activation", () => {
+    it("OFF + Crystal wrong color → cancel about activation", () => {
       const crystal = new Crystal(BLUE);
       const player = makePlayer({ bag: makeBag(crystal) });
       const pylon = new Pylon(RED, OFF, "board1", 3, 7);
       const event = makeEvent();
       const cell = makeCell();
       pylon.onEnter(event, player, cell, NORTH);
-      expect(event.cancel2).toHaveBeenCalledWith(
+      expect(event.cancel).toHaveBeenCalledWith(
         expect.stringContaining("activated"), cell
       );
     });
 
-    it("OFF + no item → cancel2 about activation", () => {
+    it("OFF + no item → cancel about activation", () => {
       const player = makePlayer({ bag: makeBag(null) });
       const pylon = new Pylon(RED, OFF, "board1", 3, 7);
       const event = makeEvent();
       const cell = makeCell();
       pylon.onEnter(event, player, cell, NORTH);
-      expect(event.cancel2).toHaveBeenCalledWith(
+      expect(event.cancel).toHaveBeenCalledWith(
         expect.stringContaining("activated"), cell
       );
     });

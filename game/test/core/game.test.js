@@ -390,7 +390,7 @@ describe("agentMoveInDirection", () => {
   });
 
   it("does not move when the exit terrain cancels the event", () => {
-    cell.terrain = { onAgentExit: vi.fn((ev) => ev.cancel2()) };
+    cell.terrain = { onAgentExit: vi.fn((ev) => ev.cancel()) };
 
     game.agentMoveInDirection(event, cell, agent, NORTH);
 
@@ -408,7 +408,7 @@ describe("agentMoveInDirection", () => {
   });
 
   it("does not move when the entry terrain cancels the event", () => {
-    next.terrain = { onAgentEnter: vi.fn((ev) => ev.cancel2()) };
+    next.terrain = { onAgentEnter: vi.fn((ev) => ev.cancel()) };
 
     game.agentMoveInDirection(event, cell, agent, NORTH);
 
@@ -440,7 +440,7 @@ describe("agentMoveInDirection", () => {
   it("does not move when onHitBy cancels the event", () => {
     const occupant = {
       is: vi.fn(() => false),
-      onHitBy: vi.fn((ev) => ev.cancel2()),
+      onHitBy: vi.fn((ev) => ev.cancel()),
     };
     next.agent = occupant;
 
@@ -487,7 +487,7 @@ describe("shoot", () => {
 
   it("does not add the effect when terrain flyOver cancels the event", () => {
     const cell = makeCell({
-      terrain: { onFlyOver: vi.fn((ev) => ev.cancel2()) },
+      terrain: { onFlyOver: vi.fn((ev) => ev.cancel()) },
     });
     const event = new GameEvent(null, { getCurrentCell: () => null });
 
@@ -873,7 +873,7 @@ describe("_movePlayer", () => {
 
   it("stops and shows message when exit terrain cancels with message", async () => {
     const fromCell = makeCell({
-      terrain: { onExit: vi.fn((ev) => ev.cancel2("Blocked!")) },
+      terrain: { onExit: vi.fn((ev) => ev.cancel("Blocked!")) },
     });
     game.player = makePlayer();
     game.board = makeBoard({ getCurrentCell: vi.fn(() => fromCell) });
@@ -965,7 +965,7 @@ describe("_movePlayer", () => {
     const toCell = makeCell({
       agent: enemy,
       terrain: {
-        onEnter: vi.fn((ev) => ev.cancel2()),
+        onEnter: vi.fn((ev) => ev.cancel()),
         onAdjacentTo: vi.fn(),
         onNotAdjacentTo: vi.fn(),
       },
@@ -983,7 +983,7 @@ describe("_movePlayer", () => {
 
   it("stops when enter terrain cancels", async () => {
     const toCell = makeCell({
-      terrain: { onEnter: vi.fn((ev) => ev.cancel2()) },
+      terrain: { onEnter: vi.fn((ev) => ev.cancel()) },
     });
     const fromCell = makeCell();
     game.player = makePlayer();
@@ -1136,7 +1136,7 @@ describe("_pickupAtIndex", () => {
       isBagEmpty: false,
       items: [item],
       terrain: {
-        onPickup: vi.fn((ev) => ev.cancel2("Can't take that")),
+        onPickup: vi.fn((ev) => ev.cancel("Can't take that")),
       },
     });
     game.player = makePlayer();
@@ -1185,7 +1185,7 @@ describe("_drop", () => {
 
   it("shows message and does not drop when item.onDrop cancels with message", () => {
     const item = makeItem({
-      onDrop: vi.fn((ev) => ev.cancel2("Can't drop here")),
+      onDrop: vi.fn((ev) => ev.cancel("Can't drop here")),
     });
     const bag = makeBag({ getSelected: vi.fn(() => item) });
     game.player = makePlayer({ bag });
@@ -1204,7 +1204,7 @@ describe("_drop", () => {
   it("removes from bag but not cell when terrain.onDrop cancels (item vanishes)", () => {
     const item = makeItem({ onDrop: vi.fn() });
     const bag = makeBag({ getSelected: vi.fn(() => item) });
-    const terrain = { onDrop: vi.fn((ev) => ev.cancel2()) };
+    const terrain = { onDrop: vi.fn((ev) => ev.cancel()) };
     const cell = makeCell({ terrain });
     game.player = makePlayer({ bag });
     game.board = makeBoard({
@@ -1246,7 +1246,7 @@ describe("_useSelected", () => {
 
   it("shows message when item.onUse cancels with message", () => {
     const item = makeItem({
-      onUse: vi.fn((ev) => ev.cancel2("Nothing happens")),
+      onUse: vi.fn((ev) => ev.cancel("Nothing happens")),
     });
     const bag = makeBag({ getSelected: vi.fn(() => item) });
     game.player = makePlayer({ bag });
@@ -1300,7 +1300,7 @@ describe("_throwItem", () => {
 
   it("shows message and does not throw when item.onThrow cancels with message", () => {
     const item = makeItem({
-      onThrow: vi.fn((ev) => ev.cancel2("You need that to win the game!")),
+      onThrow: vi.fn((ev) => ev.cancel("You need that to win the game!")),
     });
     const bag = makeBag({ getSelected: vi.fn(() => item) });
     game.player = makePlayer({ bag });
@@ -1344,7 +1344,7 @@ describe("_fireRanged", () => {
     const weapon = makeItem({
       is: vi.fn((f) => f === RANGED_WEAPON),
       onFire: vi.fn((ev) => {
-        ev.cancel2("Out of range");
+        ev.cancel("Out of range");
         return null;
       }),
     });
@@ -1440,7 +1440,7 @@ describe("_meleeAttack", () => {
   it("shows cancel message when event is cancelled with message", () => {
     const player = makePlayer();
     const target = {
-      onHitBy: vi.fn((ev) => ev.cancel2("Blocked by shield")),
+      onHitBy: vi.fn((ev) => ev.cancel("Blocked by shield")),
       onDie: vi.fn(),
     };
     const fromCell = makeCell({ agent: player });
@@ -1724,7 +1724,7 @@ describe("_verticalMove", () => {
     const terrain = {
       is: vi.fn((f) => f === VERTICAL),
       onExit: vi.fn((ev, _p, _c, dir) => {
-        if (dir === UP) ev.cancel2();
+        if (dir === UP) ev.cancel();
       }),
     };
     const cell = makeCell({ terrain });

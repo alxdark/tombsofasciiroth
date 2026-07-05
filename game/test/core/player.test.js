@@ -355,7 +355,7 @@ describe("Player", () => {
   it("cureWeakness cancels when not weak", () => {
     const event = {
       isCancelled: false,
-      cancel2(m) {
+      cancel(m) {
         this._msg = m;
         this.isCancelled = true;
       },
@@ -374,7 +374,7 @@ describe("Player", () => {
     player.add(WEAK);
     player.bag.add(new TestItem("Herb", 0, NONE, dot));
     const healer = player.bag.getByName("Herb");
-    const event = { isCancelled: false, cancel2() { } };
+    const event = { isCancelled: false, cancel() { } };
     player.cureWeakness(event, healer);
     expect(player.is(WEAK)).toBe(false);
     expect(modal).toBeTruthy();
@@ -415,7 +415,7 @@ describe("Player", () => {
   it("onHitBy() cancels the event", () => {
     const event = {
       isCancelled: false,
-      cancel2() {
+      cancel() {
         this.isCancelled = true;
       },
     };
@@ -441,7 +441,7 @@ describe("Player", () => {
     };
     const event = {
       isCancelled: false,
-      cancel2() {
+      cancel() {
         this.isCancelled = true;
       },
       board: mockBoard,
@@ -501,7 +501,7 @@ describe("Player", () => {
   it("curePoison() cancels event when player is not poisoned", () => {
     const event = {
       isCancelled: false,
-      cancel2(m) {
+      cancel(m) {
         this.isCancelled = true;
       },
       board: {
@@ -519,7 +519,7 @@ describe("Player", () => {
     player.add(POISONED);
     const antidote = new TestItem("Antidote", 0, NONE, dot);
     player.bag.add(antidote);
-    const event = { isCancelled: false, cancel2() { } };
+    const event = { isCancelled: false, cancel() { } };
     player.curePoison(event, antidote);
     expect(player.is(POISONED)).toBe(false);
     expect(modal).toBeTruthy();
@@ -529,7 +529,7 @@ describe("Player", () => {
     player.add(POISONED);
     const event = {
       isCancelled: false,
-      cancel2() {
+      cancel() {
         this.isCancelled = true;
       },
     };
@@ -542,7 +542,7 @@ describe("Player", () => {
   it("heal() cancels when player is already at max health", () => {
     const event = {
       isCancelled: false,
-      cancel2() {
+      cancel() {
         this.isCancelled = true;
       },
     };
@@ -556,7 +556,7 @@ describe("Player", () => {
     player.setHealth(100);
     const herb = new TestItem("Herb", 0, NONE, dot);
     player.bag.add(herb);
-    const event = { isCancelled: false, cancel2() { } };
+    const event = { isCancelled: false, cancel() { } };
     const board = { getCurrentCell: () => ({}) };
     player.heal(event, herb, 50, board);
     expect(player.health).toBe(150);
@@ -565,14 +565,14 @@ describe("Player", () => {
   });
 
   it("enforceWeakness() returns false when player is not weak", () => {
-    const event = { isCancelled: false, cancel2() { } };
+    const event = { isCancelled: false, cancel() { } };
     const rock = new TestItem("Rock", 0, NONE, dot);
     expect(player.enforceWeakness(event, {}, rock)).toBe(false);
   });
 
   it("enforceWeakness() returns false when bag has only EMPTY_HANDED", () => {
     player.add(WEAK);
-    const event = { isCancelled: false, cancel2() { } };
+    const event = { isCancelled: false, cancel() { } };
     const rock = new TestItem("Rock", 0, NONE, dot);
     expect(player.enforceWeakness(event, {}, rock)).toBe(false);
   });
@@ -595,7 +595,7 @@ describe("Player", () => {
     };
     const event = {
       isCancelled: false,
-      cancel2() {
+      cancel() {
         this.isCancelled = true;
       },
       board: {

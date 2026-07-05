@@ -40,7 +40,7 @@ class Water extends Terrain {
     super("Water", AQUATIC, NONE, Sym.of("\u2003", NONE, OCEAN));
   }
   onDrop(event: GameEvent, cell: Cell, item: Item) {
-    event.cancel2("It falls into the water.", cell);
+    event.cancel("It falls into the water.", cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -66,7 +66,7 @@ class Ocean extends Terrain {
     super("Ocean", AQUATIC, NONE, Sym.of("\u2003", NONE, OCEAN));
   }
   onDrop(event: GameEvent, cell: Cell, item: Item) {
-    event.cancel2("It falls into the water.", cell);
+    event.cancel("It falls into the water.", cell);
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (
@@ -74,7 +74,7 @@ class Ocean extends Terrain {
       !player.bag.find((i) => i instanceof BlueRing)
     ) {
       events.fireMessage(cell, "You cannot enter the deep water");
-      event.cancel2();
+      event.cancel();
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -148,13 +148,13 @@ class Mud extends Terrain {
     if (event.board.getCurrentCell() === cell || cell.containsPlayer()) {
       if (Math.random() < 0.7) {
         events.fireMessage(cell, "You are stuck in the mud!");
-        event.cancel2();
+        event.cancel();
       }
     }
   }
   onAgentExit(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
     if (Math.random() < 0.3) {
-      event.cancel2();
+      event.cancel();
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -186,12 +186,12 @@ class ShallowSwamp extends Terrain {
   onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (Math.random() < 0.7) {
       events.fireMessage(cell, "You are stuck in the swamp!");
-      event.cancel2();
+      event.cancel();
     }
   }
   onAgentExit(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
     if (Math.random() < 0.3) {
-      event.cancel2();
+      event.cancel();
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -223,12 +223,12 @@ class Swamp extends Terrain {
   onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (Math.random() < 0.7) {
       events.fireMessage(cell, "You are stuck in the swamp!");
-      event.cancel2();
+      event.cancel();
     }
   }
   onAgentExit(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
     if (Math.random() < 0.3) {
-      event.cancel2();
+      event.cancel();
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -346,10 +346,10 @@ class Waterfall extends Terrain {
     super("Waterfall", AQUATIC, NONE, Sym.of("≈", SURF, OCEAN));
   }
   onDrop(event: GameEvent, cell: Cell, item: Item) {
-    event.cancel2("It falls into the water.", cell);
+    event.cancel("It falls into the water.", cell);
   }
   onFlyOut(event: GameEvent, cell: Cell, flier: InFlightItem) {
-    event.cancel2("It falls into the water.", cell);
+    event.cancel("It falls into the water.", cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -383,9 +383,9 @@ class Raft extends Terrain {
     if (!next) return;
     const t = next.terrain;
     if (t instanceof Waterfall) {
-      event.cancel2("The water is too turbulent for a raft", cell);
+      event.cancel("The water is too turbulent for a raft", cell);
     } else if (t instanceof ShallowWater || t instanceof Surf) {
-      event.cancel2("It's too shallow for the raft here.", cell);
+      event.cancel("It's too shallow for the raft here.", cell);
     } else if (t && t.is(AQUATIC)) {
       next.setTerrain(this);
       cell.setTerrain(t);

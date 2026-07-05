@@ -95,7 +95,7 @@ function makeCell(overrides = {}) {
 
 function makeEvent(overrides = {}) {
   return {
-    cancel2: vi.fn(),
+    cancel: vi.fn(),
     get isCancelled() {
       return false;
     },
@@ -733,7 +733,7 @@ describe("Open", () => {
   });
 
   it("removes itself when frame >= frames.length", () => {
-    const open = new Open(() => {});
+    const open = new Open(() => { });
     const cell = makeCell();
 
     open.onFrame(null, cell, 3);
@@ -849,7 +849,7 @@ describe("Fade", () => {
   });
 
   it("removes itself when frame >= frames.length", () => {
-    const fade = new Fade(Sym.of("@", WHITE), () => {});
+    const fade = new Fade(Sym.of("@", WHITE), () => { });
     const cell = makeCell();
 
     fade.onFrame(null, cell, 3);
@@ -980,7 +980,7 @@ describe("InFlightItem", () => {
     item.is = vi.fn((f) => (f & AMMUNITION) === f);
     const flight = new InFlightItem(item, EAST, null);
     const nextCell = makeFlightCell(1, 0, {}, {
-      terrain: { onFlyOver: vi.fn((ev) => ev.cancel2()) },
+      terrain: { onFlyOver: vi.fn((ev) => ev.cancel()) },
     });
     const cell = makeFlightCell(0, 0, { getAdjacentCell: vi.fn().mockReturnValue(nextCell) });
     flight.onFrame(makeFlightEvent(), cell, 0);
@@ -1092,7 +1092,7 @@ describe("InFlightItem", () => {
   it("does NOT add non-AMMUNITION item when onThrowEnd cancels", () => {
     const item = makeFlightItem();
     item.is = vi.fn(() => false);
-    item.onThrowEnd = vi.fn((ev) => ev.cancel2());
+    item.onThrowEnd = vi.fn((ev) => ev.cancel());
     const flight = new InFlightItem(item, EAST, null);
     const cell = makeFlightCell(0, 0);
     flight.onFrame(makeFlightEvent(), cell, 0);

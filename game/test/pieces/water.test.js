@@ -52,7 +52,7 @@ function makeCell(overrides = {}) {
 
 function makeEvent(overrides = {}) {
   return {
-    cancel2: vi.fn(),
+    cancel: vi.fn(),
     ...overrides,
     board: {
       getCurrentCell: () => new Cell()
@@ -151,7 +151,7 @@ describe("Ocean", () => {
       const event = makeEvent();
       const player = makePlayer({ isResult: true }); // is(WATER_RESISTANT) = true
       ocean.onEnter(event, player, makeCell(), null);
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
     });
 
     it("allows player who has BlueRing in bag", () => {
@@ -160,7 +160,7 @@ describe("Ocean", () => {
       const bag = makeBag({ findResult: new BlueRing() });
       const player = makePlayer({ bag, isResult: false });
       ocean.onEnter(event, player, makeCell(), null);
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
     });
 
     it("cancels entry for player with no ring and no WATER_RESISTANT", () => {
@@ -170,7 +170,7 @@ describe("Ocean", () => {
       const cell = makeCell();
       const messageSpy = vi.spyOn(events, "fireMessage");
       ocean.onEnter(event, player, cell, null);
-      expect(event.cancel2).toHaveBeenCalledOnce();
+      expect(event.cancel).toHaveBeenCalledOnce();
       expect(messageSpy).toHaveBeenCalledWith(
         cell,
         "You cannot enter the deep water",
@@ -263,7 +263,7 @@ describe("Mud", () => {
       const player = makePlayer({ currentCell: cell });
       const messageSpy = vi.spyOn(events, "fireMessage");
       mud.onExit(event, player, cell, null);
-      expect(event.cancel2).toHaveBeenCalledOnce();
+      expect(event.cancel).toHaveBeenCalledOnce();
       expect(messageSpy).toHaveBeenCalledWith(
         cell,
         "You are stuck in the mud!",
@@ -277,7 +277,7 @@ describe("Mud", () => {
       const cell = makeCell();
       const player = makePlayer({ currentCell: cell });
       mud.onExit(event, player, cell, null);
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
     });
   });
 
@@ -290,7 +290,7 @@ describe("Mud", () => {
       const player = makePlayer({ currentCell: null }); // getCurrentCell returns null (not cell)
       const messageSpy = vi.spyOn(events, "fireMessage");
       mud.onExit(event, player, cell, null);
-      expect(event.cancel2).toHaveBeenCalledOnce();
+      expect(event.cancel).toHaveBeenCalledOnce();
       expect(messageSpy).toHaveBeenCalledWith(
         cell,
         "You are stuck in the mud!",
@@ -307,7 +307,7 @@ describe("Mud", () => {
       const otherCell = makeCell();
       const player = makePlayer({ currentCell: otherCell });
       mud.onExit(event, player, cell, null);
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
     });
 
     it("does nothing when player.getCurrentCell is undefined", () => {
@@ -317,7 +317,7 @@ describe("Mud", () => {
       const cell = makeCell({ containsPlayer: vi.fn(() => false) });
       const player = { bag: makeBag() }; // no getCurrentCell property
       mud.onExit(event, player, cell, null);
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
     });
   });
 
@@ -327,7 +327,7 @@ describe("Mud", () => {
       vi.spyOn(Math, "random").mockReturnValue(0.1);
       const event = makeEvent();
       mud.onAgentExit(event, {}, makeCell(), null);
-      expect(event.cancel2).toHaveBeenCalledOnce();
+      expect(event.cancel).toHaveBeenCalledOnce();
     });
 
     it("does not cancel agent exit when random >= 0.3", () => {
@@ -335,7 +335,7 @@ describe("Mud", () => {
       vi.spyOn(Math, "random").mockReturnValue(0.5);
       const event = makeEvent();
       mud.onAgentExit(event, {}, makeCell(), null);
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
     });
   });
 });
@@ -374,7 +374,7 @@ describe("ShallowSwamp", () => {
       const cell = makeCell();
       const messageSpy = vi.spyOn(events, "fireMessage");
       ss.onExit(event, {}, cell, null);
-      expect(event.cancel2).toHaveBeenCalledOnce();
+      expect(event.cancel).toHaveBeenCalledOnce();
       expect(messageSpy).toHaveBeenCalledWith(
         cell,
         "You are stuck in the swamp!",
@@ -386,7 +386,7 @@ describe("ShallowSwamp", () => {
       vi.spyOn(Math, "random").mockReturnValue(0.9);
       const event = makeEvent();
       ss.onExit(event, {}, makeCell(), null);
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
     });
   });
 
@@ -396,7 +396,7 @@ describe("ShallowSwamp", () => {
       vi.spyOn(Math, "random").mockReturnValue(0.1);
       const event = makeEvent();
       ss.onAgentExit(event, {}, makeCell(), null);
-      expect(event.cancel2).toHaveBeenCalledOnce();
+      expect(event.cancel).toHaveBeenCalledOnce();
     });
 
     it("does not cancel agent exit when random >= 0.3", () => {
@@ -404,7 +404,7 @@ describe("ShallowSwamp", () => {
       vi.spyOn(Math, "random").mockReturnValue(0.5);
       const event = makeEvent();
       ss.onAgentExit(event, {}, makeCell(), null);
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
     });
   });
 });
@@ -441,7 +441,7 @@ describe("Swamp", () => {
       const cell = makeCell();
       const messageSpy = vi.spyOn(events, "fireMessage");
       swamp.onExit(event, {}, cell, null);
-      expect(event.cancel2).toHaveBeenCalledOnce();
+      expect(event.cancel).toHaveBeenCalledOnce();
       expect(messageSpy).toHaveBeenCalledWith(
         cell,
         "You are stuck in the swamp!",
@@ -453,7 +453,7 @@ describe("Swamp", () => {
       vi.spyOn(Math, "random").mockReturnValue(0.9);
       const event = makeEvent();
       swamp.onExit(event, {}, makeCell(), null);
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
     });
   });
 
@@ -463,7 +463,7 @@ describe("Swamp", () => {
       vi.spyOn(Math, "random").mockReturnValue(0.1);
       const event = makeEvent();
       swamp.onAgentExit(event, {}, makeCell(), null);
-      expect(event.cancel2).toHaveBeenCalledOnce();
+      expect(event.cancel).toHaveBeenCalledOnce();
     });
 
     it("does not cancel agent exit when random >= 0.3", () => {
@@ -471,7 +471,7 @@ describe("Swamp", () => {
       vi.spyOn(Math, "random").mockReturnValue(0.5);
       const event = makeEvent();
       swamp.onAgentExit(event, {}, makeCell(), null);
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
     });
   });
 });
@@ -660,7 +660,7 @@ describe("Raft", () => {
       cell.getAdjacentCell = vi.fn(() => null);
       const event = makeEvent();
       raft.onExit(event, {}, cell, "north");
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
       expect(cell.setTerrain).not.toHaveBeenCalled();
     });
 
@@ -672,7 +672,7 @@ describe("Raft", () => {
       cell.getAdjacentCell = vi.fn(() => nextCell);
       const event = makeEvent();
       raft.onExit(event, {}, cell, "north");
-      expect(event.cancel2).toHaveBeenCalledWith(
+      expect(event.cancel).toHaveBeenCalledWith(
         "The water is too turbulent for a raft", cell
       );
     });
@@ -685,7 +685,7 @@ describe("Raft", () => {
       cell.getAdjacentCell = vi.fn(() => nextCell);
       const event = makeEvent();
       raft.onExit(event, {}, cell, "north");
-      expect(event.cancel2).toHaveBeenCalledWith(
+      expect(event.cancel).toHaveBeenCalledWith(
         "It's too shallow for the raft here.", cell
       );
     });
@@ -698,7 +698,7 @@ describe("Raft", () => {
       cell.getAdjacentCell = vi.fn(() => nextCell);
       const event = makeEvent();
       raft.onExit(event, {}, cell, "north");
-      expect(event.cancel2).toHaveBeenCalledWith(
+      expect(event.cancel).toHaveBeenCalledWith(
         "It's too shallow for the raft here.", cell
       );
     });
@@ -713,7 +713,7 @@ describe("Raft", () => {
       raft.onExit(event, {}, cell, "north");
       expect(nextCell.setTerrain).toHaveBeenCalledWith(raft);
       expect(cell.setTerrain).toHaveBeenCalledWith(water);
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
     });
 
     it("moves raft onto AQUATIC terrain (Ocean)", () => {
@@ -737,7 +737,7 @@ describe("Raft", () => {
       cell.getAdjacentCell = vi.fn(() => nextCell);
       const event = makeEvent();
       raft.onExit(event, {}, cell, "north");
-      expect(event.cancel2).not.toHaveBeenCalled();
+      expect(event.cancel).not.toHaveBeenCalled();
       expect(nextCell.setTerrain).not.toHaveBeenCalled();
     });
   });
@@ -751,7 +751,7 @@ describe("Raft", () => {
       cell.getAdjacentCell = vi.fn(() => nextCell);
       const event = makeEvent();
       raft.onAgentExit(event, {}, cell, "north");
-      expect(event.cancel2).toHaveBeenCalledWith(
+      expect(event.cancel).toHaveBeenCalledWith(
         "The water is too turbulent for a raft", cell
       );
     });

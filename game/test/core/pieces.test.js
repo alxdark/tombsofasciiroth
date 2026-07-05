@@ -84,16 +84,16 @@ describe("Terrain", () => {
 
   it("onAgentEnter cancels the event for impassable terrain (Wall)", () => {
     const t = new TestTerrain("Wall", 0, NONE, testSymbol);
-    const event = { cancel2: vi.fn() };
+    const event = { cancel: vi.fn() };
     t.onAgentEnter(event, { is: () => false }, null, NORTH);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("onAgentEnter does not cancel the event for traversable terrain (Floor)", () => {
     const t = new TestTerrain("Floor", TRAVERSABLE, NONE, testSymbol);
-    const event = { cancel2: vi.fn() };
+    const event = { cancel: vi.fn() };
     t.onAgentEnter(event, { is: () => false }, null, NORTH);
-    expect(event.cancel2).not.toHaveBeenCalled();
+    expect(event.cancel).not.toHaveBeenCalled();
   });
 
   it("all event callbacks are no-ops by default", () => {

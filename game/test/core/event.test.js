@@ -65,65 +65,65 @@ describe("GameEvent.kill", () => {
   });
 });
 
-// ── cancel2 / isCancelled ─────────────────────────────────────────────────────
+// ── cancel / isCancelled ─────────────────────────────────────────────────────
 
-describe("GameEvent.cancel2 — no-argument form", () => {
+describe("GameEvent.cancel — no-argument form", () => {
   it("sets isCancelled to true", () => {
     const ev = makeEvent();
-    ev.cancel2();
+    ev.cancel();
     expect(ev.isCancelled).toBe(true);
   });
 
   it("is idempotent when called twice", () => {
     const ev = makeEvent();
-    ev.cancel2();
-    ev.cancel2();
+    ev.cancel();
+    ev.cancel();
     expect(ev.isCancelled).toBe(true);
   });
 
   it("resolves cancelCell from the board's current cell", () => {
     const ev = makeEvent();
-    ev.cancel2();
+    ev.cancel();
     expect(ev.cancelCell).toBe(mockCell);
   });
 });
 
-describe("GameEvent.cancel2 — message-only form", () => {
+describe("GameEvent.cancel — message-only form", () => {
   it("cancels the event", () => {
     const ev = makeEvent();
-    ev.cancel2("blocked");
+    ev.cancel("blocked");
     expect(ev.isCancelled).toBe(true);
   });
 
   it("stores the message", () => {
     const ev = makeEvent();
-    ev.cancel2("blocked");
+    ev.cancel("blocked");
     expect(ev.cancelMessage).toBe("blocked");
   });
 
   it("resolves cancelCell from the board's current cell", () => {
     const ev = makeEvent();
-    ev.cancel2("blocked");
+    ev.cancel("blocked");
     expect(ev.cancelCell).toBe(mockCell);
   });
 });
 
-describe("GameEvent.cancel2 — message + cell form", () => {
+describe("GameEvent.cancel — message + cell form", () => {
   it("cancels the event", () => {
     const ev = makeEvent();
-    ev.cancel2("blocked", mockCell);
+    ev.cancel("blocked", mockCell);
     expect(ev.isCancelled).toBe(true);
   });
 
   it("stores the cell reference", () => {
     const ev = makeEvent();
-    ev.cancel2("blocked", mockCell);
+    ev.cancel("blocked", mockCell);
     expect(ev.cancelCell).toBe(mockCell);
   });
 
   it("stores the message", () => {
     const ev = makeEvent();
-    ev.cancel2("blocked", mockCell);
+    ev.cancel("blocked", mockCell);
     expect(ev.cancelMessage).toBe("blocked");
   });
 });
@@ -131,23 +131,23 @@ describe("GameEvent.cancel2 — message + cell form", () => {
 // ── suppressCancel ────────────────────────────────────────────────────────────
 
 describe("GameEvent.suppressCancel", () => {
-  it("clears isCancelled after cancel2()", () => {
+  it("clears isCancelled after cancel()", () => {
     const ev = makeEvent();
-    ev.cancel2();
+    ev.cancel();
     ev.suppressCancel();
     expect(ev.isCancelled).toBe(false);
   });
 
-  it("clears isCancelled after cancel2(message)", () => {
+  it("clears isCancelled after cancel(message)", () => {
     const ev = makeEvent();
-    ev.cancel2("oops");
+    ev.cancel("oops");
     ev.suppressCancel();
     expect(ev.isCancelled).toBe(false);
   });
 
   it("clears the stored cancel message", () => {
     const ev = makeEvent();
-    ev.cancel2("oops");
+    ev.cancel("oops");
     ev.suppressCancel();
     expect(ev.cancelMessage).toBeNull();
   });

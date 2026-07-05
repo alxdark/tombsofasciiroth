@@ -776,7 +776,7 @@ export class PlayerGate extends Decorator {
       if (this.message) {
         events.fireModalMessage(this.message);
       }
-      event.cancel2();
+      event.cancel();
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -1185,14 +1185,14 @@ export class Cliff extends Decorator {
     const behind = cell.getAdjacentCell(dir.reverse);
     if (behind?.getApparentTerrain()?.name !== this.terrain.name) {
       events.fireMessage(cell, "It's too steep to climb up here.");
-      event.cancel2();
+      event.cancel();
     }
   }
   onExitInternal(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     const ahead = cell.getAdjacentCell(dir);
     if (ahead?.getApparentTerrain()?.name !== this.terrain.name) {
       events.fireMessage(cell, "It's too steep to climb down here.");
-      event.cancel2();
+      event.cancel();
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {

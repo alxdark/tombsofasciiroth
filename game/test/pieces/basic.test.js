@@ -109,7 +109,7 @@ function makeCell(overrides = {}) {
 
 function makeEvent(overrides = {}) {
   return {
-    cancel2: vi.fn(),
+    cancel: vi.fn(),
     isCancelled: () => false,
     board: makeBoard(),
     player: null,
@@ -293,7 +293,7 @@ describe("Crevasse", () => {
     const event = makeEvent();
     const cell = makeCell();
     crevasse.onEnter(event, null, cell, NORTH);
-    expect(event.cancel2).toHaveBeenCalledWith(
+    expect(event.cancel).toHaveBeenCalledWith(
       expect.stringContaining("crevasse"), cell
     );
   });
@@ -331,7 +331,7 @@ describe("Sky", () => {
   it("onDrop cancels", () => {
     const event = makeEvent();
     sky.onDrop(event, makeCell(), {});
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 });
 
@@ -346,7 +346,7 @@ describe("Cloud", () => {
   it("onDrop cancels", () => {
     const event = makeEvent();
     cloud.onDrop(event, makeCell(), {});
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("is traversable", () => {
@@ -361,7 +361,7 @@ describe("HighRocks", () => {
     const rocks = Registry.get("HighRocks");
     const event = makeEvent();
     rocks.onFlyOver(event, makeCell(), {});
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 });
 
@@ -378,7 +378,7 @@ describe("ImpassableCliffs", () => {
     const event = makeEvent();
     const cell = makeCell();
     cliffs.onEnter(event, null, cell, NORTH);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
     expect(messageSpy).toHaveBeenCalledWith(
       cell,
       expect.stringContaining("steep"),
@@ -494,19 +494,19 @@ describe("Bridge", () => {
   it("onEnter does not cancel for cardinal", () => {
     const event = makeEvent();
     bridge.onEnter(event, null, makeCell(), NORTH);
-    expect(event.cancel2).not.toHaveBeenCalled();
+    expect(event.cancel).not.toHaveBeenCalled();
   });
 
   it("onEnter cancels for diagonal", () => {
     const event = makeEvent();
     bridge.onEnter(event, null, makeCell(), NORTHEAST);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("onExit cancels for diagonal", () => {
     const event = makeEvent();
     bridge.onExit(event, null, makeCell(), NORTHEAST);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("serializer roundtrips", () => {
@@ -552,35 +552,35 @@ describe("Throne", () => {
   it("NORTH throne requires SOUTH entry", () => {
     const event = makeEvent();
     throneN.onEnter(event, null, makeCell(), NORTH);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("NORTH throne allows SOUTH entry", () => {
     const event = makeEvent();
     throneN.onEnter(event, null, makeCell(), SOUTH);
-    expect(event.cancel2).not.toHaveBeenCalled();
+    expect(event.cancel).not.toHaveBeenCalled();
   });
 
   it("SOUTH throne requires NORTH entry", () => {
     const event = makeEvent();
     throneS.onEnter(event, null, makeCell(), SOUTH);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("SOUTH throne allows NORTH entry", () => {
     const event = makeEvent();
     throneS.onEnter(event, null, makeCell(), NORTH);
-    expect(event.cancel2).not.toHaveBeenCalled();
+    expect(event.cancel).not.toHaveBeenCalled();
   });
 
   it("NORTH throne only exits NORTH", () => {
     const event = makeEvent();
     throneN.onExit(event, null, makeCell(), SOUTH);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
 
     const event2 = makeEvent();
     throneN.onExit(event2, null, makeCell(), NORTH);
-    expect(event2.cancel2).not.toHaveBeenCalled();
+    expect(event2.cancel).not.toHaveBeenCalled();
   });
 
   it("serializer roundtrips for north", () => {
@@ -612,20 +612,20 @@ describe("WishingWell", () => {
       getDefiniteNoun: (p) => p.replace("{0}", "The Sword"),
     };
     wellOn.onDrop(event, makeCell(), item);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("onDrop does not cancel for Grenade", () => {
     const event = makeEvent();
     wellOn.onDrop(event, makeCell(), new Grenade());
-    expect(event.cancel2).not.toHaveBeenCalled();
+    expect(event.cancel).not.toHaveBeenCalled();
   });
 
   it("onEnter always cancels", () => {
     const player = makePlayer({ bag: makeBag() });
     const event = makeEvent();
     wellOn.onEnter(event, player, makeCell(), NORTH);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("GoldCoin + ON state heals poison", () => {
@@ -841,13 +841,13 @@ describe("ForceField", () => {
   it("onFlyOver ON cancels", () => {
     const event = makeEvent();
     ffOn.onFlyOver(event, makeCell(), {});
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("onFlyOver OFF does not cancel", () => {
     const event = makeEvent();
     ffOff.onFlyOver(event, makeCell(), {});
-    expect(event.cancel2).not.toHaveBeenCalled();
+    expect(event.cancel).not.toHaveBeenCalled();
   });
 
   it("serializer roundtrips 4-arg format", () => {
@@ -885,7 +885,7 @@ describe("Reflector", () => {
     const event = makeEvent();
     const cell = makeCell({ setTerrain: vi.fn() });
     r.onEnter(event, null, cell, NORTH);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
     // setTerrain may or may not be called depending on registry state, just no crash
   });
 
@@ -1000,13 +1000,13 @@ describe("BeeHive", () => {
   it("onEnter cancels", () => {
     const event = makeEvent();
     hive.onEnter(event, null, makeCell(), NORTH);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("onFlyOver cancels", () => {
     const event = makeEvent();
     hive.onFlyOver(event, makeCell(), {});
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("onColorEvent matching color with no agent sets agent (mocked)", () => {
@@ -1036,7 +1036,7 @@ describe("BeeHive", () => {
     const hiveOn = new BeeHive(RED, ON);
     const event = makeEvent();
     hiveOn.onEnter(event, null, makeCell(), NORTH);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
     // When state is ON, _annoyHive returns early; toggleCellState not called by _annoyHive
     expect(TerrainUtils.toggleCellState).not.toHaveBeenCalled();
   });
@@ -1142,55 +1142,55 @@ describe("Turnstile", () => {
   it("onEnter cancels for wrong direction", () => {
     const event = makeEvent();
     turnE.onEnter(event, null, makeCell(), WEST);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("onEnter does not cancel for correct direction", () => {
     const event = makeEvent();
     turnE.onEnter(event, null, makeCell(), EAST);
-    expect(event.cancel2).not.toHaveBeenCalled();
+    expect(event.cancel).not.toHaveBeenCalled();
   });
 
   it("onExit cancels for wrong direction", () => {
     const event = makeEvent();
     turnE.onExit(event, null, makeCell(), NORTH);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("onExit does not cancel for correct direction", () => {
     const event = makeEvent();
     turnE.onExit(event, null, makeCell(), EAST);
-    expect(event.cancel2).not.toHaveBeenCalled();
+    expect(event.cancel).not.toHaveBeenCalled();
   });
 
   it("onAgentEnter cancels for wrong direction", () => {
     const event = makeEvent();
     turnE.onAgentEnter(event, null, makeCell(), WEST);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("onAgentEnter does not cancel for correct direction", () => {
     const event = makeEvent();
     turnE.onAgentEnter(event, null, makeCell(), EAST);
-    expect(event.cancel2).not.toHaveBeenCalled();
+    expect(event.cancel).not.toHaveBeenCalled();
   });
 
   it("onAgentExit cancels for wrong direction", () => {
     const event = makeEvent();
     turnE.onAgentExit(event, null, makeCell(), NORTH);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("onFlyOver cancels for wrong direction", () => {
     const event = makeEvent();
     turnE.onFlyOver(event, makeCell(), { direction: WEST });
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("onFlyOver does not cancel for correct direction", () => {
     const event = makeEvent();
     turnE.onFlyOver(event, makeCell(), { direction: EAST });
-    expect(event.cancel2).not.toHaveBeenCalled();
+    expect(event.cancel).not.toHaveBeenCalled();
   });
 
   it("onColorEvent matching color reverses direction (east→west)", () => {
@@ -1274,14 +1274,14 @@ describe("Shooter", () => {
     const event = makeEvent();
     const otherAmmo = new Rock();
     shooterOn.onFlyOver(event, makeCell(), { item: otherAmmo });
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("onFlyOver does not cancel for owned ammo", () => {
     const event = makeEvent();
     const ammo = shooterOn.shootAmmo;
     shooterOn.onFlyOver(event, makeCell(), { item: ammo });
-    expect(event.cancel2).not.toHaveBeenCalled();
+    expect(event.cancel).not.toHaveBeenCalled();
   });
 
   it("onFrame skips when frame % 5 != 0", () => {
@@ -1374,7 +1374,7 @@ describe("FishPool", () => {
     const player = makePlayer({ bag });
     const event = makeEvent();
     fishPoolOn.onEnter(event, player, makeCell(), NORTH);
-    expect(event.cancel2).not.toHaveBeenCalled();
+    expect(event.cancel).not.toHaveBeenCalled();
   });
 
   it("onEnter with fishing pole + ON catches fish", () => {
@@ -1397,7 +1397,7 @@ describe("FishPool", () => {
       expect.anything(),
       expect.stringContaining("fish"),
     );
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("onEnter with fishing pole + OFF state does nothing", () => {
@@ -1405,7 +1405,7 @@ describe("FishPool", () => {
     const player = makePlayer({ bag });
     const event = makeEvent();
     fishPoolOff.onEnter(event, player, makeCell(), NORTH);
-    expect(event.cancel2).not.toHaveBeenCalled();
+    expect(event.cancel).not.toHaveBeenCalled();
     expect(bag.add).not.toHaveBeenCalled();
   });
 
@@ -1484,7 +1484,7 @@ describe("EuclideanEngine", () => {
     const player = makePlayer({ bag: makeBag() });
     const event = makeEvent({ board: makeBoard({ visit: vi.fn() }) });
     engineOff.onEnter(event, player, makeCell(), NORTH);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("onEnter when ON returns early without further action", () => {
@@ -1492,7 +1492,7 @@ describe("EuclideanEngine", () => {
     const player = makePlayer({ bag: makeBag(new Rock()) });
     const event = makeEvent({ board: makeBoard({ visit: vi.fn() }) });
     engineOn.onEnter(event, player, makeCell(), NORTH);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
     expect(messageSpy).not.toHaveBeenCalled();
     expect(TerrainUtils.toggleCellState).not.toHaveBeenCalled();
   });
@@ -1650,13 +1650,13 @@ describe("EuclideanTransporter", () => {
   it("onAgentEnter ON cancels", () => {
     const event = makeEvent();
     etOn.onAgentEnter(event, null, makeCell(), NORTH);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("onAgentEnter OFF does not cancel", () => {
     const event = makeEvent();
     etOff.onAgentEnter(event, null, makeCell(), NORTH);
-    expect(event.cancel2).not.toHaveBeenCalled();
+    expect(event.cancel).not.toHaveBeenCalled();
   });
 
   it("serializer roundtrips", () => {
@@ -1682,7 +1682,7 @@ describe("Exchanger", () => {
     const player = makePlayer();
     const event = makeEvent();
     exchanger.onEnter(event, player, makeCell(), NORTH);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("onEnter diagonal does nothing else", () => {
@@ -1690,7 +1690,7 @@ describe("Exchanger", () => {
     const player = makePlayer({ bag });
     const event = makeEvent();
     exchanger.onEnter(event, player, makeCell(), NORTHEAST);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
     // No message should fire
     const messageSpy = vi.spyOn(events, "fireMessage");
     expect(messageSpy).not.toHaveBeenCalled();
@@ -1773,7 +1773,7 @@ describe("VendingMachine", () => {
     const cell = makeCell({ getAdjacentCell: vi.fn(() => null) });
     const event = makeEvent();
     vm.onEnter(event, player, cell, NORTH);
-    expect(event.cancel2).toHaveBeenCalled();
+    expect(event.cancel).toHaveBeenCalled();
   });
 
   it("onEnter diagonal does nothing else", () => {

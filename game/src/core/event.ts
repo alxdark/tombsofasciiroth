@@ -51,7 +51,7 @@ export class GameEvent {
    * @param message
    * @param cell 
    */
-  cancel2(message?: string, cell?: Cell) {
+  cancel(message?: string, cell?: Cell) {
     this.#cancelled = true;
     this.cancelCell = cell ?? this.board.getCurrentCell();
     this.cancelMessage = message ?? null;
