@@ -30,7 +30,7 @@ import {
   RED,
 } from "../../core/color.ts";
 import { Sym } from "../../core/sym.ts";
-import { TypeOnlySerializer, BaseSerializer } from "../../core/serializer.ts";
+import { Serializer, TypeOnlySerializer, BaseSerializer } from "../../core/serializer.ts";
 import { game } from "../../core/game.ts";
 import { State, stateFromString } from "../../core/state.ts";
 import { Cell } from "../../core/cell.ts";
@@ -897,8 +897,6 @@ export class AgentGate extends Decorator {
  * Typical use: disguise a dangerous or traversable cell as something else
  * — subclasses {@link SecretPassage} and {@link PitTrap} are the canonical
  * examples.
- *
- * @extends Decorator
  */
 export class Mimic extends Decorator {
   appearsAs: Terrain;
@@ -936,7 +934,7 @@ export class Mimic extends Decorator {
     cell.animTerrainSymbol = null;
     cell.board.notifyCellChange(cell);
   }
-  static SERIALIZER = new (class extends BaseSerializer {
+  static SERIALIZER: Serializer = new (class extends BaseSerializer {
     create([appearsAs, actual, color]: string[]) {
       return new Mimic(Registry.terrain(appearsAs), Registry.terrain(actual), colorByName(color) ?? NONE);
     }
@@ -966,22 +964,12 @@ export class SecretPassage extends Mimic {
     }
     return false;
   }
-  // TODO: why can't this be typeonlyserializer? It's something to do with subclassing Mimic.
-  static SERIALIZER = new (class extends BaseSerializer {
+  static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
-      super();
-    }
-    store(sp: SecretPassage) {
-      return "SecretPassage";
+      super("SecretPassage");
     }
     create() {
       return new SecretPassage();
-    }
-    example() {
-      return new SecretPassage();
-    }
-    template() {
-      return "SecretPassage";
     }
     tag() {
       return "Terrain";
@@ -997,8 +985,6 @@ export class SecretPassage extends Mimic {
  *
  * Players with {@link DETECT_HIDDEN} see the pit symbol while standing
  * adjacent, then the disguise is restored when they move away.
- *
- * @extends Mimic
  */
 export class PitTrap extends Mimic {
   constructor() {
@@ -1056,22 +1042,12 @@ export class PitTrap extends Mimic {
     cell.animTerrainSymbol = null;
     cell.board.notifyCellChange(cell);
   }
-  // TODO: why can't this be typeonlyserializer? It's something to do with subclassing Mimic.
-  static SERIALIZER = new (class extends BaseSerializer {
+  static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
-      super();
-    }
-    store(pt: PitTrap) {
-      return "PitTrap";
+      super("PitTrap");
     }
     create() {
       return new PitTrap();
-    }
-    example() {
-      return new PitTrap();
-    }
-    template() {
-      return "PitTrap";
     }
     tag() {
       return "Room Features";

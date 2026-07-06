@@ -1,4 +1,3 @@
-import { Item } from "./item.ts";
 import { Piece } from "./piece.js";
 import { Registry } from "./registry.ts";
 import { Terrain } from "./terrain.js";

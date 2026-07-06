@@ -4,11 +4,21 @@
     },
     "source": {
         "include": "./game/src",
-        "includePattern": "\\.js$"
+        "includePattern": "\\.(js|ts)$"
     },
     "plugins": [
-        "plugins/markdown"
+        "plugins/markdown",
+        "node_modules/jsdoc-babel"
     ],
+    "babel": {
+        "presets": [
+            "@babel/preset-typescript"
+        ],
+        "extensions": [
+            "js",
+            "ts"
+        ]
+    },
     "opts": {
         "template": "node_modules/docdash",
         "encoding": "utf8",
