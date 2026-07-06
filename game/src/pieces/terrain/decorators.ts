@@ -731,8 +731,9 @@ export class AgentDestroyer extends Decorator {
   onAgentEnterInternal(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
     if (this.color === NONE) {
       cell.getAdjacentCell(dir.reverse)?.removeAgent(agent);
-      agent.onDie(event, cell);
-      if (!event.isCancelled) {
+      const dieEvent = game.createEvent();
+      agent.onDie(dieEvent, cell);
+      if (!dieEvent.isCancelled) {
         cell.addEffect(new Hit(agent));
       }
     }
@@ -740,14 +741,17 @@ export class AgentDestroyer extends Decorator {
   /**
    * In active mode, removes the agent on this cell when the received color
    * matches {@link AgentDestroyer#color}, mirroring Java's Game.die(): fire
-   * onDie and, unless that cancels the event, remove the agent and drop a
-   * Hit effect. Skips silently when the cell has no agent.
+   * onDie on a fresh event, decoupled from whatever event triggered the
+   * color signal (e.g. a Switch's already-cancelled move event), and,
+   * unless that cancels the event, remove the agent and drop a Hit effect.
+   * Skips silently when the cell has no agent.
    */
   onColorEventInternal(event: GameEvent, color: Color, cell: Cell) {
     if (color === this.color && cell.agent) {
       const agent = cell.agent;
-      agent.onDie(event, cell);
-      if (!event.isCancelled) {
+      const dieEvent = game.createEvent();
+      agent.onDie(dieEvent, cell);
+      if (!dieEvent.isCancelled) {
         cell.removeAgent(agent);
         cell.addEffect(new Hit(agent));
       }

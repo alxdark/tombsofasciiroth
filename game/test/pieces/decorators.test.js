@@ -77,6 +77,7 @@ beforeEach(() => {
   events.reset();
   vi.spyOn(TerrainUtils, "toggleCellState").mockReturnValue(null);
   vi.spyOn(game, "gameOver").mockReturnValue(undefined);
+  vi.spyOn(game, "createEvent").mockImplementation(() => makeEvent());
 });
 
 function makeBoard(overrides = {}) {
@@ -1212,7 +1213,9 @@ describe("AgentDestroyer", () => {
     });
     const event = makeEvent();
     destroyer.onAgentEnterInternal(event, agent, cell, NORTH);
-    expect(agent.onDie).toHaveBeenCalledWith(event, cell);
+    const dieEvent = game.createEvent.mock.results[0].value;
+    expect(dieEvent).not.toBe(event);
+    expect(agent.onDie).toHaveBeenCalledWith(dieEvent, cell);
     expect(cell.addEffect).toHaveBeenCalled();
   });
 
@@ -1245,7 +1248,23 @@ describe("AgentDestroyer", () => {
     const cell = makeCell({ agent });
     const event = makeEvent();
     destroyer.onColorEventInternal(event, RED, cell);
-    expect(agent.onDie).toHaveBeenCalledWith(event, cell);
+    const dieEvent = game.createEvent.mock.results[0].value;
+    expect(dieEvent).not.toBe(event);
+    expect(agent.onDie).toHaveBeenCalledWith(dieEvent, cell);
+    expect(cell.removeAgent).toHaveBeenCalledWith(agent);
+    expect(cell.addEffect).toHaveBeenCalled();
+  });
+
+  it("removes agent at cell on color event even when the triggering event was already cancelled", () => {
+    // Regression test: a Switch cancels its own move event before firing the
+    // color event (to block the player from stepping onto the switch), but
+    // that must not prevent AgentDestroyer's own onDie sequence from running.
+    const destroyer = new AgentDestroyer(new FloorTerrain(), RED);
+    const agent = { name: "Enemy", onDie: vi.fn(), symbol: Sym.of("e", RED) };
+    const cell = makeCell({ agent });
+    const event = makeEvent();
+    event.cancel();
+    destroyer.onColorEventInternal(event, RED, cell);
     expect(cell.removeAgent).toHaveBeenCalledWith(agent);
     expect(cell.addEffect).toHaveBeenCalled();
   });
