@@ -2,7 +2,7 @@ import { AnimationProxy } from "./animation-proxy.ts";
 import { Cell } from "./cell.ts";
 import { Color, NONE } from "./color.ts";
 import { Direction } from "./direction.ts";
-import { GameEvent } from "./event.ts";
+import { GameEvent } from "./game-event.ts";
 import { isAnimated } from "./animated.ts";
 import { Piece } from "./piece.ts";
 import { TRANSIENT, TRAVERSABLE } from "./flags.ts";
