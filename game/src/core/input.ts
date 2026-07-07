@@ -1,6 +1,6 @@
 import { game, STATE } from "./game.ts";
 import { RANGED_WEAPON, VERTICAL } from "./flags.ts";
-import { ROWS, COLUMNS } from "./board.js";
+import { ROWS, COLUMNS } from "./board.ts";
 import {
   NORTH,
   SOUTH,

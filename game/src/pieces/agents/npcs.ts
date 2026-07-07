@@ -21,7 +21,7 @@ import { Sym } from "../../core/sym.ts";
 import { BaseSerializer } from "../../core/serializer.ts";
 import { State, stateFromString } from "../../core/state.ts";
 import { Targeting, getDistance } from "./targeting.ts";
-import { AbstractAgent } from "./creatures.js";
+import { AbstractAgent } from "./creatures.ts";
 import { Animated } from "../../core/animated.ts";
 import { Cell } from "../../core/cell.ts";
 import { GameEvent } from "../../core/event.ts";

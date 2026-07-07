@@ -1,7 +1,7 @@
 import { ADJ_DIRECTIONS, EAST, NORTH, NORTHEAST, NORTHWEST, SOUTH, SOUTHEAST, SOUTHWEST, WEST } from "./direction.ts";
 import { Agent } from "./agent.ts";
 import { AgentProxy } from "./agent-proxy.ts";
-import { Board } from "./board.js";
+import { Board } from "./board.ts";
 import { Color } from "./color.ts";
 import { Direction } from "./direction.ts";
 import { Effect } from "./effect.ts";

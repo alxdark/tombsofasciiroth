@@ -1,4 +1,4 @@
-import { COLUMNS, ROWS } from "../core/board.js";
+import { COLUMNS, ROWS } from "../core/board.ts";
 
 /**
  * CSS-grid board renderer.

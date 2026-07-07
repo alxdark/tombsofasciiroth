@@ -37,7 +37,7 @@ vi.mock("../../src/pieces/agents/targeting.ts", async (importOriginal) => {
 import { game, STATE } from "../../src/core/game.ts";
 import { events } from "../../src/core/events.ts";
 import { GameEvent } from "../../src/core/event.ts";
-import { Board } from "../../src/core/board.js";
+import { Board } from "../../src/core/board.ts";
 import { InFlightItem } from "../../src/pieces/effects/effects.ts";
 import { Sym } from "../../src/core/sym.ts";
 import { NONE } from "../../src/core/color.ts";

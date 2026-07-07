@@ -7,7 +7,7 @@ import {
   deserializePlayer,
   store,
 } from "../../src/core/store.ts";
-import { Board, COLUMNS, ROWS } from "../../src/core/board.js";
+import { Board, COLUMNS, ROWS } from "../../src/core/board.ts";
 import { Registry } from "../../src/core/registry.ts";
 import { Terrain } from "../../src/core/terrain.ts";
 import { Agent } from "../../src/core/agent.ts";

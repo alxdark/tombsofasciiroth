@@ -1,5 +1,5 @@
 import { isAnimated } from "./animated.ts";
-import { Board } from "./board.js";
+import { Board } from "./board.ts";
 import { GameEvent } from "./event.ts";
 import { Piece } from "./piece.ts";
 

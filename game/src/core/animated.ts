@@ -1,4 +1,4 @@
-import type { Cell } from "./cell.js";
+import type { Cell } from "./cell.ts";
 import type { GameEvent } from "./event.ts";
 
 export interface Animated {

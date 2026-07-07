@@ -3,7 +3,7 @@ import { Terrain } from "./terrain.ts";
 import { Agent } from "./agent.ts";
 import { Item } from "./item.ts";
 import { PLAYER } from "./flags.ts";
-import { ROWS, COLUMNS, Board } from "./board.js";
+import { ROWS, COLUMNS, Board } from "./board.ts";
 import { Player } from "./player.ts";
 import type { SavedBoard, SavedCell, SavedPlayer } from "./save-format.ts";
 

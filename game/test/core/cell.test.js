@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { Board } from "../../src/core/board.js";
+import { Board } from "../../src/core/board.ts";
 import { Terrain } from "../../src/core/terrain.ts";
 import { Agent } from "../../src/core/agent.ts";
 import { AgentProxy } from "../../src/core/agent-proxy.ts";

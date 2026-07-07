@@ -1,4 +1,4 @@
-import { Piece } from "./piece.js";
+import { Piece } from "./piece.ts";
 import { Registry } from "./registry.ts";
 
 /**

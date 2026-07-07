@@ -4,7 +4,7 @@ import { Agent } from "../../src/core/agent.ts";
 import { GameEvent } from "../../src/core/event.ts";
 import { Sym } from "../../src/core/sym.ts";
 import { NONE } from "../../src/core/color.ts";
-import { Board } from "../../src/core/board.js";
+import { Board } from "../../src/core/board.ts";
 import { EAST } from "../../src/core/direction.ts";
 import {
   TRAVERSABLE,

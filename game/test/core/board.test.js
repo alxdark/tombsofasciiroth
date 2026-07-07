@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { Board, COLUMNS, ROWS } from "../../src/core/board.js";
-import { Cell } from "../../src/core/cell.js";
+import { Board, COLUMNS, ROWS } from "../../src/core/board.ts";
+import { Cell } from "../../src/core/cell.ts";
 import { Terrain } from "../../src/core/terrain.ts";
 import { Agent } from "../../src/core/agent.ts";
 import { Item } from "../../src/core/item.ts";

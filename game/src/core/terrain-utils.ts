@@ -5,7 +5,7 @@ import { GameEvent } from "./event.ts";
 import { Registry } from "./registry.ts";
 import { State } from "./state.ts";
 import { Terrain } from "./terrain.ts";
-import { COLUMNS, ROWS } from "./board.js";
+import { COLUMNS, ROWS } from "./board.ts";
 
 /**
  * Utility helpers for terrain manipulation.

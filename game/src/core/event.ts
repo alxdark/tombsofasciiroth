@@ -1,5 +1,5 @@
 import { Agent } from "./agent.ts";
-import { Board } from "./board.js";
+import { Board } from "./board.ts";
 import { Cell } from "./cell.ts";
 import { events } from "./events.ts";
 import { Game } from "./game.ts";

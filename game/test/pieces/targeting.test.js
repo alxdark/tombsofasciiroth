@@ -498,7 +498,7 @@ describe("findPathInDirection", () => {
 
 describe("findPathInDirection — non-player agent crossing water via a Raft", () => {
   it("lets a non-aquatic agent move off a Raft onto adjacent AQUATIC terrain", async () => {
-    const { Board } = await import("../../src/core/board.js");
+    const { Board } = await import("../../src/core/board.ts");
     const { Registry } = await import("../../src/core/registry.ts");
     const { registerWaterTerrain } = await import("../../src/pieces/terrain/water.ts");
     const { Agent } = await import("../../src/core/agent.ts");
@@ -522,7 +522,7 @@ describe("findPathInDirection — non-player agent crossing water via a Raft", (
   });
 
   it("blocks the same non-aquatic agent from entering that water directly (no raft underfoot)", async () => {
-    const { Board } = await import("../../src/core/board.js");
+    const { Board } = await import("../../src/core/board.ts");
     const { Registry } = await import("../../src/core/registry.ts");
     const { registerWaterTerrain } = await import("../../src/pieces/terrain/water.ts");
     const { registerBasicTerrain } = await import("../../src/pieces/terrain/basic.ts");

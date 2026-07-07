@@ -13,7 +13,7 @@ vi.mock("../../src/core/registry.ts", () => ({
 }));
 
 import { loadBoard, buildBoard } from "../../src/persistence/loader.ts";
-import { Board, ROWS, COLUMNS } from "../../src/core/board.js";
+import { Board, ROWS, COLUMNS } from "../../src/core/board.ts";
 import { Terrain } from "../../src/core/terrain.ts";
 import { Agent } from "../../src/core/agent.ts";
 import { Item } from "../../src/core/item.ts";

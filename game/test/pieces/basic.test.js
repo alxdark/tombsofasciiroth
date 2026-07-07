@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, beforeAll } from "vitest";
-import { Bullet } from "../../src/pieces/items/items.js";
+import { Bullet } from "../../src/pieces/items/items.ts";
 import {
   Floor,
   ChalkedFloor,

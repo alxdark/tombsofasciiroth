@@ -1,4 +1,4 @@
-import { Board, ROWS, COLUMNS } from "./board.js";
+import { Board, ROWS, COLUMNS } from "./board.ts";
 import { Player } from "./player.ts";
 import { GameEvent } from "./event.ts";
 import { events } from "./events.ts";

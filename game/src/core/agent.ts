@@ -1,4 +1,4 @@
-import { Board } from "./board.js";
+import { Board } from "./board.ts";
 import { Cell } from "./cell.ts";
 import { Color } from "./color.ts";
 import { Direction } from "./direction.ts";

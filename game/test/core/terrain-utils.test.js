@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { TerrainUtils } from "../../src/core/terrain-utils.ts";
 import { Registry } from "../../src/core/registry.ts";
 import { Serializer } from "../../src/core/serializer.ts";
-import { Board, ROWS, COLUMNS } from "../../src/core/board.js";
+import { Board, ROWS, COLUMNS } from "../../src/core/board.ts";
 import { Terrain } from "../../src/core/terrain.ts";
 import { ON, OFF } from "../../src/core/state.ts";
 import { Decorator } from "../../src/pieces/terrain/decorators.ts";
