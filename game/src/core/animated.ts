@@ -1,5 +1,5 @@
 import type { Cell } from "./cell.ts";
-import type { GameEvent } from "./event.ts";
+import type { GameEvent } from "./game-event.ts";
 
 export interface Animated {
     onFrame(event: GameEvent, cell: Cell, frame: number): void;

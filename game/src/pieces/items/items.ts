@@ -1,6 +1,6 @@
 import { ADJ_DIRECTIONS } from "../../core/direction.ts";
 import { AgentProxy } from "../../core/agent-proxy.ts";
-import { events } from "../../core/events.ts";
+import { events } from "../../core/event-bus.ts";
 import { game } from "../../core/game.ts";
 import { Item } from "../../core/item.ts";
 import { Paralyzed, Pusher, Slider, Statue } from "../agents/creatures.ts";
@@ -71,7 +71,7 @@ import {
 import { Agent } from "../../core/agent.ts";
 import { Animated } from "../../core/animated.ts";
 import { Cell } from "../../core/cell.ts";
-import { GameEvent } from "../../core/event.ts";
+import { GameEvent } from "../../core/game-event.ts";
 import { oscillate } from "../effects/effects.ts";
 import { Piece } from "../../core/piece.ts";
 import { Sym } from "../../core/sym.ts";

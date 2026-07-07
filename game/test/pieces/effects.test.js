@@ -13,7 +13,7 @@ import {
   registerEffects,
 } from "../../src/pieces/effects/effects.ts";
 import { Registry } from "../../src/core/registry.ts";
-import { events } from "../../src/core/events.ts";
+import { events } from "../../src/core/event-bus.ts";
 import { Sym } from "../../src/core/sym.ts";
 import { Alder } from "../../src/pieces/agents/trees.ts";
 import {
@@ -42,7 +42,7 @@ import {
   AMMO_ENLIVENER,
 } from "../../src/core/flags.ts";
 import { NORTH, EAST } from "../../src/core/direction.ts";
-import { GameEvent } from "../../src/core/event.ts";
+import { GameEvent } from "../../src/core/game-event.ts";
 
 // ── One-time setup ────────────────────────────────────────────────────────────
 

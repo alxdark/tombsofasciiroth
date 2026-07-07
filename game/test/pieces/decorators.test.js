@@ -36,7 +36,7 @@ import { registerBasicTerrain } from "../../src/pieces/terrain/basic.ts";
 import { registerFeaturesTerrain, Chest, Crate } from "../../src/pieces/terrain/features.ts";
 import { Open } from "../../src/pieces/effects/effects.ts";
 import { Registry } from "../../src/core/registry.ts";
-import { events } from "../../src/core/events.ts";
+import { events } from "../../src/core/event-bus.ts";
 import { Cell } from "../../src/core/cell.ts";
 import { TerrainUtils } from "../../src/core/terrain-utils.ts";
 import { game } from "../../src/core/game.ts";

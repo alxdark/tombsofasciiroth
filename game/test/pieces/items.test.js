@@ -56,7 +56,7 @@ import {
   registerItems,
 } from "../../src/pieces/items/items.ts";
 import { Registry } from "../../src/core/registry.ts";
-import { events } from "../../src/core/events.ts";
+import { events } from "../../src/core/event-bus.ts";
 import { game } from "../../src/core/game.ts";
 import { registerBasicTerrain } from "../../src/pieces/terrain/basic.ts";
 import {

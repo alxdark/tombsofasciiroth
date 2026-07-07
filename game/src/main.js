@@ -1,7 +1,7 @@
 import { registerAllPieces } from "./pieces/register_all_pieces.ts";
 import { BoardView } from "./ui/board-view.js";
 import { game, STATE } from "./core/game.ts";
-import { GameEvent } from "./core/event.ts";
+import { GameEvent } from "./core/game-event.ts";
 import { animationManager } from "./core/animation-manager.ts";
 import { initInput, initMouseInput } from "./core/input.ts";
 import { initStatsPanel } from "./ui/stats-panel.js";

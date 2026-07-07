@@ -1,7 +1,7 @@
 import { Board, ROWS, COLUMNS } from "./board.ts";
 import { Player } from "./player.ts";
-import { GameEvent } from "./event.ts";
-import { events } from "./events.ts";
+import { GameEvent } from "./game-event.ts";
+import { events } from "./event-bus.ts";
 import { store, serializeBoard, deserializeBoard, deserializePlayer } from "./store.ts";
 import { animationManager } from "./animation-manager.ts";
 import { loadBoard } from "../persistence/loader.ts";

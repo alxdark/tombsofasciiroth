@@ -30,8 +30,8 @@ import {
   PENETRABLE,
   AMMO_ENLIVENER,
 } from "../../core/flags.ts";
-import { events } from "../../core/events.ts";
-import { GameEvent } from "../../core/event.ts";
+import { events } from "../../core/event-bus.ts";
+import { GameEvent } from "../../core/game-event.ts";
 import { Cell } from "../../core/cell.ts";
 import { Piece } from "../../core/piece.ts";
 import { Agent } from "../../core/agent.ts";

@@ -1,7 +1,7 @@
 import { Agent } from "./agent.ts";
 import { Cell } from "./cell.ts";
 import { Direction } from "./direction.ts";
-import { GameEvent } from "./event.ts";
+import { GameEvent } from "./game-event.ts";
 import { isAnimated } from "./animated.ts";
 import { Item } from "./item.ts";
 

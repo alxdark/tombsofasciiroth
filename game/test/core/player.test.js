@@ -15,9 +15,9 @@ import {
   WEAPON,
   FIRE_RESISTANT,
 } from "../../src/core/flags.ts";
-import { events } from "../../src/core/events.ts";
+import { events } from "../../src/core/event-bus.ts";
 import { Cell } from "../../src/core/cell.ts";
-import { GameEvent } from "../../src/core/event.ts";
+import { GameEvent } from "../../src/core/game-event.ts";
 import { game } from "../../src/core/game.ts";
 
 const dot = Sym.of(".", RED);

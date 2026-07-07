@@ -1,7 +1,7 @@
 import { Decorator } from "../pieces/terrain/decorators.ts";
 import { Cell } from "./cell.ts";
 import { Direction } from "./direction.ts";
-import { GameEvent } from "./event.ts";
+import { GameEvent } from "./game-event.ts";
 import { Registry } from "./registry.ts";
 import { State } from "./state.ts";
 import { Terrain } from "./terrain.ts";

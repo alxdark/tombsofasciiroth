@@ -15,7 +15,7 @@ import {
 import { Terrain } from "../../core/terrain.ts";
 import { Registry } from "../../core/registry.ts";
 import { TerrainUtils } from "../../core/terrain-utils.ts";
-import { events } from "../../core/events.ts";
+import { events } from "../../core/event-bus.ts";
 import {
   TRAVERSABLE,
   PENETRABLE,
@@ -59,7 +59,7 @@ import {
   EAST,
   Direction,
 } from "../../core/direction.ts";
-import { GameEvent } from "../../core/event.ts";
+import { GameEvent } from "../../core/game-event.ts";
 import { Cell } from "../../core/cell.ts";
 import { Agent } from "../../core/agent.ts";
 import { Player } from "../../core/player.ts";

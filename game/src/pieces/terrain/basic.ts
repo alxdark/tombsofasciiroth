@@ -10,7 +10,7 @@ import {
   Rock,
 } from "../items/items.ts";
 import { TerrainUtils } from "../../core/terrain-utils.ts";
-import { events } from "../../core/events.ts";
+import { events } from "../../core/event-bus.ts";
 import { Farthapod, ImmobileAgent, KillerBee } from "../agents/creatures.ts";
 import {
   TRAVERSABLE,
@@ -88,7 +88,7 @@ import { game } from "../../core/game.ts";
 import { getRandomDirection } from "../agents/targeting.ts";
 import { Player, MAX_HEALTH } from "../../core/player.ts";
 import { Cell } from "../../core/cell.ts";
-import { GameEvent } from "../../core/event.ts";
+import { GameEvent } from "../../core/game-event.ts";
 import { Item } from "../../core/item.ts";
 import { InFlightItem } from "../effects/effects.ts";
 import { Agent } from "../../core/agent.ts";

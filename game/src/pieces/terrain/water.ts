@@ -2,7 +2,7 @@ import { BlueRing } from "../../pieces/items/items.ts";
 import { Terrain } from "../../core/terrain.ts";
 import { Registry } from "../../core/registry.ts";
 import { TypeOnlySerializer } from "../../core/serializer.ts";
-import { events } from "../../core/events.ts";
+import { events } from "../../core/event-bus.ts";
 import {
   TRAVERSABLE,
   PENETRABLE,
@@ -26,7 +26,7 @@ import {
 import { Sym } from "../../core/sym.ts";
 import { Item } from "../../core/item.ts";
 import { Cell } from "../../core/cell.ts";
-import { GameEvent } from "../../core/event.ts";
+import { GameEvent } from "../../core/game-event.ts";
 import { Direction } from "../../core/direction.ts";
 import { Player } from "../../core/player.ts";
 import { Agent } from "../../core/agent.ts";

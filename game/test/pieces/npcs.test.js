@@ -14,7 +14,7 @@ import {
   registerNPCs,
 } from "../../src/pieces/agents/npcs.ts";
 import { Registry } from "../../src/core/registry.ts";
-import { events } from "../../src/core/events.ts";
+import { events } from "../../src/core/event-bus.ts";
 import {
   NONE,
   WHITE,

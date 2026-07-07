@@ -1,4 +1,4 @@
-import { events } from "../core/events.ts";
+import { events } from "../core/event-bus.ts";
 import { Registry } from "../core/registry.ts";
 
 /**

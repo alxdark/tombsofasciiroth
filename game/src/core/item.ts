@@ -1,6 +1,6 @@
 import { Agent } from "./agent.ts";
 import { Cell } from "./cell.ts";
-import { GameEvent } from "./event.ts";
+import { GameEvent } from "./game-event.ts";
 import { Piece } from "./piece.ts";
 
 /**

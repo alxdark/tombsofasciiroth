@@ -1,4 +1,4 @@
-import { events } from "../core/events.ts";
+import { events } from "../core/event-bus.ts";
 import { MAX_HEALTH } from "../core/player.ts";
 import {
   MELEE_WEAPON,

@@ -3,7 +3,7 @@ import { Agent } from "../../core/agent.ts";
 import { AgentProxy } from "../../core/agent-proxy.ts";
 import { Registry } from "../../core/registry.ts";
 import { game } from "../../core/game.ts";
-import { events } from "../../core/events.ts";
+import { events } from "../../core/event-bus.ts";
 import { EMPTY_HANDED, Player } from "../../core/player.ts";
 import { Targeting, findPathInDirection, getRandomDirection } from "./targeting.ts";
 import { TerrainUtils } from "../../core/terrain-utils.ts";
@@ -83,7 +83,7 @@ import {
   Direction,
 } from "../../core/direction.ts";
 import { Cell } from "../../core/cell.ts";
-import { GameEvent } from "../../core/event.ts";
+import { GameEvent } from "../../core/game-event.ts";
 import { Agentray, Arrow, Fireball, Parabullet, PoisonDart, Stoneray, Weakray } from "../items/items.ts";
 import { Item } from "../../core/item.ts";
 import { Hit } from "../effects/effects.ts";

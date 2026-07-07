@@ -1,4 +1,4 @@
-import { events } from "../core/events.ts";
+import { events } from "../core/event-bus.ts";
 import { COLUMNS } from "../core/board.ts";
 import { game, STATE } from "../core/game.ts";
 import { HIDES_ITEMS, PLAYER } from "../core/flags.ts";

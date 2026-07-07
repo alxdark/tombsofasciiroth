@@ -1,7 +1,7 @@
 import { Agent } from "./agent.ts";
 import { Board } from "./board.ts";
 import { Cell } from "./cell.ts";
-import { events } from "./events.ts";
+import { events } from "./event-bus.ts";
 import { Game } from "./game.ts";
 import { Player } from "./player.ts";
 

@@ -7,7 +7,7 @@ import { Agent } from "../../core/agent.ts";
 import { Item } from "../../core/item.ts";
 import { Terrain } from "../../core/terrain.ts";
 import { Registry } from "../../core/registry.ts";
-import { events } from "../../core/events.ts";
+import { events } from "../../core/event-bus.ts";
 import { Animated } from "../../core/animated.ts";
 import {
   is,
@@ -36,7 +36,7 @@ import { State, stateFromString } from "../../core/state.ts";
 import { Cell } from "../../core/cell.ts";
 import { Direction } from "../../core/direction.ts";
 import { Player } from "../../core/player.ts";
-import { GameEvent } from "../../core/event.ts";
+import { GameEvent } from "../../core/game-event.ts";
 import { InFlightItem, Hit, Open } from "../effects/effects.ts";
 import { Floor, Wall } from "./basic.ts";
 import { Crowbar } from "../items/items.ts";

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { GameEvent } from "../../src/core/event.ts";
-import { events } from "../../src/core/events.ts";
+import { GameEvent } from "../../src/core/game-event.ts";
+import { events } from "../../src/core/event-bus.ts";
 
 const mockPlayer = { name: "player" };
 const mockCell = { x: 1, y: 2 };

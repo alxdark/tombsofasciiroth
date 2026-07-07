@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { Terrain } from "../../src/core/terrain.ts";
 import { Agent } from "../../src/core/agent.ts";
-import { GameEvent } from "../../src/core/event.ts";
+import { GameEvent } from "../../src/core/game-event.ts";
 import { Sym } from "../../src/core/sym.ts";
 import { NONE } from "../../src/core/color.ts";
 import { Board } from "../../src/core/board.ts";

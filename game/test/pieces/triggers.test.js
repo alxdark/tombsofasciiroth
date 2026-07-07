@@ -13,7 +13,7 @@ import {
 import { registerBasicTerrain } from "../../src/pieces/terrain/basic.ts";
 import { Registry } from "../../src/core/registry.ts";
 import { Serializer } from "../../src/core/serializer.ts";
-import { events } from "../../src/core/events.ts";
+import { events } from "../../src/core/event-bus.ts";
 import { TerrainUtils } from "../../src/core/terrain-utils.ts";
 import { NONE, STEELBLUE, colorByName } from "../../src/core/color.ts";
 import { TRAVERSABLE, PENETRABLE, POISONED } from "../../src/core/flags.ts";

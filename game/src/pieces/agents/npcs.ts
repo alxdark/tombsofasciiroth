@@ -1,6 +1,6 @@
 import { Registry } from "../../core/registry.ts";
 import { game } from "../../core/game.ts";
-import { events } from "../../core/events.ts";
+import { events } from "../../core/event-bus.ts";
 import {
   ORGANIC,
   FIRE_RESISTANT,
@@ -24,7 +24,7 @@ import { Targeting, getDistance } from "./targeting.ts";
 import { AbstractAgent } from "./creatures.ts";
 import { Animated } from "../../core/animated.ts";
 import { Cell } from "../../core/cell.ts";
-import { GameEvent } from "../../core/event.ts";
+import { GameEvent } from "../../core/game-event.ts";
 import { Agent } from "../../core/agent.ts";
 import { Direction } from "../../core/direction.ts";
 import { Item } from "../../core/item.ts";
