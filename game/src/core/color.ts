@@ -15,11 +15,13 @@ const byHex = new Map();
 export class Color {
   hex: string;
   name: string;
-  constructor(name: string, hex: string) {
+  constructor(name: string, hex: string, register: boolean = true) {
     this.name = name;
     this.hex = hex;
-    byName.set(name, this);
-    byHex.set(hex, this);
+    if (register) {
+      byName.set(name, this);
+      byHex.set(hex, this);
+    }
   }
 
   /** Returns the CSS hex string so Color can be used directly in CSS contexts. */

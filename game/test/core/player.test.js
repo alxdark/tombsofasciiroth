@@ -7,7 +7,7 @@ import {
 } from "../../src/core/player.ts";
 import { Item } from "../../src/core/item.ts";
 import { Sym } from "../../src/core/sym.ts";
-import { RED, GREEN, NONE, Color } from "../../src/core/color.ts";
+import { RED, GREEN, NONE, Color, allColors, nameByColor } from "../../src/core/color.ts";
 import {
   WEAK,
   POISONED,
@@ -319,6 +319,17 @@ describe("Player", () => {
   it("symbol color changes after taking damage", () => {
     player.changeHealth(100); // damage
     expect(player.symbol.getColor(false)).toEqual(new Color("", "rgb(255,155,155)"));
+  });
+
+  it("does not register playerColor's transient Color into the global registry", () => {
+    const before = allColors().size;
+    for (let health = 0; health <= 250; health += 25) {
+      player.setHealth(health);
+      player.symbol.getColor(false);
+      player.symbol.getColor(true);
+    }
+    expect(allColors().size).toBe(before);
+    expect(nameByColor(`rgb(${MAX_HEALTH - 100},0,0)`)).toBeNull();
   });
 
   it("changeHealth(+) damages player", () => {

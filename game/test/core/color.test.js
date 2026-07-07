@@ -50,6 +50,28 @@ describe("Color class", () => {
   });
 });
 
+describe("Color constructor — register param", () => {
+  it("registers by default", () => {
+    const c = new Color("Test Registered Color", "#123123");
+    expect(colorByName("Test Registered Color")).toBe(c);
+    expect(nameByColor("#123123")).toBe(c);
+  });
+
+  it("does not register into byName/byHex when register is false", () => {
+    const before = allColors().size;
+    const c = new Color("Test Unregistered Color", "#654654", false);
+    expect(allColors().size).toBe(before);
+    expect(colorByName("Test Unregistered Color")).toBeNull();
+    expect(nameByColor("#654654")).toBeNull();
+    expect(c.hex).toBe("#654654");
+  });
+
+  it("still behaves like a normal Color (toString) when unregistered", () => {
+    const c = new Color("", "rgb(1,2,3)", false);
+    expect(String(c)).toBe("rgb(1,2,3)");
+  });
+});
+
 describe("colorByName", () => {
   it("returns the same singleton for lowercase name", () => {
     expect(colorByName("red")).toBe(RED);

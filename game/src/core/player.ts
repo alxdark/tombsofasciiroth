@@ -36,8 +36,8 @@ export const EMPTY_HANDED = new EmptyHanded();
 
 function playerColor(outside: boolean, health: number): Color {
   return outside
-    ? new Color("", `rgb(${MAX_HEALTH - health},0,0)`)
-    : new Color("", `rgb(${MAX_HEALTH},${health},${health})`);
+    ? new Color("", `rgb(${MAX_HEALTH - health},0,0)`, false)
+    : new Color("", `rgb(${MAX_HEALTH},${health},${health})`, false);
 }
 
 function playerBg(player: Player): Color | null {
