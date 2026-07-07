@@ -267,12 +267,14 @@ export class Board {
   /**
    * Broadcast a color event to all terrain and agents on the board.
    * Each piece's onColorEvent() is called; pieces compare their own color
-   * to decide whether to react.
+   * to decide whether to react. The cell that fires the event is set on 
+   * the event as `originCell`.
    */
   fireColorEvent(event: GameEvent, color: Color, origin: Cell) {
     if (color === NONE) {
       return;
     }
+    const previousOrigin = event.originCell;
     event.originCell = origin;
     for (let x = 0; x < COLUMNS; x++) {
       for (let y = 0; y < ROWS; y++) {
@@ -281,6 +283,6 @@ export class Board {
         cell.agent?.onColorEvent(event, color, cell);
       }
     }
-    event.originCell = null;
+    event.originCell = previousOrigin;
   }
 }
