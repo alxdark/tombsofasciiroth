@@ -105,20 +105,13 @@ export const Registry = {
   getSerializersByTag(): Map<string, Map<string, string>> {
     const result = new Map();
     for (const [typeId, ser] of _serializers) {
-      let ex;
-      try {
-        ex = ser.example();
-      } catch (e) {
-        continue; // legacy shim with no example
+      if (typeof ser.example !== "function" || typeof ser.tag !== "function") {
+        continue; // structurally missing, not "threw for some other reason"
       }
+      const ex = ser.example();
       if (ex.is(NOT_EDITABLE)) continue;
       if (ex instanceof Effect) continue;
-      let tag;
-      try {
-        tag = ser.tag();
-      } catch (e) {
-        continue;
-      }
+      const tag = ser.tag();
       if (!result.has(tag)) result.set(tag, new Map());
       result.get(tag).set(typeId, ser.template(typeId));
     }

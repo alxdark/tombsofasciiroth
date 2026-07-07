@@ -200,7 +200,7 @@ describe("Registry.getSerializersByTag", () => {
     expect(Registry.getSerializersByTag().size).toBe(0);
   });
 
-  it("excludes types whose tag() throws", () => {
+  it("propagates a real error thrown by tag() instead of silently skipping it", () => {
     Registry.register(
       "TagThrows",
       makeSerializer({
@@ -210,6 +210,14 @@ describe("Registry.getSerializersByTag", () => {
         },
       }),
     );
+    expect(() => Registry.getSerializersByTag()).toThrow("no tag");
+  });
+
+  it("skips a serializer that structurally has no example()/tag() at all", () => {
+    Registry.register("NoExampleOrTag", {
+      create: () => new FakePiece("X", 0, NONE, testSym),
+      store: () => "NoExampleOrTag",
+    });
     expect(Registry.getSerializersByTag().size).toBe(0);
   });
 

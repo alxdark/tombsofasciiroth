@@ -1,6 +1,5 @@
 import { Piece } from "./piece.js";
 import { Registry } from "./registry.ts";
-import { Terrain } from "./terrain.js";
 
 /**
  * Abstract base class for piece serializers.
@@ -9,18 +8,19 @@ import { Terrain } from "./terrain.js";
  * forth to a key, and that also provides metadata about the type for the map
  * editor. Mirrors the Java Serializer<T> interface exactly.
  *
- * Subclasses must override all five methods.
+ * create() and tag() are implemented by every registered serializer with no
+ * exceptions, so they're enforced at compile time. store()/example()/template()
+ * default to throwing since not every serializer needs to implement all three
+ * directly (see TypeOnlySerializer).
  */
-export class Serializer {
+export abstract class Serializer {
   /**
    * Reconstruct a piece from its resolved args array.
    * String args are plain values; Piece args are already-resolved nested
    * registry lookups (the Registry resolves "^"-escaped sub-keys before
    * calling create, exactly as it does today).
    */
-  create(args: Array<string | Piece>): Piece {
-    throw new Error("Serializer.create() not implemented");
-  }
+  abstract create(args: Array<string | Piece>): Piece;
   /**
    * Return the canonical serialized key for this piece, e.g. "Door|Blue|off".
    * The key must be parseable back via create().
@@ -44,9 +44,7 @@ export class Serializer {
   /**
    * Return the editor category for this type, e.g. "Terrain", "Room Features".
    */
-  tag(): string {
-    throw new Error("Serializer.tag() not implemented");
-  }
+  abstract tag(): string;
 }
 
 /**
@@ -54,7 +52,7 @@ export class Serializer {
  * The key is just the typeId with no arguments (e.g. "Floor", "Wall", "Fire").
  * Subclasses implement create() (return a new instance) and tag().
  */
-export class TypeOnlySerializer extends Serializer {
+export abstract class TypeOnlySerializer extends Serializer {
   _typeId: string;
   constructor(typeId: string) {
     super();
@@ -73,11 +71,11 @@ export class TypeOnlySerializer extends Serializer {
 
 /**
  * Base support for serializers that escape/unescape pieces as part of their
- * serialization key. Provides esc() and unesc*() helpers for building and
- * parsing keys that embed other pieces. Subclasses must implement all five
- * Serializer methods.
+ * serialization key. Provides esc() and unesc() helpers for building and
+ * parsing keys that embed other pieces. Subclasses must implement create()
+ * and tag(), plus whichever of store()/example()/template() they need.
  */
-export class BaseSerializer extends Serializer {
+export abstract class BaseSerializer extends Serializer {
   /**
    * Escape a piece reference for embedding inside another key.
    * Replaces "|" with "^" so the nested key does not break pipe-splitting.
@@ -87,17 +85,12 @@ export class BaseSerializer extends Serializer {
   }
 
   /**
-   * Unescape a terrain reference embedded in a key arg.
+   * Unescape a piece reference embedded in a key arg.
    * The Registry has already resolved "^"-escaped args into Piece instances
    * before calling create(), so this helper is provided only for cases where
    * manual resolution is needed outside of create().
    */
-  // TODO: why this as well as unesc?
-  unescTerrain(key: string): Terrain {
-    return Registry.terrain(key.replaceAll("^", "|"));
-  }
-
-  unesc(key: string): Piece {
-    return Registry.get(key.replaceAll("^", "|")) as Piece;
+  unesc<T extends Piece = Piece>(key: string): T {
+    return Registry.get(key.replaceAll("^", "|")) as T;
   }
 }
