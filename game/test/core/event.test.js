@@ -1,5 +1,6 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { GameEvent } from "../../src/core/event.ts";
+import { events } from "../../src/core/events.ts";
 
 const mockPlayer = { name: "player" };
 const mockCell = { x: 1, y: 2 };
@@ -9,6 +10,10 @@ const mockAgent = { name: "goblin" };
 function makeEvent() {
   return new GameEvent(mockPlayer, mockBoard);
 }
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 // ── constructor ───────────────────────────────────────────────────────────────
 
@@ -23,14 +28,6 @@ describe("GameEvent constructor", () => {
 
   it("starts uncancelled", () => {
     expect(makeEvent().isCancelled).toBe(false);
-  });
-
-  it("starts with null cancelMessage", () => {
-    expect(makeEvent().cancelMessage).toBeNull();
-  });
-
-  it("starts with null cancelCell", () => {
-    expect(makeEvent().cancelCell).toBeNull();
   });
 
   it("starts with null kills list", () => {
@@ -81,10 +78,11 @@ describe("GameEvent.cancel — no-argument form", () => {
     expect(ev.isCancelled).toBe(true);
   });
 
-  it("resolves cancelCell from the board's current cell", () => {
+  it("fires no message", () => {
+    const spy = vi.spyOn(events, "fireMessage");
     const ev = makeEvent();
     ev.cancel();
-    expect(ev.cancelCell).toBe(mockCell);
+    expect(spy).not.toHaveBeenCalled();
   });
 });
 
@@ -95,16 +93,11 @@ describe("GameEvent.cancel — message-only form", () => {
     expect(ev.isCancelled).toBe(true);
   });
 
-  it("stores the message", () => {
+  it("fires the message on the board's current cell", () => {
+    const spy = vi.spyOn(events, "fireMessage");
     const ev = makeEvent();
     ev.cancel("blocked");
-    expect(ev.cancelMessage).toBe("blocked");
-  });
-
-  it("resolves cancelCell from the board's current cell", () => {
-    const ev = makeEvent();
-    ev.cancel("blocked");
-    expect(ev.cancelCell).toBe(mockCell);
+    expect(spy).toHaveBeenCalledWith("blocked", mockCell);
   });
 });
 
@@ -115,16 +108,12 @@ describe("GameEvent.cancel — message + cell form", () => {
     expect(ev.isCancelled).toBe(true);
   });
 
-  it("stores the cell reference", () => {
+  it("fires the message on the given cell", () => {
+    const spy = vi.spyOn(events, "fireMessage");
     const ev = makeEvent();
-    ev.cancel("blocked", mockCell);
-    expect(ev.cancelCell).toBe(mockCell);
-  });
-
-  it("stores the message", () => {
-    const ev = makeEvent();
-    ev.cancel("blocked", mockCell);
-    expect(ev.cancelMessage).toBe("blocked");
+    const otherCell = { x: 9, y: 9 };
+    ev.cancel("blocked", otherCell);
+    expect(spy).toHaveBeenCalledWith("blocked", otherCell);
   });
 });
 
@@ -143,13 +132,6 @@ describe("GameEvent.suppressCancel", () => {
     ev.cancel("oops");
     ev.suppressCancel();
     expect(ev.isCancelled).toBe(false);
-  });
-
-  it("clears the stored cancel message", () => {
-    const ev = makeEvent();
-    ev.cancel("oops");
-    ev.suppressCancel();
-    expect(ev.cancelMessage).toBeNull();
   });
 
   it("is a no-op on an already-uncancelled event", () => {

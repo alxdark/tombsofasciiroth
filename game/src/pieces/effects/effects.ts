@@ -472,10 +472,7 @@ export class InFlightItem extends Effect {
 
     cell.terrain.onFlyOut(projEvent, cell, this);
     cell.removeEffect(this);
-    if (projEvent.isCancelled) {
-      projEvent.game.showCancelMessage(projEvent);
-      return;
-    }
+    if (projEvent.isCancelled) return;
 
     if (!nextCell) {
       this.#land(projEvent, cell);
@@ -514,7 +511,6 @@ export class InFlightItem extends Effect {
     } else {
       nextCell.terrain.onFlyOver(flyEvent, nextCell, this);
       if (flyEvent.isCancelled) {
-        projEvent.game.showCancelMessage(flyEvent);
         this.#land(flyEvent, cell);
         return;
       }
@@ -534,8 +530,6 @@ export class InFlightItem extends Effect {
         if (!landEvent.isCancelled) {
           cell.addItem(this.item);
         }
-      } else {
-        event.game.showCancelMessage(landEvent);
       }
     }
     event.game.runAgentTurns(event);

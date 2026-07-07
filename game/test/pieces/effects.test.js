@@ -968,7 +968,7 @@ describe("InFlightItem", () => {
     };
   }
 
-  function makeFlightEvent(game = { runAgentTurns: vi.fn(), showCancelMessage: vi.fn() }) {
+  function makeFlightEvent(game = { runAgentTurns: vi.fn() }) {
     return new GameEvent(makePlayer(), { getCurrentCell: () => null }, game);
   }
 

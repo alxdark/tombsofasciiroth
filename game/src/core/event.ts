@@ -1,6 +1,7 @@
 import { Agent } from "./agent.ts";
 import { Board } from "./board.js";
 import { Cell } from "./cell.ts";
+import { events } from "./events.ts";
 import { Game } from "./game.ts";
 import { Player } from "./player.ts";
 
@@ -14,8 +15,6 @@ export class GameEvent {
   board: Board;
   game: Game;
   #cancelled: boolean;
-  cancelMessage: string | null;
-  cancelCell: Cell | null;
   originCell: Cell | null;
   #kills: Array<{ cell: Cell, agent: Agent }> | null;
   constructor(player: Player, board: Board, game: Game) {
@@ -23,8 +22,6 @@ export class GameEvent {
     this.board = board;
     this.game = game;
     this.#cancelled = false;
-    this.cancelMessage = null;
-    this.cancelCell = null;
     this.originCell = null;
     this.#kills = null;
   }
@@ -53,8 +50,9 @@ export class GameEvent {
    */
   cancel(message?: string, cell?: Cell) {
     this.#cancelled = true;
-    this.cancelCell = cell ?? this.board.getCurrentCell();
-    this.cancelMessage = message ?? null;
+    if (message) {
+      events.fireMessage(message, cell ?? this.board.getCurrentCell());
+    }
   }
 
   /** True if the event has been cancelled. */
@@ -65,6 +63,5 @@ export class GameEvent {
   /** Allow a cancelled event to proceed (used by Game controller). */
   suppressCancel() {
     this.#cancelled = false;
-    this.cancelMessage = null;
   }
 }

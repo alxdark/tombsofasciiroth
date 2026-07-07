@@ -313,10 +313,7 @@ export class Game {
 
     // Ask current terrain if we may leave
     fromCell.terrain.onExit(event, player, fromCell, dir);
-    if (event.isCancelled) {
-      this.showCancelMessage(event);
-      return;
-    }
+    if (event.isCancelled) return;
 
     const toCell = board.getAdjacentCell(fromCell.x, fromCell.y, dir);
 
@@ -333,10 +330,7 @@ export class Game {
       // even when they are pushing a boulder into it.
       const enterEvent = new GameEvent(player, board, this);
       toCell.terrain.onEnter(enterEvent, player, toCell, dir);
-      if (enterEvent.isCancelled) {
-        this.showCancelMessage(enterEvent);
-        return;
-      }
+      if (enterEvent.isCancelled) return;
       const meleeEvent = this.meleeAttack(fromCell, toCell, dir);
       // If the agent was pushed out (cell now empty) and the event wasn't
       // cancelled, move the player into the vacated cell (mirrors Java move()).
@@ -355,10 +349,7 @@ export class Game {
     // Let target terrain respond (open door, bounce message, etc.)
     const enterEvent = new GameEvent(player, board, this);
     toCell.terrain.onEnter(enterEvent, player, toCell, dir);
-    if (enterEvent.isCancelled) {
-      this.showCancelMessage(enterEvent);
-      return;
-    }
+    if (enterEvent.isCancelled) return;
 
     // Physical traversability check
     if (!toCell.canEnter(fromCell, player, dir)) {
@@ -555,10 +546,7 @@ export class Game {
 
     // Let terrain react (e.g., deny pickup on lava)
     cell.terrain.onPickup(event, cell, player, item);
-    if (event.isCancelled) {
-      this.showCancelMessage(event);
-      return;
-    }
+    if (event.isCancelled) return;
 
     // Weakness check
     if (player.enforceWeakness(event, cell, item)) return;
@@ -578,10 +566,7 @@ export class Game {
 
     const event = new GameEvent(player, board, this);
     item.onDrop(event, cell);
-    if (event.isCancelled) {
-      this.showCancelMessage(event);
-      return;
-    }
+    if (event.isCancelled) return;
 
     cell.terrain.onDrop(event, cell, item);
     if (event.isCancelled) {
@@ -605,10 +590,7 @@ export class Game {
 
     const event = new GameEvent(player, board, this);
     item.onUse(event);
-    if (event.isCancelled) {
-      this.showCancelMessage(event);
-      return;
-    }
+    if (event.isCancelled) return;
 
     this.runAgentTurns(event);
   }
@@ -622,10 +604,7 @@ export class Game {
 
     const event = new GameEvent(player, board, this);
     item.onThrow(event, cell);
-    if (event.isCancelled) {
-      this.showCancelMessage(event);
-      return;
-    }
+    if (event.isCancelled) return;
 
     player.bag.remove(item);
     const projectile = new InFlightItem(item, dir, player);
@@ -645,10 +624,7 @@ export class Game {
 
     const event = new GameEvent(player, board, this);
     const ammoItem = weapon.onFire(event);
-    if (event.isCancelled) {
-      this.showCancelMessage(event);
-      return;
-    }
+    if (event.isCancelled) return;
     if (!ammoItem) {
       events.fireMessage("You have no ammunition.", cell);
       return;
@@ -679,9 +655,6 @@ export class Game {
       }
     }
 
-    if (event.isCancelled) {
-      this.showCancelMessage(event);
-    }
     return event;
   }
 
@@ -807,12 +780,6 @@ export class Game {
     if (this.player && this.board) {
       await store.save(this.player, this.board, slotName);
     }
-  }
-
-  showCancelMessage(event: GameEvent) {
-    const msg = event.cancelMessage;
-    const cell = event.cancelCell ?? this.board.getCurrentCell();
-    if (msg && cell) events.fireMessage(msg, cell);
   }
 
   fireFull() {

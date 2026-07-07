@@ -1181,6 +1181,24 @@ describe("_pickupAtIndex", () => {
     game.pickupAtIndex(0);
     expect(player.bag.add).not.toHaveBeenCalled();
   });
+
+  it("shows the weakness message when enforceWeakness blocks the item", () => {
+    const item = makeItem({ name: "HeavySword" });
+    const cell = makeCell({ isBagEmpty: false, items: [item] });
+    const player = makePlayer({
+      enforceWeakness: vi.fn((ev) => {
+        ev.cancel("You're weak, you can only hold one thing at a time");
+        return true;
+      }),
+    });
+    game.player = player;
+    game.board = makeBoard({ getCurrentCell: vi.fn(() => cell) });
+    let msg = null;
+    events.onMessage((_c, m) => (msg = m));
+    game.pickupAtIndex(0);
+    expect(player.bag.add).not.toHaveBeenCalled();
+    expect(msg).toBe("You're weak, you can only hold one thing at a time");
+  });
 });
 
 describe("_pickup", () => {
@@ -1238,6 +1256,23 @@ describe("_drop", () => {
     game.drop(null);
     expect(bag.remove).toHaveBeenCalledWith(item);
     expect(cell.addItem).not.toHaveBeenCalled();
+  });
+
+  it("shows the message when terrain.onDrop cancels with a message (e.g. dropped into water)", () => {
+    const item = makeItem({ onDrop: vi.fn() });
+    const bag = makeBag({ getSelected: vi.fn(() => item) });
+    const terrain = { onDrop: vi.fn((ev) => ev.cancel("It falls into the water.")) };
+    const cell = makeCell({ terrain });
+    game.player = makePlayer({ bag });
+    game.board = makeBoard({
+      getCurrentCell: vi.fn(() => cell),
+      getAdjacentCell: vi.fn(() => null),
+    });
+    let msg = null;
+    events.onMessage((_c, m) => (msg = m));
+    game.drop(null);
+    expect(bag.remove).toHaveBeenCalledWith(item);
+    expect(msg).toBe("It falls into the water.");
   });
 
   it("removes from bag and adds to cell on successful drop", () => {
