@@ -1,4 +1,5 @@
 import { Board } from "./board.ts";
+import { events } from "./event-bus.ts";
 import { GameEvent } from "./game-event.ts";
 import { Game } from "./game.ts";
 import { Player } from "./player.ts";
@@ -26,6 +27,8 @@ export class AnimationManager {
 
   constructor() {
     this.loop = this.loop.bind(this);
+    events.onGamePaused(() => this.stop());
+    events.onGameResumed(() => this.start());
   }
 
   loop(now: number) {

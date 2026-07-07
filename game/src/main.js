@@ -2,7 +2,7 @@ import { registerAllPieces } from "./pieces/register_all_pieces.ts";
 import { BoardView } from "./ui/board-view.js";
 import { game, STATE } from "./core/game.ts";
 import { GameEvent } from "./core/game-event.ts";
-import { animationManager } from "./core/animation-manager.ts";
+import { events } from "./core/event-bus.ts";
 import { initInput, initMouseInput } from "./core/input.ts";
 import { initStatsPanel } from "./ui/stats-panel.js";
 import { initMessageLog } from "./ui/message-log.js";
@@ -76,7 +76,7 @@ game.onWon = (url) => {
 
 async function openMenu() {
   const wasPlaying = game.state === STATE.PLAYING;
-  if (wasPlaying) animationManager.stop();
+  if (wasPlaying) events.fireGamePaused();
 
   // Loop so that escaping a sub-dialog (New Game, Load Game, Help) returns
   // to the main menu rather than dropping back to the game board.
@@ -99,7 +99,7 @@ async function openMenu() {
   }
 
   if (wasPlaying && game.state === STATE.PLAYING) {
-    animationManager.start();
+    events.fireGameResumed();
   }
 }
 

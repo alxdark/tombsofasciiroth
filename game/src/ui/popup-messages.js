@@ -124,17 +124,29 @@ function _showModalPopup(boardEl, popupLayer, text, cellX, cellY) {
   // Freeze the game while the popup is shown
   const prevState = game.state;
   game.state = STATE.ANIMATING;
+  events.fireGamePaused();
+
+  // Cleanup shared by the interactive dismiss and a forced (bus-driven)
+  // dismissal — only the interactive path fires fireGameResumed(), since a
+  // forced dismissal is already accounted for by whatever paused the game
+  // (e.g. the menu opening) and must not signal a spurious resume.
+  function cleanup() {
+    popup.remove();
+    game.state = prevState;
+    document.removeEventListener("keydown", dismiss, { capture: true });
+  }
 
   function dismiss(e) {
     if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       e.stopPropagation();
-      popup.remove();
-      game.state = prevState;
-      document.removeEventListener("keydown", dismiss, { capture: true });
+      cleanup();
+      if (prevState === STATE.PLAYING) events.fireGameResumed();
     }
   }
   document.addEventListener("keydown", dismiss, { capture: true });
+
+  popup.forceDismiss = cleanup;
 }
 
 /**
