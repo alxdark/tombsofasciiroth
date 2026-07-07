@@ -35,7 +35,7 @@ export class Board {
   startX: number;
   startY: number;
   visitCount: number;
-  adjacentBoards: Map<any, any>;
+  adjacentBoards: Map<string, string>;
   animated: AnimationProxy[];
   #changeListeners: Array<(c: Cell) => void>;
   constructor() {
