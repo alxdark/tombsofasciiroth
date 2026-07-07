@@ -37,7 +37,6 @@ class Events {
   #clearCurrentCell = new Channel<[]>();
   #clearAllCells = new Channel<[]>();
   #handleInventoryMessaging = new Channel<[]>();
-  #handleModalMessage = new Channel<[]>();
   #fallThrough = new Channel<[number, number]>();
   #scrollPage = new Channel<[string, string]>();
 
@@ -80,9 +79,6 @@ class Events {
   onHandleInventoryMessaging(fn: () => void) {
     this.#handleInventoryMessaging.on(fn);
   }
-  onHandleModalMessage(fn: () => void) {
-    this.#handleModalMessage.on(fn);
-  }
   onFallThrough(fn: (n1: number, n2: number) => void) {
     this.#fallThrough.on(fn);
   }
@@ -122,9 +118,6 @@ class Events {
   fireHideAllMessages() {
     this.#clearAllCells.fire();
   }
-  fireHandleModalMessage() {
-    this.#handleModalMessage.fire();
-  }
   fireFallThrough(x: number, y: number) {
     this.#fallThrough.fire(x, y);
   }
@@ -142,7 +135,6 @@ class Events {
     this.#clearCurrentCell.reset();
     this.#clearAllCells.reset();
     this.#handleInventoryMessaging.reset();
-    this.#handleModalMessage.reset();
     this.#fallThrough.reset();
     this.#scrollPage.reset();
   }
