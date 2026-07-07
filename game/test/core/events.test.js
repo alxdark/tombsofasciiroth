@@ -75,7 +75,7 @@ describe("events bus", () => {
 
   it("fireHideAllMessages notifies listeners", () => {
     let called = false;
-    events.onClearAllCells(() => (called = true));
+    events.onHideAllMessages(() => (called = true));
     events.fireHideAllMessages();
     expect(called).toBe(true);
   });

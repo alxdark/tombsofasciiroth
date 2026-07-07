@@ -68,6 +68,33 @@ export function initPopupMessages() {
     if (!cell) return;
     _showModalPopup(boardEl, popupLayer, msg, cell.x, cell.y);
   });
+
+  // Invalidate whatever fade popup is anchored to a specific cell (e.g. the
+  // cell a player just teleported out of). Modal popups are untouched here —
+  // they carry their own game.state/listener cleanup that only forceDismiss()
+  // knows how to run correctly (see onHideAllMessages below).
+  events.onClearCell((cell) => {
+    if (!cell) return;
+    for (const el of popupLayer.querySelectorAll(
+      `.cell-popup[data-x="${cell.x}"][data-y="${cell.y}"]`,
+    )) {
+      el.remove();
+    }
+  });
+
+  // Hide every popup on the board — e.g. the menu opening over it, or a
+  // board switch that just invalidated every popup's cell position. A
+  // lingering modal is force-dismissed through its own cleanup rather than
+  // just removed, so it doesn't leak its keydown listener or leave game.state
+  // stuck.
+  events.onHideAllMessages(() => {
+    for (const el of popupLayer.querySelectorAll(
+      ".cell-popup, .cell-popup-modal",
+    )) {
+      if (el.forceDismiss) el.forceDismiss();
+      else el.remove();
+    }
+  });
 }
 
 /**
@@ -176,6 +203,8 @@ function _showFadePopup(
 
   const popup = document.createElement("div");
   popup.className = "cell-popup";
+  popup.dataset.x = cellX;
+  popup.dataset.y = cellY;
   if (isItemList) popup.dataset.itemList = "true";
   popup.innerHTML = text;
 

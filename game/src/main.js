@@ -76,7 +76,14 @@ game.onWon = (url) => {
 
 async function openMenu() {
   const wasPlaying = game.state === STATE.PLAYING;
-  if (wasPlaying) events.fireGamePaused();
+  // Unconditional (not gated on wasPlaying): the menu can also be opened via
+  // the Menu button while a modal message has the game frozen mid-turn
+  // (game.state === ANIMATING, so wasPlaying is false here). Pause first so
+  // a lingering modal's forced cleanup (below) doesn't fire a spurious
+  // gameResumed while the menu is taking over; both calls are no-ops when
+  // there's nothing playing/showing.
+  events.fireGamePaused();
+  events.fireHideAllMessages();
 
   // Loop so that escaping a sub-dialog (New Game, Load Game, Help) returns
   // to the main menu rather than dropping back to the game board.

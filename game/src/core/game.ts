@@ -182,6 +182,7 @@ export class Game {
    */
   gameOver(url: string, hasWon: boolean) {
     this.transitionTo(hasWon ? STATE.WON : STATE.GAME_OVER);
+    events.fireHideAllMessages();
     animationManager.stop();
     const fullUrl = this.player.scenarioURL + url;
     if (!hasWon) {
@@ -394,6 +395,10 @@ export class Game {
   }
 
   #switchBoard(newBoardID: string, newBoard: Board, entryX: number, entryY: number) {
+    // Popups are positioned against the old board's DOM cell grid, which
+    // BoardView.detach()/attach() is about to rebuild — clear them before
+    // they render at the wrong cell on the new board.
+    events.fireHideAllMessages();
     this.player.boardID = newBoardID;
     this.setContext(this.player, newBoard);
     const entryCell = newBoard.getCellAt(entryX, entryY);
@@ -757,6 +762,8 @@ export class Game {
     adjCell.addEffect(fade);
     events.fireCellChanged(currentCell);
     events.fireCellChanged(adjCell);
+    // Any popup anchored to the vacated cell is now stale — the player left.
+    events.fireClearCell(currentCell);
   }
 
   async save(slotName: string) {
