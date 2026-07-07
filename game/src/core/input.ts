@@ -10,6 +10,7 @@ import {
   NORTHEAST,
   SOUTHWEST,
   SOUTHEAST,
+  ADJ_DIRECTIONS,
 } from "./direction.ts";
 import { findPathInDirection, Targeting } from "../pieces/agents/targeting.ts";
 
@@ -96,16 +97,8 @@ const KEY_MAP = new Map([
   [">", { action: "reorder-down" }],
 ]);
 
-/** Shift+arrow keys that fire instantly */
-const SHIFT_ARROW_DIRS = new Map([
-  ["ArrowUp", NORTH],
-  ["ArrowDown", SOUTH],
-  ["ArrowRight", EAST],
-  ["ArrowLeft", WEST],
-]);
-
 /** Direction keys used after throw/fire-mode */
-const DIR_KEYS = new Map([
+export const DIR_KEYS = new Map([
   ["ArrowUp", NORTH],
   ["ArrowDown", SOUTH],
   ["ArrowRight", EAST],
@@ -127,6 +120,13 @@ const DIR_KEYS = new Map([
   ["1", SOUTHWEST],
   ["3", SOUTHEAST],
 ]);
+
+/** Shift+arrow keys that fire instantly — the arrow-key subset of DIR_KEYS. */
+export const SHIFT_ARROW_DIRS = new Map(
+  ["ArrowUp", "ArrowDown", "ArrowRight", "ArrowLeft"].map(
+    (key) => [key, DIR_KEYS.get(key)!] as const,
+  ),
+);
 
 let _pendingAction: string | null = null; // "throw" | "fire" | null
 
@@ -198,17 +198,10 @@ export function initInput(target: Document | HTMLElement = document) {
   }) as EventListener);
 }
 
-/** Lookup table: `"${xDelta},${yDelta}"` → Direction constant */
-const DIR_BY_DELTA = new Map([
-  ["0,-1", NORTH],
-  ["0,1", SOUTH],
-  ["1,0", EAST],
-  ["-1,0", WEST],
-  ["-1,-1", NORTHWEST],
-  ["1,-1", NORTHEAST],
-  ["-1,1", SOUTHWEST],
-  ["1,1", SOUTHEAST],
-]);
+/** Lookup table: `"${xDelta},${yDelta}"` → Direction constant, derived from ADJ_DIRECTIONS. */
+export const DIR_BY_DELTA = new Map(
+  ADJ_DIRECTIONS.map((dir) => [`${dir.xDelta},${dir.yDelta}`, dir] as const),
+);
 
 /**
  * Wire mouse clicks on the board and inventory to game actions.
