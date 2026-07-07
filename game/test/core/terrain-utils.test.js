@@ -149,6 +149,30 @@ describe("TerrainUtils.getTerrainOtherState", () => {
     expect(TerrainUtils.getTerrainOtherState(doorOn, ON)).toBe(doorOff);
     expect(TerrainUtils.getTerrainOtherState(doorOff, OFF)).toBe(doorOn);
   });
+
+  it("does not mangle a free-text segment that contains 'on' as a standalone word", () => {
+    // Regression test: a naive whole-string regex replace of \bon\b would
+    // also corrupt "Come on in!" here, since "on" is a standalone word
+    // bounded by spaces — not just wherever the state segment lives.
+    class GreeterTerrain extends TestTerrain {
+      constructor(greeting) {
+        super("Greeter", TRAVERSABLE, NONE, sym);
+        this.greeting = greeting;
+      }
+    }
+    Registry.register("Greeter", new (class extends Serializer {
+      create([greeting]) { return new GreeterTerrain(greeting); }
+      store(piece) { return `Greeter|${piece.greeting}|${piece.greeting === "Come on in!" ? "on" : "off"}`; }
+      example() { return this.create(["Hello", "on"]); }
+      template() { return "Greeter|{greeting}|{state}"; }
+      tag() { return ""; }
+    })());
+
+    const greeterOn = Registry.get("Greeter|Come on in!|on");
+    const result = TerrainUtils.getTerrainOtherState(greeterOn, ON);
+
+    expect(Registry.serialize(result)).toBe("Greeter|Come on in!|off");
+  });
 });
 
 // ── toggleCellState ───────────────────────────────────────────────────────────
