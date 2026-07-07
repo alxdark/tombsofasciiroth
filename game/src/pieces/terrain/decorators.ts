@@ -1086,7 +1086,7 @@ class TrapContainerBase extends Decorator {
         const original = effect.onComplete;
         effect.trapped = true;
         effect.onComplete = () => {
-          events.fireMessage(cell, TrapContainerBase.#MESSAGES[this.cloudType]);
+          events.fireMessage(TrapContainerBase.#MESSAGES[this.cloudType], cell);
           cell.createCloud(this.cloudType);
           original();
         };

@@ -1775,7 +1775,7 @@ describe("EnergyTrapContainer", () => {
 
     openEffect.onComplete();
 
-    expect(messageSpy).toHaveBeenCalledWith(cell, "An energy trap!");
+    expect(messageSpy).toHaveBeenCalledWith("An energy trap!", cell);
     expect(cell.createCloud).toHaveBeenCalledWith("EnergyCloud");
     expect(originalOnComplete).toHaveBeenCalledOnce();
   });
