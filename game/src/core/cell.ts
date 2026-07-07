@@ -140,12 +140,8 @@ export class Cell {
       this.board.playerX = this.x;
       this.board.playerY = this.y;
       this.visited = this.board.visitCount++;
-      // If this is a proxy-wrapped player (e.g. Paralyzed), register its
-      // onFrame countdown in the animation system.
-      if (agent instanceof AgentProxy) {
-        this.board.addAnimated(this.x, this.y, agent);
-      }
-    } else if (isAnimated(agent)) {
+    }
+    if (this.#shouldAnimate(agent)) {
       this.board.addAnimated(this.x, this.y, agent);
     }
     this.board.notifyCellChange(this);
@@ -167,7 +163,7 @@ export class Cell {
    * efficient than remove + set, avoids creating an intermediate state).
    */
   moveAgentTo(next: Cell, agent: Agent) {
-    if (isAnimated(agent) && !agent.is(PLAYER)) {
+    if (this.#shouldAnimate(agent)) {
       this.board.moveAnimated(this.x, this.y, next.x, next.y, agent);
     }
     this.agent = null;
@@ -183,14 +179,19 @@ export class Cell {
   }
 
   #clearAgent(agent: Agent) {
-    // Deregister from animation if it was ever registered. Regular players are
-    // not in the animated list (their onFrame has a different signature and is
-    // called separately). Proxy-wrapped players (isAgentProxy) ARE registered,
-    // so include them here.
-    if (isAnimated(agent) && (!agent.is(PLAYER) || agent instanceof AgentProxy)) {
+    if (this.#shouldAnimate(agent)) {
       this.board.removeAnimated(this.x, this.y, agent);
     }
     this.animAgentSymbol = null;
+  }
+
+  /**
+   * Regular players are not in the animated list (their onFrame has a
+   * different signature and is called separately). Proxy-wrapped players
+   * (e.g. Paralyzed, Statue) ARE registered, so they're included here.
+   */
+  #shouldAnimate(agent: Agent): boolean {
+    return isAnimated(agent) && (!agent.is(PLAYER) || agent instanceof AgentProxy);
   }
 
   /** True if there are no items on the ground in this cell. */
@@ -333,14 +334,13 @@ export class Cell {
     this.setTerrain(Registry.terrain(emptyTerrainKey));
 
     // Play the Open animation, then drop items onto the cell floor on completion.
-    const cell = this;
     const openEffect = new Open(() => {
       if (item) {
         for (let i = 0; i < count; i++) {
-          cell.addItem(item);
+          this.addItem(item);
         }
       } else {
-        events.fireMessage(`The ${containerName} is empty`, cell);
+        events.fireMessage(`The ${containerName} is empty`, this);
       }
     });
     this.addEffect(openEffect);

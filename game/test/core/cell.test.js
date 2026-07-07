@@ -53,6 +53,13 @@ class AgentCannotEnter extends Agent {
     return false;
   }
 }
+// Real AgentProxy subclasses (Statue, Paralyzed) always implement their own
+// randomSeed — mirror that here rather than relying on the base AgentProxy,
+// which only delegates onFrame.
+class AnimProxy extends AgentProxy {
+  onFrame() { }
+  randomSeed() { return false; }
+}
 
 class TestItem extends Item { }
 class MeatItem extends Item {
@@ -155,7 +162,7 @@ describe("Cell", () => {
 
     it("registers a proxy-wrapped player (isAgentProxy + onFrame) in animation", () => {
       const cell = board.getCellAt(0, 0);
-      const proxyPlayer = new AgentProxy(new AnimAgent("ProxyPlayer", PLAYER, NONE, at), 0);
+      const proxyPlayer = new AnimProxy(new AnimAgent("ProxyPlayer", PLAYER, NONE, at), 0);
       cell.setAgent(proxyPlayer);
       expect(board.animated.length).toBe(1);
     });
@@ -213,6 +220,16 @@ describe("Cell", () => {
       const anim = new AnimAgent("Anim", 0, NONE, dot);
       from.setAgent(anim);
       from.moveAgentTo(to, anim);
+      expect(board.animated[0].x).toBe(2);
+      expect(board.animated[0].y).toBe(1);
+    });
+
+    it("updates the animation proxy position for an AgentProxy-wrapped player", () => {
+      const from = board.getCellAt(1, 1);
+      const to = board.getCellAt(2, 1);
+      const proxyPlayer = new AnimProxy(new AnimAgent("ProxyPlayer", PLAYER, NONE, at), 0);
+      from.setAgent(proxyPlayer);
+      from.moveAgentTo(to, proxyPlayer);
       expect(board.animated[0].x).toBe(2);
       expect(board.animated[0].y).toBe(1);
     });
