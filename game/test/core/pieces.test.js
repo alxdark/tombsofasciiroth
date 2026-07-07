@@ -65,10 +65,16 @@ describe("Terrain", () => {
     expect(t.canEnter(null, null, NORTH)).toBe(true);
   });
 
-  it("canEnter for AQUATIC terrain allows WATER_RESISTANT agent", () => {
-    const agent = { is: (f) => !!(f & WATER_RESISTANT) };
+  it("canEnter for AQUATIC terrain allows a WATER_RESISTANT player", () => {
+    const agent = { is: (f) => !!(f & (WATER_RESISTANT | PLAYER)) };
     const t = new TestTerrain("Water", AQUATIC, NONE, testSymbol);
     expect(t.canEnter(agent, null, NORTH)).toBe(true);
+  });
+
+  it("canEnter for AQUATIC terrain blocks a WATER_RESISTANT non-player agent", () => {
+    const agent = { is: (f) => !!(f & WATER_RESISTANT) };
+    const t = new TestTerrain("Water", AQUATIC, NONE, testSymbol);
+    expect(t.canEnter(agent, null, NORTH)).toBe(false);
   });
 
   it("canEnter for AQUATIC terrain blocks normal agent", () => {
@@ -77,9 +83,14 @@ describe("Terrain", () => {
     expect(t.canEnter(agent, null, NORTH)).toBe(false);
   });
 
-  it("canExit returns true by default", () => {
+  it("canExit returns false by default (impassable terrain)", () => {
     const t = new TestTerrain("Floor", 0, NONE, testSymbol);
-    expect(t.canExit(null, null, NORTH)).toBe(true);
+    expect(t.canExit({ is: () => false }, null, NORTH)).toBe(false);
+  });
+
+  it("canExit returns true for TRAVERSABLE terrain", () => {
+    const t = new TestTerrain("Floor", TRAVERSABLE, NONE, testSymbol);
+    expect(t.canExit({ is: () => false }, null, NORTH)).toBe(true);
   });
 
   it("onAgentEnter cancels the event for impassable terrain (Wall)", () => {

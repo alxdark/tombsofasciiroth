@@ -494,6 +494,60 @@ describe("findPathInDirection", () => {
   });
 });
 
+// ── findPathInDirection — Raft crossing (integration, real Board/Terrain) ────
+
+describe("findPathInDirection — non-player agent crossing water via a Raft", () => {
+  it("lets a non-aquatic agent move off a Raft onto adjacent AQUATIC terrain", async () => {
+    const { Board } = await import("../../src/core/board.js");
+    const { Registry } = await import("../../src/core/registry.ts");
+    const { registerWaterTerrain } = await import("../../src/pieces/terrain/water.ts");
+    const { Agent } = await import("../../src/core/agent.ts");
+    const { NONE } = await import("../../src/core/color.ts");
+
+    registerWaterTerrain();
+
+    const board = new Board();
+    const raftCell = board.getCellAt(5, 5);
+    const waterCell = board.getCellAt(6, 5); // east of raftCell
+    raftCell.setTerrain(Registry.get("Raft"));
+    waterCell.setTerrain(Registry.get("Water"));
+
+    const agent = new Agent("Goblin", 0, NONE, raftCell.terrain.symbol);
+    raftCell.setAgent(agent);
+
+    const targeting = new Targeting();
+    const result = findPathInDirection(board, raftCell, agent, null, EAST, targeting);
+
+    expect(result).toBe(EAST);
+  });
+
+  it("blocks the same non-aquatic agent from entering that water directly (no raft underfoot)", async () => {
+    const { Board } = await import("../../src/core/board.js");
+    const { Registry } = await import("../../src/core/registry.ts");
+    const { registerWaterTerrain } = await import("../../src/pieces/terrain/water.ts");
+    const { registerBasicTerrain } = await import("../../src/pieces/terrain/basic.ts");
+    const { Agent } = await import("../../src/core/agent.ts");
+    const { NONE } = await import("../../src/core/color.ts");
+
+    registerWaterTerrain();
+    registerBasicTerrain();
+
+    const board = new Board();
+    const floorCell = board.getCellAt(5, 5);
+    const waterCell = board.getCellAt(6, 5);
+    floorCell.setTerrain(Registry.get("Floor"));
+    waterCell.setTerrain(Registry.get("Water"));
+
+    const agent = new Agent("Goblin", 0, NONE, floorCell.terrain.symbol);
+    floorCell.setAgent(agent);
+
+    const targeting = new Targeting();
+    const result = findPathInDirection(board, floorCell, agent, null, EAST, targeting);
+
+    expect(result).toBeNull();
+  });
+});
+
 // ── findPathToTarget ──────────────────────────────────────────────────────────
 
 describe("findPathToTarget", () => {

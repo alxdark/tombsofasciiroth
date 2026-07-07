@@ -4,15 +4,17 @@ import { Agent } from "../../src/core/agent.ts";
 import { GameEvent } from "../../src/core/event.ts";
 import { Sym } from "../../src/core/sym.ts";
 import { NONE } from "../../src/core/color.ts";
+import { Board } from "../../src/core/board.js";
+import { EAST } from "../../src/core/direction.ts";
 import {
   TRAVERSABLE,
   AQUATIC,
   LAVITIC,
-  ETHEREAL,
   PENETRABLE,
   FLIER,
   WATER_RESISTANT,
   FIRE_RESISTANT,
+  PLAYER,
 } from "../../src/core/flags.ts";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -44,9 +46,14 @@ describe("Terrain.canEnter", () => {
     expect(t.canEnter(makeAgent(AQUATIC), null, null)).toBe(true);
   });
 
-  it("AQUATIC terrain allows a WATER_RESISTANT agent to enter", () => {
+  it("AQUATIC terrain allows a WATER_RESISTANT player to enter", () => {
     const t = makeTerrain(AQUATIC);
-    expect(t.canEnter(makeAgent(WATER_RESISTANT), null, null)).toBe(true);
+    expect(t.canEnter(makeAgent(PLAYER | WATER_RESISTANT), null, null)).toBe(true);
+  });
+
+  it("AQUATIC terrain blocks a WATER_RESISTANT non-player agent (resistance is player-only)", () => {
+    const t = makeTerrain(AQUATIC);
+    expect(t.canEnter(makeAgent(WATER_RESISTANT), null, null)).toBe(false);
   });
 
   it("AQUATIC terrain blocks an agent with neither AQUATIC nor WATER_RESISTANT", () => {
@@ -59,9 +66,14 @@ describe("Terrain.canEnter", () => {
     expect(t.canEnter(makeAgent(LAVITIC), null, null)).toBe(true);
   });
 
-  it("LAVITIC terrain allows a FIRE_RESISTANT agent to enter", () => {
+  it("LAVITIC terrain allows a FIRE_RESISTANT player to enter", () => {
     const t = makeTerrain(LAVITIC);
-    expect(t.canEnter(makeAgent(FIRE_RESISTANT), null, null)).toBe(true);
+    expect(t.canEnter(makeAgent(PLAYER | FIRE_RESISTANT), null, null)).toBe(true);
+  });
+
+  it("LAVITIC terrain blocks a FIRE_RESISTANT non-player agent (resistance is player-only)", () => {
+    const t = makeTerrain(LAVITIC);
+    expect(t.canEnter(makeAgent(FIRE_RESISTANT), null, null)).toBe(false);
   });
 
   it("LAVITIC terrain blocks an agent with neither LAVITIC nor FIRE_RESISTANT", () => {
@@ -69,13 +81,13 @@ describe("Terrain.canEnter", () => {
     expect(t.canEnter(makeAgent(0), null, null)).toBe(false);
   });
 
-  it("ETHEREAL terrain allows a FLIER agent to enter", () => {
-    const t = makeTerrain(ETHEREAL);
+  it("PENETRABLE terrain allows a FLIER agent to enter", () => {
+    const t = makeTerrain(PENETRABLE);
     expect(t.canEnter(makeAgent(FLIER), null, null)).toBe(true);
   });
 
-  it("ETHEREAL terrain blocks a non-FLIER agent", () => {
-    const t = makeTerrain(ETHEREAL);
+  it("PENETRABLE terrain blocks a non-FLIER agent", () => {
+    const t = makeTerrain(PENETRABLE);
     expect(t.canEnter(makeAgent(0), null, null)).toBe(false);
   });
 
@@ -83,14 +95,56 @@ describe("Terrain.canEnter", () => {
     const t = makeTerrain(0);
     expect(t.canEnter(makeAgent(0), null, null)).toBe(false);
   });
+
+  it("allows a non-player agent to cross onto AQUATIC terrain from a Raft", () => {
+    const board = new Board();
+    const raftCell = board.getCellAt(5, 5);
+    const waterCell = board.getCellAt(6, 5); // east of raftCell
+    raftCell.terrain = { name: "Raft" };
+    const t = makeTerrain(AQUATIC);
+    waterCell.terrain = t;
+    // Travelling EAST from raftCell into waterCell — canEnter looks back via
+    // direction.reverse (WEST) to find raftCell.
+    expect(t.canEnter(makeAgent(0), waterCell, EAST)).toBe(true);
+  });
 });
 
 // ── canExit ───────────────────────────────────────────────────────────────────
 
 describe("Terrain.canExit", () => {
-  it("always returns true for any agent", () => {
+  it("blocks an agent from exiting impassable terrain", () => {
     const t = makeTerrain(0);
+    expect(t.canExit(makeAgent(0), null, null)).toBe(false);
+  });
+
+  it("allows any agent to exit TRAVERSABLE terrain", () => {
+    const t = makeTerrain(TRAVERSABLE);
     expect(t.canExit(makeAgent(0), null, null)).toBe(true);
+  });
+
+  it("allows a FLIER agent to exit PENETRABLE terrain", () => {
+    const t = makeTerrain(PENETRABLE);
+    expect(t.canExit(makeAgent(FLIER), null, null)).toBe(true);
+  });
+
+  it("blocks a non-FLIER agent from exiting PENETRABLE terrain", () => {
+    const t = makeTerrain(PENETRABLE);
+    expect(t.canExit(makeAgent(0), null, null)).toBe(false);
+  });
+
+  it("allows a LAVITIC agent to exit LAVITIC terrain", () => {
+    const t = makeTerrain(LAVITIC);
+    expect(t.canExit(makeAgent(LAVITIC), null, null)).toBe(true);
+  });
+
+  it("allows an AQUATIC agent to exit AQUATIC terrain", () => {
+    const t = makeTerrain(AQUATIC);
+    expect(t.canExit(makeAgent(AQUATIC), null, null)).toBe(true);
+  });
+
+  it("does not grant a resistance bypass (unlike canEnter)", () => {
+    const t = makeTerrain(AQUATIC);
+    expect(t.canExit(makeAgent(PLAYER | WATER_RESISTANT), null, null)).toBe(false);
   });
 });
 

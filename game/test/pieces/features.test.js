@@ -29,6 +29,7 @@ import {
 import {
   AMMUNITION,
   DETECT_HIDDEN,
+  FLIER,
   MELEE_WEAPON,
   PENETRABLE,
   TRAVERSABLE,
@@ -598,6 +599,16 @@ describe("RustyGate", () => {
     expect(rustyGate.flags & PENETRABLE).toBeTruthy();
   });
 
+  it("canEnter allows a FLIER agent (PENETRABLE, not ETHEREAL)", () => {
+    const flier = { is: (f) => !!(f & FLIER) };
+    expect(rustyGate.canEnter(flier, null, NORTH)).toBe(true);
+  });
+
+  it("canEnter blocks a non-FLIER agent", () => {
+    const grounded = { is: () => false };
+    expect(rustyGate.canEnter(grounded, null, NORTH)).toBe(false);
+  });
+
   it("onEnter → cancel", () => {
     const event = makeEvent();
     const cell = makeCell();
@@ -820,7 +831,20 @@ describe("Chest", () => {
       expect(() => new Chest(null, 1, NONE)).toThrow();
     });
 
+  });
 
+  describe("canEnter", () => {
+    it("allows a FLIER agent (PENETRABLE, not ETHEREAL)", () => {
+      const chest = new Chest(null, 1, RED);
+      const flier = { is: (f) => !!(f & FLIER) };
+      expect(chest.canEnter(flier, null, NORTH)).toBe(true);
+    });
+
+    it("blocks a non-FLIER agent", () => {
+      const chest = new Chest(null, 1, RED);
+      const grounded = { is: () => false };
+      expect(chest.canEnter(grounded, null, NORTH)).toBe(false);
+    });
   });
 
   describe("onEnter", () => {
@@ -964,6 +988,20 @@ describe("Crate", () => {
 
     it("count defaults to 1", () => {
       expect(new Crate(null, null).count).toBe(1);
+    });
+  });
+
+  describe("canEnter", () => {
+    it("allows a FLIER agent (PENETRABLE, not ETHEREAL)", () => {
+      const crate = new Crate(null, 1);
+      const flier = { is: (f) => !!(f & FLIER) };
+      expect(crate.canEnter(flier, null, NORTH)).toBe(true);
+    });
+
+    it("blocks a non-FLIER agent", () => {
+      const crate = new Crate(null, 1);
+      const grounded = { is: () => false };
+      expect(crate.canEnter(grounded, null, NORTH)).toBe(false);
     });
   });
 

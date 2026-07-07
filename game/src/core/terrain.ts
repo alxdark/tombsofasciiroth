@@ -3,11 +3,11 @@ import {
   TRAVERSABLE,
   AQUATIC,
   LAVITIC,
-  ETHEREAL,
   WATER_RESISTANT,
   FIRE_RESISTANT,
   FLIER,
   PENETRABLE,
+  PLAYER,
 } from "./flags.ts";
 import { Agent } from "./agent.ts";
 import { Cell } from "./cell.ts";
@@ -31,34 +31,45 @@ import { Color } from "./color.ts";
 export class Terrain extends Piece {
   /**
    * Can an agent (or player) enter this terrain from the given direction?
-   * Enforces flag-based traversability:
-   *   - TRAVERSABLE  → any agent can enter
-   *   - AQUATIC      → only AQUATIC agents or those with WATER_RESISTANT
-   *   - LAVITIC      → only LAVITIC agents or those with FIRE_RESISTANT
-   *   - ETHEREAL     → only FLIER agents
-   *   - (none)       → impassable (Wall, Waterfall, etc.)
+   * Mirrors Java AbstractTerrain.canEnter, plus a Raft bypass: crossing onto
+   * AQUATIC terrain from a cell currently occupied by a Raft always succeeds
+   * (the raft floats the agent across). WATER_RESISTANT/FIRE_RESISTANT are
+   * scoped to the player only — Java handles that bypass in onEnter (which
+   * this port's canEnter absorbs, since canEnter here is also consulted for
+   * the player's own physical traversability check).
    * Return false to unconditionally block movement — no side effects.
    */
   canEnter(agent: Agent, cell: Cell, direction: Direction): boolean {
-    // AQUATIC and LAVITIC are more specific than ETHEREAL — check them first.
-    // (AQUATIC and LAVITIC both include the ETHEREAL bit.)
-    if (this.is(TRAVERSABLE)) {
-      return true;
-    } else if (this.is(AQUATIC)) {
-      return agent.is(AQUATIC) || agent.is(WATER_RESISTANT);
-    } else if (this.is(LAVITIC)) {
-      return agent.is(LAVITIC) || agent.is(FIRE_RESISTANT);
-    } else if (this.is(ETHEREAL)) {
-      return agent.is(FLIER);
+    if (this.is(AQUATIC)) {
+      const from = cell?.getAdjacentCell(direction.reverse);
+      if (from?.terrain?.name === "Raft") {
+        return true;
+      }
+      if (agent.is(PLAYER) && agent.is(WATER_RESISTANT)) return true;
     }
-    return false;
+    if (this.is(LAVITIC) && agent.is(PLAYER) && agent.is(FIRE_RESISTANT)) {
+      return true;
+    }
+    return (
+      this.is(TRAVERSABLE) ||
+      (this.is(PENETRABLE) && agent.is(FLIER)) ||
+      (this.is(LAVITIC) && agent.is(LAVITIC)) ||
+      (this.is(AQUATIC) && agent.is(AQUATIC))
+    );
   }
 
   /**
    * Can a non-player agent exit this terrain in the given direction?
+   * Mirrors Java AbstractTerrain.canExit exactly (no resistance/raft bypass —
+   * those only apply to entering).
    */
   canExit(agent: Agent, cell: Cell, direction: Direction): boolean {
-    return true;
+    return (
+      this.is(TRAVERSABLE) ||
+      (this.is(PENETRABLE) && agent.is(FLIER)) ||
+      (this.is(LAVITIC) && agent.is(LAVITIC)) ||
+      (this.is(AQUATIC) && agent.is(AQUATIC))
+    );
   }
 
   /**
