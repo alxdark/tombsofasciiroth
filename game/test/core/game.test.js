@@ -181,6 +181,7 @@ beforeEach(() => {
   origOnGameOver = game.onGameOver;
   origOnWon = game.onWon;
   events.reset();
+  vi.spyOn(events, "fireCellChanged");
 });
 
 afterEach(() => {
@@ -1687,13 +1688,11 @@ describe("teleport", () => {
   it("removes agent from cell and queues fade when board is present", () => {
     const removeAgent = vi.fn();
     const addEffect = vi.fn();
-    const notifyCellChange = vi.fn();
     const currentCell = { x: 2, y: 3, removeAgent };
     const adjCell = { addEffect };
     const mockBoard = makeBoard({
       getCurrentCell: () => currentCell,
       getAdjacentCell: () => adjCell,
-      notifyCellChange,
     });
     const player = makePlayer({ symbol: Sym.of("@", NONE) });
     const event = new GameEvent(player, mockBoard, game);
@@ -1701,8 +1700,8 @@ describe("teleport", () => {
     expect(event.isCancelled).toBe(true);
     expect(removeAgent).toHaveBeenCalledWith(player);
     expect(addEffect).toHaveBeenCalled();
-    expect(notifyCellChange).toHaveBeenCalledWith(currentCell);
-    expect(notifyCellChange).toHaveBeenCalledWith(adjCell);
+    expect(events.fireCellChanged).toHaveBeenCalledWith(currentCell);
+    expect(events.fireCellChanged).toHaveBeenCalledWith(adjCell);
   });
 });
 

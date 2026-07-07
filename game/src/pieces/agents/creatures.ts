@@ -456,7 +456,7 @@ export class Campfire extends AbstractAgent implements Animated {
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 4 === 0) {
       cell.animAgentSymbol = Campfire.SYMBOLS[Math.floor(frame / 4) % 4];
-      cell.board.notifyCellChange(cell);
+      events.fireCellChanged(cell);
     }
   }
 
@@ -566,7 +566,7 @@ export class Asciiroth extends AbstractAgent implements Animated {
       game.agentShoot(cell, this, this.#weakray, this.#fireTargeting);
     } else {
       cell.animAgentSymbol = Asciiroth.SYMBOLS[frame % 3];
-      cell.board.notifyCellChange(cell);
+      events.fireCellChanged(cell);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -691,7 +691,7 @@ export class Corvid extends AbstractAgent implements Animated {
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     cell.animAgentSymbol = Corvid.SYMBOLS[frame % 2];
-    cell.board.notifyCellChange(cell);
+    events.fireCellChanged(cell);
     if (frame % 3 === 0) {
       game.agentMove(
         cell,
@@ -786,7 +786,7 @@ export class GreatOldOne extends AbstractAgent implements Animated {
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 3 === 0) {
       cell.animAgentSymbol = GreatOldOne.SYMBOLS[frame % 2];
-      cell.board.notifyCellChange(cell);
+      events.fireCellChanged(cell);
     }
     if (frame % 5 === 0) {
       game.agentMove(cell, this, this.#targeting);

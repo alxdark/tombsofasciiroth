@@ -83,6 +83,7 @@ beforeEach(() => {
   vi.spyOn(TerrainUtils, "toggleCellState").mockReturnValue(null);
   vi.spyOn(TerrainUtils, "getTerrainOtherState").mockReturnValue(new Floor());
   vi.spyOn(game, "shoot").mockReturnValue(undefined);
+  vi.spyOn(events, "fireCellChanged");
 });
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -92,7 +93,6 @@ function makeBoard(overrides = {}) {
     fireColorEvent: vi.fn(),
     getAdjacentCell: vi.fn(() => null),
     getCurrentCell: vi.fn(() => null),
-    notifyCellChange: vi.fn(),
     visit: vi.fn(),
     outside: false,
     ...overrides,
@@ -357,7 +357,7 @@ describe("Crevasse", () => {
     cell.animTerrainSymbol = null;
     crevasse.onAdjacentTo({}, cell);
     expect(cell.animTerrainSymbol).not.toBeNull();
-    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("revealed symbol uses Java's black-on-veryblack colors", () => {
@@ -372,7 +372,7 @@ describe("Crevasse", () => {
     cell.animTerrainSymbol = "something";
     crevasse.onNotAdjacentTo({}, cell);
     expect(cell.animTerrainSymbol).toBeNull();
-    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("has ETHEREAL and PENETRABLE flags", () => {
@@ -851,7 +851,7 @@ describe("Teleporter", () => {
     const cell = { ...makeCell(), animTerrainSymbol: null };
     const t = new Teleporter("b", 0, 0);
     t.onFrame(makeEvent(), cell, 0);
-    expect(cell.board.notifyCellChange).toHaveBeenCalled();
+    expect(events.fireCellChanged).toHaveBeenCalled();
     t.onFrame(makeEvent(), cell, 1);
     t.onFrame(makeEvent(), cell, 2);
     t.onFrame(makeEvent(), cell, 3);
@@ -891,13 +891,13 @@ describe("ForceField", () => {
   it("onFrame OFF does nothing", () => {
     const cell = makeCell();
     ffOff.onFrame(makeEvent(), cell, 0);
-    expect(cell.board.notifyCellChange).not.toHaveBeenCalled();
+    expect(events.fireCellChanged).not.toHaveBeenCalled();
   });
 
   it("onFrame ON updates symbol and notifies", () => {
     const cell = makeCell();
     ffOn.onFrame(makeEvent(), cell, 0);
-    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("onEnter OFF returns without acting", () => {
@@ -1354,7 +1354,7 @@ describe("Turnstile", () => {
   it("onFrame at multiple of 30 switches to white symbol", () => {
     const cell = { ...makeCell(), animTerrainSymbol: null };
     turnE.onFrame(null, cell, 30);
-    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
     expect(cell.animTerrainSymbol).not.toBeNull();
     expect(cell.animTerrainSymbol.entity).toBe("»");
   });
@@ -1363,7 +1363,7 @@ describe("Turnstile", () => {
     const turn = Registry.get("Turnstile|west|Red");
     const cell = makeCell();
     turn.onFrame(null, cell, 15);
-    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
     expect(turn.symbol.entity).toBe("«");
   });
 
@@ -1371,7 +1371,7 @@ describe("Turnstile", () => {
     const cell = makeCell();
     const originalSymbol = turnE.symbol;
     turnE.onFrame(null, cell, 7);
-    expect(cell.board.notifyCellChange).not.toHaveBeenCalled();
+    expect(events.fireCellChanged).not.toHaveBeenCalled();
     expect(turnE.symbol).toBe(originalSymbol);
   });
 
@@ -1771,19 +1771,17 @@ describe("EuclideanEngine", () => {
   });
 
   it("onFrame when OFF does nothing", () => {
-    const notifySpy = vi.fn();
-    const cell = makeCell({ board: { notifyCellChange: notifySpy } });
+    const cell = makeCell();
     const originalSymbol = engineOff.symbol;
     engineOff.onFrame(makeEvent(), cell, 0);
     expect(engineOff.symbol).toBe(originalSymbol);
-    expect(notifySpy).not.toHaveBeenCalled();
+    expect(events.fireCellChanged).not.toHaveBeenCalled();
   });
 
   it("onFrame when ON cycles symbols and notifies", () => {
-    const notifySpy = vi.fn();
-    const cell = { ...makeCell({ board: { notifyCellChange: notifySpy } }), animTerrainSymbol: null };
+    const cell = { ...makeCell(), animTerrainSymbol: null };
     engineOn.onFrame(makeEvent(), cell, 0);
-    expect(notifySpy).toHaveBeenCalledWith(cell);
+    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
     const sym0 = cell.animTerrainSymbol;
     engineOn.onFrame(makeEvent(), cell, 1);
     expect(cell.animTerrainSymbol).not.toBe(sym0);

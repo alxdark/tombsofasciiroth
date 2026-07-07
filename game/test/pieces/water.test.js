@@ -23,13 +23,13 @@ beforeAll(() => {
 beforeEach(() => {
   vi.restoreAllMocks();
   events.reset();
+  vi.spyOn(events, "fireCellChanged");
 });
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function makeBoard(overrides = {}) {
   return {
-    notifyCellChange: vi.fn(),
     getCellAt: vi.fn(() => null),
     ...overrides,
   };
@@ -522,7 +522,7 @@ describe("BubblingLava", () => {
       bl.onFrame({}, cell, 1);
       bl.onFrame({}, cell, 2);
       bl.onFrame({}, cell, 3);
-      expect(cell.board.notifyCellChange).not.toHaveBeenCalled();
+      expect(events.fireCellChanged).not.toHaveBeenCalled();
     });
 
     it("updates animation symbol for frames 0..28 (t=0..7)", () => {
@@ -532,7 +532,7 @@ describe("BubblingLava", () => {
         const cell = makeCell();
         bl.onFrame({}, cell, frame);
         expect(cell.animTerrainSymbol).toBe(bl.constructor.SYMBOLS[t]);
-        expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+        expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
       }
     });
 
@@ -641,7 +641,7 @@ describe("Waterfall", () => {
       const cell = makeCell();
       wf.onFrame({}, cell, 1);
       wf.onFrame({}, cell, 2);
-      expect(cell.board.notifyCellChange).not.toHaveBeenCalled();
+      expect(events.fireCellChanged).not.toHaveBeenCalled();
     });
 
     it("cycles through all 5 symbols (frames 0, 3, 6, 9, 12)", () => {
@@ -651,7 +651,7 @@ describe("Waterfall", () => {
         const cell = makeCell();
         wf.onFrame({}, cell, frame);
         expect(cell.animTerrainSymbol).toBe(wf.constructor.SYMBOLS[i]);
-        expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+        expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
       }
     });
 
@@ -840,7 +840,7 @@ describe("Fountain", () => {
       const cell = makeCell();
       fountain.onFrame({}, cell, 1);
       fountain.onFrame({}, cell, 2);
-      expect(cell.board.notifyCellChange).not.toHaveBeenCalled();
+      expect(events.fireCellChanged).not.toHaveBeenCalled();
     });
 
     it("cycles through all 5 symbols (frames 0, 3, 6, 9, 12)", () => {
@@ -850,7 +850,7 @@ describe("Fountain", () => {
         const cell = makeCell();
         fountain.onFrame({}, cell, frame);
         expect(cell.animTerrainSymbol).toBe(fountain.constructor.SYMBOLS[i]);
-        expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+        expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
       }
     });
 

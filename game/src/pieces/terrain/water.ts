@@ -277,7 +277,7 @@ class BubblingLava extends Terrain implements Animated {
     const t = ((frame % 36) / 4) | 0; // 0..8
     if (t < 8) {
       cell.animTerrainSymbol = BubblingLava.SYMBOLS[t];
-      cell.board.notifyCellChange(cell);
+      events.fireCellChanged(cell);
     } else {
       // t === 8: flow — find a lava cell adjacent to an adjacent lava cell (two hops)
       const lava = Registry.terrain("Lava");
@@ -345,7 +345,7 @@ class Waterfall extends Terrain implements Animated {
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 3 === 0) {
       cell.animTerrainSymbol = Waterfall.SYMBOLS[(frame % 15) / 3];
-      cell.board.notifyCellChange(cell);
+      events.fireCellChanged(cell);
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -430,7 +430,7 @@ class Fountain extends Terrain implements Animated {
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 3 === 0) {
       cell.animTerrainSymbol = Fountain.SYMBOLS[(frame % 15) / 3];
-      cell.board.notifyCellChange(cell);
+      events.fireCellChanged(cell);
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {

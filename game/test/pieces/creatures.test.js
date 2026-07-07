@@ -73,7 +73,6 @@ function makeCell(x = 5, y = 5) {
   const board = {
     fireColorEvent: vi.fn(),
     getAdjacentCell: vi.fn(() => null),
-    notifyCellChange: vi.fn(),
   };
   return {
     x,
@@ -114,6 +113,7 @@ beforeEach(() => {
   vi.spyOn(game, "shoot").mockReturnValue(undefined);
   vi.spyOn(game, "createEvent").mockReturnValue(makeEvent());
   vi.spyOn(Registry, "get").mockReturnValue({});
+  vi.spyOn(events, "fireCellChanged");
 });
 
 // ── AbstractAgent ─────────────────────────────────────────────────────────────
@@ -617,7 +617,7 @@ describe("Campfire", () => {
       const c = new Campfire();
       const cell = makeCell();
       c.onFrame(null, cell, 4);
-      expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+      expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
     });
 
     it("does not update symbol on non-multiple-of-4 frames", () => {
@@ -626,7 +626,7 @@ describe("Campfire", () => {
       const before = c.symbol;
       c.onFrame(null, cell, 3);
       expect(c.symbol).toBe(before);
-      expect(cell.board.notifyCellChange).not.toHaveBeenCalled();
+      expect(events.fireCellChanged).not.toHaveBeenCalled();
     });
   });
 
@@ -720,7 +720,7 @@ describe("Asciiroth", () => {
       const a = new Asciiroth(NONE, lizard());
       const cell = makeCell();
       a.onFrame(null, cell, 3);
-      expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+      expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
       expect(game.agentMove).not.toHaveBeenCalled();
       expect(game.agentShoot).not.toHaveBeenCalled();
     });
@@ -1013,7 +1013,7 @@ describe("Corvid", () => {
       const c = new Corvid(NONE);
       const cell = makeCell();
       c.onFrame(null, cell, 2);
-      expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+      expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
     });
 
     it("moves every 3 frames", () => {

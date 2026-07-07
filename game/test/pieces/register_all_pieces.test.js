@@ -1,12 +1,18 @@
 import { AbstractBoulder } from "../../src/pieces/agents/creatures.ts";
-import { describe, it, expect, beforeAll } from "vitest";
+import { describe, it, expect, beforeAll, beforeEach, vi } from "vitest";
 import { registerAllPieces } from "../../src/pieces/register_all_pieces.ts";
 import { Registry } from "../../src/core/registry.ts";
+import { events } from "../../src/core/event-bus.ts";
 import { DETECT_HIDDEN } from "../../src/core/flags.ts";
 
 describe("registerAllPieces()", () => {
   beforeAll(() => {
     registerAllPieces();
+  });
+
+  beforeEach(() => {
+    events.reset();
+    vi.spyOn(events, "fireCellChanged");
   });
 
   it("registers basic terrain", () => {
@@ -39,35 +45,24 @@ describe("registerAllPieces()", () => {
   it("SecretPassage reveals floor symbol when player has DETECT_HIDDEN", () => {
     const passage = Registry.get("SecretPassage");
     const floor = Registry.get("Floor");
-    const notifyCalls = [];
-    const cell = {
-      animTerrainSymbol: null,
-      board: { notifyCellChange: (c) => notifyCalls.push(c) },
-    };
+    const cell = { animTerrainSymbol: null };
     const event = { player: { is: (flag) => flag === DETECT_HIDDEN } };
     passage.onAdjacentTo(event, cell);
     expect(cell.animTerrainSymbol).toBe(floor.symbol);
-    expect(notifyCalls).toContain(cell);
+    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("SecretPassage hides symbol when player moves away", () => {
     const passage = Registry.get("SecretPassage");
-    const notifyCalls = [];
-    const cell = {
-      animTerrainSymbol: Registry.get("Floor").symbol,
-      board: { notifyCellChange: (c) => notifyCalls.push(c) },
-    };
+    const cell = { animTerrainSymbol: Registry.get("Floor").symbol };
     passage.onNotAdjacentTo({}, cell);
     expect(cell.animTerrainSymbol).toBeNull();
-    expect(notifyCalls).toContain(cell);
+    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("SecretPassage does not reveal when player lacks DETECT_HIDDEN", () => {
     const passage = Registry.get("SecretPassage");
-    const cell = {
-      animTerrainSymbol: null,
-      board: { notifyCellChange: () => { } },
-    };
+    const cell = { animTerrainSymbol: null };
     const event = { player: { is: () => false } };
     passage.onAdjacentTo(event, cell);
     expect(cell.animTerrainSymbol).toBeNull();

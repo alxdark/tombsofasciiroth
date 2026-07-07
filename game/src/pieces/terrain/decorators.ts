@@ -923,7 +923,7 @@ export class Mimic extends Decorator {
   onAdjacentToInternal(event: GameEvent, cell: Cell) {
     if (event.player.is(DETECT_HIDDEN)) {
       cell.animTerrainSymbol = this.terrain.symbol;
-      cell.board.notifyCellChange(cell);
+      events.fireCellChanged(cell);
     }
   }
   /**
@@ -936,7 +936,7 @@ export class Mimic extends Decorator {
    */
   onNotAdjacentToInternal(event: GameEvent, cell: Cell) {
     cell.animTerrainSymbol = null;
-    cell.board.notifyCellChange(cell);
+    events.fireCellChanged(cell);
   }
   static SERIALIZER: Serializer = new (class extends BaseSerializer {
     create([appearsAs, actual, color]: string[]) {
@@ -1039,12 +1039,12 @@ export class PitTrap extends Mimic {
   onAdjacentTo(event: GameEvent, cell: Cell) {
     if (event.player.is(DETECT_HIDDEN)) {
       cell.animTerrainSymbol = (Registry.terrain("Pit")).symbol;
-      cell.board.notifyCellChange(cell);
+      events.fireCellChanged(cell);
     }
   }
   onNotAdjacentTo(event: GameEvent, cell: Cell) {
     cell.animTerrainSymbol = null;
-    cell.board.notifyCellChange(cell);
+    events.fireCellChanged(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -1103,12 +1103,12 @@ class TrapContainerBase extends Decorator {
   onAdjacentToInternal(event: GameEvent, cell: Cell) {
     if (event.player.is(DETECT_HIDDEN) && (this.terrain instanceof Chest || this.terrain instanceof Crate)) {
       cell.animTerrainSymbol = this.#detected;
-      cell.board.notifyCellChange(cell);
+      events.fireCellChanged(cell);
     }
   }
   onNotAdjacentToInternal(event: GameEvent, cell: Cell) {
     cell.animTerrainSymbol = null;
-    cell.board.notifyCellChange(cell);
+    events.fireCellChanged(cell);
   }
 }
 

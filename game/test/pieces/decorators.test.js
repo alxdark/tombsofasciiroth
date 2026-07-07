@@ -78,6 +78,7 @@ beforeEach(() => {
   vi.spyOn(TerrainUtils, "toggleCellState").mockReturnValue(null);
   vi.spyOn(game, "gameOver").mockReturnValue(undefined);
   vi.spyOn(game, "createEvent").mockImplementation(() => makeEvent());
+  vi.spyOn(events, "fireCellChanged");
 });
 
 function makeBoard(overrides = {}) {
@@ -85,7 +86,6 @@ function makeBoard(overrides = {}) {
     fireColorEvent: vi.fn(),
     getAdjacentCell: vi.fn(() => null),
     getCurrentCell: vi.fn(() => new Cell()),
-    notifyCellChange: vi.fn(),
     ...overrides,
   };
 }
@@ -1517,7 +1517,7 @@ describe("Mimic", () => {
     const event = { player: { is: (flag) => flag === DETECT_HIDDEN } };
     mimic.onAdjacentToInternal(event, cell);
     expect(cell.animTerrainSymbol).toBe(actual.symbol);
-    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("onAdjacentToInternal does nothing when player lacks DETECT_HIDDEN", () => {
@@ -1533,7 +1533,7 @@ describe("Mimic", () => {
     const cell = makeCell({ animTerrainSymbol: actual.symbol });
     mimic.onNotAdjacentToInternal(makeEvent(), cell);
     expect(cell.animTerrainSymbol).toBeNull();
-    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("serializer create from registry", () => {
@@ -1729,7 +1729,7 @@ describe("PitTrap", () => {
     const event = { player: { is: (flag) => flag === DETECT_HIDDEN } };
     pitTrap.onAdjacentTo(event, cell);
     expect(cell.animTerrainSymbol).not.toBeNull();
-    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("onAdjacentTo does nothing when player lacks DETECT_HIDDEN", () => {
@@ -1742,7 +1742,7 @@ describe("PitTrap", () => {
     const cell = makeCell({ animTerrainSymbol: {} });
     pitTrap.onNotAdjacentTo({}, cell);
     expect(cell.animTerrainSymbol).toBeNull();
-    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("serializer tag is Room Features", () => {
@@ -1803,7 +1803,7 @@ describe("EnergyTrapContainer", () => {
     const event = { player: { is: (flag) => flag === DETECT_HIDDEN } };
     container.onAdjacentToInternal(event, cell);
     expect(cell.animTerrainSymbol).not.toBeNull();
-    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("onAdjacentToInternal reveals nothing for non-Chest/Crate terrain", () => {
@@ -1827,7 +1827,7 @@ describe("EnergyTrapContainer", () => {
     const cell = makeCell({ animTerrainSymbol: {} });
     container.onNotAdjacentToInternal(makeEvent(), cell);
     expect(cell.animTerrainSymbol).toBeNull();
-    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("serializer create from registry", () => {

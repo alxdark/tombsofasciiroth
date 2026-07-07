@@ -116,7 +116,7 @@ export class Cell {
     if (isAnimated(terrain)) {
       this.board.addAnimated(this.x, this.y, terrain);
     }
-    this.board.notifyCellChange(this);
+    events.fireCellChanged(this);
   }
 
   /**
@@ -144,7 +144,7 @@ export class Cell {
     if (this.#shouldAnimate(agent)) {
       this.board.addAnimated(this.x, this.y, agent);
     }
-    this.board.notifyCellChange(this);
+    events.fireCellChanged(this);
   }
 
   /**
@@ -154,7 +154,7 @@ export class Cell {
     if (agent != null && this.agent === agent) {
       this.#clearAgent(agent);
       this.agent = null;
-      this.board.notifyCellChange(this);
+      events.fireCellChanged(this);
     }
   }
 
@@ -174,8 +174,8 @@ export class Cell {
       this.board.playerY = next.y;
       next.visited = this.board.visitCount++;
     }
-    this.board.notifyCellChange(this);
-    this.board.notifyCellChange(next);
+    events.fireCellChanged(this);
+    events.fireCellChanged(next);
   }
 
   #clearAgent(agent: Agent) {
@@ -218,7 +218,7 @@ export class Cell {
     if (item.is(MEAT)) {
       this.#meatCount++;
     }
-    this.board.notifyCellChange(this);
+    events.fireCellChanged(this);
   }
 
   /**
@@ -236,7 +236,7 @@ export class Cell {
         this.#meatCount--;
       }
     }
-    this.board.notifyCellChange(this);
+    events.fireCellChanged(this);
   }
 
   /** True if there are no active effects in this cell. */
@@ -254,7 +254,7 @@ export class Cell {
   addEffect(effect: Effect) {
     this.board.addAnimated(this.x, this.y, effect);
     this.effects.push(effect);
-    this.board.notifyCellChange(this);
+    events.fireCellChanged(this);
   }
 
   removeEffect(effect: Effect) {
@@ -263,7 +263,7 @@ export class Cell {
     if (i !== -1) {
       this.effects.splice(i, 1);
     }
-    this.board.notifyCellChange(this);
+    events.fireCellChanged(this);
   }
 
   /**

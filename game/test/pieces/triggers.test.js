@@ -39,7 +39,6 @@ beforeEach(() => {
 function makeBoard(overrides = {}) {
   return {
     fireColorEvent: vi.fn(),
-    notifyCellChange: vi.fn(),
     ...overrides,
   };
 }

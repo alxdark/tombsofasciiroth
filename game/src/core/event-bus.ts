@@ -97,6 +97,9 @@ class Events {
   fireFlagsChanged(agent: Agent) {
     this.#flagsChanged.fire(agent);
   }
+  fireCellChanged(cell: Cell) {
+    this.#cellChanged.fire(cell);
+  }
   fireMessage(message: string, cell: Cell) {
     this.#message.fire(cell, message);
   }

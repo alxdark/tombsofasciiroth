@@ -80,6 +80,7 @@ beforeEach(() => {
   vi.spyOn(TerrainUtils, "getTerrainOtherState").mockReturnValue(
     Registry.get("Floor"),
   );
+  vi.spyOn(events, "fireCellChanged");
 });
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -89,7 +90,6 @@ function makeBoard(overrides = {}) {
     fireColorEvent: vi.fn(),
     getAdjacentCell: vi.fn(() => null),
     getCurrentCell: vi.fn(() => null),
-    notifyCellChange: vi.fn(),
     outside: false,
     ...overrides,
   };
@@ -1645,13 +1645,13 @@ describe("Bookshelf", () => {
   });
 
   describe("onAdjacentTo", () => {
-    it("item + player with DETECT_HIDDEN → marks cell anim symbol + notifyCellChange", () => {
+    it("item + player with DETECT_HIDDEN → marks cell anim symbol + fires cellChanged", () => {
       const shelf = new Bookshelf(new Key(RED));
       const cell = { ...makeCell(), animTerrainSymbol: null };
       const event = { player: { is: vi.fn(() => true) } };
       shelf.onAdjacentTo(event, cell);
       expect(cell.animTerrainSymbol).toBe(Bookshelf.MARKED_SYM);
-      expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+      expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
     });
 
     it("item + player without DETECT_HIDDEN → no change", () => {
@@ -1660,7 +1660,7 @@ describe("Bookshelf", () => {
       const event = { player: { is: vi.fn(() => false) } };
       shelf.onAdjacentTo(event, cell);
       expect(cell.animTerrainSymbol).toBeNull();
-      expect(cell.board.notifyCellChange).not.toHaveBeenCalled();
+      expect(events.fireCellChanged).not.toHaveBeenCalled();
     });
 
     it("no item → no change", () => {
@@ -1668,17 +1668,17 @@ describe("Bookshelf", () => {
       const cell = { ...makeCell(), animTerrainSymbol: null };
       const event = { player: { is: vi.fn(() => true) } };
       shelf.onAdjacentTo(event, cell);
-      expect(cell.board.notifyCellChange).not.toHaveBeenCalled();
+      expect(events.fireCellChanged).not.toHaveBeenCalled();
     });
   });
 
   describe("onNotAdjacentTo", () => {
-    it("clears cell anim symbol + notifyCellChange", () => {
+    it("clears cell anim symbol + fires cellChanged", () => {
       const shelf = new Bookshelf(new Key(RED));
       const cell = { ...makeCell(), animTerrainSymbol: Bookshelf.MARKED_SYM };
       shelf.onNotAdjacentTo({}, cell);
       expect(cell.animTerrainSymbol).toBeNull();
-      expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+      expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
     });
   });
 
@@ -1963,7 +1963,7 @@ describe("Pylon", () => {
       });
       pylon.onFrame(makeEvent(), cell, 1);
       expect(cell.animTerrainSymbol).toBeDefined();
-      expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+      expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
     });
 
     it("OFF → no animation", () => {
@@ -1971,7 +1971,7 @@ describe("Pylon", () => {
       const cell = makeCell();
       pylon.onFrame(makeEvent(), cell, 1);
       expect(cell.animTerrainSymbol).toBeUndefined();
-      expect(cell.board.notifyCellChange).not.toHaveBeenCalled();
+      expect(events.fireCellChanged).not.toHaveBeenCalled();
     });
   });
 

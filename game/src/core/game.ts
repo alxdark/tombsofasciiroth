@@ -755,8 +755,8 @@ export class Game {
       currentCell;
     const fade = new Fade(event.player.symbol, () => game.teleportTo(boardID, x, y));
     adjCell.addEffect(fade);
-    event.board.notifyCellChange(currentCell);
-    event.board.notifyCellChange(adjCell);
+    events.fireCellChanged(currentCell);
+    events.fireCellChanged(adjCell);
   }
 
   async save(slotName: string) {

@@ -112,6 +112,7 @@ beforeAll(() => {
 beforeEach(() => {
   vi.restoreAllMocks();
   events.reset();
+  vi.spyOn(events, "fireCellChanged");
 });
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -121,7 +122,6 @@ function makeBoard(overrides = {}) {
     fireColorEvent: vi.fn(),
     getAdjacentCell: vi.fn(() => null),
     getCurrentCell: vi.fn(() => makeCell()),
-    notifyCellChange: vi.fn(),
     outside: false,
     ...overrides,
   };
@@ -620,7 +620,7 @@ describe("TerminusEst", () => {
     const cell = makeCell();
     te.onFrame(null, cell, 0);
     expect(cell.animItemSymbol).toBeDefined();
-    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("serializer: registry round-trip", () => {
@@ -1177,7 +1177,7 @@ describe("Chalice", () => {
     expect(cell.animItemSymbol).toBe(Chalice.SYMBOLS[0]);
     chalice.onFrame(null, cell, 3);
     expect(cell.animItemSymbol).toBe(Chalice.SYMBOLS[3]);
-    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("serializer: registry round-trip", () => {
@@ -1211,7 +1211,7 @@ describe("HelmOfTheAsciiroth", () => {
     const cell = makeCell();
     helm.onFrame(null, cell, 5);
     expect(cell.animItemSymbol).toBeDefined();
-    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("serializer: registry round-trip", () => {

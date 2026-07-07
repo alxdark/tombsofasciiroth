@@ -53,6 +53,7 @@ beforeAll(() => {
 beforeEach(() => {
   vi.restoreAllMocks();
   events.reset();
+  vi.spyOn(events, "fireCellChanged");
 });
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -62,7 +63,6 @@ function makeBoard(overrides = {}) {
     fireColorEvent: vi.fn(),
     getAdjacentCell: vi.fn(() => null),
     getCurrentCell: vi.fn(() => null),
-    notifyCellChange: vi.fn(),
     addAnimated: vi.fn(),
     removeAnimated: vi.fn(),
     outside: false,
@@ -696,7 +696,7 @@ describe("Hit", () => {
 
     hit.onFrame(event, cell, 0);
     expect(cell.removeEffect).not.toHaveBeenCalled();
-    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("frame 1: calls cell.removeEffect", () => {
@@ -875,7 +875,7 @@ describe("Fade", () => {
     fade.onFrame(null, cell, 5);
     const colorAtFrame5 = fade.frames[0].color;
     expect(colorAtFrame0).not.toBe(colorAtFrame5);
-    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("falls back to BLACK when terrain has no background", () => {
@@ -947,7 +947,6 @@ describe("InFlightItem", () => {
     const board = {
       getAdjacentCell: vi.fn().mockReturnValue(null),
       getCurrentCell: vi.fn().mockReturnValue(null),
-      notifyCellChange: vi.fn(),
       addAnimated: vi.fn(),
       removeAnimated: vi.fn(),
       ...boardOverrides,

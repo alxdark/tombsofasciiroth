@@ -457,11 +457,11 @@ export class Player extends Agent {
     if (this.health < old) {
       this.#damageCountDown = 2;
       const cell = game.board?.getCurrentCell();
-      cell.board.notifyCellChange(cell);
+      events.fireCellChanged(cell);
     } else if (this.health > old) {
       this.#healCountDown = 2;
       const cell = game.board?.getCurrentCell();
-      cell.board.notifyCellChange(cell);
+      events.fireCellChanged(cell);
     }
     events.firePlayerChanged(this);
     if (this.health <= 0) {
@@ -500,10 +500,10 @@ export class Player extends Agent {
    */
   onFrame(cell: Cell) {
     if (this.#damageCountDown > 0 && --this.#damageCountDown === 0) {
-      cell.board.notifyCellChange(cell);
+      events.fireCellChanged(cell);
     }
     if (this.#healCountDown > 0 && --this.#healCountDown === 0) {
-      cell.board.notifyCellChange(cell);
+      events.fireCellChanged(cell);
     }
   }
 

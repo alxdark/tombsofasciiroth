@@ -799,12 +799,12 @@ export class Bookshelf extends Terrain {
   onAdjacentTo(event: GameEvent, cell: Cell) {
     if (this.item != null && event.player.is(DETECT_HIDDEN)) {
       cell.animTerrainSymbol = Bookshelf.MARKED_SYM;
-      cell.board.notifyCellChange(cell);
+      events.fireCellChanged(cell);
     }
   }
   onNotAdjacentTo(event: GameEvent, cell: Cell) {
     cell.animTerrainSymbol = null;
-    cell.board.notifyCellChange(cell);
+    events.fireCellChanged(cell);
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create(args: string[]) {
@@ -942,7 +942,7 @@ export class Pylon extends Terrain implements Animated {
         const nfg = oscillate(this.color, NONE, 15, frame);
         const nbg = oscillate(bg, this.color, 15, frame);
         cell.animTerrainSymbol = Sym.of("Δ", nfg, nbg, nfg, nbg);
-        cell.board.notifyCellChange(cell);
+        events.fireCellChanged(cell);
       }
     }
   }

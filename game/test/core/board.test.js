@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { Board, COLUMNS, ROWS } from "../../src/core/board.ts";
+import { events } from "../../src/core/event-bus.ts";
 import { Cell } from "../../src/core/cell.ts";
 import { Terrain } from "../../src/core/terrain.ts";
 import { Agent } from "../../src/core/agent.ts";
@@ -36,6 +37,7 @@ describe("Board", () => {
   let board;
   beforeEach(() => {
     board = new Board();
+    events.reset();
   });
 
   it("has correct dimensions", () => {
@@ -90,9 +92,9 @@ describe("Board", () => {
     expect(board.find(() => false)).toBeNull();
   });
 
-  it("change listeners are notified on cell change", () => {
+  it("fires events.fireCellChanged on cell change", () => {
     const changed = [];
-    board.onCellChange((cell) => changed.push(cell));
+    events.onCellChanged((cell) => changed.push(cell));
     const cell = board.getCellAt(0, 0);
     cell.setTerrain(new Floor("Floor", 0, NONE, dot));
     expect(changed).toContain(cell);

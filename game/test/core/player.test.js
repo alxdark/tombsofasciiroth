@@ -296,7 +296,8 @@ describe("Player", () => {
   let player;
   beforeEach(() => {
     player = new Player("Hero", "scenarios/toa", "start", 10, 12);
-    game.board = { getCurrentCell: () => ({ board: { notifyCellChange: vi.fn() } }) };
+    game.board = { getCurrentCell: () => ({}) };
+    vi.spyOn(events, "fireCellChanged");
   });
 
   it("starts at MAX_HEALTH with PLAYER flag", () => {
@@ -440,25 +441,23 @@ describe("Player", () => {
   });
 
   it("onFrame() decrements damageCountDown and notifies cell when it expires", () => {
-    const notifyCellChange = vi.fn();
-    const cell = { board: { notifyCellChange } };
+    const cell = {};
     player.changeHealth(10); // sets damageCountDown = 2
     player.onFrame(cell);
     expect(player.isDamaged).toBe(true); // still counting down
     player.onFrame(cell);
     expect(player.isDamaged).toBe(false); // expired
-    expect(notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("onFrame() decrements healCountDown and notifies cell when it expires", () => {
-    const notifyCellChange = vi.fn();
-    const cell = { board: { notifyCellChange } };
+    const cell = {};
     player.setHealth(100);
     player.changeHealth(-50); // sets healCountDown = 2
     player.onFrame(cell);
     player.onFrame(cell);
     expect(player.isHealing).toBe(false); // expired
-    expect(notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("testResistance() returns false when the player lacks the resistance", () => {

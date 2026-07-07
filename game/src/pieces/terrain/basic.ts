@@ -209,11 +209,11 @@ class Crevasse extends Terrain {
   }
   onAdjacentTo(event: GameEvent, cell: Cell) {
     cell.animTerrainSymbol = Crevasse.REVEALED;
-    cell.board.notifyCellChange(cell);
+    events.fireCellChanged(cell);
   }
   onNotAdjacentTo(event: GameEvent, cell: Cell) {
     cell.animTerrainSymbol = null;
-    cell.board.notifyCellChange(cell);
+    events.fireCellChanged(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -909,7 +909,7 @@ export class Teleporter extends Terrain implements Animated {
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     cell.animTerrainSymbol = Teleporter.SYMBOLS[frame % 4];
-    cell.board.notifyCellChange(cell);
+    events.fireCellChanged(cell);
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([boardID, x, y]: string[]) {
@@ -969,7 +969,7 @@ export class ForceField extends Terrain implements Animated {
     const bg = this.terrain.symbol.getBackground(outside);
     const char = this.direction === NORTH ? "|" : "\u2014";
     cell.animTerrainSymbol = Sym.of(char, ForceField.COLORS[frame % 4], bg);
-    cell.board.notifyCellChange(cell);
+    events.fireCellChanged(cell);
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (!this.#state.isOn()) {
@@ -1276,10 +1276,10 @@ export class Turnstile extends Terrain implements Animated {
         BLACK,
         BUILDING_FLOOR,
       );
-      cell.board.notifyCellChange(cell);
+      events.fireCellChanged(cell);
     } else if (frame % 15 === 0) {
       cell.animTerrainSymbol = this.#coloredSymbol;
-      cell.board.notifyCellChange(cell);
+      events.fireCellChanged(cell);
     }
   }
   canEnter(agent: Agent, cell: Cell, dir: Direction) {
@@ -1537,7 +1537,7 @@ export class EuclideanEngine extends Terrain implements Animated {
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (this.#engineState.isOn()) {
       cell.animTerrainSymbol = this.#symbols[frame % 3];
-      cell.board.notifyCellChange(cell);
+      events.fireCellChanged(cell);
     }
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
@@ -1660,7 +1660,7 @@ export class EuclideanTransporter extends Terrain implements Animated {
     // note that slowing down the animation with a mod function means that some symbols are skipped
     if (this.etState.isOn()) {
       cell.animTerrainSymbol = syms[frame % syms.length];
-      cell.board.notifyCellChange(cell);
+      events.fireCellChanged(cell);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
