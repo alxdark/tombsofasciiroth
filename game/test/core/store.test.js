@@ -50,6 +50,10 @@ class MinimalBag {
     }
   }
 
+  findEntry(item) {
+    return this._entries.find((e) => e.piece === item) ?? null;
+  }
+
   setInitialSelection(index) {
     this._selectedIndex = Math.max(
       0,
@@ -580,6 +584,38 @@ describe("deserializePlayer", () => {
 
     // Should only have the EMPTY_HANDED slot
     expect(player.bag._entries).toHaveLength(1);
+  });
+
+  it("restores loaded ammo onto the matching bag entry", () => {
+    const player = makeTestPlayer();
+    const item = Registry.get("TestItem|Bow");
+
+    deserializePlayer(
+      {
+        bagEntries: [{ key: "TestItem|Bow", count: 1, ammo: 12 }],
+        bagSelectedIndex: 0,
+      },
+      player,
+    );
+
+    const entry = player.bag._entries.find((e) => e.piece === item);
+    expect(entry).toBeDefined();
+    expect(entry.ammo).toBe(12);
+  });
+
+  it("round-trips ammo through serializePlayer -> deserializePlayer", () => {
+    const savingPlayer = makeTestPlayer();
+    const item = Registry.get("TestItem|Bow");
+    savingPlayer.bag._entries.push({ piece: item, count: 1, ammo: 9 });
+
+    const data = serializePlayer(savingPlayer, new Board());
+
+    const loadingPlayer = makeTestPlayer();
+    deserializePlayer(data, loadingPlayer);
+
+    const entry = loadingPlayer.bag._entries.find((e) => e.piece === item);
+    expect(entry).toBeDefined();
+    expect(entry.ammo).toBe(9);
   });
 
   it("defaults entry count to 1 when count is missing", () => {

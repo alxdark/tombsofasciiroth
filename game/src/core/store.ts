@@ -5,9 +5,8 @@ import { Item } from "./item.ts";
 import { PLAYER } from "./flags.ts";
 import { ROWS, COLUMNS, Board } from "./board.js";
 import { Player } from "./player.ts";
+import type { SavedBoard, SavedCell, SavedPlayer } from "./save-format.ts";
 
-// TODO: the typing in this file is really bad. Somewhere we did create a type description of the save file
-// format, so this doesn't need to use "object".
 const DB_NAME = "asciiroth";
 const DB_VERSION = 1;
 const STORE_NAME = "saves";
@@ -33,15 +32,15 @@ function _openDB(): Promise<IDBDatabase> {
  * Serialize a Board's cell state to a plain object (safe to JSON.stringify).
  * Player position is NOT saved here (managed by game.js).
  */
-export function serializeBoard(board: Board): object {
-  const cells = [];
+export function serializeBoard(board: Board): SavedBoard {
+  const cells: SavedCell[][] = [];
   for (let y = 0; y < ROWS; y++) {
-    const row = [];
+    const row: SavedCell[] = [];
     for (let x = 0; x < COLUMNS; x++) {
       const cell = board.cells[x][y];
       // Only write fields that carry actual data — omitting null/empty fields
       // cuts typical board size by ~50% since most cells have no agent or items.
-      const cd: any = {};
+      const cd: SavedCell = {};
       if (cell.terrain) cd.t = Registry.serialize(cell.terrain);
       // Don't save the player agent — it's placed by the game controller
       if (cell.agent && !cell.agent.is(PLAYER))
@@ -69,7 +68,7 @@ export function serializeBoard(board: Board): object {
 /**
  * Restore a Board's state from a serialized data object.
  */
-export function deserializeBoard(data: any, board: Board) {
+export function deserializeBoard(data: SavedBoard, board: Board) {
   board.outside = data.outside ?? false;
   board.boardID = data.boardID ?? "";
   board.startX = data.startX ?? 0;
@@ -107,7 +106,7 @@ export function deserializeBoard(data: any, board: Board) {
 /**
  * Serialize the player to a plain object.
  */
-export function serializePlayer(player: Player, board: Board): object {
+export function serializePlayer(player: Player, board: Board): SavedPlayer {
   return {
     name: player.name,
     scenarioURL: player.scenarioURL,
@@ -134,7 +133,7 @@ export function serializePlayer(player: Player, board: Board): object {
  * Restore the player's mutable state from a serialized object.
  * The player instance must already exist; this mutates it.
  */
-export function deserializePlayer(data: any, player: Player) {
+export function deserializePlayer(data: SavedPlayer, player: Player) {
   player.health = data.health ?? 255;
   // Restore flags (keep PLAYER | NOT_EDITABLE | ORGANIC, replace status flags)
   const BASE_FLAGS = player.flags & 0b1111111; // preserve immutable bits
@@ -149,6 +148,8 @@ export function deserializePlayer(data: any, player: Player) {
     for (let i = 0; i < (entry.count ?? 1); i++) {
       player.bag.add(item);
     }
+    const restored = player.bag.findEntry(item);
+    if (restored) restored.ammo = entry.ammo ?? 0;
   }
   player.bag.setInitialSelection(data.bagSelectedIndex ?? 0);
 

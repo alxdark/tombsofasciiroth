@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, beforeAll, afterEach } from "vitest";
 
 // Mock animation before game.js imports it to avoid requestAnimationFrame
 vi.mock("../../src/core/animation-manager.ts", () => ({
@@ -14,11 +14,15 @@ vi.mock("../../src/persistence/loader.ts", () => ({
   loadBoard: vi.fn(),
 }));
 
-vi.mock("../../src/core/store.ts", () => ({
-  store: { save: vi.fn(), load: vi.fn() },
-  serializeBoard: vi.fn(() => ({})),
-  deserializeBoard: vi.fn(),
-}));
+vi.mock("../../src/core/store.ts", async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    store: { save: vi.fn(), load: vi.fn() },
+    serializeBoard: vi.fn(() => ({})),
+    deserializeBoard: vi.fn(),
+  };
+});
 
 vi.mock("../../src/pieces/agents/targeting.ts", async (importOriginal) => {
   const actual = await importOriginal();
@@ -66,6 +70,11 @@ import {
   getDirectionToCell,
   getDistance,
 } from "../../src/pieces/agents/targeting.ts";
+import { registerItems } from "../../src/pieces/items/items.ts";
+
+beforeAll(() => {
+  registerItems();
+});
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -793,6 +802,31 @@ describe("loadGame", () => {
     });
     await game.loadGame("slot1");
     expect(game.player.health).toBe(42);
+  });
+
+  it("restores loaded ammo onto the matching bag entry via deserializePlayer", async () => {
+    const board = new Board();
+    board.getCellAt(0, 0).terrain = { onEnter: vi.fn() };
+    loadBoard.mockResolvedValue({ board });
+    store.load.mockResolvedValue({
+      player: {
+        name: "Hero",
+        scenarioURL: "",
+        boardID: "test/board",
+        startX: 0,
+        startY: 0,
+        health: 255,
+        flags: 0,
+        bagEntries: [{ key: "Bow", count: 1, ammo: 7 }],
+        bagSelectedIndex: 0,
+        unsavedMaps: [],
+        playerX: 0,
+        playerY: 0,
+      },
+    });
+    await game.loadGame("slot1");
+    const entry = game.player.bag.entries.find((e) => e.piece?.name === "Bow");
+    expect(entry?.ammo).toBe(7);
   });
 
   it("loads board via loadBoard when not in unsavedMaps", async () => {

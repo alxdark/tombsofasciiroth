@@ -2,7 +2,7 @@ import { Board, ROWS, COLUMNS } from "./board.js";
 import { Player } from "./player.ts";
 import { GameEvent } from "./event.ts";
 import { events } from "./events.ts";
-import { store, serializeBoard, deserializeBoard } from "./store.ts";
+import { store, serializeBoard, deserializeBoard, deserializePlayer } from "./store.ts";
 import { animationManager } from "./animation-manager.ts";
 import { loadBoard } from "../persistence/loader.ts";
 import { Registry } from "./registry.ts";
@@ -132,24 +132,7 @@ export class Game {
     );
     player.bag.setEventFactory(() => new GameEvent(player, this.board, this));
 
-    // Restore unsaved maps
-    player.unsavedMaps = new Map(pd.unsavedMaps ?? []);
-
-    // Restore player health and status flags
-    player.health = pd.health ?? 255;
-    // Restore extra status flags (preserve built-in PLAYER|ORGANIC|NOT_EDITABLE)
-    const MASK = 0b1111111; // low 7 bits are immutable
-    player.flags = (player.flags & MASK) | ((pd.flags ?? 0) & ~MASK);
-
-    // Restore bag
-    player.bag.entries.length = 1; // keep EMPTY_HANDED
-    for (const e of pd.bagEntries ?? []) {
-      const item = Registry.get(e.key);
-      if (item instanceof Item) {
-        for (let i = 0; i < (e.count ?? 1); i++) player.bag.add(item);
-      }
-    }
-    player.bag.setInitialSelection(pd.bagSelectedIndex ?? 0);
+    deserializePlayer(pd, player);
 
     // Load board from unsavedMaps (already visited state)
     const boardID = pd.boardID;
