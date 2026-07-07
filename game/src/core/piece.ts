@@ -15,29 +15,29 @@ export class Piece {
   /**
    * @param {string} name - Display name shown to the player
    * @param {number} flags - Bitmask of Flags constants
-   * @param {string} color - CSS color string (use Color.NONE for no color)
+   * @param {Color} color - use Color.NONE for no color
    * @param {Sym} symbol - Visual representation
    */
-  constructor(name: string, flags: number | Sym, color: Color | Sym, symbol: Sym) {
-    if (symbol instanceof Sym && (color == null || color instanceof Color) && typeof flags === "number") {
-      this.name = name;
-      this.flags = flags;
-      this.color = color;
-      this.symbol = symbol;
-    } else if (color instanceof Sym && typeof flags === "number") {
-      // name, flags, symbol
-      this.name = name;
-      this.flags = flags;
-      this.color = NONE;
-      this.symbol = color; // actually symbol
-    } else if (flags instanceof Sym) {
-      this.name = name;
-      this.flags = 0;
-      this.color = NONE;
-      this.symbol = flags;
-    } else {
-      throw Error(`invalid constructor args ${name} ${flags} ${color} ${symbol}`);
+  constructor(name: string, flags: number, color: Color, symbol: Sym);
+  /** Overload without color — color defaults to Color.NONE. */
+  constructor(name: string, flags: number, symbol: Sym);
+  constructor(name: string, flags: number, colorOrSymbol: Color | Sym, symbol?: Sym) {
+    const has4Args = symbol !== undefined;
+    if (!name) {
+      throw new Error("Piece must have a name");
     }
+    const resolvedSymbol = has4Args ? symbol! : (colorOrSymbol as Sym);
+    if (!(resolvedSymbol instanceof Sym)) {
+      throw new Error(`Piece must have a symbol (name=${name})`);
+    }
+    const resolvedColor = has4Args ? (colorOrSymbol as Color) : NONE;
+    if (!(resolvedColor instanceof Color)) {
+      throw new Error(`Piece must have a color (name=${name}) — use Color.NONE, not null`);
+    }
+    this.name = name;
+    this.flags = flags;
+    this.color = resolvedColor;
+    this.symbol = resolvedSymbol;
   }
 
   /** True if this piece has the given flag set. */

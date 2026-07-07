@@ -1347,7 +1347,7 @@ describe("Parabullet", () => {
     const pb = new Parabullet();
     const event = makeEvent({ player: makePlayer() });
     const agentLoc = makeCell();
-    const proxy = new ParalyzedAgent(new Sleestak());
+    const proxy = new ParalyzedAgent(new Sleestak(NONE));
     pb.onHit(event, agentLoc, proxy);
     expect(agentLoc.setAgent).not.toHaveBeenCalled();
   });
@@ -1357,14 +1357,14 @@ describe("Parabullet", () => {
     const player = makePlayer();
     const event = makeEvent({ player });
     const agentLoc = makeCell();
-    const agent = new Sleestak();
+    const agent = new Sleestak(NONE);
     pb.onHit(event, agentLoc, agent);
     expect(agentLoc.setAgent).toHaveBeenCalledWith(expect.any(ParalyzedAgent));
   });
 
   it("paralyzes player who has no paralysis resistance", () => {
     const pb = new Parabullet();
-    const agent = new Sleestak();
+    const agent = new Sleestak(NONE);
     agent.is = vi.fn((f) => !!(f & PLAYER));
     const player = makePlayer({
       extra: { testResistance: vi.fn(() => false) },
@@ -1377,7 +1377,7 @@ describe("Parabullet", () => {
 
   it("does not paralyze player with paralysis resistance", () => {
     const pb = new Parabullet();
-    const agent = new Sleestak();
+    const agent = new Sleestak(NONE);
     agent.is = vi.fn((f) => !!(f & PLAYER));
     const player = makePlayer({ extra: { testResistance: vi.fn(() => true) } });
     const event = makeEvent({ player });
@@ -1519,7 +1519,7 @@ describe("Paralyzer", () => {
 
 describe("Agentray", () => {
   it("onThrowEnd places agent when cell is empty", () => {
-    const innerAgent = new Sleestak();
+    const innerAgent = new Sleestak(NONE);
     const ray = new Agentray(innerAgent);
     const cell = makeCell({ agent: null });
     const event = makeEvent();
@@ -1529,7 +1529,7 @@ describe("Agentray", () => {
   });
 
   it("onThrowEnd does not place agent when cell is occupied", () => {
-    const innerAgent = new Sleestak();
+    const innerAgent = new Sleestak(NONE);
     const ray = new Agentray(innerAgent);
     const occupant = { name: "Other" };
     const cell = makeCell({ agent: occupant });
@@ -1611,7 +1611,7 @@ describe("Stoneray", () => {
     const sr = new Stoneray();
     const event = makeEvent({ player: makePlayer() });
     const cell = makeCell();
-    const agent = new Sleestak();
+    const agent = new Sleestak(NONE);
     sr.onHit(event, cell, agent);
     expect(cell.setAgent).toHaveBeenCalledWith(expect.any(Object));
   });
@@ -1620,14 +1620,14 @@ describe("Stoneray", () => {
     const sr = new Stoneray();
     const event = makeEvent({ player: makePlayer() });
     const cell = makeCell();
-    const proxy = new ParalyzedAgent(new Sleestak());
+    const proxy = new ParalyzedAgent(new Sleestak(NONE));
     sr.onHit(event, cell, proxy);
     expect(cell.setAgent).not.toHaveBeenCalled();
   });
 
   it("turns player to stone without resistance", () => {
     const sr = new Stoneray();
-    const agent = new Sleestak();
+    const agent = new Sleestak(NONE);
     agent.is = vi.fn((f) => !!(f & (ORGANIC | PLAYER)));
     const player = makePlayer({
       extra: { testResistance: vi.fn(() => false) },
@@ -1640,7 +1640,7 @@ describe("Stoneray", () => {
 
   it("does not turn player to stone when they have stoning resistance", () => {
     const sr = new Stoneray();
-    const agent = new Sleestak();
+    const agent = new Sleestak(NONE);
     agent.is = vi.fn((f) => !!(f & (ORGANIC | PLAYER)));
     const player = makePlayer({
       extra: { testResistance: vi.fn(() => true) },

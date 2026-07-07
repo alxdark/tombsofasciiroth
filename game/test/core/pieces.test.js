@@ -40,9 +40,23 @@ describe("Piece", () => {
     expect(p.not(PLAYER)).toBe(false);
   });
 
-  it("defaults color to null", () => {
-    const p = new Piece("Test", 0, null, testSymbol);
-    expect(p.color).toBeNull();
+  it("defaults color to NONE when constructed with the 3-arg overload", () => {
+    const p = new Piece("Test", 0, testSymbol);
+    expect(p.color).toBe(NONE);
+  });
+
+  it("throws when constructed with an explicit null color", () => {
+    expect(() => new Piece("Test", 0, null, testSymbol)).toThrow(
+      /must have a color/,
+    );
+  });
+
+  it("throws when constructed without a name", () => {
+    expect(() => new Piece("", 0, RED, testSymbol)).toThrow(/must have a name/);
+  });
+
+  it("throws when constructed without a symbol", () => {
+    expect(() => new Piece("Test", 0, RED, null)).toThrow(/must have a symbol/);
   });
 });
 
