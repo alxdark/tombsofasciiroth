@@ -1,5 +1,5 @@
 import { COLUMNS, ROWS } from "../core/board.ts";
-import { events } from "../core/event-bus.ts";
+import { eventBus } from "../core/event-bus.ts";
 
 /**
  * CSS-grid board renderer.
@@ -24,7 +24,7 @@ export class BoardView {
     // the bus has no unsubscribe — guard by board identity so cells from a
     // board that's no longer attached (e.g. mid board-to-board navigation)
     // can't render into the live grid.
-    events.onCellChanged((cell) => {
+    eventBus.onCellChanged((cell) => {
       if (cell.board === this._board) this._updateCell(cell);
     });
   }

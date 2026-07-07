@@ -7,7 +7,7 @@ import { Agent } from "../../core/agent.ts";
 import { Item } from "../../core/item.ts";
 import { Terrain } from "../../core/terrain.ts";
 import { Registry } from "../../core/registry.ts";
-import { events } from "../../core/event-bus.ts";
+import { eventBus } from "../../core/event-bus.ts";
 import { Animated } from "../../core/animated.ts";
 import {
   is,
@@ -121,7 +121,7 @@ export class Decorator extends Terrain {
     this.onNotAdjacentToInternal(event, cell);
   }
   onColorEvent(event: GameEvent, color: Color, cell: Cell) {
-    // Forward to wrapped terrain if it handles color events
+    // Forward to wrapped terrain if it handles color eventBus
     this.terrain.onColorEvent?.(event, color, cell);
     this.onColorEventInternal(event, color, cell);
   }
@@ -257,7 +257,7 @@ export class Sign extends Decorator {
     this.message = message;
   }
   onEnterInternal(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    events.fireMessage(this.message, cell);
+    eventBus.fireMessage(this.message, cell);
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([terrain, message]: string[]) {
@@ -440,7 +440,7 @@ export class Messenger extends Decorator {
    */
   onColorEventInternal(event: GameEvent, color: Color, cell: Cell) {
     if (color === this.color) {
-      events.fireModalMessage(this.message);
+      eventBus.fireModalMessage(this.message);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -810,7 +810,7 @@ export class PlayerGate extends Decorator {
     if (!player.matchesFlagOrItem(this.testable)) {
       event.cancel();
       if (this.message) {
-        events.fireModalMessage(this.message);
+        eventBus.fireModalMessage(this.message);
       }
     }
   }
@@ -923,7 +923,7 @@ export class Mimic extends Decorator {
   onAdjacentToInternal(event: GameEvent, cell: Cell) {
     if (event.player.is(DETECT_HIDDEN)) {
       cell.animTerrainSymbol = this.terrain.symbol;
-      events.fireCellChanged(cell);
+      eventBus.fireCellChanged(cell);
     }
   }
   /**
@@ -936,7 +936,7 @@ export class Mimic extends Decorator {
    */
   onNotAdjacentToInternal(event: GameEvent, cell: Cell) {
     cell.animTerrainSymbol = null;
-    events.fireCellChanged(cell);
+    eventBus.fireCellChanged(cell);
   }
   static SERIALIZER: Serializer = new (class extends BaseSerializer {
     create([appearsAs, actual, color]: string[]) {
@@ -1007,12 +1007,12 @@ export class PitTrap extends Mimic {
     // Matches Java's PitTrap.onEnter: modal message, terrain revealed
     // immediately (not after the delay), then damage, then a 200ms timer
     // that only fires the fall-through teleport if the player is still alive.
-    events.fireModalMessage("You fall through a pit!");
+    eventBus.fireModalMessage("You fall through a pit!");
     cell.setTerrain(this.terrain); // reveal the pit
     player.changeHealth(20);
     setTimeout(() => {
       if (player.health > 0) {
-        events.fireFallThrough(cell.x, cell.y);
+        eventBus.fireFallThrough(cell.x, cell.y);
       }
     }, 200);
     // Do not cancel — player moves onto the cell, then gets teleported.
@@ -1025,12 +1025,12 @@ export class PitTrap extends Mimic {
       const prevCell = cell.getAdjacentCell(dir.reverse);
       prevCell?.removeAgent(agent);
       cell.setTerrain(Registry.terrain("Floor"));
-      events.fireMessage("The boulder fills a hidden pit!", cell);
+      eventBus.fireMessage("The boulder fills a hidden pit!", cell);
     } else if (agent instanceof Slider || agent instanceof Pusher) {
       const prevCell = cell.getAdjacentCell(dir.reverse);
       prevCell?.removeAgent(agent);
       cell.setTerrain(this.terrain); // reveal the pit
-      events.fireMessage(
+      eventBus.fireMessage(
         `The ${agent.name.toLowerCase()} falls through a hidden pit`, cell
       );
     }
@@ -1039,12 +1039,12 @@ export class PitTrap extends Mimic {
   onAdjacentTo(event: GameEvent, cell: Cell) {
     if (event.player.is(DETECT_HIDDEN)) {
       cell.animTerrainSymbol = (Registry.terrain("Pit")).symbol;
-      events.fireCellChanged(cell);
+      eventBus.fireCellChanged(cell);
     }
   }
   onNotAdjacentTo(event: GameEvent, cell: Cell) {
     cell.animTerrainSymbol = null;
-    events.fireCellChanged(cell);
+    eventBus.fireCellChanged(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -1086,7 +1086,7 @@ class TrapContainerBase extends Decorator {
         const original = effect.onComplete;
         effect.trapped = true;
         effect.onComplete = () => {
-          events.fireMessage(TrapContainerBase.#MESSAGES[this.cloudType], cell);
+          eventBus.fireMessage(TrapContainerBase.#MESSAGES[this.cloudType], cell);
           cell.createCloud(this.cloudType);
           original();
         };
@@ -1103,12 +1103,12 @@ class TrapContainerBase extends Decorator {
   onAdjacentToInternal(event: GameEvent, cell: Cell) {
     if (event.player.is(DETECT_HIDDEN) && (this.terrain instanceof Chest || this.terrain instanceof Crate)) {
       cell.animTerrainSymbol = this.#detected;
-      events.fireCellChanged(cell);
+      eventBus.fireCellChanged(cell);
     }
   }
   onNotAdjacentToInternal(event: GameEvent, cell: Cell) {
     cell.animTerrainSymbol = null;
-    events.fireCellChanged(cell);
+    eventBus.fireCellChanged(cell);
   }
 }
 

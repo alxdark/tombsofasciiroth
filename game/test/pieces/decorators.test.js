@@ -36,7 +36,7 @@ import { registerBasicTerrain } from "../../src/pieces/terrain/basic.ts";
 import { registerFeaturesTerrain, Chest, Crate } from "../../src/pieces/terrain/features.ts";
 import { Open } from "../../src/pieces/effects/effects.ts";
 import { Registry } from "../../src/core/registry.ts";
-import { events } from "../../src/core/event-bus.ts";
+import { eventBus } from "../../src/core/event-bus.ts";
 import { Cell } from "../../src/core/cell.ts";
 import { TerrainUtils } from "../../src/core/terrain-utils.ts";
 import { game } from "../../src/core/game.ts";
@@ -74,11 +74,11 @@ beforeAll(() => {
 
 beforeEach(() => {
   vi.restoreAllMocks();
-  events.reset();
+  eventBus.reset();
   vi.spyOn(TerrainUtils, "toggleCellState").mockReturnValue(null);
   vi.spyOn(game, "gameOver").mockReturnValue(undefined);
   vi.spyOn(game, "createEvent").mockImplementation(() => makeEvent());
-  vi.spyOn(events, "fireCellChanged");
+  vi.spyOn(eventBus, "fireCellChanged");
 });
 
 function makeBoard(overrides = {}) {
@@ -654,7 +654,7 @@ describe("DualTerrain", () => {
 
 describe("Sign", () => {
   it("fires a message on enter", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const sign = new Sign(new FloorTerrain(), "Hello World");
     const cell = makeCell();
     sign.onEnterInternal(makeEvent(), makePlayer(), cell, NORTH);
@@ -851,14 +851,14 @@ describe("Unflagger", () => {
 
 describe("Messenger", () => {
   it("fires modal message when color matches", () => {
-    const modalSpy = vi.spyOn(events, "fireModalMessage");
+    const modalSpy = vi.spyOn(eventBus, "fireModalMessage");
     const messenger = new Messenger(new FloorTerrain(), RED, "Welcome");
     messenger.onColorEventInternal(makeEvent(), RED, makeCell());
     expect(modalSpy).toHaveBeenCalledWith("Welcome");
   });
 
   it("does nothing when color does not match", () => {
-    const modalSpy = vi.spyOn(events, "fireModalMessage");
+    const modalSpy = vi.spyOn(eventBus, "fireModalMessage");
     const messenger = new Messenger(new FloorTerrain(), RED, "Welcome");
     messenger.onColorEventInternal(makeEvent(), BLUE, makeCell());
     expect(modalSpy).not.toHaveBeenCalled();
@@ -1345,7 +1345,7 @@ describe("PlayerGate", () => {
   });
 
   it("fires modal message when blocking and message is set", () => {
-    const modalSpy = vi.spyOn(events, "fireModalMessage");
+    const modalSpy = vi.spyOn(eventBus, "fireModalMessage");
     const gate = new PlayerGate(
       new FloorTerrain(),
       "Poisoned",
@@ -1358,7 +1358,7 @@ describe("PlayerGate", () => {
   });
 
   it("does not fire message when message is null", () => {
-    const modalSpy = vi.spyOn(events, "fireModalMessage");
+    const modalSpy = vi.spyOn(eventBus, "fireModalMessage");
     const gate = new PlayerGate(new FloorTerrain(), "Poisoned", null);
     const player = makePlayer({ matchResult: false });
     const event = makeEvent({ player });
@@ -1517,7 +1517,7 @@ describe("Mimic", () => {
     const event = { player: { is: (flag) => flag === DETECT_HIDDEN } };
     mimic.onAdjacentToInternal(event, cell);
     expect(cell.animTerrainSymbol).toBe(actual.symbol);
-    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
+    expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("onAdjacentToInternal does nothing when player lacks DETECT_HIDDEN", () => {
@@ -1533,7 +1533,7 @@ describe("Mimic", () => {
     const cell = makeCell({ animTerrainSymbol: actual.symbol });
     mimic.onNotAdjacentToInternal(makeEvent(), cell);
     expect(cell.animTerrainSymbol).toBeNull();
-    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
+    expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("serializer create from registry", () => {
@@ -1624,7 +1624,7 @@ describe("PitTrap", () => {
   });
 
   it("onEnter fires modal fall message, reveals terrain immediately, and damages player", () => {
-    const modalSpy = vi.spyOn(events, "fireModalMessage");
+    const modalSpy = vi.spyOn(eventBus, "fireModalMessage");
     const player = makePlayer();
     const cell = makeCell();
     pitTrap.onEnter(makeEvent(), player, cell, NORTH);
@@ -1637,7 +1637,7 @@ describe("PitTrap", () => {
   });
 
   it("onEnter schedules fall-through after delay", () => {
-    const fallSpy = vi.spyOn(events, "fireFallThrough");
+    const fallSpy = vi.spyOn(eventBus, "fireFallThrough");
     const player = makePlayer({ extra: { health: 100 } });
     player.health = 100;
     const cell = makeCell();
@@ -1648,7 +1648,7 @@ describe("PitTrap", () => {
   });
 
   it("onEnter does not fire fall-through when player is dead", () => {
-    const fallSpy = vi.spyOn(events, "fireFallThrough");
+    const fallSpy = vi.spyOn(eventBus, "fireFallThrough");
     const player = makePlayer();
     player.health = 0;
     const cell = makeCell();
@@ -1658,7 +1658,7 @@ describe("PitTrap", () => {
   });
 
   it("onAgentEnter: boulder fills the pit", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
 
     class TestBoulder extends AbstractBoulder {
       constructor() {
@@ -1681,7 +1681,7 @@ describe("PitTrap", () => {
   });
 
   it("onAgentEnter: Slider falls through", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
 
     class TestSlider extends Slider {
       constructor() {
@@ -1729,7 +1729,7 @@ describe("PitTrap", () => {
     const event = { player: { is: (flag) => flag === DETECT_HIDDEN } };
     pitTrap.onAdjacentTo(event, cell);
     expect(cell.animTerrainSymbol).not.toBeNull();
-    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
+    expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("onAdjacentTo does nothing when player lacks DETECT_HIDDEN", () => {
@@ -1742,7 +1742,7 @@ describe("PitTrap", () => {
     const cell = makeCell({ animTerrainSymbol: {} });
     pitTrap.onNotAdjacentTo({}, cell);
     expect(cell.animTerrainSymbol).toBeNull();
-    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
+    expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("serializer tag is Room Features", () => {
@@ -1770,7 +1770,7 @@ describe("EnergyTrapContainer", () => {
     const originalOnComplete = vi.fn();
     const openEffect = new Open(originalOnComplete);
     const cell = makeCell({ effects: [openEffect] });
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     container.onEnterInternal(makeEvent(), makePlayer(), cell, NORTH);
 
     openEffect.onComplete();
@@ -1803,7 +1803,7 @@ describe("EnergyTrapContainer", () => {
     const event = { player: { is: (flag) => flag === DETECT_HIDDEN } };
     container.onAdjacentToInternal(event, cell);
     expect(cell.animTerrainSymbol).not.toBeNull();
-    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
+    expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("onAdjacentToInternal reveals nothing for non-Chest/Crate terrain", () => {
@@ -1827,7 +1827,7 @@ describe("EnergyTrapContainer", () => {
     const cell = makeCell({ animTerrainSymbol: {} });
     container.onNotAdjacentToInternal(makeEvent(), cell);
     expect(cell.animTerrainSymbol).toBeNull();
-    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
+    expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("serializer create from registry", () => {

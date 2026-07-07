@@ -1,6 +1,6 @@
 import { Registry } from "../../core/registry.ts";
 import { game } from "../../core/game.ts";
-import { events } from "../../core/event-bus.ts";
+import { eventBus } from "../../core/event-bus.ts";
 import {
   ORGANIC,
   FIRE_RESISTANT,
@@ -49,7 +49,7 @@ const DAMAGE = {
 /**
  * Base class for human/NPC agents. NPCs can be friendly (off) or hostile (on).
  * In friendly mode they wander; in hostile mode they attack.
- * Quest NPCs can assign and complete quests by firing color events.
+ * Quest NPCs can assign and complete quests by firing color eventBus.
  */
 export class NPC extends AbstractAgent implements Animated {
   static #ENCOUNTER_TARGETING = new Targeting().attackPlayer(10);
@@ -184,9 +184,9 @@ export class NPC extends AbstractAgent implements Animated {
       board.fireColorEvent(event, this.doneColor, cell);
       this.#turnOffColor(cell, 5);
     } else if (this.#hasColor(this.doneColor)) {
-      events.fireModalMessage(this.inQuestMsg);
+      eventBus.fireModalMessage(this.inQuestMsg);
     } else if (this.message) {
-      events.fireModalMessage(this.message);
+      eventBus.fireModalMessage(this.message);
     }
   }
 

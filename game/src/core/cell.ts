@@ -5,7 +5,7 @@ import { Board } from "./board.ts";
 import { Color } from "./color.ts";
 import { Direction } from "./direction.ts";
 import { Effect } from "./effect.ts";
-import { events } from "./event-bus.ts";
+import { eventBus } from "./event-bus.ts";
 import { GameEvent } from "./game-event.ts";
 import { isAnimated } from "./animated.ts";
 import { Item } from "./item.ts";
@@ -20,7 +20,7 @@ import { Terrain } from "./terrain.ts";
  * A single cell on the board. Holds terrain, one optional agent, a list of
  * items on the ground, and a list of active effects.
  *
- * Cells do not fire DOM or network events — they notify the board, which fans
+ * Cells do not fire DOM or network eventBus — they notify the board, which fans
  * out to any registered change listeners (e.g. the renderer).
  */
 export class Cell {
@@ -116,7 +116,7 @@ export class Cell {
     if (isAnimated(terrain)) {
       this.board.addAnimated(this.x, this.y, terrain);
     }
-    events.fireCellChanged(this);
+    eventBus.fireCellChanged(this);
   }
 
   /**
@@ -144,7 +144,7 @@ export class Cell {
     if (this.#shouldAnimate(agent)) {
       this.board.addAnimated(this.x, this.y, agent);
     }
-    events.fireCellChanged(this);
+    eventBus.fireCellChanged(this);
   }
 
   /**
@@ -154,7 +154,7 @@ export class Cell {
     if (agent != null && this.agent === agent) {
       this.#clearAgent(agent);
       this.agent = null;
-      events.fireCellChanged(this);
+      eventBus.fireCellChanged(this);
     }
   }
 
@@ -174,8 +174,8 @@ export class Cell {
       this.board.playerY = next.y;
       next.visited = this.board.visitCount++;
     }
-    events.fireCellChanged(this);
-    events.fireCellChanged(next);
+    eventBus.fireCellChanged(this);
+    eventBus.fireCellChanged(next);
   }
 
   #clearAgent(agent: Agent) {
@@ -218,7 +218,7 @@ export class Cell {
     if (item.is(MEAT)) {
       this.#meatCount++;
     }
-    events.fireCellChanged(this);
+    eventBus.fireCellChanged(this);
   }
 
   /**
@@ -236,7 +236,7 @@ export class Cell {
         this.#meatCount--;
       }
     }
-    events.fireCellChanged(this);
+    eventBus.fireCellChanged(this);
   }
 
   /** True if there are no active effects in this cell. */
@@ -254,7 +254,7 @@ export class Cell {
   addEffect(effect: Effect) {
     this.board.addAnimated(this.x, this.y, effect);
     this.effects.push(effect);
-    events.fireCellChanged(this);
+    eventBus.fireCellChanged(this);
   }
 
   removeEffect(effect: Effect) {
@@ -263,7 +263,7 @@ export class Cell {
     if (i !== -1) {
       this.effects.splice(i, 1);
     }
-    events.fireCellChanged(this);
+    eventBus.fireCellChanged(this);
   }
 
   /**
@@ -340,7 +340,7 @@ export class Cell {
           this.addItem(item);
         }
       } else {
-        events.fireMessage(`The ${containerName} is empty`, this);
+        eventBus.fireMessage(`The ${containerName} is empty`, this);
       }
     });
     this.addEffect(openEffect);

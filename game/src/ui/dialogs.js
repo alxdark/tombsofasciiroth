@@ -1,4 +1,4 @@
-import { events } from "../core/event-bus.ts";
+import { eventBus } from "../core/event-bus.ts";
 import { store } from "../core/store.ts";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -406,7 +406,7 @@ export function showWinDialog(url, onClose) {
 // ── Modal message ─────────────────────────────────────────────────────────────
 
 /**
- * Show a short modal message (used for win conditions, key events, etc.).
+ * Show a short modal message (used for win conditions, key eventBus, etc.).
  * If the message looks like a URL (.html extension), shows the win dialog.
  * Otherwise shows a confirm dialog with "OK" only.
  * @param {string} message
@@ -436,12 +436,12 @@ export function showHelp() {
 // ── Wiring ────────────────────────────────────────────────────────────────────
 
 /**
- * Connect the events bus to the modal-message dialog.
+ * Connect the eventBus bus to the modal-message dialog.
  * Call once during app init.
  * @param {function(): void} [onWinClose]  called when win dialog is closed
  */
 export function initDialogs(onWinClose) {
-  events.onModalMessage((msg) => {
+  eventBus.onModalMessage((msg) => {
     // Win conditions still use the full dialog
     if (msg && msg.endsWith(".html")) {
       showWinDialog(msg, onWinClose);
@@ -449,7 +449,7 @@ export function initDialogs(onWinClose) {
     // All other modal messages are handled as positional popups in popup-messages.js
   });
 
-  events.onScrollPage((url, title) => {
+  eventBus.onScrollPage((url, title) => {
     showScrollDialog(url, title);
   });
 

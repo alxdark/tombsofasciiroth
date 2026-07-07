@@ -1,7 +1,7 @@
 import { Agent } from "./agent.ts";
 import { Board } from "./board.ts";
 import { Cell } from "./cell.ts";
-import { events } from "./event-bus.ts";
+import { eventBus } from "./event-bus.ts";
 import { Game } from "./game.ts";
 import { Player } from "./player.ts";
 
@@ -51,7 +51,7 @@ export class GameEvent {
   cancel(message?: string, cell?: Cell) {
     this.#cancelled = true;
     if (message) {
-      events.fireMessage(message, cell ?? this.board.getCurrentCell());
+      eventBus.fireMessage(message, cell ?? this.board.getCurrentCell());
     }
   }
 

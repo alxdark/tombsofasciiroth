@@ -1,4 +1,4 @@
-import { events } from "../core/event-bus.ts";
+import { eventBus } from "../core/event-bus.ts";
 import { COLUMNS } from "../core/board.ts";
 import { game, STATE } from "../core/game.ts";
 import { HIDES_ITEMS, PLAYER } from "../core/flags.ts";
@@ -39,12 +39,12 @@ export function initPopupMessages() {
   const ro = new ResizeObserver(() => _syncBoardScale(boardEl));
   ro.observe(boardEl);
 
-  events.onMessage((cell, text) => {
+  eventBus.onMessage((cell, text) => {
     if (!text || !cell) return;
     _showFadePopup(boardEl, popupLayer, text, cell.x, cell.y);
   });
 
-  events.onHandleInventoryMessaging(() => {
+  eventBus.onHandleInventoryMessaging(() => {
     const cell = game.board?.getCurrentCell();
     if (!cell) return;
     const text = _buildItemListText(cell);
@@ -61,7 +61,7 @@ export function initPopupMessages() {
     }
   });
 
-  events.onModalMessage((msg) => {
+  eventBus.onModalMessage((msg) => {
     // Win dialogs (.html) are handled by dialogs.js — skip those here
     if (!msg || msg.endsWith(".html")) return;
     const cell = game.board?.getCurrentCell();
@@ -73,7 +73,7 @@ export function initPopupMessages() {
   // cell a player just teleported out of). Modal popups are untouched here —
   // they carry their own game.state/listener cleanup that only forceDismiss()
   // knows how to run correctly (see onHideAllMessages below).
-  events.onClearCell((cell) => {
+  eventBus.onClearCell((cell) => {
     if (!cell) return;
     for (const el of popupLayer.querySelectorAll(
       `.cell-popup[data-x="${cell.x}"][data-y="${cell.y}"]`,
@@ -87,7 +87,7 @@ export function initPopupMessages() {
   // lingering modal is force-dismissed through its own cleanup rather than
   // just removed, so it doesn't leak its keydown listener or leave game.state
   // stuck.
-  events.onHideAllMessages(() => {
+  eventBus.onHideAllMessages(() => {
     for (const el of popupLayer.querySelectorAll(
       ".cell-popup, .cell-popup-modal",
     )) {
@@ -151,7 +151,7 @@ function _showModalPopup(boardEl, popupLayer, text, cellX, cellY) {
   // Freeze the game while the popup is shown
   const prevState = game.state;
   game.state = STATE.ANIMATING;
-  events.fireGamePaused();
+  eventBus.fireGamePaused();
 
   // Cleanup shared by the interactive dismiss and a forced (bus-driven)
   // dismissal — only the interactive path fires fireGameResumed(), since a
@@ -168,7 +168,7 @@ function _showModalPopup(boardEl, popupLayer, text, cellX, cellY) {
       e.preventDefault();
       e.stopPropagation();
       cleanup();
-      if (prevState === STATE.PLAYING) events.fireGameResumed();
+      if (prevState === STATE.PLAYING) eventBus.fireGameResumed();
     }
   }
   document.addEventListener("keydown", dismiss, { capture: true });

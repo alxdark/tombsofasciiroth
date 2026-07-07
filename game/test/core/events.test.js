@@ -1,47 +1,47 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { events } from "../../src/core/event-bus.ts";
+import { eventBus } from "../../src/core/event-bus.ts";
 
 beforeEach(() => {
-  events.reset();
+  eventBus.reset();
 });
 
-describe("events bus", () => {
+describe("eventBus bus", () => {
   it("fireGamePaused notifies listeners", () => {
     let called = 0;
-    events.onGamePaused(() => called++);
-    events.onGamePaused(() => called++);
-    events.fireGamePaused();
+    eventBus.onGamePaused(() => called++);
+    eventBus.onGamePaused(() => called++);
+    eventBus.fireGamePaused();
     expect(called).toBe(2);
   });
 
   it("fireGameResumed notifies listeners", () => {
     let called = false;
-    events.onGameResumed(() => (called = true));
-    events.fireGameResumed();
+    eventBus.onGameResumed(() => (called = true));
+    eventBus.fireGameResumed();
     expect(called).toBe(true);
   });
 
   it("firePlayerChanged passes player to listeners", () => {
     const player = { name: "Hero" };
     let received = null;
-    events.onPlayerChanged((p) => (received = p));
-    events.firePlayerChanged(player);
+    eventBus.onPlayerChanged((p) => (received = p));
+    eventBus.firePlayerChanged(player);
     expect(received).toBe(player);
   });
 
   it("fireInventoryChanged passes bag to listeners", () => {
     const bag = { items: [] };
     let received = null;
-    events.onInventoryChanged((b) => (received = b));
-    events.fireInventoryChanged(bag);
+    eventBus.onInventoryChanged((b) => (received = b));
+    eventBus.fireInventoryChanged(bag);
     expect(received).toBe(bag);
   });
 
   it("fireFlagsChanged passes agent to listeners", () => {
     const agent = { flags: 42 };
     let received = null;
-    events.onFlagsChanged((a) => (received = a));
-    events.fireFlagsChanged(agent);
+    eventBus.onFlagsChanged((a) => (received = a));
+    eventBus.fireFlagsChanged(agent);
     expect(received).toBe(agent);
   });
 
@@ -49,48 +49,48 @@ describe("events bus", () => {
     const cell = { x: 1, y: 2 };
     let receivedCell = null;
     let receivedMsg = null;
-    events.onMessage((c, m) => {
+    eventBus.onMessage((c, m) => {
       receivedCell = c;
       receivedMsg = m;
     });
-    events.fireMessage("Hello", cell);
+    eventBus.fireMessage("Hello", cell);
     expect(receivedCell).toBe(cell);
     expect(receivedMsg).toBe("Hello");
   });
 
   it("fireModalMessage passes message to listeners", () => {
     let received = null;
-    events.onModalMessage((m) => (received = m));
-    events.fireModalMessage("You win!");
+    eventBus.onModalMessage((m) => (received = m));
+    eventBus.fireModalMessage("You win!");
     expect(received).toBe("You win!");
   });
 
   it("fireClearCell passes cell to listeners", () => {
     const cell = { x: 0, y: 0 };
     let received = null;
-    events.onClearCell((c) => (received = c));
-    events.fireClearCell(cell);
+    eventBus.onClearCell((c) => (received = c));
+    eventBus.fireClearCell(cell);
     expect(received).toBe(cell);
   });
 
   it("fireHideAllMessages notifies listeners", () => {
     let called = false;
-    events.onHideAllMessages(() => (called = true));
-    events.fireHideAllMessages();
+    eventBus.onHideAllMessages(() => (called = true));
+    eventBus.fireHideAllMessages();
     expect(called).toBe(true);
   });
 
   it("reset clears all listeners", () => {
     let called = false;
-    events.onGamePaused(() => (called = true));
-    events.reset();
-    events.fireGamePaused();
+    eventBus.onGamePaused(() => (called = true));
+    eventBus.reset();
+    eventBus.fireGamePaused();
     expect(called).toBe(false);
   });
 
   it("no listeners registered does not throw", () => {
-    expect(() => events.fireGamePaused()).not.toThrow();
-    expect(() => events.firePlayerChanged(null)).not.toThrow();
-    expect(() => events.fireMessage("test", null)).not.toThrow();
+    expect(() => eventBus.fireGamePaused()).not.toThrow();
+    expect(() => eventBus.firePlayerChanged(null)).not.toThrow();
+    expect(() => eventBus.fireMessage("test", null)).not.toThrow();
   });
 });

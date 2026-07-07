@@ -136,4 +136,4 @@ class Events {
 }
 
 /** Global event bus singleton. */
-export const events = new Events();
+export const eventBus = new Events();

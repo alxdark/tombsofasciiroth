@@ -14,7 +14,7 @@ import {
   registerNPCs,
 } from "../../src/pieces/agents/npcs.ts";
 import { Registry } from "../../src/core/registry.ts";
-import { events } from "../../src/core/event-bus.ts";
+import { eventBus } from "../../src/core/event-bus.ts";
 import {
   NONE,
   WHITE,
@@ -192,7 +192,7 @@ describe("NPC.onHitBy", () => {
   it("calls _talk when state is OFF (friendly NPC is bumped)", () => {
     const npc = new Commoner(stateFromString("off"), NONE, "Greetings");
     const modalSpy = vi
-      .spyOn(events, "fireModalMessage")
+      .spyOn(eventBus, "fireModalMessage")
       .mockReturnValue(undefined);
     const agentLoc = makeCell();
     const event = makeEvent();
@@ -205,7 +205,7 @@ describe("NPC.onHitBy", () => {
     const adjacentCell = { x: 3, y: 4 };
     const agentLoc = { getAdjacentCell: vi.fn(() => adjacentCell) };
     const modalSpy = vi
-      .spyOn(events, "fireModalMessage")
+      .spyOn(eventBus, "fireModalMessage")
       .mockReturnValue(undefined);
     const event = makeEvent();
     npc.onHitBy(event, agentLoc, { is: vi.fn(() => false) }, NORTH);
@@ -216,7 +216,7 @@ describe("NPC.onHitBy", () => {
   it("does NOT call _talk when state is ON (hostile NPC)", () => {
     const npc = new Commoner(stateFromString("on"), NONE, "Greetings");
     const modalSpy = vi
-      .spyOn(events, "fireModalMessage")
+      .spyOn(eventBus, "fireModalMessage")
       .mockReturnValue(undefined);
     const agentLoc = makeCell();
     const event = makeEvent();
@@ -229,7 +229,7 @@ describe("NPC.onHitBy", () => {
     // non-RollingBoulder attacker gets its move cancelled even though the NPC
     // also talks/alerts.
     const npc = new Commoner(stateFromString("off"), NONE, "Greetings");
-    vi.spyOn(events, "fireModalMessage").mockReturnValue(undefined);
+    vi.spyOn(eventBus, "fireModalMessage").mockReturnValue(undefined);
     const agentLoc = makeCell();
     const event = makeEvent();
     npc.onHitBy(event, agentLoc, { is: vi.fn(() => false) }, NORTH);
@@ -267,7 +267,7 @@ describe("NPC._talk", () => {
       "flag",
     );
     const modalSpy = vi
-      .spyOn(events, "fireModalMessage")
+      .spyOn(eventBus, "fireModalMessage")
       .mockReturnValue(undefined);
     const event = makeEvent({
       player: { matchesFlagOrItem: vi.fn(() => true) },
@@ -311,7 +311,7 @@ describe("NPC._talk", () => {
       player: { matchesFlagOrItem: vi.fn(() => false) },
     });
     const modalSpy = vi
-      .spyOn(events, "fireModalMessage")
+      .spyOn(eventBus, "fireModalMessage")
       .mockReturnValue(undefined);
     const cell = makeCell();
     npc.talk(event, cell);
@@ -322,7 +322,7 @@ describe("NPC._talk", () => {
   it("fires modal message when no questColor and no doneColor", () => {
     const npc = new Commoner(stateFromString("off"), NONE, "Plain message");
     const modalSpy = vi
-      .spyOn(events, "fireModalMessage")
+      .spyOn(eventBus, "fireModalMessage")
       .mockReturnValue(undefined);
     const event = makeEvent();
     const cell = makeCell();
@@ -334,7 +334,7 @@ describe("NPC._talk", () => {
   it("does nothing when message is falsy and no colors", () => {
     const npc = new Commoner(stateFromString("off"), NONE, "");
     const modalSpy = vi
-      .spyOn(events, "fireModalMessage")
+      .spyOn(eventBus, "fireModalMessage")
       .mockReturnValue(undefined);
     const event = makeEvent();
     npc.talk(event, makeCell());

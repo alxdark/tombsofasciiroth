@@ -1,6 +1,6 @@
 import { ADJ_DIRECTIONS } from "../../core/direction.ts";
 import { AgentProxy } from "../../core/agent-proxy.ts";
-import { events } from "../../core/event-bus.ts";
+import { eventBus } from "../../core/event-bus.ts";
 import { game } from "../../core/game.ts";
 import { Item } from "../../core/item.ts";
 import { Paralyzed, Pusher, Slider, Statue } from "../agents/creatures.ts";
@@ -158,10 +158,10 @@ export class Chalk extends Item {
     const terrain = current.terrain;
     if (terrain === Registry.terrain("Floor")) {
       current.setTerrain(Registry.terrain("ChalkedFloor"));
-      events.fireMessage("You mark the floor", current);
+      eventBus.fireMessage("You mark the floor", current);
     } else if (terrain === Registry.terrain("ChalkedFloor")) {
       current.setTerrain(Registry.terrain("Floor"));
-      events.fireMessage("You wipe the chalk off the floor", current);
+      eventBus.fireMessage("You wipe the chalk off the floor", current);
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -370,7 +370,7 @@ export class PeachElixir extends Item {
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
-    events.fireMessage(
+    eventBus.fireMessage(
       "Delicious! (You can't be turned to stone, but the effect can wear off when used.)", cell
     );
     event.player.add(STONING_RESISTANT);
@@ -395,7 +395,7 @@ export class CopperPill extends Item {
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
-    events.fireMessage("Is it healthy to swallow this much copper? (You can't be paralyzed, but the effect can wear off when used.)", cell);
+    eventBus.fireMessage("Is it healthy to swallow this much copper? (You can't be paralyzed, but the effect can wear off when used.)", cell);
     event.player.add(PARALYSIS_RESISTANT);
     event.player.bag.remove(this);
   }
@@ -429,7 +429,7 @@ export class TerminusEst extends Item implements Animated {
       ? oscillate(RED, ORANGE, 8, frame)
       : oscillate(DARKRED, DARKORANGE, 8, frame);
     cell.animItemSymbol = Sym.of(this.symbol.entity, color);
-    events.fireCellChanged(cell);
+    eventBus.fireCellChanged(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -515,11 +515,11 @@ function assessAmmo(event: GameEvent, weapon: Item, ammoItem: Item): Item | null
   const entry = event.player.bag.findEntry(weapon);
   if (entry && entry.ammo > 0) {
     entry.ammo--;
-    events.fireInventoryChanged(event.player.bag);
+    eventBus.fireInventoryChanged(event.player.bag);
     return ammoItem;
   }
   const cell = event.board.getCurrentCell();
-  events.fireMessage("Out of ammo", cell);
+  eventBus.fireMessage("Out of ammo", cell);
   return null;
 }
 
@@ -872,10 +872,10 @@ export class Scroll extends Item {
   onUse(event: GameEvent) {
     if (this.url) {
       const fullUrl = event.player.scenarioURL + this.url;
-      events.fireScrollPage(fullUrl, this.scrollName);
+      eventBus.fireScrollPage(fullUrl, this.scrollName);
     } else {
       const cell = event.board.getCurrentCell();
-      events.fireMessage("It says nothing unexpected (or interesting).", cell);
+      eventBus.fireMessage("It says nothing unexpected (or interesting).", cell);
     }
     event.cancel();
   }
@@ -957,7 +957,7 @@ export class Chalice extends Item implements Animated {
   }
   onFrame(_event: GameEvent, cell: Cell, frame: number) {
     cell.animItemSymbol = Chalice.SYMBOLS[frame % 5];
-    events.fireCellChanged(cell);
+    eventBus.fireCellChanged(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -995,7 +995,7 @@ export class HelmOfTheAsciiroth extends Item implements Animated {
     const bg = cell.terrain.symbol.getBackground(outside) ?? NONE;
     const nbg = oscillate(bg, GREEN, 10, frame);
     cell.animItemSymbol = Sym.of("Ω", WHITE, nbg, BLACK, nbg);
-    events.fireCellChanged(cell);
+    eventBus.fireCellChanged(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -1270,7 +1270,7 @@ export class KelpSmoothie extends Item {
   }
   onUse(event: GameEvent) {
     const cell = event.board.getCurrentCell();
-    events.fireMessage("Truly foul. (You can't be poisoned, but the effect can wear off when used.)", cell);
+    eventBus.fireMessage("Truly foul. (You can't be poisoned, but the effect can wear off when used.)", cell);
     event.player.add(POISON_RESISTANT);
     event.player.bag.remove(this);
     event.cancel();

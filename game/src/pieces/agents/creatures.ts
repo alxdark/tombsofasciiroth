@@ -3,7 +3,7 @@ import { Agent } from "../../core/agent.ts";
 import { AgentProxy } from "../../core/agent-proxy.ts";
 import { Registry } from "../../core/registry.ts";
 import { game } from "../../core/game.ts";
-import { events } from "../../core/event-bus.ts";
+import { eventBus } from "../../core/event-bus.ts";
 import { EMPTY_HANDED, Player } from "../../core/player.ts";
 import { Targeting, findPathInDirection, getRandomDirection } from "./targeting.ts";
 import { TerrainUtils } from "../../core/terrain-utils.ts";
@@ -456,7 +456,7 @@ export class Campfire extends AbstractAgent implements Animated {
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 4 === 0) {
       cell.animAgentSymbol = Campfire.SYMBOLS[Math.floor(frame / 4) % 4];
-      events.fireCellChanged(cell);
+      eventBus.fireCellChanged(cell);
     }
   }
 
@@ -566,7 +566,7 @@ export class Asciiroth extends AbstractAgent implements Animated {
       game.agentShoot(cell, this, this.#weakray, this.#fireTargeting);
     } else {
       cell.animAgentSymbol = Asciiroth.SYMBOLS[frame % 3];
-      events.fireCellChanged(cell);
+      eventBus.fireCellChanged(cell);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -668,7 +668,7 @@ export class Corvid extends AbstractAgent implements Animated {
         return;
       }
       player.bag.remove(held);
-      events.fireModalMessage(
+      eventBus.fireModalMessage(
         `The corvid snatches the ${held.name} from your hands!`,
       );
       attackerLoc.removeAgent(this);
@@ -691,7 +691,7 @@ export class Corvid extends AbstractAgent implements Animated {
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     cell.animAgentSymbol = Corvid.SYMBOLS[frame % 2];
-    events.fireCellChanged(cell);
+    eventBus.fireCellChanged(cell);
     if (frame % 3 === 0) {
       game.agentMove(
         cell,
@@ -786,7 +786,7 @@ export class GreatOldOne extends AbstractAgent implements Animated {
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 3 === 0) {
       cell.animAgentSymbol = GreatOldOne.SYMBOLS[frame % 2];
-      events.fireCellChanged(cell);
+      eventBus.fireCellChanged(cell);
     }
     if (frame % 5 === 0) {
       game.agentMove(cell, this, this.#targeting);
@@ -827,7 +827,7 @@ export class Hooloovoo extends AbstractAgent implements Animated {
           cell.addItem(item);
         }
       }
-      events.fireModalMessage(
+      eventBus.fireModalMessage(
         "The Hooloovoo teleports your stuff all over the place",
       );
     } else {

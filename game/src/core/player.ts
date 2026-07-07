@@ -1,6 +1,6 @@
 import { Agent } from "./agent.ts";
 import { Color, GREEN, RED, NONE } from "./color.ts";
-import { events } from "./event-bus.ts";
+import { eventBus } from "./event-bus.ts";
 import { GameEvent } from "./game-event.ts";
 import { hasAmmo, MirrorShield, Parabullet, Stoneray } from "../pieces/items/items.ts";
 import { Item } from "./item.ts";
@@ -175,7 +175,7 @@ export class PlayerBag {
       this.#entries.push({ piece: item, count: 1, ammo: 0 });
     }
     this.#combineAmmoIfNecessary(item);
-    events.fireInventoryChanged(this);
+    eventBus.fireInventoryChanged(this);
   }
 
   addAt(index: number, item: Item) {
@@ -186,7 +186,7 @@ export class PlayerBag {
       this.#entries.splice(index, 0, { piece: item, count: 1, ammo: 0 });
       if (index <= this.selectedIndex) this.selectedIndex++;
     }
-    events.fireInventoryChanged(this);
+    eventBus.fireInventoryChanged(this);
   }
 
   remove(item: Item) {
@@ -206,7 +206,7 @@ export class PlayerBag {
         this.selectedIndex = this.#entries.length - 1;
       }
     }
-    events.fireInventoryChanged(this);
+    eventBus.fireInventoryChanged(this);
   }
 
   contains(item: Item) {
@@ -251,7 +251,7 @@ export class PlayerBag {
     i = i - 1 < 1 ? this.#entries.length : i - 1;
     this.#entries.splice(i, 0, sel);
     this.selectedIndex = i;
-    events.fireInventoryChanged(this);
+    eventBus.fireInventoryChanged(this);
   }
 
   moveSelectedDown() {
@@ -262,7 +262,7 @@ export class PlayerBag {
     i = i + 1 > this.#entries.length ? 1 : i + 1;
     this.#entries.splice(i, 0, sel);
     this.selectedIndex = i;
-    events.fireInventoryChanged(this);
+    eventBus.fireInventoryChanged(this);
   }
 
   /**
@@ -279,7 +279,7 @@ export class PlayerBag {
   }
 
   /**
-   * Quietly set the selection index (during deserialization, no events).
+   * Quietly set the selection index (during deserialization, no eventBus).
    */
   setInitialSelection(index: number) {
     this.selectedIndex = Math.max(
@@ -320,7 +320,7 @@ export class PlayerBag {
     if (event.isCancelled) return;
 
     this.selectedIndex = newIndex;
-    events.fireInventoryChanged(this);
+    eventBus.fireInventoryChanged(this);
   }
 
   #combineAmmoIfNecessary(item: Item) {
@@ -433,17 +433,17 @@ export class Player extends Agent {
 
   add(flag: number) {
     this.flags |= flag;
-    events.fireFlagsChanged(this);
+    eventBus.fireFlagsChanged(this);
   }
 
   remove(flag: number) {
     this.flags &= ~flag;
-    events.fireFlagsChanged(this);
+    eventBus.fireFlagsChanged(this);
   }
 
   setHealth(h: number) {
     this.health = h;
-    events.firePlayerChanged(this);
+    eventBus.firePlayerChanged(this);
   }
 
   /**
@@ -457,13 +457,13 @@ export class Player extends Agent {
     if (this.health < old) {
       this.#damageCountDown = 2;
       const cell = game.board?.getCurrentCell();
-      events.fireCellChanged(cell);
+      eventBus.fireCellChanged(cell);
     } else if (this.health > old) {
       this.#healCountDown = 2;
       const cell = game.board?.getCurrentCell();
-      events.fireCellChanged(cell);
+      eventBus.fireCellChanged(cell);
     }
-    events.firePlayerChanged(this);
+    eventBus.firePlayerChanged(this);
     if (this.health <= 0) {
       // Game-over is handled by the Game controller listening to playerChanged
       // and checking health === 0.
@@ -500,10 +500,10 @@ export class Player extends Agent {
    */
   onFrame(cell: Cell) {
     if (this.#damageCountDown > 0 && --this.#damageCountDown === 0) {
-      events.fireCellChanged(cell);
+      eventBus.fireCellChanged(cell);
     }
     if (this.#healCountDown > 0 && --this.#healCountDown === 0) {
-      events.fireCellChanged(cell);
+      eventBus.fireCellChanged(cell);
     }
   }
 
@@ -525,7 +525,7 @@ export class Player extends Agent {
       event.cancel("You feel pretty good right now, let's save it");
     } else {
       this.remove(WEAK);
-      events.fireModalMessage("Your energy is restored.");
+      eventBus.fireModalMessage("Your energy is restored.");
       this.bag.remove(healer);
     }
   }
@@ -535,7 +535,7 @@ export class Player extends Agent {
       event.cancel("If you were poisoned, this would have cured it");
     } else {
       this.remove(POISONED);
-      events.fireModalMessage("The sick feeling goes away. ");
+      eventBus.fireModalMessage("The sick feeling goes away. ");
       this.bag.remove(healer);
     }
   }
@@ -553,7 +553,7 @@ export class Player extends Agent {
       const old = this.health;
       this.changeHealth(-amount); // negative delta = heal
       const gained = this.health - old;
-      events.fireMessage(`Healed ${gained} points.`, cell);
+      eventBus.fireMessage(`Healed ${gained} points.`, cell);
       this.bag.remove(healer);
     }
   }
@@ -588,7 +588,7 @@ export class Player extends Agent {
           cell.addItem(entry.piece);
         }
       }
-      events.fireMessage("You are weak; you can only hold one item at a time", cell);
+      eventBus.fireMessage("You are weak; you can only hold one item at a time", cell);
     }
   }
 

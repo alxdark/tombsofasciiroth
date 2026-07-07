@@ -10,7 +10,7 @@ import {
   Rock,
 } from "../items/items.ts";
 import { TerrainUtils } from "../../core/terrain-utils.ts";
-import { events } from "../../core/event-bus.ts";
+import { eventBus } from "../../core/event-bus.ts";
 import { Farthapod, ImmobileAgent, KillerBee } from "../agents/creatures.ts";
 import {
   TRAVERSABLE,
@@ -209,11 +209,11 @@ class Crevasse extends Terrain {
   }
   onAdjacentTo(event: GameEvent, cell: Cell) {
     cell.animTerrainSymbol = Crevasse.REVEALED;
-    events.fireCellChanged(cell);
+    eventBus.fireCellChanged(cell);
   }
   onNotAdjacentTo(event: GameEvent, cell: Cell) {
     cell.animTerrainSymbol = null;
-    events.fireCellChanged(cell);
+    eventBus.fireCellChanged(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -829,18 +829,18 @@ export class WishingWell extends Terrain {
     const sel = player.bag.getSelected();
     if (sel instanceof GoldCoin) {
       player.bag.remove(sel);
-      events.fireMessage("You toss a coin into the well.", cell);
+      eventBus.fireMessage("You toss a coin into the well.", cell);
       if (this.#state.isOn()) {
         _wishingWellHeal(player, cell, this, this.#state);
       } else {
-        events.fireMessage("Nothing happens.", cell);
+        eventBus.fireMessage("Nothing happens.", cell);
       }
     } else if (sel instanceof Rock) {
-      events.fireMessage(
+      eventBus.fireMessage(
         "You toss a rock into the well. It's calming, isn't it?", cell
       );
     } else if (sel.name !== EMPTY_HANDED) {
-      events.fireMessage("Try a coin...", cell);
+      eventBus.fireMessage("Try a coin...", cell);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -866,18 +866,18 @@ function _wishingWellHeal(player: Player, cell: Cell, well: WishingWell, state: 
   const currentValue = player.changeHealth(0);
   if (player.is(POISONED)) {
     player.remove(POISONED);
-    events.fireMessage("You are no longer poisoned.", cell);
+    eventBus.fireMessage("You are no longer poisoned.", cell);
     TerrainUtils.toggleCellState(cell, well, state);
   } else if (player.is(WEAK)) {
     player.remove(WEAK);
-    events.fireMessage("You no longer feel weak.", cell);
+    eventBus.fireMessage("You no longer feel weak.", cell);
     TerrainUtils.toggleCellState(cell, well, state);
   } else if (currentValue < MAX_HEALTH) {
     const newValue = player.changeHealth(currentValue - MAX_HEALTH);
-    events.fireMessage(`You're healed ${newValue - currentValue} points.`, cell);
+    eventBus.fireMessage(`You're healed ${newValue - currentValue} points.`, cell);
     TerrainUtils.toggleCellState(cell, well, state);
   } else {
-    events.fireMessage("Nothing happens.", cell);
+    eventBus.fireMessage("Nothing happens.", cell);
   }
 }
 
@@ -909,7 +909,7 @@ export class Teleporter extends Terrain implements Animated {
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     cell.animTerrainSymbol = Teleporter.SYMBOLS[frame % 4];
-    events.fireCellChanged(cell);
+    eventBus.fireCellChanged(cell);
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([boardID, x, y]: string[]) {
@@ -969,7 +969,7 @@ export class ForceField extends Terrain implements Animated {
     const bg = this.terrain.symbol.getBackground(outside);
     const char = this.direction === NORTH ? "|" : "\u2014";
     cell.animTerrainSymbol = Sym.of(char, ForceField.COLORS[frame % 4], bg);
-    events.fireCellChanged(cell);
+    eventBus.fireCellChanged(cell);
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (!this.#state.isOn()) {
@@ -990,7 +990,7 @@ export class ForceField extends Terrain implements Animated {
         bag.remove(entry.piece);
       }
     }
-    events.fireModalMessage(
+    eventBus.fireModalMessage(
       "All your stuff gets flung from your body. It's kind of embarrassing.",
     );
   }
@@ -1276,10 +1276,10 @@ export class Turnstile extends Terrain implements Animated {
         BLACK,
         BUILDING_FLOOR,
       );
-      events.fireCellChanged(cell);
+      eventBus.fireCellChanged(cell);
     } else if (frame % 15 === 0) {
       cell.animTerrainSymbol = this.#coloredSymbol;
-      events.fireCellChanged(cell);
+      eventBus.fireCellChanged(cell);
     }
   }
   canEnter(agent: Agent, cell: Cell, dir: Direction) {
@@ -1432,7 +1432,7 @@ export class FishPool extends Terrain implements Animated {
     const sel = player.bag.getSelected();
     if (this.#state.isOn() && sel instanceof FishingPole) {
       player.bag.add(Registry.item("Fish"));
-      events.fireMessage("You caught a fish!", cell);
+      eventBus.fireMessage("You caught a fish!", cell);
       if (Math.random() * 100 < 80) {
         this.#fishSwims(cell);
       } else {
@@ -1537,7 +1537,7 @@ export class EuclideanEngine extends Terrain implements Animated {
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (this.#engineState.isOn()) {
       cell.animTerrainSymbol = this.#symbols[frame % 3];
-      events.fireCellChanged(cell);
+      eventBus.fireCellChanged(cell);
     }
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
@@ -1552,12 +1552,12 @@ export class EuclideanEngine extends Terrain implements Animated {
         TerrainUtils.toggleCellState(cell, this, this.#engineState);
         this.#checkAllEnginesOn(event);
       } else {
-        events.fireMessage(
+        eventBus.fireMessage(
           "The shard is not the right color for this engine", cell
         );
       }
     } else if (sel.name !== EMPTY_HANDED) {
-      events.fireMessage(
+      eventBus.fireMessage(
         `It isn't working, and the ${sel.name} doesn't seem to help`, cell
       );
     }
@@ -1599,7 +1599,7 @@ export class EuclideanEngine extends Terrain implements Animated {
           cell.terrain instanceof EuclideanTransporter &&
           !cell.terrain.etState.isOn()
         ) {
-          events.fireMessage(
+          eventBus.fireMessage(
             "As the last engine starts, the Euclidean Transporter also powers up.", cell
           );
           TerrainUtils.toggleCellState(cell, cell.terrain, cell.terrain.etState);
@@ -1644,7 +1644,7 @@ export class EuclideanTransporter extends Terrain implements Animated {
     if (this.etState.isOn()) {
       event.game.teleport(event, dir, this.#etBoardID, this.#etX, this.#etY);
     } else {
-      events.fireMessage("You're standing on a complex device", cell);
+      eventBus.fireMessage("You're standing on a complex device", cell);
     }
   }
   onAgentEnter(event: GameEvent, agent: Agent, cell: Cell, dir: Direction) {
@@ -1660,7 +1660,7 @@ export class EuclideanTransporter extends Terrain implements Animated {
     // note that slowing down the animation with a mod function means that some symbols are skipped
     if (this.etState.isOn()) {
       cell.animTerrainSymbol = syms[frame % syms.length];
-      events.fireCellChanged(cell);
+      eventBus.fireCellChanged(cell);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -1711,7 +1711,7 @@ export class Exchanger extends Terrain {
     const otherItem = otherCell.topItem;
     const sel = player.bag.getSelected();
     if (sel instanceof Rock) {
-      events.fireMessage("The exchanger does not accept rocks", cell);
+      eventBus.fireMessage("The exchanger does not accept rocks", cell);
     } else if (sel && sel.name !== EMPTY_HANDED && otherItem) {
       otherCell.removeItem(otherItem);
       otherCell.addItem(sel);
@@ -1757,13 +1757,13 @@ export class VendingMachine extends Terrain {
     }
     const otherItem = otherCell.topItem;
     if (!otherItem) {
-      events.fireMessage("The vending machine is empty", cell);
+      eventBus.fireMessage("The vending machine is empty", cell);
       return;
     }
     const goldCoin = player.bag.find((item) => item.name === "Gold Coin") as GoldCoin;
     const goldCount = goldCoin ? player.bag.getCount(goldCoin) : 0;
     if (goldCount < this.cost) {
-      events.fireMessage(`You need ${this.cost} gold coins`, cell);
+      eventBus.fireMessage(`You need ${this.cost} gold coins`, cell);
       return;
     }
     for (let i = 0; i < this.cost; i++) {
@@ -1771,7 +1771,7 @@ export class VendingMachine extends Terrain {
     }
     otherCell.removeItem(otherItem);
     player.bag.add(otherItem);
-    events.fireMessage(`You purchase the ${otherItem.name}`, cell);
+    eventBus.fireMessage(`You purchase the ${otherItem.name}`, cell);
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create([cost]: string[]) {

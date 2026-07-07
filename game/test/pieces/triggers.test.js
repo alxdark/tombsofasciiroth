@@ -13,7 +13,7 @@ import {
 import { registerBasicTerrain } from "../../src/pieces/terrain/basic.ts";
 import { Registry } from "../../src/core/registry.ts";
 import { Serializer } from "../../src/core/serializer.ts";
-import { events } from "../../src/core/event-bus.ts";
+import { eventBus } from "../../src/core/event-bus.ts";
 import { TerrainUtils } from "../../src/core/terrain-utils.ts";
 import { NONE, STEELBLUE, colorByName } from "../../src/core/color.ts";
 import { TRAVERSABLE, PENETRABLE, POISONED } from "../../src/core/flags.ts";
@@ -30,7 +30,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   vi.restoreAllMocks();
-  events.reset();
+  eventBus.reset();
   vi.spyOn(TerrainUtils, "removeDecorator").mockReturnValue(null);
 });
 
@@ -122,7 +122,7 @@ describe("Trigger", () => {
     const t = new Trigger(floor, STEELBLUE, "Hello!");
     const cell = makeCell();
     const event = makeEvent({ board: cell.board });
-    const spy = vi.spyOn(events, "fireMessage").mockReturnValue(undefined);
+    const spy = vi.spyOn(eventBus, "fireMessage").mockReturnValue(undefined);
     t.onEnterInternal(event, makePlayer(), cell, null);
     expect(spy).toHaveBeenCalledWith("Hello!", cell);
   });
@@ -132,7 +132,7 @@ describe("Trigger", () => {
     const t = new Trigger(floor, STEELBLUE, null);
     const cell = makeCell();
     const event = makeEvent({ board: cell.board });
-    const spy = vi.spyOn(events, "fireMessage").mockReturnValue(undefined);
+    const spy = vi.spyOn(eventBus, "fireMessage").mockReturnValue(undefined);
     t.onEnterInternal(event, makePlayer(), cell, null);
     expect(spy).not.toHaveBeenCalled();
   });
@@ -319,7 +319,7 @@ describe("TriggerIfNot", () => {
     const cell = makeCell();
     const board = cell.board;
     const event = makeEvent({ board });
-    const spy = vi.spyOn(events, "fireMessage").mockReturnValue(undefined);
+    const spy = vi.spyOn(eventBus, "fireMessage").mockReturnValue(undefined);
     t.onEnterInternal(event, makePlayer(), cell, null);
     expect(spy).toHaveBeenCalledWith("Welcome!", cell);
   });
@@ -409,7 +409,7 @@ describe("TriggerOnce", () => {
     const cell = makeCell();
     const board = cell.board;
     const event = makeEvent({ board });
-    const spy = vi.spyOn(events, "fireModalMessage").mockReturnValue(undefined);
+    const spy = vi.spyOn(eventBus, "fireModalMessage").mockReturnValue(undefined);
     t.onEnterInternal(event, makePlayer(), cell, null);
     expect(spy).toHaveBeenCalledWith("Once!");
     expect(TerrainUtils.removeDecorator).toHaveBeenCalled();

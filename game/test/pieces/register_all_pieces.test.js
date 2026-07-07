@@ -2,7 +2,7 @@ import { AbstractBoulder } from "../../src/pieces/agents/creatures.ts";
 import { describe, it, expect, beforeAll, beforeEach, vi } from "vitest";
 import { registerAllPieces } from "../../src/pieces/register_all_pieces.ts";
 import { Registry } from "../../src/core/registry.ts";
-import { events } from "../../src/core/event-bus.ts";
+import { eventBus } from "../../src/core/event-bus.ts";
 import { DETECT_HIDDEN } from "../../src/core/flags.ts";
 
 describe("registerAllPieces()", () => {
@@ -11,8 +11,8 @@ describe("registerAllPieces()", () => {
   });
 
   beforeEach(() => {
-    events.reset();
-    vi.spyOn(events, "fireCellChanged");
+    eventBus.reset();
+    vi.spyOn(eventBus, "fireCellChanged");
   });
 
   it("registers basic terrain", () => {
@@ -49,7 +49,7 @@ describe("registerAllPieces()", () => {
     const event = { player: { is: (flag) => flag === DETECT_HIDDEN } };
     passage.onAdjacentTo(event, cell);
     expect(cell.animTerrainSymbol).toBe(floor.symbol);
-    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
+    expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("SecretPassage hides symbol when player moves away", () => {
@@ -57,7 +57,7 @@ describe("registerAllPieces()", () => {
     const cell = { animTerrainSymbol: Registry.get("Floor").symbol };
     passage.onNotAdjacentTo({}, cell);
     expect(cell.animTerrainSymbol).toBeNull();
-    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
+    expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("SecretPassage does not reveal when player lacks DETECT_HIDDEN", () => {

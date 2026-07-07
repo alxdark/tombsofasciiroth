@@ -24,7 +24,7 @@ import {
   registerBasicTerrain,
 } from "../../src/pieces/terrain/basic.ts";
 import { Registry } from "../../src/core/registry.ts";
-import { events } from "../../src/core/event-bus.ts";
+import { eventBus } from "../../src/core/event-bus.ts";
 import { TerrainUtils } from "../../src/core/terrain-utils.ts";
 import { game } from "../../src/core/game.ts";
 import {
@@ -79,11 +79,11 @@ beforeAll(() => {
 
 beforeEach(() => {
   vi.restoreAllMocks();
-  events.reset();
+  eventBus.reset();
   vi.spyOn(TerrainUtils, "toggleCellState").mockReturnValue(null);
   vi.spyOn(TerrainUtils, "getTerrainOtherState").mockReturnValue(new Floor());
   vi.spyOn(game, "shoot").mockReturnValue(undefined);
-  vi.spyOn(events, "fireCellChanged");
+  vi.spyOn(eventBus, "fireCellChanged");
 });
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -357,7 +357,7 @@ describe("Crevasse", () => {
     cell.animTerrainSymbol = null;
     crevasse.onAdjacentTo({}, cell);
     expect(cell.animTerrainSymbol).not.toBeNull();
-    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
+    expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("revealed symbol uses Java's black-on-veryblack colors", () => {
@@ -372,7 +372,7 @@ describe("Crevasse", () => {
     cell.animTerrainSymbol = "something";
     crevasse.onNotAdjacentTo({}, cell);
     expect(cell.animTerrainSymbol).toBeNull();
-    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
+    expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("has ETHEREAL and PENETRABLE flags", () => {
@@ -731,7 +731,7 @@ describe("WishingWell", () => {
   });
 
   it("GoldCoin + ON state heals poison", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const coin = new GoldCoin();
     const player = makePlayer({ bag: makeBag(coin) });
     player.is = vi.fn((flag) => flag === POISONED);
@@ -745,7 +745,7 @@ describe("WishingWell", () => {
   });
 
   it("GoldCoin + ON state heals weakness", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const coin = new GoldCoin();
     const player = makePlayer({ bag: makeBag(coin) });
     player.is = vi.fn((flag) => flag === WEAK);
@@ -759,7 +759,7 @@ describe("WishingWell", () => {
   });
 
   it("GoldCoin + ON state heals HP when below max", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const coin = new GoldCoin();
     const player = makePlayer({ bag: makeBag(coin), hp: 50 });
     wellOn.onEnter(makeEvent(), player, makeCell(), NORTH);
@@ -771,7 +771,7 @@ describe("WishingWell", () => {
   });
 
   it("GoldCoin + ON state says nothing happens at full HP", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const coin = new GoldCoin();
     const player = makePlayer({ bag: makeBag(coin), hp: MAX_HEALTH });
     wellOn.onEnter(makeEvent(), player, makeCell(), NORTH);
@@ -782,7 +782,7 @@ describe("WishingWell", () => {
   });
 
   it("GoldCoin + OFF state says nothing happens", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const coin = new GoldCoin();
     const player = makePlayer({ bag: makeBag(coin) });
     wellOff.onEnter(makeEvent(), player, makeCell(), NORTH);
@@ -793,7 +793,7 @@ describe("WishingWell", () => {
   });
 
   it("Rock selection fires calming message", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const rock = new Rock();
     const player = makePlayer({ bag: makeBag(rock) });
     wellOn.onEnter(makeEvent(), player, makeCell(), NORTH);
@@ -804,7 +804,7 @@ describe("WishingWell", () => {
   });
 
   it("other item selection fires 'Try a coin' message", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const item = { name: "Sword", toString: () => "Sword" };
     const player = makePlayer({ bag: makeBag(item) });
     wellOn.onEnter(makeEvent(), player, makeCell(), NORTH);
@@ -815,7 +815,7 @@ describe("WishingWell", () => {
   });
 
   it("empty-handed selection does not fire message", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const emptyHanded = { name: "Empty-handed" };
     const player = makePlayer({ bag: makeBag(emptyHanded) });
     wellOn.onEnter(makeEvent(), player, makeCell(), NORTH);
@@ -851,7 +851,7 @@ describe("Teleporter", () => {
     const cell = { ...makeCell(), animTerrainSymbol: null };
     const t = new Teleporter("b", 0, 0);
     t.onFrame(makeEvent(), cell, 0);
-    expect(events.fireCellChanged).toHaveBeenCalled();
+    expect(eventBus.fireCellChanged).toHaveBeenCalled();
     t.onFrame(makeEvent(), cell, 1);
     t.onFrame(makeEvent(), cell, 2);
     t.onFrame(makeEvent(), cell, 3);
@@ -891,17 +891,17 @@ describe("ForceField", () => {
   it("onFrame OFF does nothing", () => {
     const cell = makeCell();
     ffOff.onFrame(makeEvent(), cell, 0);
-    expect(events.fireCellChanged).not.toHaveBeenCalled();
+    expect(eventBus.fireCellChanged).not.toHaveBeenCalled();
   });
 
   it("onFrame ON updates symbol and notifies", () => {
     const cell = makeCell();
     ffOn.onFrame(makeEvent(), cell, 0);
-    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
+    expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("onEnter OFF returns without acting", () => {
-    const modalSpy = vi.spyOn(events, "fireModalMessage");
+    const modalSpy = vi.spyOn(eventBus, "fireModalMessage");
     const player = makePlayer({
       bag: makeBag(null, [{ piece: new Rock(), count: 1 }]),
     });
@@ -910,14 +910,14 @@ describe("ForceField", () => {
   });
 
   it("onEnter ON with empty bag does nothing", () => {
-    const modalSpy = vi.spyOn(events, "fireModalMessage");
+    const modalSpy = vi.spyOn(eventBus, "fireModalMessage");
     const player = makePlayer({ bag: makeBag(null, []) });
     ffOn.onEnter(makeEvent(), player, makeCell(), EAST);
     expect(modalSpy).not.toHaveBeenCalled();
   });
 
   it("onEnter ON with items strips them and fires modal message", () => {
-    const modalSpy = vi.spyOn(events, "fireModalMessage");
+    const modalSpy = vi.spyOn(eventBus, "fireModalMessage");
     const item = new Rock();
     const bag = makeBag(null, [{ piece: item, count: 2 }]);
     const player = makePlayer({ bag });
@@ -932,7 +932,7 @@ describe("ForceField", () => {
   });
 
   it("onEnter ON skips Empty-handed entries", () => {
-    const modalSpy = vi.spyOn(events, "fireModalMessage");
+    const modalSpy = vi.spyOn(eventBus, "fireModalMessage");
     const item = { name: "Empty-handed" };
     const bag = makeBag(null, [{ piece: item, count: 1 }]);
     const player = makePlayer({ bag });
@@ -1354,7 +1354,7 @@ describe("Turnstile", () => {
   it("onFrame at multiple of 30 switches to white symbol", () => {
     const cell = { ...makeCell(), animTerrainSymbol: null };
     turnE.onFrame(null, cell, 30);
-    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
+    expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
     expect(cell.animTerrainSymbol).not.toBeNull();
     expect(cell.animTerrainSymbol.entity).toBe("»");
   });
@@ -1363,7 +1363,7 @@ describe("Turnstile", () => {
     const turn = Registry.get("Turnstile|west|Red");
     const cell = makeCell();
     turn.onFrame(null, cell, 15);
-    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
+    expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
     expect(turn.symbol.entity).toBe("«");
   });
 
@@ -1371,7 +1371,7 @@ describe("Turnstile", () => {
     const cell = makeCell();
     const originalSymbol = turnE.symbol;
     turnE.onFrame(null, cell, 7);
-    expect(events.fireCellChanged).not.toHaveBeenCalled();
+    expect(eventBus.fireCellChanged).not.toHaveBeenCalled();
     expect(turnE.symbol).toBe(originalSymbol);
   });
 
@@ -1518,7 +1518,7 @@ describe("FishPool", () => {
       if (key === "Fish") return fish;
       throw new Error("unexpected: " + key);
     });
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const pole = new FishingPole();
     const bag = makeBag(pole);
     const player = makePlayer({ bag });
@@ -1640,7 +1640,7 @@ describe("EuclideanEngine", () => {
   });
 
   it("onEnter when ON returns early without further action", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const player = makePlayer({ bag: makeBag(new Rock()) });
     const event = makeEvent({ board: makeBoard({ visit: vi.fn() }) });
     engineOn.onEnter(event, player, makeCell(), NORTH);
@@ -1662,7 +1662,7 @@ describe("EuclideanEngine", () => {
   });
 
   it("onEnter with wrong-color shard fires message", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const shard = new EuclideanShard(BLUE);
     const bag = makeBag(shard);
     const player = makePlayer({ bag });
@@ -1675,7 +1675,7 @@ describe("EuclideanEngine", () => {
   });
 
   it("onEnter with non-item (Rock) fires message", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const rock = new Rock();
     const bag = makeBag(rock);
     const player = makePlayer({ bag });
@@ -1685,7 +1685,7 @@ describe("EuclideanEngine", () => {
   });
 
   it("onEnter with empty-handed selection does nothing extra", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const emptyHanded = { name: "Empty-handed" };
     const bag = makeBag(emptyHanded);
     const player = makePlayer({ bag });
@@ -1696,7 +1696,7 @@ describe("EuclideanEngine", () => {
   });
 
   it("_checkAllEnginesOn activates transporter when 4 engines on", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const fakeEngine = new EuclideanEngine(RED, ON);
     const fakeTransporter = new EuclideanTransporter("b", 0, 0, OFF);
     const fakeEngineCell = { terrain: fakeEngine };
@@ -1731,7 +1731,7 @@ describe("EuclideanEngine", () => {
   });
 
   it("_checkAllEnginesOn does not re-trigger when more than 4 engines are on", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const fakeEngine = new EuclideanEngine(RED, ON);
     const fakeTransporter = new EuclideanTransporter("b", 0, 0, OFF);
     const fakeEngineCell = { terrain: fakeEngine };
@@ -1775,13 +1775,13 @@ describe("EuclideanEngine", () => {
     const originalSymbol = engineOff.symbol;
     engineOff.onFrame(makeEvent(), cell, 0);
     expect(engineOff.symbol).toBe(originalSymbol);
-    expect(events.fireCellChanged).not.toHaveBeenCalled();
+    expect(eventBus.fireCellChanged).not.toHaveBeenCalled();
   });
 
   it("onFrame when ON cycles symbols and notifies", () => {
     const cell = { ...makeCell(), animTerrainSymbol: null };
     engineOn.onFrame(makeEvent(), cell, 0);
-    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
+    expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
     const sym0 = cell.animTerrainSymbol;
     engineOn.onFrame(makeEvent(), cell, 1);
     expect(cell.animTerrainSymbol).not.toBe(sym0);
@@ -1821,7 +1821,7 @@ describe("EuclideanTransporter", () => {
   });
 
   it("onEnter OFF fires message", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const player = makePlayer();
     const cell = makeCell();
     const event = makeEvent();
@@ -1878,12 +1878,12 @@ describe("Exchanger", () => {
     exchanger.onEnter(event, player, makeCell(), NORTHEAST);
     expect(event.cancel).toHaveBeenCalled();
     // No message should fire
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     expect(messageSpy).not.toHaveBeenCalled();
   });
 
   it("onEnter rejects Rock with message", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const rock = new Rock();
     const player = makePlayer({ bag: makeBag(rock) });
     const otherCell = makeCell({ topItem: new GoldCoin() });
@@ -1963,14 +1963,14 @@ describe("VendingMachine", () => {
   });
 
   it("onEnter diagonal does nothing else", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const player = makePlayer({ bag: makeBag() });
     vm.onEnter(makeEvent(), player, makeCell(), NORTHEAST);
     expect(messageSpy).not.toHaveBeenCalled();
   });
 
   it("onEnter null adjacent cell does nothing", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const player = makePlayer({ bag: makeBag() });
     const cell = makeCell({ getAdjacentCell: vi.fn(() => null) });
     vm.onEnter(makeEvent(), player, cell, NORTH);
@@ -1978,7 +1978,7 @@ describe("VendingMachine", () => {
   });
 
   it("onEnter fires 'machine is empty' when no item", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const otherCell = makeCell({ topItem: null });
     const cell = makeCell({ getAdjacentCell: vi.fn(() => otherCell) });
     const player = makePlayer({ bag: makeBag() });
@@ -1990,7 +1990,7 @@ describe("VendingMachine", () => {
   });
 
   it("onEnter fires 'you need N gold coins' when insufficient coins", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const item = { name: "Sword" };
     const otherCell = makeCell({ topItem: item });
     const cell = makeCell({ getAdjacentCell: vi.fn(() => otherCell) });
@@ -2004,7 +2004,7 @@ describe("VendingMachine", () => {
   });
 
   it("onEnter purchases item when enough coins", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const item = { name: "Potion" };
     const otherCell = makeCell({ topItem: item });
     const cell = makeCell({ getAdjacentCell: vi.fn(() => otherCell) });

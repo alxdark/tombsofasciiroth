@@ -15,7 +15,7 @@ import {
   WEAPON,
   FIRE_RESISTANT,
 } from "../../src/core/flags.ts";
-import { events } from "../../src/core/event-bus.ts";
+import { eventBus } from "../../src/core/event-bus.ts";
 import { Cell } from "../../src/core/cell.ts";
 import { GameEvent } from "../../src/core/game-event.ts";
 import { game } from "../../src/core/game.ts";
@@ -35,7 +35,7 @@ class TestWeapon extends Item {
 }
 
 beforeEach(() => {
-  events.reset();
+  eventBus.reset();
 });
 
 // ── PlayerBag ─────────────────────────────────────────────────────────────────
@@ -114,7 +114,7 @@ describe("PlayerBag", () => {
 
   it("fireInventoryChanged is fired on add/remove", () => {
     let count = 0;
-    events.onInventoryChanged(() => count++);
+    eventBus.onInventoryChanged(() => count++);
     const rock = new TestItem("Rock", 0, NONE, dot);
     bag.add(rock);
     bag.remove(rock);
@@ -297,7 +297,7 @@ describe("Player", () => {
   beforeEach(() => {
     player = new Player("Hero", "scenarios/toa", "start", 10, 12);
     game.board = { getCurrentCell: () => ({}) };
-    vi.spyOn(events, "fireCellChanged");
+    vi.spyOn(eventBus, "fireCellChanged");
   });
 
   it("starts at MAX_HEALTH with PLAYER flag", () => {
@@ -358,7 +358,7 @@ describe("Player", () => {
 
   it("add() / remove() flags fire flagsChanged", () => {
     let count = 0;
-    events.onFlagsChanged(() => count++);
+    eventBus.onFlagsChanged(() => count++);
     player.add(WEAK);
     player.remove(WEAK);
     expect(count).toBe(2);
@@ -382,7 +382,7 @@ describe("Player", () => {
 
   it("cureWeakness when weak removes WEAK and fires modal", () => {
     let modal = null;
-    events.onModalMessage((m) => (modal = m));
+    eventBus.onModalMessage((m) => (modal = m));
     player.add(WEAK);
     player.bag.add(new TestItem("Herb", 0, NONE, dot));
     const healer = player.bag.getByName("Herb");
@@ -447,7 +447,7 @@ describe("Player", () => {
     expect(player.isDamaged).toBe(true); // still counting down
     player.onFrame(cell);
     expect(player.isDamaged).toBe(false); // expired
-    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
+    expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("onFrame() decrements healCountDown and notifies cell when it expires", () => {
@@ -457,7 +457,7 @@ describe("Player", () => {
     player.onFrame(cell);
     player.onFrame(cell);
     expect(player.isHealing).toBe(false); // expired
-    expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
+    expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("testResistance() returns false when the player lacks the resistance", () => {
@@ -499,7 +499,7 @@ describe("Player", () => {
 
   it("curePoison() removes POISONED and fires modal when player is poisoned", () => {
     let modal = null;
-    events.onModalMessage((m) => (modal = m));
+    eventBus.onModalMessage((m) => (modal = m));
     player.add(POISONED);
     const antidote = new TestItem("Antidote", 0, NONE, dot);
     player.bag.add(antidote);

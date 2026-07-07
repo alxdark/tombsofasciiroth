@@ -16,7 +16,7 @@ import {
 import { registerBasicTerrain } from "../../src/pieces/terrain/basic.ts";
 import { registerDecorators } from "../../src/pieces/terrain/decorators.ts";
 import { Registry } from "../../src/core/registry.ts";
-import { events } from "../../src/core/event-bus.ts";
+import { eventBus } from "../../src/core/event-bus.ts";
 import { TerrainUtils } from "../../src/core/terrain-utils.ts";
 import {
   BLUE,
@@ -75,12 +75,12 @@ beforeAll(() => {
 
 beforeEach(() => {
   vi.restoreAllMocks();
-  events.reset();
+  eventBus.reset();
   vi.spyOn(TerrainUtils, "toggleCellState").mockReturnValue(null);
   vi.spyOn(TerrainUtils, "getTerrainOtherState").mockReturnValue(
     Registry.get("Floor"),
   );
-  vi.spyOn(events, "fireCellChanged");
+  vi.spyOn(eventBus, "fireCellChanged");
 });
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -466,7 +466,7 @@ describe("Gate", () => {
 
     it("OFF + cardinal → toggle + cancel + fireMessage", () => {
       const gate = new Gate(OFF);
-      const messageSpy = vi.spyOn(events, "fireMessage");
+      const messageSpy = vi.spyOn(eventBus, "fireMessage");
       const event = makeEvent();
       const cell = makeCell();
       gate.onEnter(event, null, cell, NORTH);
@@ -650,7 +650,7 @@ describe("StairsUp", () => {
   });
 
   it("onEnter fires message about going up", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const cell = makeCell();
     stairs.onEnter(makeEvent(), null, cell, NORTH);
     expect(messageSpy).toHaveBeenCalledWith(
@@ -697,7 +697,7 @@ describe("StairsDown", () => {
   });
 
   it("onEnter fires message about going down", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const cell = makeCell();
     stairs.onEnter(makeEvent(), null, cell, NORTH);
     expect(messageSpy).toHaveBeenCalledWith(
@@ -748,7 +748,7 @@ describe("CaveEntrance", () => {
   });
 
   it("onEnter outside board → message about entering cave", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const cell = makeCell({ board: makeBoard({ outside: true }) });
     cave.onEnter(
       makeEvent({ board: makeBoard({ outside: true }) }),
@@ -763,7 +763,7 @@ describe("CaveEntrance", () => {
   });
 
   it("onEnter inside board → message about exiting cave", () => {
-    const messageSpy = vi.spyOn(events, "fireMessage");
+    const messageSpy = vi.spyOn(eventBus, "fireMessage");
     const cell = makeCell({ board: makeBoard({ outside: false }) });
     cave.onEnter(
       makeEvent({ board: makeBoard({ outside: false }) }),
@@ -877,7 +877,7 @@ describe("Chest", () => {
     });
 
     it("wrong color key → fireMessage + cancel", () => {
-      const messageSpy = vi.spyOn(events, "fireMessage");
+      const messageSpy = vi.spyOn(eventBus, "fireMessage");
       const key = new Key(BLUE);
       const player = makePlayer({ bag: makeBag(key) });
       const chest = new Chest(null, 1, RED);
@@ -892,7 +892,7 @@ describe("Chest", () => {
     });
 
     it("no key → fireMessage + cancel", () => {
-      const messageSpy = vi.spyOn(events, "fireMessage");
+      const messageSpy = vi.spyOn(eventBus, "fireMessage");
       const player = makePlayer({ bag: makeBag(null) });
       const chest = new Chest(null, 1, RED);
       const cell = makeCell({ isBagEmpty: true });
@@ -1033,7 +1033,7 @@ describe("Crate", () => {
     });
 
     it("no crowbar → fireMessage + cancel", () => {
-      const messageSpy = vi.spyOn(events, "fireMessage");
+      const messageSpy = vi.spyOn(eventBus, "fireMessage");
       const player = makePlayer({ bag: makeBag(null) });
       const crate = new Crate(null, 1);
       const cell = makeCell({ isBagEmpty: true });
@@ -1102,9 +1102,9 @@ describe("Urn", () => {
       const urn = new Urn(null);
       const cell = makeCell();
       const event = makeEvent();
-      vi.spyOn(events, "fireMessage");
+      vi.spyOn(eventBus, "fireMessage");
       urn.onEnter(event, makePlayer(), cell, NORTH);
-      expect(events.fireMessage).toHaveBeenCalledWith(
+      expect(eventBus.fireMessage).toHaveBeenCalledWith(
         "The urn is too large", cell
       );
       expect(cell.addEffect).not.toHaveBeenCalled();
@@ -1117,9 +1117,9 @@ describe("Urn", () => {
       const event = makeEvent();
       const sword = { is: vi.fn(() => true) };
       const player = makePlayer({ bag: makeBag(sword) });
-      vi.spyOn(events, "fireMessage");
+      vi.spyOn(eventBus, "fireMessage");
       urn.onEnter(event, player, cell, NORTH);
-      expect(events.fireMessage).toHaveBeenCalledWith(
+      expect(eventBus.fireMessage).toHaveBeenCalledWith(
         "You smash open the urn", cell
       );
       expect(cell.addEffect).toHaveBeenCalledWith(expect.any(Smash));
@@ -1223,7 +1223,7 @@ describe("Switch", () => {
     });
 
     it("diagonal → cancel + fireMessage", () => {
-      const messageSpy = vi.spyOn(events, "fireMessage");
+      const messageSpy = vi.spyOn(eventBus, "fireMessage");
       const sw = new Switch(RED, OFF);
       const event = makeEvent();
       const cell = makeCell();
@@ -1316,7 +1316,7 @@ describe("KeySwitch", () => {
     });
 
     it("diagonal → cancel + fireMessage", () => {
-      const messageSpy = vi.spyOn(events, "fireMessage");
+      const messageSpy = vi.spyOn(eventBus, "fireMessage");
       const ks = new KeySwitch(RED, OFF);
       const event = makeEvent();
       const cell = makeCell();
@@ -1342,7 +1342,7 @@ describe("KeySwitch", () => {
     });
 
     it("wrong color key → fireMessage, no toggle", () => {
-      const messageSpy = vi.spyOn(events, "fireMessage");
+      const messageSpy = vi.spyOn(eventBus, "fireMessage");
       const key = new Key(BLUE);
       const player = makePlayer({ bag: makeBag(key) });
       const ks = new KeySwitch(RED, OFF);
@@ -1356,7 +1356,7 @@ describe("KeySwitch", () => {
     });
 
     it("no key → fireMessage, no toggle", () => {
-      const messageSpy = vi.spyOn(events, "fireMessage");
+      const messageSpy = vi.spyOn(eventBus, "fireMessage");
       const player = makePlayer({ bag: makeBag(null) });
       const ks = new KeySwitch(RED, OFF);
       const event = makeEvent();
@@ -1613,7 +1613,7 @@ describe("Bookshelf", () => {
 
     it("item present → fireModalMessage + add to bag + setTerrain + cancel", () => {
       const modalSpy = vi
-        .spyOn(events, "fireModalMessage")
+        .spyOn(eventBus, "fireModalMessage")
         .mockReturnValue(undefined);
       const key = new Key(RED);
       const shelf = new Bookshelf(key);
@@ -1631,7 +1631,7 @@ describe("Bookshelf", () => {
     });
 
     it("no item → fireMessage + cancel", () => {
-      const messageSpy = vi.spyOn(events, "fireMessage");
+      const messageSpy = vi.spyOn(eventBus, "fireMessage");
       const shelf = new Bookshelf(null);
       const cell = makeCell();
       const event = makeEvent();
@@ -1651,7 +1651,7 @@ describe("Bookshelf", () => {
       const event = { player: { is: vi.fn(() => true) } };
       shelf.onAdjacentTo(event, cell);
       expect(cell.animTerrainSymbol).toBe(Bookshelf.MARKED_SYM);
-      expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
+      expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
     });
 
     it("item + player without DETECT_HIDDEN → no change", () => {
@@ -1660,7 +1660,7 @@ describe("Bookshelf", () => {
       const event = { player: { is: vi.fn(() => false) } };
       shelf.onAdjacentTo(event, cell);
       expect(cell.animTerrainSymbol).toBeNull();
-      expect(events.fireCellChanged).not.toHaveBeenCalled();
+      expect(eventBus.fireCellChanged).not.toHaveBeenCalled();
     });
 
     it("no item → no change", () => {
@@ -1668,7 +1668,7 @@ describe("Bookshelf", () => {
       const cell = { ...makeCell(), animTerrainSymbol: null };
       const event = { player: { is: vi.fn(() => true) } };
       shelf.onAdjacentTo(event, cell);
-      expect(events.fireCellChanged).not.toHaveBeenCalled();
+      expect(eventBus.fireCellChanged).not.toHaveBeenCalled();
     });
   });
 
@@ -1678,7 +1678,7 @@ describe("Bookshelf", () => {
       const cell = { ...makeCell(), animTerrainSymbol: Bookshelf.MARKED_SYM };
       shelf.onNotAdjacentTo({}, cell);
       expect(cell.animTerrainSymbol).toBeNull();
-      expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
+      expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
     });
   });
 
@@ -1757,7 +1757,7 @@ describe("Pit", () => {
 
   describe("onAgentEnter", () => {
     it("boulder → removes agent from prev cell + setTerrain(Floor) + fireMessage", () => {
-      const messageSpy = vi.spyOn(events, "fireMessage");
+      const messageSpy = vi.spyOn(eventBus, "fireMessage");
       const boulder = new Boulder();
       const prevCell = { removeAgent: vi.fn() };
       const cell = makeCell({
@@ -1774,7 +1774,7 @@ describe("Pit", () => {
     });
 
     it("Slider → removes agent from prev cell + fireMessage", () => {
-      const messageSpy = vi.spyOn(events, "fireMessage");
+      const messageSpy = vi.spyOn(eventBus, "fireMessage");
       const slider = new Slider(NORTH);
       const prevCell = { removeAgent: vi.fn() };
       const cell = makeCell({ getAdjacentCell: vi.fn(() => prevCell) });
@@ -1788,7 +1788,7 @@ describe("Pit", () => {
     });
 
     it("Pusher → removes agent from prev cell + fireMessage", () => {
-      const messageSpy = vi.spyOn(events, "fireMessage");
+      const messageSpy = vi.spyOn(eventBus, "fireMessage");
       const pusher = new Pusher(NORTH, NONE, OFF);
       const prevCell = { removeAgent: vi.fn() };
       const cell = makeCell({ getAdjacentCell: vi.fn(() => prevCell) });
@@ -1963,7 +1963,7 @@ describe("Pylon", () => {
       });
       pylon.onFrame(makeEvent(), cell, 1);
       expect(cell.animTerrainSymbol).toBeDefined();
-      expect(events.fireCellChanged).toHaveBeenCalledWith(cell);
+      expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
     });
 
     it("OFF → no animation", () => {
@@ -1971,7 +1971,7 @@ describe("Pylon", () => {
       const cell = makeCell();
       pylon.onFrame(makeEvent(), cell, 1);
       expect(cell.animTerrainSymbol).toBeUndefined();
-      expect(events.fireCellChanged).not.toHaveBeenCalled();
+      expect(eventBus.fireCellChanged).not.toHaveBeenCalled();
     });
   });
 
