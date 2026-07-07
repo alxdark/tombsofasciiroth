@@ -6,7 +6,6 @@
  * ones like modal messages and page scrolling) all support multiple
  * subscribers.
  */
-
 import { Agent } from "./agent";
 import { Cell } from "./cell";
 import { Player, PlayerBag } from "./player";
