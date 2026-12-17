@@ -1,0 +1,5 @@
+# Cloudflare Pages project. dist/ is assembled by: npm run build:site
+# Preview the result locally with: npx wrangler pages dev
+name = "asciiroth"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
