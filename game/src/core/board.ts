@@ -37,7 +37,6 @@ export class Board {
   visitCount: number;
   adjacentBoards: Map<string, string>;
   animated: AnimationProxy[];
-  #changeListeners: Array<(c: Cell) => void>;
   constructor() {
     this.cells = Array.from({ length: COLUMNS }, (_, x) =>
       Array.from({ length: ROWS }, (_, y) => new Cell(this, x, y)),
@@ -82,21 +81,6 @@ export class Board {
      * @type {AnimationProxy[]}
      */
     this.animated = [];
-
-    this.#changeListeners = [];
-  }
-
-  /**
-   * Register a callback invoked whenever a cell's state changes.
-   */
-  onCellChange(fn: (c: Cell) => void) {
-    this.#changeListeners.push(fn);
-  }
-
-  notifyCellChange(cell: Cell) {
-    for (const fn of this.#changeListeners) {
-      fn(cell);
-    }
   }
 
   /**

@@ -30,7 +30,7 @@ import {
   PENETRABLE,
   AMMO_ENLIVENER,
 } from "../../core/flags.ts";
-import { events } from "../../core/event-bus.ts";
+import { eventBus } from "../../core/event-bus.ts";
 import { GameEvent } from "../../core/game-event.ts";
 import { Cell } from "../../core/cell.ts";
 import { Piece } from "../../core/piece.ts";
@@ -113,7 +113,7 @@ export class Fire extends Effect implements Animated {
           cell.addEffect(new Hit(agent));
         }
       }
-      cell.board.notifyCellChange(cell);
+      eventBus.fireCellChanged(cell);
     } else {
       cell.removeEffect(this);
       // Tree → Stump conversion (mirrors Java Fire.onFrame)
@@ -165,7 +165,7 @@ export class PoisonCloud extends Effect implements Animated {
       const cloudBg = this.frames[0].getBackground(outside) as Color;
       const newBg = oscillate(terrainBg, cloudBg, 5, frame);
       cell.animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
-      cell.board.notifyCellChange(cell);
+      eventBus.fireCellChanged(cell);
       const agent = cell.agent;
       if (agent?.is(PLAYER)) {
         if (!event.player.testResistance(POISON_RESISTANT)) {
@@ -212,7 +212,7 @@ export class EnergyCloud extends Effect implements Animated {
       const cloudBg = this.frames[0].getBackground(outside) as Color;
       const newBg = oscillate(terrainBg, cloudBg, 7, frame);
       cell.animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
-      cell.board.notifyCellChange(cell);
+      eventBus.fireCellChanged(cell);
       const agent = cell.agent;
       if (agent?.is(PLAYER)) {
         event.player.weaken(cell);
@@ -255,25 +255,25 @@ export class ResistancesCloud extends Effect {
       const cloudBg = this.frames[0].getBackground(outside) as Color;
       const newBg = oscillate(terrainBg, cloudBg, 7, frame);
       cell.animTerrainSymbol = Sym.of("\u2003", NONE, newBg);
-      cell.board.notifyCellChange(cell);
+      eventBus.fireCellChanged(cell);
       const agent = cell.agent;
       if (agent?.is(PLAYER)) {
         const player = event.player;
         if (player.is(THEFT_RESISTANT)) {
           player.remove(THEFT_RESISTANT);
-          events.fireMessage("Theft resistance is gone.", cell);
+          eventBus.fireMessage("Theft resistance is gone.", cell);
         }
         if (player.is(POISON_RESISTANT)) {
           player.remove(POISON_RESISTANT);
-          events.fireMessage("Poison resistance is gone.", cell);
+          eventBus.fireMessage("Poison resistance is gone.", cell);
         }
         if (player.is(PARALYSIS_RESISTANT)) {
           player.remove(PARALYSIS_RESISTANT);
-          events.fireMessage("Paralysis resistance is gone.", cell);
+          eventBus.fireMessage("Paralysis resistance is gone.", cell);
         }
         if (player.is(STONING_RESISTANT)) {
           player.remove(STONING_RESISTANT);
-          events.fireMessage("Resistance to stoning gone.", cell);
+          eventBus.fireMessage("Resistance to stoning gone.", cell);
         }
       }
     } else {
@@ -309,7 +309,7 @@ export class Hit extends Effect {
   }
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame === 0) {
-      cell.board.notifyCellChange(cell);
+      eventBus.fireCellChanged(cell);
     } else {
       cell.removeEffect(this);
     }
@@ -351,7 +351,7 @@ export class Open extends Effect {
       return;
     }
     this.frameIndex = Math.floor(frame / 5);
-    cell.board.notifyCellChange(cell);
+    eventBus.fireCellChanged(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -388,7 +388,7 @@ export class Smash extends Effect {
       return;
     }
     this.frameIndex = frame;
-    cell.board.notifyCellChange(cell);
+    eventBus.fireCellChanged(cell);
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
     constructor() {
@@ -432,7 +432,7 @@ export class Fade extends Effect {
       const target = this.#symbol.getColor(outside) ?? BLACK;
       const fg = oscillate(terrainBg, target, Fade.DURATION, frame);
       this.frames[0] = Sym.of(this.#symbol.entity, fg);
-      cell.board.notifyCellChange(cell);
+      eventBus.fireCellChanged(cell);
     } else {
       cell.removeEffect(this);
       // Defer so the callback runs after the current animation tick completes.

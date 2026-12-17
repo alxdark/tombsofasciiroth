@@ -1,4 +1,5 @@
 import { COLUMNS, ROWS } from "../core/board.ts";
+import { eventBus } from "../core/event-bus.ts";
 
 /**
  * CSS-grid board renderer.
@@ -19,6 +20,13 @@ export class BoardView {
     this._el = boardEl;
     this._els = [];
     this._board = null;
+    // Subscribed once for the lifetime of this view (not per attach()) since
+    // the bus has no unsubscribe — guard by board identity so cells from a
+    // board that's no longer attached (e.g. mid board-to-board navigation)
+    // can't render into the live grid.
+    eventBus.onCellChanged((cell) => {
+      if (cell.board === this._board) this._updateCell(cell);
+    });
   }
 
   // ── Initialisation ────────────────────────────────────────────────────────
@@ -31,7 +39,6 @@ export class BoardView {
   attach(board) {
     this._board = board;
     this._buildDom();
-    board.onCellChange((cell) => this._updateCell(cell));
     this._renderAll();
   }
 

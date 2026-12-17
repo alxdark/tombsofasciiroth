@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { GameEvent } from "../../src/core/game-event.ts";
-import { events } from "../../src/core/event-bus.ts";
+import { eventBus } from "../../src/core/event-bus.ts";
 
 const mockPlayer = { name: "player" };
 const mockCell = { x: 1, y: 2 };
@@ -79,7 +79,7 @@ describe("GameEvent.cancel — no-argument form", () => {
   });
 
   it("fires no message", () => {
-    const spy = vi.spyOn(events, "fireMessage");
+    const spy = vi.spyOn(eventBus, "fireMessage");
     const ev = makeEvent();
     ev.cancel();
     expect(spy).not.toHaveBeenCalled();
@@ -94,7 +94,7 @@ describe("GameEvent.cancel — message-only form", () => {
   });
 
   it("fires the message on the board's current cell", () => {
-    const spy = vi.spyOn(events, "fireMessage");
+    const spy = vi.spyOn(eventBus, "fireMessage");
     const ev = makeEvent();
     ev.cancel("blocked");
     expect(spy).toHaveBeenCalledWith("blocked", mockCell);
@@ -109,7 +109,7 @@ describe("GameEvent.cancel — message + cell form", () => {
   });
 
   it("fires the message on the given cell", () => {
-    const spy = vi.spyOn(events, "fireMessage");
+    const spy = vi.spyOn(eventBus, "fireMessage");
     const ev = makeEvent();
     const otherCell = { x: 9, y: 9 };
     ev.cancel("blocked", otherCell);

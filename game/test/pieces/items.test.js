@@ -56,7 +56,7 @@ import {
   registerItems,
 } from "../../src/pieces/items/items.ts";
 import { Registry } from "../../src/core/registry.ts";
-import { events } from "../../src/core/event-bus.ts";
+import { eventBus } from "../../src/core/event-bus.ts";
 import { game } from "../../src/core/game.ts";
 import { registerBasicTerrain } from "../../src/pieces/terrain/basic.ts";
 import {
@@ -111,7 +111,8 @@ beforeAll(() => {
 
 beforeEach(() => {
   vi.restoreAllMocks();
-  events.reset();
+  eventBus.reset();
+  vi.spyOn(eventBus, "fireCellChanged");
 });
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -121,7 +122,6 @@ function makeBoard(overrides = {}) {
     fireColorEvent: vi.fn(),
     getAdjacentCell: vi.fn(() => null),
     getCurrentCell: vi.fn(() => makeCell()),
-    notifyCellChange: vi.fn(),
     outside: false,
     ...overrides,
   };
@@ -620,7 +620,7 @@ describe("TerminusEst", () => {
     const cell = makeCell();
     te.onFrame(null, cell, 0);
     expect(cell.animItemSymbol).toBeDefined();
-    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("serializer: registry round-trip", () => {
@@ -819,7 +819,7 @@ describe("AmmoBow", () => {
     const cell = makeCell();
     const board = makeBoard({ getCurrentCell: vi.fn(() => cell) });
     const event = makeEvent({ player, board });
-    const spy = vi.spyOn(events, "fireMessage");
+    const spy = vi.spyOn(eventBus, "fireMessage");
     const result = bow.onFire(event);
     expect(result).toBeNull();
     expect(spy).toHaveBeenCalledWith("Out of ammo", cell);
@@ -1100,7 +1100,7 @@ describe("Scroll", () => {
 
   it("onUse with url fires scroll page with full URL", () => {
     const scroll = new Scroll("The Map", "texts/map.html");
-    const spy = vi.spyOn(events, "fireScrollPage");
+    const spy = vi.spyOn(eventBus, "fireScrollPage");
     const player = makePlayer({ extra: { scenarioURL: "scenarios/toa/" } });
     const event = makeEvent({ player });
     scroll.onUse(event);
@@ -1110,7 +1110,7 @@ describe("Scroll", () => {
 
   it("onUse without url fires regular message", () => {
     const scroll = new Scroll("The Map");
-    const spy = vi.spyOn(events, "fireMessage");
+    const spy = vi.spyOn(eventBus, "fireMessage");
     const player = makePlayer();
     const event = makeEvent({ player });
     scroll.onUse(event);
@@ -1177,7 +1177,7 @@ describe("Chalice", () => {
     expect(cell.animItemSymbol).toBe(Chalice.SYMBOLS[0]);
     chalice.onFrame(null, cell, 3);
     expect(cell.animItemSymbol).toBe(Chalice.SYMBOLS[3]);
-    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("serializer: registry round-trip", () => {
@@ -1211,7 +1211,7 @@ describe("HelmOfTheAsciiroth", () => {
     const cell = makeCell();
     helm.onFrame(null, cell, 5);
     expect(cell.animItemSymbol).toBeDefined();
-    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("serializer: registry round-trip", () => {

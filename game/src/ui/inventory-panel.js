@@ -1,4 +1,4 @@
-import { events } from "../core/event-bus.ts";
+import { eventBus } from "../core/event-bus.ts";
 import { Registry } from "../core/registry.ts";
 
 /**
@@ -37,5 +37,5 @@ export function initInventoryPanel() {
     }
   }
 
-  events.onInventoryChanged(render);
+  eventBus.onInventoryChanged(render);
 }

@@ -35,7 +35,7 @@ vi.mock("../../src/pieces/agents/targeting.ts", async (importOriginal) => {
 });
 
 import { game, STATE } from "../../src/core/game.ts";
-import { events } from "../../src/core/event-bus.ts";
+import { eventBus } from "../../src/core/event-bus.ts";
 import { GameEvent } from "../../src/core/game-event.ts";
 import { Board } from "../../src/core/board.ts";
 import { InFlightItem } from "../../src/pieces/effects/effects.ts";
@@ -180,7 +180,8 @@ beforeEach(() => {
   origBoard = game.board;
   origOnGameOver = game.onGameOver;
   origOnWon = game.onWon;
-  events.reset();
+  eventBus.reset();
+  vi.spyOn(eventBus, "fireCellChanged");
 });
 
 afterEach(() => {
@@ -936,7 +937,7 @@ describe("_movePlayer", () => {
     game.player = makePlayer();
     game.board = makeBoard({ getCurrentCell: vi.fn(() => fromCell) });
     let msg = null;
-    events.onMessage((_c, m) => (msg = m));
+    eventBus.onMessage((_c, m) => (msg = m));
     await game.movePlayer(NORTH);
     expect(fromCell.moveAgentTo).not.toHaveBeenCalled();
     expect(msg).toBe("Blocked!");
@@ -1200,7 +1201,7 @@ describe("_pickupAtIndex", () => {
     game.player = makePlayer();
     game.board = makeBoard({ getCurrentCell: vi.fn(() => cell) });
     let msg = null;
-    events.onMessage((_c, m) => (msg = m));
+    eventBus.onMessage((_c, m) => (msg = m));
     game.pickupAtIndex(0);
     expect(game.player.bag.add).not.toHaveBeenCalled();
     expect(msg).toBe("Can't take that");
@@ -1228,7 +1229,7 @@ describe("_pickupAtIndex", () => {
     game.player = player;
     game.board = makeBoard({ getCurrentCell: vi.fn(() => cell) });
     let msg = null;
-    events.onMessage((_c, m) => (msg = m));
+    eventBus.onMessage((_c, m) => (msg = m));
     game.pickupAtIndex(0);
     expect(player.bag.add).not.toHaveBeenCalled();
     expect(msg).toBe("You're weak, you can only hold one thing at a time");
@@ -1271,7 +1272,7 @@ describe("_drop", () => {
       getAdjacentCell: vi.fn(() => null),
     });
     let msg = null;
-    events.onMessage((_c, m) => (msg = m));
+    eventBus.onMessage((_c, m) => (msg = m));
     game.drop(null);
     expect(bag.remove).not.toHaveBeenCalled();
     expect(msg).toBe("Can't drop here");
@@ -1303,7 +1304,7 @@ describe("_drop", () => {
       getAdjacentCell: vi.fn(() => null),
     });
     let msg = null;
-    events.onMessage((_c, m) => (msg = m));
+    eventBus.onMessage((_c, m) => (msg = m));
     game.drop(null);
     expect(bag.remove).toHaveBeenCalledWith(item);
     expect(msg).toBe("It falls into the water.");
@@ -1348,7 +1349,7 @@ describe("_useSelected", () => {
       getAdjacentCell: vi.fn(() => null),
     });
     let msg = null;
-    events.onMessage((_c, m) => (msg = m));
+    eventBus.onMessage((_c, m) => (msg = m));
     game.useSelected();
     expect(msg).toBe("Nothing happens");
   });
@@ -1400,7 +1401,7 @@ describe("_throwItem", () => {
     const cell = makeCell();
     game.board = makeBoard({ getCurrentCell: vi.fn(() => cell) });
     let msg = null;
-    events.onMessage((_c, m) => (msg = m));
+    eventBus.onMessage((_c, m) => (msg = m));
     game.throwItem(NORTH);
     expect(bag.remove).not.toHaveBeenCalled();
     expect(cell.addEffect).not.toHaveBeenCalled();
@@ -1428,7 +1429,7 @@ describe("_fireRanged", () => {
       getAdjacentCell: vi.fn(() => null),
     });
     let msg = null;
-    events.onMessage((_c, m) => (msg = m));
+    eventBus.onMessage((_c, m) => (msg = m));
     game.fireRanged(NORTH);
     expect(msg).toContain("ranged weapon");
   });
@@ -1448,7 +1449,7 @@ describe("_fireRanged", () => {
       getAdjacentCell: vi.fn(() => null),
     });
     let msg = null;
-    events.onMessage((_c, m) => (msg = m));
+    eventBus.onMessage((_c, m) => (msg = m));
     game.fireRanged(NORTH);
     expect(msg).toBe("Out of range");
   });
@@ -1465,7 +1466,7 @@ describe("_fireRanged", () => {
       getAdjacentCell: vi.fn(() => null),
     });
     let msg = null;
-    events.onMessage((_c, m) => (msg = m));
+    eventBus.onMessage((_c, m) => (msg = m));
     game.fireRanged(NORTH);
     expect(msg).toContain("ammunition");
   });
@@ -1544,7 +1545,7 @@ describe("_meleeAttack", () => {
       getAdjacentCell: vi.fn(() => null),
     });
     let msg = null;
-    events.onMessage((_c, m) => (msg = m));
+    eventBus.onMessage((_c, m) => (msg = m));
     game.meleeAttack(fromCell, toCell, NORTH);
     expect(msg).toBe("Blocked by shield");
   });
@@ -1687,13 +1688,11 @@ describe("teleport", () => {
   it("removes agent from cell and queues fade when board is present", () => {
     const removeAgent = vi.fn();
     const addEffect = vi.fn();
-    const notifyCellChange = vi.fn();
     const currentCell = { x: 2, y: 3, removeAgent };
     const adjCell = { addEffect };
     const mockBoard = makeBoard({
       getCurrentCell: () => currentCell,
       getAdjacentCell: () => adjCell,
-      notifyCellChange,
     });
     const player = makePlayer({ symbol: Sym.of("@", NONE) });
     const event = new GameEvent(player, mockBoard, game);
@@ -1701,8 +1700,8 @@ describe("teleport", () => {
     expect(event.isCancelled).toBe(true);
     expect(removeAgent).toHaveBeenCalledWith(player);
     expect(addEffect).toHaveBeenCalled();
-    expect(notifyCellChange).toHaveBeenCalledWith(currentCell);
-    expect(notifyCellChange).toHaveBeenCalledWith(adjCell);
+    expect(eventBus.fireCellChanged).toHaveBeenCalledWith(currentCell);
+    expect(eventBus.fireCellChanged).toHaveBeenCalledWith(adjCell);
   });
 });
 

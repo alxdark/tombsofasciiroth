@@ -1,4 +1,4 @@
-import { events } from "../core/event-bus.ts";
+import { eventBus } from "../core/event-bus.ts";
 import { MAX_HEALTH } from "../core/player.ts";
 import {
   MELEE_WEAPON,
@@ -9,7 +9,7 @@ import {
 
 /**
  * Stats panel — keeps the HP bar, HP text, XP, gold, and flags display
- * in sync with the player model via the events bus.
+ * in sync with the player model via the eventBus bus.
  */
 export function initStatsPanel() {
   const hpBarFill = document.getElementById("hp-bar-fill");
@@ -49,7 +49,7 @@ export function initStatsPanel() {
     updateBag(player.bag);
   }
 
-  events.onPlayerChanged(update);
-  events.onFlagsChanged(update);
-  events.onInventoryChanged(updateBag);
+  eventBus.onPlayerChanged(update);
+  eventBus.onFlagsChanged(update);
+  eventBus.onInventoryChanged(updateBag);
 }

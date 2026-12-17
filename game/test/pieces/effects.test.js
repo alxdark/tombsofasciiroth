@@ -13,7 +13,7 @@ import {
   registerEffects,
 } from "../../src/pieces/effects/effects.ts";
 import { Registry } from "../../src/core/registry.ts";
-import { events } from "../../src/core/event-bus.ts";
+import { eventBus } from "../../src/core/event-bus.ts";
 import { Sym } from "../../src/core/sym.ts";
 import { Alder } from "../../src/pieces/agents/trees.ts";
 import {
@@ -52,7 +52,8 @@ beforeAll(() => {
 
 beforeEach(() => {
   vi.restoreAllMocks();
-  events.reset();
+  eventBus.reset();
+  vi.spyOn(eventBus, "fireCellChanged");
 });
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -62,7 +63,6 @@ function makeBoard(overrides = {}) {
     fireColorEvent: vi.fn(),
     getAdjacentCell: vi.fn(() => null),
     getCurrentCell: vi.fn(() => null),
-    notifyCellChange: vi.fn(),
     addAnimated: vi.fn(),
     removeAnimated: vi.fn(),
     outside: false,
@@ -533,11 +533,11 @@ describe("ResistancesCloud", () => {
     const cell = makeCell({ agent });
     const event = makeEvent({ player });
 
-    vi.spyOn(events, "fireMessage").mockReturnValue(undefined);
+    vi.spyOn(eventBus, "fireMessage").mockReturnValue(undefined);
     rc.onFrame(event, cell, 0);
 
     expect(player.remove).toHaveBeenCalledWith(THEFT_RESISTANT);
-    expect(events.fireMessage).toHaveBeenCalledWith(
+    expect(eventBus.fireMessage).toHaveBeenCalledWith(
       "Theft resistance is gone.", cell
     );
   });
@@ -549,11 +549,11 @@ describe("ResistancesCloud", () => {
     const cell = makeCell({ agent });
     const event = makeEvent({ player });
 
-    vi.spyOn(events, "fireMessage").mockReturnValue(undefined);
+    vi.spyOn(eventBus, "fireMessage").mockReturnValue(undefined);
     rc.onFrame(event, cell, 0);
 
     expect(player.remove).toHaveBeenCalledWith(POISON_RESISTANT);
-    expect(events.fireMessage).toHaveBeenCalledWith(
+    expect(eventBus.fireMessage).toHaveBeenCalledWith(
       "Poison resistance is gone.", cell
     );
   });
@@ -565,11 +565,11 @@ describe("ResistancesCloud", () => {
     const cell = makeCell({ agent });
     const event = makeEvent({ player });
 
-    vi.spyOn(events, "fireMessage").mockReturnValue(undefined);
+    vi.spyOn(eventBus, "fireMessage").mockReturnValue(undefined);
     rc.onFrame(event, cell, 0);
 
     expect(player.remove).toHaveBeenCalledWith(PARALYSIS_RESISTANT);
-    expect(events.fireMessage).toHaveBeenCalledWith(
+    expect(eventBus.fireMessage).toHaveBeenCalledWith(
       "Paralysis resistance is gone.", cell
     );
   });
@@ -581,11 +581,11 @@ describe("ResistancesCloud", () => {
     const cell = makeCell({ agent });
     const event = makeEvent({ player });
 
-    vi.spyOn(events, "fireMessage").mockReturnValue(undefined);
+    vi.spyOn(eventBus, "fireMessage").mockReturnValue(undefined);
     rc.onFrame(event, cell, 0);
 
     expect(player.remove).toHaveBeenCalledWith(STONING_RESISTANT);
-    expect(events.fireMessage).toHaveBeenCalledWith(
+    expect(eventBus.fireMessage).toHaveBeenCalledWith(
       "Resistance to stoning gone.", cell
     );
   });
@@ -602,7 +602,7 @@ describe("ResistancesCloud", () => {
     const cell = makeCell({ agent });
     const event = makeEvent({ player });
 
-    vi.spyOn(events, "fireMessage").mockReturnValue(undefined);
+    vi.spyOn(eventBus, "fireMessage").mockReturnValue(undefined);
     rc.onFrame(event, cell, 0);
 
     expect(player.remove).toHaveBeenCalledTimes(4);
@@ -615,11 +615,11 @@ describe("ResistancesCloud", () => {
     const cell = makeCell({ agent });
     const event = makeEvent({ player });
 
-    vi.spyOn(events, "fireMessage").mockReturnValue(undefined);
+    vi.spyOn(eventBus, "fireMessage").mockReturnValue(undefined);
     rc.onFrame(event, cell, 0);
 
     expect(player.remove).not.toHaveBeenCalled();
-    expect(events.fireMessage).not.toHaveBeenCalled();
+    expect(eventBus.fireMessage).not.toHaveBeenCalled();
   });
 
   it("does not affect non-player agent", () => {
@@ -629,7 +629,7 @@ describe("ResistancesCloud", () => {
     const player = makePlayer(THEFT_RESISTANT);
     const event = makeEvent({ player });
 
-    vi.spyOn(events, "fireMessage").mockReturnValue(undefined);
+    vi.spyOn(eventBus, "fireMessage").mockReturnValue(undefined);
     rc.onFrame(event, cell, 0);
 
     expect(player.remove).not.toHaveBeenCalled();
@@ -696,7 +696,7 @@ describe("Hit", () => {
 
     hit.onFrame(event, cell, 0);
     expect(cell.removeEffect).not.toHaveBeenCalled();
-    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("frame 1: calls cell.removeEffect", () => {
@@ -875,7 +875,7 @@ describe("Fade", () => {
     fade.onFrame(null, cell, 5);
     const colorAtFrame5 = fade.frames[0].color;
     expect(colorAtFrame0).not.toBe(colorAtFrame5);
-    expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+    expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
   });
 
   it("falls back to BLACK when terrain has no background", () => {
@@ -947,7 +947,6 @@ describe("InFlightItem", () => {
     const board = {
       getAdjacentCell: vi.fn().mockReturnValue(null),
       getCurrentCell: vi.fn().mockReturnValue(null),
-      notifyCellChange: vi.fn(),
       addAnimated: vi.fn(),
       removeAnimated: vi.fn(),
       ...boardOverrides,

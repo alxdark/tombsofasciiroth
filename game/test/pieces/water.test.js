@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, beforeAll } from "vitest";
 import { registerWaterTerrain } from "../../src/pieces/terrain/water.ts";
 import { Registry } from "../../src/core/registry.ts";
-import { events } from "../../src/core/event-bus.ts";
+import { eventBus } from "../../src/core/event-bus.ts";
 import { BlueRing } from "../../src/pieces/items/items.ts";
 import {
   TRAVERSABLE,
@@ -22,14 +22,14 @@ beforeAll(() => {
 
 beforeEach(() => {
   vi.restoreAllMocks();
-  events.reset();
+  eventBus.reset();
+  vi.spyOn(eventBus, "fireCellChanged");
 });
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function makeBoard(overrides = {}) {
   return {
-    notifyCellChange: vi.fn(),
     getCellAt: vi.fn(() => null),
     ...overrides,
   };
@@ -171,7 +171,7 @@ describe("Ocean", () => {
       const bag = makeBag({ selected: new BlueRing() });
       const player = makePlayer({ bag, isResult: false });
       const cell = makeCell();
-      const messageSpy = vi.spyOn(events, "fireMessage");
+      const messageSpy = vi.spyOn(eventBus, "fireMessage");
       ocean.onEnter(event, player, cell, null);
       expect(messageSpy).toHaveBeenCalledWith(
         "You can breathe underwater with the ring on, but the cold, the dark and the pressure are too much to continue",
@@ -184,7 +184,7 @@ describe("Ocean", () => {
       const event = makeEvent();
       const player = makePlayer({ isResult: true }); // is(WATER_RESISTANT) = true
       const cell = makeCell();
-      const messageSpy = vi.spyOn(events, "fireMessage");
+      const messageSpy = vi.spyOn(eventBus, "fireMessage");
       ocean.onEnter(event, player, cell, null);
       expect(messageSpy).toHaveBeenCalledWith(
         "The cold, the dark, and the pressure are too much for you.",
@@ -197,7 +197,7 @@ describe("Ocean", () => {
       const event = makeEvent();
       const player = makePlayer({ isResult: false });
       const cell = makeCell();
-      const messageSpy = vi.spyOn(events, "fireMessage");
+      const messageSpy = vi.spyOn(eventBus, "fireMessage");
       ocean.onEnter(event, player, cell, null);
       expect(event.cancel).toHaveBeenCalledOnce();
       expect(messageSpy).not.toHaveBeenCalled();
@@ -287,7 +287,7 @@ describe("Mud", () => {
       const event = makeEvent();
       event.board.getCurrentCell = () => cell;
       const player = makePlayer({ currentCell: cell });
-      const messageSpy = vi.spyOn(events, "fireMessage");
+      const messageSpy = vi.spyOn(eventBus, "fireMessage");
       mud.onExit(event, player, cell, null);
       expect(event.cancel).toHaveBeenCalledOnce();
       expect(messageSpy).toHaveBeenCalledWith(
@@ -314,7 +314,7 @@ describe("Mud", () => {
       const event = makeEvent();
       const cell = makeCell({ containsPlayer: vi.fn(() => true) });
       const player = makePlayer({ currentCell: null }); // getCurrentCell returns null (not cell)
-      const messageSpy = vi.spyOn(events, "fireMessage");
+      const messageSpy = vi.spyOn(eventBus, "fireMessage");
       mud.onExit(event, player, cell, null);
       expect(event.cancel).toHaveBeenCalledOnce();
       expect(messageSpy).toHaveBeenCalledWith(
@@ -389,7 +389,7 @@ describe("ShallowSwamp", () => {
       vi.spyOn(Math, "random").mockReturnValue(0.1);
       const event = makeEvent();
       const cell = makeCell();
-      const messageSpy = vi.spyOn(events, "fireMessage");
+      const messageSpy = vi.spyOn(eventBus, "fireMessage");
       ss.onExit(event, {}, cell, null);
       expect(event.cancel).toHaveBeenCalledOnce();
       expect(messageSpy).toHaveBeenCalledWith(
@@ -443,7 +443,7 @@ describe("Swamp", () => {
       vi.spyOn(Math, "random").mockReturnValue(0.5);
       const event = makeEvent();
       const cell = makeCell();
-      const messageSpy = vi.spyOn(events, "fireMessage");
+      const messageSpy = vi.spyOn(eventBus, "fireMessage");
       swamp.onExit(event, {}, cell, null);
       expect(event.cancel).toHaveBeenCalledOnce();
       expect(messageSpy).toHaveBeenCalledWith(
@@ -522,7 +522,7 @@ describe("BubblingLava", () => {
       bl.onFrame({}, cell, 1);
       bl.onFrame({}, cell, 2);
       bl.onFrame({}, cell, 3);
-      expect(cell.board.notifyCellChange).not.toHaveBeenCalled();
+      expect(eventBus.fireCellChanged).not.toHaveBeenCalled();
     });
 
     it("updates animation symbol for frames 0..28 (t=0..7)", () => {
@@ -532,7 +532,7 @@ describe("BubblingLava", () => {
         const cell = makeCell();
         bl.onFrame({}, cell, frame);
         expect(cell.animTerrainSymbol).toBe(bl.constructor.SYMBOLS[t]);
-        expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+        expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
       }
     });
 
@@ -641,7 +641,7 @@ describe("Waterfall", () => {
       const cell = makeCell();
       wf.onFrame({}, cell, 1);
       wf.onFrame({}, cell, 2);
-      expect(cell.board.notifyCellChange).not.toHaveBeenCalled();
+      expect(eventBus.fireCellChanged).not.toHaveBeenCalled();
     });
 
     it("cycles through all 5 symbols (frames 0, 3, 6, 9, 12)", () => {
@@ -651,7 +651,7 @@ describe("Waterfall", () => {
         const cell = makeCell();
         wf.onFrame({}, cell, frame);
         expect(cell.animTerrainSymbol).toBe(wf.constructor.SYMBOLS[i]);
-        expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+        expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
       }
     });
 
@@ -840,7 +840,7 @@ describe("Fountain", () => {
       const cell = makeCell();
       fountain.onFrame({}, cell, 1);
       fountain.onFrame({}, cell, 2);
-      expect(cell.board.notifyCellChange).not.toHaveBeenCalled();
+      expect(eventBus.fireCellChanged).not.toHaveBeenCalled();
     });
 
     it("cycles through all 5 symbols (frames 0, 3, 6, 9, 12)", () => {
@@ -850,7 +850,7 @@ describe("Fountain", () => {
         const cell = makeCell();
         fountain.onFrame({}, cell, frame);
         expect(cell.animTerrainSymbol).toBe(fountain.constructor.SYMBOLS[i]);
-        expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+        expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
       }
     });
 

@@ -11,5 +11,5 @@
   "mounts": [
     "source=tombsofasciiroth-claude-home,target=/home/vscode/.claude,type=volume"
   ],
-  "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.claude"
+  "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.claude && rtk init -g --hook-only --auto-patch"
 }

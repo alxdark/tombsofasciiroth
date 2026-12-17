@@ -51,7 +51,6 @@ function makeBoard(overrides = {}) {
     cells,
     getCurrentCell: vi.fn().mockReturnValue(makeCell()),
     getAdjacentCell: vi.fn().mockReturnValue(null),
-    notifyCellChange: vi.fn(),
     animated: [],
     ...overrides,
   };

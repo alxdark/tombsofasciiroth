@@ -13,6 +13,7 @@ Besides the core gameplay constructs (<code>Game</code>, <code>Player</code>, <c
 | `npm start`        | Start the Vite development server                    |
 | `npm run dev`      | Start the Vite development server                    |
 | `npm run build`    | Build for production                                 |
+| `npm run build:site` | Build everything deployed to Cloudflare Pages (in `dist/`) |
 | `npm test`         | Run the test suite                                   |
 | `npm run coverage` | Run tests with code coverage report                  |
 | `npm run docs`     | Generate JSDoc API documentation                     |

@@ -4,7 +4,7 @@ import { Cell } from "../../core/cell.ts";
 import { Color, NONE, STEELBLUE, colorByName } from "../../core/color.ts";
 import { Decorator } from "./decorators.ts";
 import { Direction } from "../../core/direction.ts";
-import { events } from "../../core/event-bus.ts";
+import { eventBus } from "../../core/event-bus.ts";
 import { Floor } from "./basic.ts";
 import { GameEvent } from "../../core/game-event.ts";
 import { getFlag } from "../../core/flags.ts";
@@ -36,7 +36,7 @@ export class Trigger extends Decorator {
     }
     event.board.fireColorEvent(event, this.color, cell);
     if (this.message) {
-      events.fireMessage(this.message, cell);
+      eventBus.fireMessage(this.message, cell);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -201,7 +201,7 @@ export class TriggerOnce extends Trigger {
     }
     event.board.fireColorEvent(event, this.color, cell);
     if (this.message) {
-      events.fireModalMessage(this.message);
+      eventBus.fireModalMessage(this.message);
     }
     TerrainUtils.removeDecorator(event, this);
   }

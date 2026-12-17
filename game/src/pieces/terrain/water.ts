@@ -2,7 +2,7 @@ import { BlueRing } from "../../pieces/items/items.ts";
 import { Terrain } from "../../core/terrain.ts";
 import { Registry } from "../../core/registry.ts";
 import { TypeOnlySerializer } from "../../core/serializer.ts";
-import { events } from "../../core/event-bus.ts";
+import { eventBus } from "../../core/event-bus.ts";
 import {
   TRAVERSABLE,
   PENETRABLE,
@@ -68,11 +68,11 @@ class Ocean extends Terrain {
     event.cancel();
     const item = player.bag.getSelected();
     if (item instanceof BlueRing) {
-      events.fireMessage(
+      eventBus.fireMessage(
         "You can breathe underwater with the ring on, but the cold, the dark and the pressure are too much to continue", cell
       );
     } else if (player.is(WATER_RESISTANT)) {
-      events.fireMessage(
+      eventBus.fireMessage(
         "The cold, the dark, and the pressure are too much for you.", cell
       );
     }
@@ -147,7 +147,7 @@ class Mud extends Terrain {
   onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (event.board.getCurrentCell() === cell || cell.containsPlayer()) {
       if (Math.random() < 0.7) {
-        events.fireMessage("You are stuck in the mud!", cell);
+        eventBus.fireMessage("You are stuck in the mud!", cell);
         event.cancel();
       }
     }
@@ -180,7 +180,7 @@ class ShallowSwamp extends Terrain {
   }
   onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (Math.random() < 0.3) {
-      events.fireMessage("You are stuck in the swamp!", cell);
+      eventBus.fireMessage("You are stuck in the swamp!", cell);
       event.cancel();
     }
   }
@@ -212,7 +212,7 @@ class Swamp extends Terrain {
   }
   onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (Math.random() < 0.7) {
-      events.fireMessage("You are stuck in the swamp!", cell);
+      eventBus.fireMessage("You are stuck in the swamp!", cell);
       event.cancel();
     }
   }
@@ -277,7 +277,7 @@ class BubblingLava extends Terrain implements Animated {
     const t = ((frame % 36) / 4) | 0; // 0..8
     if (t < 8) {
       cell.animTerrainSymbol = BubblingLava.SYMBOLS[t];
-      cell.board.notifyCellChange(cell);
+      eventBus.fireCellChanged(cell);
     } else {
       // t === 8: flow — find a lava cell adjacent to an adjacent lava cell (two hops)
       const lava = Registry.terrain("Lava");
@@ -345,7 +345,7 @@ class Waterfall extends Terrain implements Animated {
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 3 === 0) {
       cell.animTerrainSymbol = Waterfall.SYMBOLS[(frame % 15) / 3];
-      cell.board.notifyCellChange(cell);
+      eventBus.fireCellChanged(cell);
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {
@@ -430,7 +430,7 @@ class Fountain extends Terrain implements Animated {
   onFrame(event: GameEvent, cell: Cell, frame: number) {
     if (frame % 3 === 0) {
       cell.animTerrainSymbol = Fountain.SYMBOLS[(frame % 15) / 3];
-      cell.board.notifyCellChange(cell);
+      eventBus.fireCellChanged(cell);
     }
   }
   static SERIALIZER = new (class extends TypeOnlySerializer {

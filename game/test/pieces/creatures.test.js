@@ -62,7 +62,7 @@ import { NORTH, SOUTH, EAST, WEST } from "../../src/core/direction.ts";
 import { stateFromString } from "../../src/core/state.ts";
 import { Registry } from "../../src/core/registry.ts";
 import { EMPTY_HANDED } from "../../src/core/player.ts";
-import { events } from "../../src/core/event-bus.ts";
+import { eventBus } from "../../src/core/event-bus.ts";
 import { TerrainUtils } from "../../src/core/terrain-utils.ts";
 import { Cell } from "../../src/core/cell.ts";
 
@@ -73,7 +73,6 @@ function makeCell(x = 5, y = 5) {
   const board = {
     fireColorEvent: vi.fn(),
     getAdjacentCell: vi.fn(() => null),
-    notifyCellChange: vi.fn(),
   };
   return {
     x,
@@ -114,6 +113,7 @@ beforeEach(() => {
   vi.spyOn(game, "shoot").mockReturnValue(undefined);
   vi.spyOn(game, "createEvent").mockReturnValue(makeEvent());
   vi.spyOn(Registry, "get").mockReturnValue({});
+  vi.spyOn(eventBus, "fireCellChanged");
 });
 
 // ── AbstractAgent ─────────────────────────────────────────────────────────────
@@ -617,7 +617,7 @@ describe("Campfire", () => {
       const c = new Campfire();
       const cell = makeCell();
       c.onFrame(null, cell, 4);
-      expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+      expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
     });
 
     it("does not update symbol on non-multiple-of-4 frames", () => {
@@ -626,7 +626,7 @@ describe("Campfire", () => {
       const before = c.symbol;
       c.onFrame(null, cell, 3);
       expect(c.symbol).toBe(before);
-      expect(cell.board.notifyCellChange).not.toHaveBeenCalled();
+      expect(eventBus.fireCellChanged).not.toHaveBeenCalled();
     });
   });
 
@@ -720,7 +720,7 @@ describe("Asciiroth", () => {
       const a = new Asciiroth(NONE, lizard());
       const cell = makeCell();
       a.onFrame(null, cell, 3);
-      expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+      expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
       expect(game.agentMove).not.toHaveBeenCalled();
       expect(game.agentShoot).not.toHaveBeenCalled();
     });
@@ -965,7 +965,7 @@ describe("Corvid", () => {
       const mockEvent = makeEvent();
       const createEventResult = makeEvent();
       vi.spyOn(game, "createEvent").mockReturnValue(createEventResult);
-      vi.spyOn(events, "fireModalMessage").mockReturnValue(undefined);
+      vi.spyOn(eventBus, "fireModalMessage").mockReturnValue(undefined);
       const player = {
         bag: { getSelected: () => heldItem, remove: vi.fn() },
         testResistance: () => false,
@@ -1013,7 +1013,7 @@ describe("Corvid", () => {
       const c = new Corvid(NONE);
       const cell = makeCell();
       c.onFrame(null, cell, 2);
-      expect(cell.board.notifyCellChange).toHaveBeenCalledWith(cell);
+      expect(eventBus.fireCellChanged).toHaveBeenCalledWith(cell);
     });
 
     it("moves every 3 frames", () => {
@@ -1204,7 +1204,7 @@ describe("Hooloovoo", () => {
     });
 
     it("steals items when player bag has more than 1 item", () => {
-      vi.spyOn(events, "fireModalMessage").mockReturnValue(undefined);
+      vi.spyOn(eventBus, "fireModalMessage").mockReturnValue(undefined);
       let count = 3;
       const bag = {
         size: () => count,
@@ -1238,7 +1238,7 @@ describe("Hooloovoo", () => {
     });
 
     it("continues loop when item deselect event is cancelled", () => {
-      vi.spyOn(events, "fireModalMessage").mockReturnValue(undefined);
+      vi.spyOn(eventBus, "fireModalMessage").mockReturnValue(undefined);
       let sizeVal = 2;
       const bag = {
         size: () => sizeVal,

@@ -15,7 +15,7 @@ import {
 import { Terrain } from "../../core/terrain.ts";
 import { Registry } from "../../core/registry.ts";
 import { TerrainUtils } from "../../core/terrain-utils.ts";
-import { events } from "../../core/event-bus.ts";
+import { eventBus } from "../../core/event-bus.ts";
 import {
   TRAVERSABLE,
   PENETRABLE,
@@ -184,7 +184,7 @@ export class Gate extends Terrain {
     if (this.state.isOff()) {
       TerrainUtils.toggleCellState(cell, this, this.state);
       event.cancel();
-      events.fireMessage("You open the gate", cell);
+      eventBus.fireMessage("You open the gate", cell);
     }
   }
   onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
@@ -268,7 +268,7 @@ class StairsUp extends Terrain {
     );
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    events.fireMessage("Use 'z' to go up", cell);
+    eventBus.fireMessage("Use 'z' to go up", cell);
   }
   onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (dir.isVertical() && dir.name === "down") event.cancel();
@@ -296,7 +296,7 @@ class StairsDown extends Terrain {
     );
   }
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
-    events.fireMessage("Use 'z' to go down", cell);
+    eventBus.fireMessage("Use 'z' to go down", cell);
   }
   onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (dir.isVertical() && dir.name === "up") event.cancel();
@@ -327,7 +327,7 @@ class CaveEntrance extends Terrain {
     const msg = event.board.outside
       ? "Use 'z' to enter the cave"
       : "Use 'z' to exit the cave";
-    events.fireMessage(msg, cell);
+    eventBus.fireMessage(msg, cell);
   }
   onExit(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     if (!dir.isVertical()) return;
@@ -386,10 +386,10 @@ export class Chest extends Terrain {
         );
         player.bag.remove(sel);
       } else {
-        events.fireMessage("The key is not the right color", cell);
+        eventBus.fireMessage("The key is not the right color", cell);
       }
     } else {
-      events.fireMessage("A large locked chest blocks your way", cell);
+      eventBus.fireMessage("A large locked chest blocks your way", cell);
     }
     event.cancel();
   }
@@ -494,7 +494,7 @@ export class Crate extends Terrain {
     if (sel instanceof Crowbar) {
       cell.openContainer("crate", this.item, this.count, "Boards", player);
     } else {
-      events.fireMessage("A large crate. It can't be moved, but try prying it open", cell);
+      eventBus.fireMessage("A large crate. It can't be moved, but try prying it open", cell);
     }
     event.cancel();
   }
@@ -540,10 +540,10 @@ export class Urn extends Terrain {
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     const sel = player.bag.getSelected();
     if (sel.is(MELEE_WEAPON)) {
-      events.fireMessage("You smash open the urn", cell);
+      eventBus.fireMessage("You smash open the urn", cell);
       this.#smashUrn(cell);
     } else {
-      events.fireMessage("The urn is too large", cell);
+      eventBus.fireMessage("The urn is too large", cell);
     }
     event.cancel();
   }
@@ -593,7 +593,7 @@ export class Switch extends Terrain {
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     event.cancel();
     if (dir.isDiagonal()) {
-      events.fireMessage("You must use it square on", cell);
+      eventBus.fireMessage("You must use it square on", cell);
       return;
     }
     TerrainUtils.toggleCellState(cell, this, this.state);
@@ -638,7 +638,7 @@ export class KeySwitch extends Terrain {
   onEnter(event: GameEvent, player: Player, cell: Cell, dir: Direction) {
     event.cancel();
     if (dir.isDiagonal()) {
-      events.fireMessage("You must use it square on", cell);
+      eventBus.fireMessage("You must use it square on", cell);
       return;
     }
     const sel = player.bag.getSelected();
@@ -648,10 +648,10 @@ export class KeySwitch extends Terrain {
         event.board.fireColorEvent(event, this.color, cell);
         player.bag.remove(sel);
       } else {
-        events.fireMessage("That key is the wrong color", cell);
+        eventBus.fireMessage("That key is the wrong color", cell);
       }
     } else {
-      events.fireMessage("This switch requires a key to operate", cell);
+      eventBus.fireMessage("This switch requires a key to operate", cell);
     }
   }
   static SERIALIZER = new (class extends BaseSerializer {
@@ -786,25 +786,25 @@ export class Bookshelf extends Terrain {
     }
     event.cancel();
     if (this.item != null) {
-      events.fireModalMessage(
+      eventBus.fireModalMessage(
         this.item.getIndefiniteNoun("Searching the bookshelf, you find {0}"),
       );
       player.bag.add(this.item);
       // Replace with empty bookshelf
       cell.setTerrain(Registry.terrain("Bookshelf"));
     } else {
-      events.fireMessage("You find nothing on the bookshelf.", cell);
+      eventBus.fireMessage("You find nothing on the bookshelf.", cell);
     }
   }
   onAdjacentTo(event: GameEvent, cell: Cell) {
     if (this.item != null && event.player.is(DETECT_HIDDEN)) {
       cell.animTerrainSymbol = Bookshelf.MARKED_SYM;
-      cell.board.notifyCellChange(cell);
+      eventBus.fireCellChanged(cell);
     }
   }
   onNotAdjacentTo(event: GameEvent, cell: Cell) {
     cell.animTerrainSymbol = null;
-    cell.board.notifyCellChange(cell);
+    eventBus.fireCellChanged(cell);
   }
   static SERIALIZER = new (class extends BaseSerializer {
     create(args: string[]) {
@@ -848,11 +848,11 @@ export class Pit extends Terrain {
       const prevCell = cell.getAdjacentCell(dir.reverse);
       prevCell?.removeAgent(agent);
       cell.setTerrain(Registry.terrain("Floor"));
-      events.fireMessage("The pit is filled by the boulder", cell);
+      eventBus.fireMessage("The pit is filled by the boulder", cell);
     } else if (agent instanceof Slider || agent instanceof Pusher) {
       const prevCell = cell.getAdjacentCell(dir.reverse);
       prevCell?.removeAgent(agent);
-      events.fireMessage(`The ${agent.name.toLowerCase()} falls through the pit`, cell);
+      eventBus.fireMessage(`The ${agent.name.toLowerCase()} falls through the pit`, cell);
     } else {
       event.cancel();
     }
@@ -942,7 +942,7 @@ export class Pylon extends Terrain implements Animated {
         const nfg = oscillate(this.color, NONE, 15, frame);
         const nbg = oscillate(bg, this.color, 15, frame);
         cell.animTerrainSymbol = Sym.of("Δ", nfg, nbg, nfg, nbg);
-        cell.board.notifyCellChange(cell);
+        eventBus.fireCellChanged(cell);
       }
     }
   }

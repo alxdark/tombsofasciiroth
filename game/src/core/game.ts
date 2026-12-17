@@ -1,7 +1,7 @@
 import { Board, ROWS, COLUMNS } from "./board.ts";
 import { Player } from "./player.ts";
 import { GameEvent } from "./game-event.ts";
-import { events } from "./event-bus.ts";
+import { eventBus } from "./event-bus.ts";
 import { store, serializeBoard, deserializeBoard, deserializePlayer } from "./store.ts";
 import { animationManager } from "./animation-manager.ts";
 import { loadBoard } from "../persistence/loader.ts";
@@ -63,7 +63,7 @@ export class Game {
     this.onWon = null;
 
     // Listen for player death
-    events.onPlayerChanged((player) => {
+    eventBus.onPlayerChanged((player) => {
       if (this.state === STATE.PLAYING && player.health <= 0) {
         this.transitionTo(STATE.GAME_OVER);
         if (this.onGameOver) this.onGameOver();
@@ -71,7 +71,7 @@ export class Game {
     });
 
     // Handle pit-trap fall-through: navigate to the board below (DOWN direction)
-    events.onFallThrough((x, y) => {
+    eventBus.onFallThrough((x, y) => {
       if (this.state === STATE.PLAYING) {
         const cell = this.board.getCellAt(x, y);
         if (cell) this.navigateBoard(DOWN, cell);
@@ -182,6 +182,7 @@ export class Game {
    */
   gameOver(url: string, hasWon: boolean) {
     this.transitionTo(hasWon ? STATE.WON : STATE.GAME_OVER);
+    eventBus.fireHideAllMessages();
     animationManager.stop();
     const fullUrl = this.player.scenarioURL + url;
     if (!hasWon) {
@@ -281,7 +282,7 @@ export class Game {
         this.player.bag.select(index);
         break;
     }
-    events.fireHandleInventoryMessaging();
+    eventBus.fireHandleInventoryMessaging();
   }
 
   // ── Movement ────────────────────────────────────────────────────────────────
@@ -394,6 +395,10 @@ export class Game {
   }
 
   #switchBoard(newBoardID: string, newBoard: Board, entryX: number, entryY: number) {
+    // Popups are positioned against the old board's DOM cell grid, which
+    // BoardView.detach()/attach() is about to rebuild — clear them before
+    // they render at the wrong cell on the new board.
+    eventBus.fireHideAllMessages();
     this.player.boardID = newBoardID;
     this.setContext(this.player, newBoard);
     const entryCell = newBoard.getCellAt(entryX, entryY);
@@ -601,7 +606,7 @@ export class Game {
 
     const weapon = player.bag.getSelected();
     if (!weapon || !weapon.is(RANGED_WEAPON)) {
-      events.fireMessage("You need a ranged weapon equipped.", cell);
+      eventBus.fireMessage("You need a ranged weapon equipped.", cell);
       return;
     }
 
@@ -609,7 +614,7 @@ export class Game {
     const ammoItem = weapon.onFire(event);
     if (event.isCancelled) return;
     if (!ammoItem) {
-      events.fireMessage("You have no ammunition.", cell);
+      eventBus.fireMessage("You have no ammunition.", cell);
       return;
     }
 
@@ -755,8 +760,10 @@ export class Game {
       currentCell;
     const fade = new Fade(event.player.symbol, () => game.teleportTo(boardID, x, y));
     adjCell.addEffect(fade);
-    event.board.notifyCellChange(currentCell);
-    event.board.notifyCellChange(adjCell);
+    eventBus.fireCellChanged(currentCell);
+    eventBus.fireCellChanged(adjCell);
+    // Any popup anchored to the vacated cell is now stale — the player left.
+    eventBus.fireClearCell(currentCell);
   }
 
   async save(slotName: string) {
@@ -766,9 +773,9 @@ export class Game {
   }
 
   fireFull() {
-    events.firePlayerChanged(this.player);
-    events.fireInventoryChanged(this.player.bag);
-    events.fireFlagsChanged(this.player);
+    eventBus.firePlayerChanged(this.player);
+    eventBus.fireInventoryChanged(this.player.bag);
+    eventBus.fireFlagsChanged(this.player);
     if (this.boardView) {
       this.boardView.rerender?.();
     }

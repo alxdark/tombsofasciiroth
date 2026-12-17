@@ -6,7 +6,6 @@
  * ones like modal messages and page scrolling) all support multiple
  * subscribers.
  */
-
 import { Agent } from "./agent";
 import { Cell } from "./cell";
 import { Player, PlayerBag } from "./player";
@@ -35,10 +34,8 @@ class Events {
   #message = new Channel<[Cell, string]>();
   #modalMessage = new Channel<[string]>();
   #clearCell = new Channel<[Cell]>();
-  #clearCurrentCell = new Channel<[]>();
-  #clearAllCells = new Channel<[]>();
+  #hideAllMessages = new Channel<[]>();
   #handleInventoryMessaging = new Channel<[]>();
-  #handleModalMessage = new Channel<[]>();
   #fallThrough = new Channel<[number, number]>();
   #scrollPage = new Channel<[string, string]>();
 
@@ -72,17 +69,11 @@ class Events {
   onClearCell(fn: (c: Cell) => void) {
     this.#clearCell.on(fn);
   }
-  onClearCurrentCell(fn: () => void) {
-    this.#clearCurrentCell.on(fn);
-  }
-  onClearAllCells(fn: () => void) {
-    this.#clearAllCells.on(fn);
+  onHideAllMessages(fn: () => void) {
+    this.#hideAllMessages.on(fn);
   }
   onHandleInventoryMessaging(fn: () => void) {
     this.#handleInventoryMessaging.on(fn);
-  }
-  onHandleModalMessage(fn: () => void) {
-    this.#handleModalMessage.on(fn);
   }
   onFallThrough(fn: (n1: number, n2: number) => void) {
     this.#fallThrough.on(fn);
@@ -102,6 +93,9 @@ class Events {
   fireFlagsChanged(agent: Agent) {
     this.#flagsChanged.fire(agent);
   }
+  fireCellChanged(cell: Cell) {
+    this.#cellChanged.fire(cell);
+  }
   fireMessage(message: string, cell: Cell) {
     this.#message.fire(cell, message);
   }
@@ -114,17 +108,11 @@ class Events {
   fireHandleInventoryMessaging() {
     this.#handleInventoryMessaging.fire();
   }
-  fireClearCurrentCell() {
-    this.#clearCurrentCell.fire();
-  }
   fireClearCell(cell: Cell) {
     this.#clearCell.fire(cell);
   }
   fireHideAllMessages() {
-    this.#clearAllCells.fire();
-  }
-  fireHandleModalMessage() {
-    this.#handleModalMessage.fire();
+    this.#hideAllMessages.fire();
   }
   fireFallThrough(x: number, y: number) {
     this.#fallThrough.fire(x, y);
@@ -140,14 +128,12 @@ class Events {
     this.#message.reset();
     this.#modalMessage.reset();
     this.#clearCell.reset();
-    this.#clearCurrentCell.reset();
-    this.#clearAllCells.reset();
+    this.#hideAllMessages.reset();
     this.#handleInventoryMessaging.reset();
-    this.#handleModalMessage.reset();
     this.#fallThrough.reset();
     this.#scrollPage.reset();
   }
 }
 
 /** Global event bus singleton. */
-export const events = new Events();
+export const eventBus = new Events();

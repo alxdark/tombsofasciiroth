@@ -1,4 +1,4 @@
-import { events } from "../core/event-bus.ts";
+import { eventBus } from "../core/event-bus.ts";
 
 const MAX_MESSAGES = 50;
 
@@ -22,12 +22,12 @@ export function initMessageLog() {
   }
 
   // Regular game messages (from a cell context)
-  events.onMessage((_cell, text) => {
+  eventBus.onMessage((_cell, text) => {
     if (text) {
       append(text);
     }
   });
 
   // Cancel messages routed through the message log (not modals)
-  // These arrive via events.fireMessage(cell, text) — same channel.
+  // These arrive via eventBus.fireMessage(cell, text) — same channel.
 }
